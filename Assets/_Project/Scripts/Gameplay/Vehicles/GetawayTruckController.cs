@@ -563,7 +563,8 @@ namespace CouchGuys.Gameplay.Vehicles
             }
             float stopping = m_waypoint == m_route.Count - 1 ? m_settings.WaypointRadius * .5f : 0f;
             bool escaping = State == GetawayTruckState.Escaping || State == GetawayTruckState.Departing;
-            m_motor.Drive(m_settings.DrivingSettings, target, speed, stopping, Time.fixedDeltaTime, escaping);
+            m_motor.Drive(m_settings.DrivingSettings, target, Mathf.Min(speed, m_settings.DrivingSettings.MaxSpeed),
+                stopping, Time.fixedDeltaTime, escaping);
             m_routeProgress.Observe(RemainingLength(m_body.position, m_route, m_waypoint), Time.time, m_settings.RouteProgressDistance);
             if (m_routeProgress.TimedOut(Time.time, m_settings.StuckRecoveryTimeout)) m_truck.DisableGetawayServer();
         }

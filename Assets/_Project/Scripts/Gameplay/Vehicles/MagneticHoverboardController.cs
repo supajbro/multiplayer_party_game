@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CouchGuys.Gameplay.Couch;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Pedestrians;
+using CouchGuys.Gameplay.Traffic;
 using CouchGuys.Player;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
@@ -17,6 +18,7 @@ namespace CouchGuys.Gameplay.Vehicles
         public static readonly HashSet<MagneticHoverboardController> ActiveBoards = new();
         [SerializeField] private MagneticHoverboardSettings m_settings;
         [SerializeField] private Rigidbody m_body;
+        [SerializeField] private VehicleAudioEmitter m_engineAudio;
         [SerializeField] private Transform m_visual;
         [SerializeField] private Transform m_driverAnchor;
         [SerializeField] private Transform m_couchAnchor;
@@ -27,6 +29,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField] private Transform m_leftGrip;
         [SerializeField] private Transform m_rightGrip;
         [SerializeField] private BoxCollider m_cargoCollider;
+        [SerializeField] private BoxCollider m_chassisCollider;
         [SerializeField] private Transform[] m_loadingPoints;
         [SerializeField] private bool m_placeNearDepot;
         private readonly SyncVar<NetworkObject> m_driver = new();
@@ -40,6 +43,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private Vector2 m_input;
         private float m_lastInput, m_turn, m_armProgress;
         private bool m_ready;
+        private Vector3 m_previousEnginePosition;
         private Vector3 m_visualPosition;
         private Quaternion m_visualRotation, m_leftClosed, m_rightClosed;
         private PhysicsMaterial m_contactMaterial;
@@ -48,6 +52,8 @@ namespace CouchGuys.Gameplay.Vehicles
         public bool IsDestroyed => m_destroyed.Value;
         public NetworkObject Driver => m_driver.Value;
         public bool HasThiefDriver => Driver != null && Driver.TryGetComponent<ThiefNavigator>(out _);
+        internal bool HasPlayerDriver => Driver != null && Driver.TryGetComponent<PlayerHoverboardInteractor>(out _);
+        internal Vector3 CombatAimPoint => m_chassisCollider != null ? m_chassisCollider.bounds.center : transform.position;
         public CouchCarryController Couch => m_couch.Value != null ? m_couch.Value.GetComponent<CouchCarryController>() : null;
         public Transform CouchAnchor => m_couchAnchor;
         public Transform DriverAnchor => m_driverAnchor;
@@ -61,6 +67,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private void Awake()
         {
             m_body ??= GetComponent<Rigidbody>();
+            m_chassisCollider ??= GetComponent<BoxCollider>();
             m_body.isKinematic = true;
             if (m_settings == null) { enabled = false; return; }
             m_body.mass = m_settings.Mass;
@@ -134,10 +141,16 @@ namespace CouchGuys.Gameplay.Vehicles
         public override void OnStartClient()
         {
             base.OnStartClient();
+            m_previousEnginePosition = transform.position;
             if (!IsServerInitialized) m_body.isKinematic = true;
             m_armProgress = Couch != null ? 1f : 0f;
             OnCargoChanged(null,m_couch.Value,false);
             OnDestroyedChanged(false, IsDestroyed, false);
+        }
+        public override void OnStopClient()
+        {
+            if (m_engineAudio != null) m_engineAudio.StopLocal();
+            base.OnStopClient();
         }
         public override void OnStopServer()
         {
@@ -239,6 +252,8 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         private void LateUpdate()
         {
+            if (IsClientInitialized && m_engineAudio != null && m_settings != null)
+                UpdateEngineAudio(Time.deltaTime);
             if (m_settings == null || IsDestroyed) return;
             float blend = 1f - Mathf.Exp(-m_settings.BankingSmoothing * Time.deltaTime);
             m_visual.localPosition = m_visualPosition + Vector3.up * (Mathf.Sin(Time.time * m_settings.BobbingFrequency * Mathf.PI * 2f) * m_settings.BobbingAmplitude);
@@ -247,6 +262,18 @@ namespace CouchGuys.Gameplay.Vehicles
             m_armProgress = Mathf.MoveTowards(m_armProgress, Couch != null ? 1f : 0f, m_settings.ArmAnimationSpeed * Time.deltaTime);
             m_leftArm.localRotation = m_leftClosed * Quaternion.Euler((1-m_armProgress) * m_settings.ArmOpenAngle,0,0);
             m_rightArm.localRotation = m_rightClosed * Quaternion.Euler(-(1-m_armProgress) * m_settings.ArmOpenAngle,0,0);
+        }
+
+        private void UpdateEngineAudio(float deltaTime)
+        {
+            if (deltaTime <= 0f) return;
+            Vector3 position = transform.position;
+            // Spectators use the smoothed network pose because their board is kinematic.
+            Vector3 velocity = IsServerInitialized ? m_body.linearVelocity : (position - m_previousEnginePosition) / deltaTime;
+            m_previousEnginePosition = position;
+            velocity.y = 0f;
+            float speedFraction = Mathf.Clamp01(velocity.magnitude / m_settings.MaximumForwardSpeed);
+            m_engineAudio.UpdateEngineLoop(Driver != null && !IsDestroyed, speedFraction, deltaTime);
         }
 
         public bool IsNearMagnet(Vector3 bodyPosition, CouchCarryController carriedCouch = null)
@@ -387,6 +414,8 @@ namespace CouchGuys.Gameplay.Vehicles
         private void OnCollisionEnter(Collision collision)
         {
             if (!IsServerInitialized || IsDestroyed || m_body.isKinematic || collision.contactCount == 0) return;
+            var car = collision.collider.GetComponentInParent<TrafficVehicleController>();
+            if (car != null && car.TryResolveRogueRamServer(this)) return;
             Vector3 velocity = Vector3.ProjectOnPlane(m_body.linearVelocity, Vector3.up);
             Vector3 approach = Vector3.ProjectOnPlane(collision.relativeVelocity, Vector3.up);
             if (approach.sqrMagnitude > velocity.sqrMagnitude) velocity = approach;
@@ -438,6 +467,12 @@ namespace CouchGuys.Gameplay.Vehicles
             if (player != null) player.ApplyVehicleImpactServer(damage, velocity.normalized, force, lift);
             else thief.ApplyVehicleImpactServer(Driver != null ? thief.CurrentHealth : damage,
                 velocity.normalized, Mathf.Max(force, velocity.magnitude), lift, impactPosition: point);
+        }
+
+        [Server]
+        internal void ApplyRogueRamDamageServer(float healthFraction)
+        {
+            ApplyDamageServer(m_settings.MaximumHealth * Mathf.Clamp01(healthFraction));
         }
 
         [Server]

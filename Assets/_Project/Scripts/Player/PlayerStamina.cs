@@ -18,9 +18,9 @@ namespace CouchGuys.Player
         [SerializeField, Min(0f)] private float m_minimumStaminaToResume = 15f;
 
         [Header("Drain Per Second")]
-        [SerializeField, Min(0f)] private float m_sprintDrain = 12f;
-        [SerializeField, Min(0f)] private float m_couchCarryDrain = 6f;
-        [SerializeField, Min(0f)] private float m_couchSprintAdditionalDrain = 12f;
+        [SerializeField, Min(0f)] private float m_sprintDrain = 6f;
+        [SerializeField, Min(0f)] private float m_couchCarryDrain = 3f;
+        [SerializeField, Min(0f)] private float m_couchSprintAdditionalDrain = 6f;
 
         [Header("Recovery")]
         [SerializeField, Min(0f)] private float m_recoveryRate = 15f;

@@ -52,6 +52,8 @@ namespace CouchGuys.Gameplay.Vehicles
         public TruckSettings DamageSettings;
         [Min(0), Tooltip("Damage received relative to the truck. 0.5 takes half as much damage.")]
         public float DamageTakenMultiplier = .5f;
+        [Range(0f, 100f), Tooltip("Chance for a thief to deliberately miss an occupied hoverboard, as a percentage.")]
+        public float ThiefMissChance = 40f;
 
         public float BulletDamage(float rawDamage) => Mathf.Max(0f, rawDamage) *
             (DamageSettings != null ? DamageSettings.BulletDamageMultiplier : 1f) * DamageTakenMultiplier;

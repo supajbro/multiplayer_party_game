@@ -291,6 +291,7 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 2706000715262231064}
   m_settings: {fileID: 11400000, guid: f97c2518b918efb40992c36f8c50b4c0, type: 2}
   m_body: {fileID: 6145307320425306067}
+  m_engineAudio: {fileID: 8886201300000000002}
   m_visual: {fileID: 3005874808207008325}
   m_driverAnchor: {fileID: 6360286057054586038}
   m_couchAnchor: {fileID: 7387116310277691703}
@@ -307,6 +308,7 @@ MonoBehaviour:
   m_leftGrip: {fileID: 2539405571198333848}
   m_rightGrip: {fileID: 3140090084161077714}
   m_cargoCollider: {fileID: 2130498420645647760}
+  m_chassisCollider: {fileID: 3977178486031489003}
   m_loadingPoints:
   - {fileID: 8000000000000001002}
   - {fileID: 8000000000000002002}
@@ -383,14 +385,101 @@ MonoBehaviour:
   m_GameObject: {fileID: 325319400871897113}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 77029d70c2b942ba9e1a4bd15b8bd599, type: 3}
+  m_Script: {fileID: 11500000, guid: 8468c78c72d3491582c4c5a003273d41, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.HoverAudioEmitter
-  m_source: {fileID: 8886201300000000001}
-  m_networkObject: {fileID: 2706000715262231064}
-  m_board: {fileID: 226389221504394292}
-  m_rider: {fileID: 0}
-  m_mountedVolumeMultiplier: 0.5
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.VehicleAudioEmitter
+  m_engineClip: {fileID: 0}
+  m_splatClip: {fileID: 0}
+  m_hornClip: {fileID: 0}
+  m_engineVolume: 0.65
+  m_minDistance: 3
+  m_maxDistance: 30
+  m_engineLoopSource: {fileID: 8886201300000000001}
+  m_enginePitchBySpeed:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.75
+      inSlope: 0.6
+      outSlope: 0.6
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.25
+      value: 0.9
+      inSlope: 0.6
+      outSlope: 0.5714286
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.6
+      value: 1.1
+      inSlope: 0.5714286
+      outSlope: 0.625
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 1.35
+      inSlope: 0.625
+      outSlope: 0.625
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  m_engineVolumeBySpeed:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.2
+      inSlope: 0.8
+      outSlope: 0.8
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.25
+      value: 0.4
+      inSlope: 0.8
+      outSlope: 0.7142857
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.6
+      value: 0.65
+      inSlope: 0.7142857
+      outSlope: 0.875
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0.875
+      outSlope: 0.875
+      tangentMode: 69
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  m_engineInterpolationSpeed: 8
 --- !u!114 &90155999123456789
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1804,10 +1893,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 719b27c059ab413479134665030b0a5c, type: 3}
+  m_Resource: {fileID: 8300000, guid: be893a708a9b40bb9d3705d070063a11, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.15
-  m_Pitch: 1
+  m_Volume: 0
+  m_Pitch: 0.75
   Loop: 1
   Mute: 0
   Spatialize: 0

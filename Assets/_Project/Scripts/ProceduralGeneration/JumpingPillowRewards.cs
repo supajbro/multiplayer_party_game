@@ -64,7 +64,6 @@ namespace CouchGuys.ProceduralGeneration
 
                 var cube = Instantiate(m_cubePrefab, position, Quaternion.identity);
                 SceneManager.MoveGameObjectToScene(cube.gameObject, gameObject.scene);
-                cube.Initialise(transform.position.y);
                 InstanceFinder.ServerManager.Spawn(cube.NetworkObject);
                 m_activeCube = cube;
                 return;

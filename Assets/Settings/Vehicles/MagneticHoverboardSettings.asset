@@ -56,6 +56,7 @@ MonoBehaviour:
   MaximumHealth: 2500
   DamageSettings: {fileID: 11400000, guid: 411522100326939408e30a60a4d7b0ca, type: 2}
   DamageTakenMultiplier: 0.5
+  ThiefMissChance: 40
   MountRange: 1.8
   InteractionCooldown: 0.4
   DriverPositionOffset: {x: 0, y: -0.06, z: 1.02}

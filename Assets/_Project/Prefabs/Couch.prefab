@@ -220,6 +220,7 @@ MonoBehaviour:
   m_easyDeliveryVisuals: {fileID: 11400000, guid: 1735b882beba4d4395630071f5d36936, type: 2}
   m_settings: {fileID: 11400000, guid: 4f1d13f1162045bca704bdd737c0039d, type: 2}
   m_sledSettings: {fileID: 0}
+  m_dragDustPrefab: {fileID: 11400000, guid: 6c01dc2047924ee7bd97f5f49ce5311e, type: 3}
 --- !u!1 &2000
 GameObject:
   m_ObjectHideFlags: 0

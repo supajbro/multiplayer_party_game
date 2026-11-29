@@ -13,11 +13,47 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField, Min(0.1f)] private float m_minDistance = 3f;
         [SerializeField, Min(0.1f)] private float m_maxDistance = 30f;
 
+        [Header("Speed-Driven Engine Loop")]
+        [SerializeField, Tooltip("Saved loop source. Set the clip and spatial distances on this AudioSource.")]
+        private AudioSource m_engineLoopSource;
+        [SerializeField, Tooltip("Engine pitch by fraction of maximum forward speed.")]
+        private AnimationCurve m_enginePitchBySpeed = AnimationCurve.Linear(0f, 0.75f, 1f, 1.35f);
+        [SerializeField, Tooltip("Engine volume by fraction of maximum forward speed.")]
+        private AnimationCurve m_engineVolumeBySpeed = AnimationCurve.Linear(0f, 0.20f, 1f, 1f);
+        [SerializeField, Min(0.01f), Tooltip("Pitch and volume response rate, in inverse seconds.")]
+        private float m_engineInterpolationSpeed = 8f;
+
         private AudioSource m_engine;
         private AudioSource m_horn;
         private readonly AudioSource[] m_impacts = new AudioSource[4];
         private readonly Vector3[] m_impactPositions = new Vector3[4];
         private int m_nextImpact;
+
+        internal bool HasEngineLoop => m_engineLoopSource != null;
+
+        internal void UpdateEngineLoop(bool running, float speedFraction, float deltaTime)
+        {
+            AudioSource source = m_engineLoopSource;
+            if (!isActiveAndEnabled || source == null || !source.isActiveAndEnabled) return;
+
+            if (!source.isPlaying)
+            {
+                if (!running) return;
+                source.volume = 0f;
+                source.pitch = m_enginePitchBySpeed.Evaluate(0f);
+                source.Play();
+            }
+
+            float blend = 1f - Mathf.Exp(-m_engineInterpolationSpeed * deltaTime);
+            source.pitch = Mathf.Lerp(source.pitch, m_enginePitchBySpeed.Evaluate(speedFraction), blend);
+            float targetVolume = running ? m_engineVolumeBySpeed.Evaluate(speedFraction) : 0f;
+            source.volume = Mathf.Lerp(source.volume, targetVolume, blend);
+            if (!running && source.volume <= 0.001f)
+            {
+                source.volume = 0f;
+                source.Stop();
+            }
+        }
 
         public void SetEngineRunning(bool running)
         {
@@ -26,7 +62,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 if (m_engine != null) m_engine.Stop();
                 return;
             }
-            if (m_engineClip == null) return;
+            if (m_engineLoopSource != null || m_engineClip == null) return;
             if (m_engine == null)
             {
                 m_engine = CreateSource("Engine");
@@ -69,6 +105,11 @@ namespace CouchGuys.Gameplay.Vehicles
         public void StopLocal()
         {
             SetEngineRunning(false);
+            if (m_engineLoopSource != null)
+            {
+                m_engineLoopSource.Stop();
+                m_engineLoopSource.volume = 0f;
+            }
             if (m_horn != null) m_horn.Stop();
             for (int i = 0; i < m_impacts.Length; i++)
                 if (m_impacts[i] != null) m_impacts[i].Stop();

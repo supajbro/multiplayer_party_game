@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Weapons;
+using CouchGuys.ProceduralGeneration;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.SceneManagement;
 
 namespace CouchGuys.Player
 {
@@ -36,6 +38,10 @@ namespace CouchGuys.Player
         private float m_reactAt, m_nextScan, m_nextDestination, m_nextPublish, m_deadAt = float.PositiveInfinity;
         private Vector3 m_impulse;
         private NavMeshPath m_path;
+        private bool m_movingOffNavMesh;
+        private float m_verticalSpeed, m_nextPillowBounce;
+        private readonly RaycastHit[] m_moveHits = new RaycastHit[24];
+        private const float CollisionSkin = .02f;
         private static int s_squadSequence;
         private static readonly List<WheelieController> s_instances = new();
         private static ThiefHealth[] s_thieves;
@@ -53,9 +59,12 @@ namespace CouchGuys.Player
         private static void ResetState() { s_instances.Clear(); s_thieves = null; s_refreshThieves = 0f; s_squadSequence = 0; }
         internal static int NextSquadId() => ++s_squadSequence;
 
-        internal void Initialise(NetworkObject leader, int squad, int member, PlayerWeaponType weapon)
+        internal void Initialise(NetworkObject leader, int squad, int member, PlayerWeaponType weapon, bool dropFromSpawn)
         {
             m_pendingLeader = leader; m_pendingSquad = squad; m_pendingMember = member; m_startingWeapon = weapon;
+            m_movingOffNavMesh = dropFromSpawn;
+            m_verticalSpeed = 0f;
+            m_nextPillowBounce = 0f;
         }
 
         private void Awake()
@@ -77,7 +86,8 @@ namespace CouchGuys.Player
             m_agent.speed = m_settings.MovementSpeed; m_agent.acceleration = m_settings.Acceleration;
             m_agent.angularSpeed = m_settings.TurningSpeed; m_agent.autoBraking = true;
             m_agent.avoidancePriority = 35 + (m_pendingSquad * m_settings.SquadSize + m_pendingMember) % 40;
-            m_agent.enabled = true; m_agent.Warp(transform.position);
+            m_agent.enabled = !m_movingOffNavMesh;
+            if (m_agent.enabled) m_agent.Warp(transform.position);
             m_nextScan = Time.time + m_pendingMember * m_settings.EnemyScanInterval / m_settings.SquadSize;
             s_instances.Add(this);
         }
@@ -107,6 +117,12 @@ namespace CouchGuys.Player
                 return;
             }
             m_deadAt = float.PositiveInfinity;
+            if (m_movingOffNavMesh)
+            {
+                m_target = null;
+                Publish(false, transform.position);
+                return;
+            }
             if (m_health.IsKnockedDown || m_health.IsReturningToRing)
             { Stop(); ApplyImpulse(); Publish(false, transform.position); return; }
             if (!m_agent.enabled || !m_agent.isOnNavMesh) return;
@@ -148,6 +164,122 @@ namespace CouchGuys.Player
             m_agent.acceleration = speed < m_agent.velocity.magnitude ? m_settings.Deceleration : m_settings.Acceleration;
             m_agent.speed = speed;
             ApplyImpulse(); Publish(engaged, aim);
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsServerInitialized || !IsSpawned || !m_movingOffNavMesh || AssignedPlayer == null) return;
+
+            float deltaTime = Time.fixedDeltaTime;
+            bool canSteer = m_health.IsAlive && !m_health.IsKnockedDown && !m_health.IsReturningToRing;
+            Vector3 position = transform.position;
+            Vector3 horizontalStep = m_impulse * deltaTime;
+            if (canSteer)
+            {
+                Vector3 direction = Vector3.ProjectOnPlane(FormationPosition(AssignedPlayer.transform.position) - position, Vector3.up);
+                float distance = direction.magnitude;
+                if (distance > m_settings.ArrivalTolerance)
+                {
+                    horizontalStep += direction / distance * Mathf.Min(distance - m_settings.ArrivalTolerance, m_settings.MovementSpeed * deltaTime);
+                    TurnTowards(direction);
+                }
+            }
+
+            if (Sweep(position, horizontalStep, out RaycastHit wall))
+            {
+                Vector3 allowed = horizontalStep.normalized * Mathf.Max(0f, wall.distance - CollisionSkin);
+                position += allowed;
+                horizontalStep = Vector3.ProjectOnPlane(horizontalStep - allowed, wall.normal);
+                if (Sweep(position, horizontalStep, out RaycastHit obstruction))
+                    horizontalStep = horizontalStep.normalized * Mathf.Max(0f, obstruction.distance - CollisionSkin);
+            }
+            position += horizontalStep;
+            m_impulse = Vector3.MoveTowards(m_impulse, Vector3.zero, m_settings.ImpulseDamping * deltaTime);
+            float gravity = Mathf.Max(.1f, m_settings.AirGravity);
+            m_verticalSpeed -= gravity * deltaTime;
+            Vector3 fall = Vector3.up * (m_verticalSpeed * deltaTime);
+            if (!Sweep(position, fall, out RaycastHit contact))
+            {
+                transform.position = position + fall;
+                return;
+            }
+
+            transform.position = position + fall.normalized * Mathf.Max(0f, contact.distance - CollisionSkin);
+            float landingSpeed = -m_verticalSpeed;
+            m_verticalSpeed = 0f;
+            if (landingSpeed <= 0f) return;
+
+            var pillow = contact.collider.GetComponentInParent<JumpingPillow>();
+            if (m_health.IsAlive && pillow != null && contact.collider == pillow.SurfaceCollider &&
+                landingSpeed >= pillow.MinimumLandingSpeed && contact.normal.y >= pillow.MinimumUpNormal &&
+                Time.time >= m_nextPillowBounce)
+            {
+                m_verticalSpeed = Mathf.Sqrt(2f * gravity * pillow.BounceHeight);
+                m_nextPillowBounce = Time.time + pillow.BounceCooldown;
+                pillow.NotifyPlayerLanding(contact.point, landingSpeed);
+                PlayPillowBounceObserversRpc(contact.point, contact.normal, landingSpeed);
+                return;
+            }
+
+            if (m_health.IsAlive && contact.normal.y >= .5f) TryResumeNavigation();
+        }
+
+        private bool Sweep(Vector3 position, Vector3 displacement, out RaycastHit closest)
+        {
+            closest = default;
+            float distance = displacement.magnitude;
+            if (distance < .0001f) return false;
+            Vector3 direction = displacement / distance;
+            WheelieSquadSpawner.GetCapsule(position, m_settings, 0f, out Vector3 bottom, out Vector3 top);
+            int count = gameObject.scene.GetPhysicsScene().CapsuleCast(bottom, top, m_settings.AgentRadius, direction,
+                m_moveHits, distance + CollisionSkin, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float nearest = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = m_moveHits[i];
+                if (hit.distance >= nearest || Vector3.Dot(hit.normal, direction) >= -.001f ||
+                    hit.collider.GetComponentInParent<PlayerHealth>() != null ||
+                    hit.collider.GetComponentInParent<ThiefHealth>() != null) continue;
+                closest = hit;
+                nearest = hit.distance;
+            }
+            return closest.collider != null;
+        }
+
+        private void TryResumeNavigation()
+        {
+            Vector3 position = transform.position;
+            float snapDistance = Mathf.Max(.25f, m_settings.AgentRadius);
+            var filter = new NavMeshQueryFilter { agentTypeID = m_agent.agentTypeID, areaMask = m_agent.areaMask };
+            if (!NavMesh.SamplePosition(position, out NavMeshHit hit, snapDistance, filter)) return;
+
+            transform.position = hit.position;
+            m_agent.enabled = true;
+            if (m_agent.Warp(hit.position))
+            {
+                m_movingOffNavMesh = false;
+                m_nextDestination = 0f;
+                return;
+            }
+
+            m_agent.enabled = false;
+            transform.position = position;
+        }
+
+        [ObserversRpc(ExcludeServer = true)]
+        private void PlayPillowBounceObserversRpc(Vector3 point, Vector3 normal, float speed)
+        {
+            // The procedural pillow is local to each peer and has no network object to reference.
+            int count = gameObject.scene.GetPhysicsScene().Raycast(point + normal * .3f, -normal,
+                m_moveHits, .6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var surface = m_moveHits[i].collider;
+                var pillow = surface.GetComponentInParent<JumpingPillow>();
+                if (pillow == null || pillow.SurfaceCollider != surface) continue;
+                pillow.NotifyPlayerLanding(point, speed);
+                break;
+            }
         }
 
         private Vector3 FormationPosition(Vector3 leader)

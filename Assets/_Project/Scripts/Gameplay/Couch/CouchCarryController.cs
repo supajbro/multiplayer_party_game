@@ -46,6 +46,11 @@ namespace CouchGuys.Gameplay.Couch
         [SerializeField] private CouchCarrySettings m_settings;
         [SerializeField] private SledSettings m_sledSettings;
 
+        [Header("Drag dust")]
+        [SerializeField] private DragDustVfx m_dragDustPrefab;
+        [Tooltip("Optional ground contact points in body-local space. Leave empty to use the couch collision bounds.")]
+        [SerializeField] private Vector3[] m_dragDustContactPoints;
+
         [Header("Automatic loading")]
         [SerializeField, Min(0f)] private float m_autoLoadingDelay = .25f;
         [SerializeField, Min(0f)] private float m_autoLoadingCooldown = 1.5f;
@@ -112,6 +117,8 @@ namespace CouchGuys.Gameplay.Couch
         private SledController m_appliedSled;
         private readonly SyncVar<int> m_loadedCargoSlot = new(-1);
         private readonly SyncVar<bool> m_depotTransportActive = new();
+        private readonly SyncVar<bool> m_dragDustGrounded = new();
+        private DragDustVfx m_dragDust;
         private readonly ICouchCarrierServer[] m_serverOccupants = new ICouchCarrierServer[MaximumCarryPoints];
         private readonly Vector3[] m_debugHorizontalForces = new Vector3[MaximumCarryPoints];
         private readonly Vector3[] m_debugLiftForces = new Vector3[MaximumCarryPoints];
@@ -276,6 +283,14 @@ namespace CouchGuys.Gameplay.Couch
             {
                 m_rigidbody.isKinematic = true;
             }
+            if (m_dragDustPrefab != null && m_dragDust == null)
+                m_dragDust = Instantiate(m_dragDustPrefab, transform, false);
+        }
+
+        public override void OnStopClient()
+        {
+            if (m_dragDust != null) m_dragDust.ResetEffect();
+            base.OnStopClient();
         }
 
         public override void OnStopServer()
@@ -388,6 +403,10 @@ namespace CouchGuys.Gameplay.Couch
 
         private void FixedUpdate()
         {
+            if (IsServerInitialized && m_dragDustPrefab != null)
+                m_dragDustGrounded.Value = IsPickupAvailable && !IsLoaded && !m_rigidbody.isKinematic &&
+                    Time.fixedTime - m_lastGroundContactTime <= Time.fixedDeltaTime * 1.5f;
+
             // Host/client initialization may reconfigure the Rigidbody after spawn.
             // The conveyor retains pose ownership until the server releases pickup.
             if (IsServerInitialized && m_depotTransportActive.Value)
@@ -553,6 +572,11 @@ namespace CouchGuys.Gameplay.Couch
 
         private void LateUpdate()
         {
+            if (IsClientInitialized && m_dragDust != null)
+                m_dragDust.Tick(transform, m_cargoBounds, m_dragDustContactPoints,
+                    m_dragDustGrounded.Value && IsPickupAvailable && !IsLoaded,
+                    IsServerInitialized, CurrentVelocity, Time.deltaTime);
+
             if (m_cargoTransition == null && m_loadedTruck.Value != null &&
                 m_loadedTruck.Value.TryGetComponent(out TruckController truck) && truck.IsHoverTruck)
             {

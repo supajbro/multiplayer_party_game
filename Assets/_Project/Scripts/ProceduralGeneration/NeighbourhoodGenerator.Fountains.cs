@@ -1,0 +1,241 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CouchGuys.ProceduralGeneration
+{
+    public sealed partial class NeighbourhoodGenerator
+    {
+        // The imported fountain is 5.347 m across, centred on its ground-level pivot.
+        private const float FountainPadHalfWidth = 3.25f;
+        private const float FountainBlendWidth = 3.5f;
+        private const float FountainApproachHalfWidth = 1.2f;
+        private const float FountainMaximumCutOrFill = 0.85f;
+        private const float FountainMaximumSlope = 0.32f;
+        private readonly List<FountainSite> m_fountainSites = new List<FountainSite>(3);
+        private int m_fountainTargetCount;
+
+        private readonly struct FountainSite
+        {
+            public readonly Vector3 Position;
+            public readonly Vector3 Roadward;
+            public readonly OrientedFootprint Pad;
+            public readonly OrientedFootprint Approach;
+            public readonly OrientedFootprint Block;
+            public readonly List<GridCoordinate> BlockCells;
+
+            public FountainSite(Vector3 position, Vector3 roadward, OrientedFootprint pad,
+                OrientedFootprint approach, OrientedFootprint block, List<GridCoordinate> blockCells)
+            {
+                Position = position;
+                Roadward = roadward;
+                Pad = pad;
+                Approach = approach;
+                Block = block;
+                BlockCells = blockCells;
+            }
+        }
+
+        private void GenerateParkFountains(int seed)
+        {
+            GameObject prefab = m_environmentSettings.Prefabs.Fountain;
+            if (CurrentRegionId != "suburbs" || prefab == null) return;
+
+            var random = new System.Random(DeriveSeed(seed, 0x18C35B07));
+            m_fountainTargetCount = random.Next(2, 4);
+            var sites = new List<FountainSite>();
+            for (int y = 0; y < m_gridHeight; y++)
+            {
+                for (int x = 0; x < m_gridWidth; x++)
+                {
+                    int minX = m_minimumLocalX + x * (m_blockWidth + 1) + 1;
+                    int minY = y * (m_blockHeight + 1) + 1;
+                    int maxX = minX + m_blockWidth - 1;
+                    int maxY = minY + m_blockHeight - 1;
+                    var blockCells = new List<GridCoordinate>(m_blockWidth * m_blockHeight);
+                    for (int cellY = minY; cellY <= maxY; cellY++)
+                        for (int cellX = minX; cellX <= maxX; cellX++)
+                            blockCells.Add(LocalToGrid(cellX, cellY));
+                    if (!CanPlaceProperty(blockCells, minX, maxX, minY, maxY)) continue;
+
+                    Vector3 centre = LocalCoordinatesToWorld((minX + maxX) * .5f, (minY + maxY) * .5f, 0f);
+                    Vector3 forward = DirectionVector(m_startDirection);
+                    Vector3 right = DirectionVector(TurnRight(m_startDirection));
+                    var block = new OrientedFootprint(new Vector2(centre.x, centre.z),
+                        new Vector2(right.x, right.z), new Vector2(forward.x, forward.z),
+                        new Vector2(m_blockWidth, m_blockHeight) * (m_roadTileSize * .5f));
+                    if (!CanPlaceEnvironmentFootprint(block)) continue;
+                    foreach (PropertyCandidate frontage in CreatePropertyCandidates(minX, maxX, minY, maxY))
+                    {
+                        if (TryFindFountainSite(frontage, block, blockCells, out FountainSite site))
+                            sites.Add(site);
+                    }
+                }
+            }
+
+            // Seed the first site, then favour the candidate farthest from its nearest fountain.
+            // The shuffled order breaks ties deterministically.
+            Shuffle(sites, random);
+            float minimumSpacing = Mathf.Max(m_environmentSettings.Landmarks.MinimumSpacing,
+                2f * (FountainPadHalfWidth + FountainBlendWidth));
+            float minimumSqrSpacing = minimumSpacing * minimumSpacing;
+            while (m_fountainSites.Count < m_fountainTargetCount)
+            {
+                int bestIndex = -1;
+                float bestDistance = -1f;
+                for (int i = 0; i < sites.Count; i++)
+                {
+                    FountainSite site = sites[i];
+                    float nearest = float.PositiveInfinity;
+                    bool overlaps = false;
+                    foreach (FountainSite placed in m_fountainSites)
+                    {
+                        nearest = Mathf.Min(nearest, HorizontalSqrDistance(site.Position, placed.Position));
+                        overlaps |= site.BlockCells == placed.BlockCells ||
+                                    FootprintsOverlap(site.Pad, placed.Pad, 0f) ||
+                                    FootprintsOverlap(site.Approach, placed.Pad, 0f) ||
+                                    FootprintsOverlap(site.Pad, placed.Approach, 0f) ||
+                                    FootprintsOverlap(site.Approach, placed.Approach, 0f);
+                    }
+                    if (overlaps || nearest < minimumSqrSpacing || nearest <= bestDistance) continue;
+                    bestIndex = i;
+                    bestDistance = nearest;
+                }
+                if (bestIndex < 0) break;
+
+                FountainSite selected = sites[bestIndex];
+                sites.RemoveAt(bestIndex);
+                var instance = Instantiate(prefab, selected.Position,
+                    Quaternion.LookRotation(selected.Roadward, Vector3.up), m_landmarksRoot);
+                instance.name = $"Park_Fountain_{m_fountainSites.Count:00}";
+                m_fountainSites.Add(selected);
+                foreach (GridCoordinate cell in selected.BlockCells)
+                    m_propertyCells.Add(cell);
+                GeneratedLandmarkCount++;
+            }
+        }
+
+        private bool TryFindFountainSite(PropertyCandidate frontage, OrientedFootprint block,
+            List<GridCoordinate> blockCells, out FountainSite site)
+        {
+            site = default;
+            if (IsTunnelApproachRoad(frontage.Road)) return false;
+
+            Vector3 roadward = DirectionVector(frontage.PropertyToRoad);
+            Vector3 across = Vector3.Cross(Vector3.up, roadward);
+            float padReach = FountainPadHalfWidth + FountainBlendWidth;
+            Vector3 sidewalk = GridToWorld(frontage.Road) - roadward * (m_roadTileSize * .5f + m_sidewalkWidth);
+            Vector3 centre = sidewalk - roadward * (padReach + .35f);
+            var pad = new OrientedFootprint(new Vector2(centre.x, centre.z), Vector2.right,
+                Vector2.up, Vector2.one * padReach);
+            Vector3 approachCentre = (centre + sidewalk) * .5f;
+            var approach = new OrientedFootprint(new Vector2(approachCentre.x, approachCentre.z),
+                new Vector2(across.x, across.z), new Vector2(roadward.x, roadward.z),
+                new Vector2(FountainApproachHalfWidth, padReach * .5f + .175f));
+            if (!IsPointInsideFootprint(pad.Centre, block, -padReach) ||
+                !CanPlaceRenderedFootprint(pad) || !CanPlaceEnvironmentFootprint(pad) ||
+                !CanPlaceEnvironmentFootprint(approach))
+                return false;
+
+            float minimum = float.PositiveInfinity;
+            float maximum = float.NegativeInfinity;
+            float sum = 0f;
+            for (int z = -2; z <= 2; z++)
+            {
+                for (int x = -2; x <= 2; x++)
+                {
+                    Vector3 point = centre + new Vector3(x, 0f, z) * (FountainPadHalfWidth * .5f);
+                    float sample = SampleFountainGround(point);
+                    minimum = Mathf.Min(minimum, sample);
+                    maximum = Mathf.Max(maximum, sample);
+                    sum += sample;
+                }
+            }
+            float height = sum / 25f;
+            if (height - minimum > FountainMaximumCutOrFill || maximum - height > FountainMaximumCutOrFill)
+                return false;
+
+            // Check the full tie-in and all three tracks of the sidewalk approach.
+            // Height sampling uses the same surface function as the eventual terrain mesh.
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * Mathf.PI / 8f;
+                Vector3 radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                float squareEdge = FountainPadHalfWidth / Mathf.Max(Mathf.Abs(radial.x), Mathf.Abs(radial.z));
+                Vector3 point = centre + radial * (squareEdge + FountainBlendWidth * .75f);
+                if (Mathf.Abs(SampleFountainGround(point) - height) > 1.4f) return false;
+            }
+            float length = padReach + .35f - FountainPadHalfWidth;
+            const int segments = 8;
+            for (int track = -1; track <= 1; track++)
+            {
+                Vector3 start = sidewalk + across * (track * FountainApproachHalfWidth);
+                float previous = SampleFountainGround(start);
+                for (int i = 1; i <= segments; i++)
+                {
+                    Vector3 point = start - roadward * (length * i / segments);
+                    float rawHeight = SampleFountainGround(point);
+                    float blended = BlendFountainPad(rawHeight, point, centre, height);
+                    if (Mathf.Abs(blended - previous) > FountainMaximumSlope * length / segments) return false;
+                    previous = blended;
+                }
+            }
+
+            centre.y = m_gridOrigin.y + height;
+            site = new FountainSite(centre, roadward, pad, approach, block, blockCells);
+            return true;
+        }
+
+        private float SampleFountainGround(Vector3 point)
+        {
+            Vector3 local = WorldToMapLocal(point);
+            return SampleContinuousTerrainHeight(local.x / m_roadTileSize, local.z / m_roadTileSize, point);
+        }
+
+        private float BlendFountainPads(float height, Vector3 point)
+        {
+            foreach (FountainSite site in m_fountainSites)
+                height = BlendFountainPad(height, point, site.Position, site.Position.y - m_gridOrigin.y);
+            return height;
+        }
+
+        private static float BlendFountainPad(float height, Vector3 point, Vector3 centre, float target)
+        {
+            float x = Mathf.Max(0f, Mathf.Abs(point.x - centre.x) - FountainPadHalfWidth);
+            float z = Mathf.Max(0f, Mathf.Abs(point.z - centre.z) - FountainPadHalfWidth);
+            float distanceSquared = x * x + z * z;
+            if (distanceSquared >= FountainBlendWidth * FountainBlendWidth) return height;
+            float blend = Mathf.SmoothStep(0f, 1f, Mathf.Sqrt(distanceSquared) / FountainBlendWidth);
+            return Mathf.Lerp(target, height, blend);
+        }
+
+        private void AddFountainTerrainBoundaries(List<float> coordinates, float min, float max, bool xAxis)
+        {
+            foreach (FountainSite site in m_fountainSites)
+            {
+                Vector3 local = WorldToMapLocal(site.Position);
+                float centre = xAxis ? local.x : local.z;
+                // Put vertices exactly on the level seating area and subdivide the grade transition.
+                for (int side = -1; side <= 1; side += 2)
+                    for (int step = 0; step <= 2; step++)
+                        AddAxisBoundary(coordinates, (centre + side * (FountainPadHalfWidth + step *
+                            FountainBlendWidth * .5f)) / m_roadTileSize, min, max);
+            }
+        }
+
+        private bool IsInsideFountainBlock(Vector2 point, float clearance)
+        {
+            foreach (FountainSite site in m_fountainSites)
+                if (IsPointInsideFootprint(point, site.Block, clearance))
+                    return true;
+            return false;
+        }
+
+        private bool OverlapsFountainBlock(OrientedFootprint footprint)
+        {
+            foreach (FountainSite site in m_fountainSites)
+                if (FootprintsOverlap(footprint, site.Block, 0f))
+                    return true;
+            return false;
+        }
+    }
+}

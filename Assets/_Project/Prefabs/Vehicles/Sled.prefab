@@ -897,6 +897,12 @@ MonoBehaviour:
   m_easyDeliveryVisuals: {fileID: 0}
   m_settings: {fileID: 11400000, guid: 4f1d13f1162045bca704bdd737c0039d, type: 2}
   m_sledSettings: {fileID: 11400000, guid: 4e43059c7bfa43899b4b57ebeb5ecb89, type: 2}
+  m_dragDustPrefab: {fileID: 11400000, guid: 6c01dc2047924ee7bd97f5f49ce5311e, type: 3}
+  m_dragDustContactPoints:
+  - {x: -2.22, y: 0, z: 1.85}
+  - {x: 2.22, y: 0, z: 1.85}
+  - {x: -2.22, y: 0, z: -1.85}
+  - {x: 2.22, y: 0, z: -1.85}
   m_autoLoadingDelay: 0.25
   m_autoLoadingCooldown: 1.5
 --- !u!1 &6642204814552667725

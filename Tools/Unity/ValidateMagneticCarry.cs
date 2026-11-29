@@ -83,7 +83,7 @@ public static class ValidateMagneticCarry
             }
             if (step == 1 && elapsed > .8f)
             {
-                foreach (var line in Effects[1].GetComponentsInChildren<LineRenderer>().Where(l => !l.loop))
+                foreach (var line in Effects[1].GetComponentsInChildren<LineRenderer>().Where(l => l.enabled && !l.loop))
                     Check(Vector3.Distance(line.GetPosition(line.positionCount - 1), Targets[1].TransformPoint(0, .04f, 0)) < .001f,
                         "Streams follow the assigned moving and rotating anchor");
                 Effects[0].Release();

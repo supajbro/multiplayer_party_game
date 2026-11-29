@@ -153,13 +153,21 @@ namespace CouchGuys.Networking
                 yield break;
             }
 
+            var gameplayScene = generator.gameObject.scene;
+            // Solo loads the scene directly in the shared host/client process.
+            if (connection.IsActive && GameLaunchContext.Mode == GameLaunchMode.Solo && connection.IsLocalClient &&
+                !connection.Scenes.Contains(gameplayScene))
+            {
+                m_networkManager.SceneManager.AddConnectionToScene(connection, gameplayScene);
+            }
+
             // The initial connection callback can run while the client is still in
             // the lobby. Wait for FishNet's gameplay-scene acknowledgement before
             // spawning owned objects (owners can bypass observer conditions).
-            while (connection.IsActive && !connection.Scenes.Contains(generator.gameObject.scene) &&
+            while (connection.IsActive && !connection.Scenes.Contains(gameplayScene) &&
                    Time.realtimeSinceStartup < sceneTimeoutAt)
                 yield return null;
-            if (!connection.IsActive || !connection.Scenes.Contains(generator.gameObject.scene))
+            if (!connection.IsActive || !connection.Scenes.Contains(gameplayScene))
             {
                 m_pendingConnections.Remove(connection.ClientId);
                 if (connection.IsActive)

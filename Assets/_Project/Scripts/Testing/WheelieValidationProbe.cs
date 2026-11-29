@@ -12,6 +12,7 @@ using FishNet.Connection;
 using FishNet.Managing;
 using FishNet.Object;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace CouchGuys.Testing
 {
@@ -215,15 +216,38 @@ namespace CouchGuys.Testing
             var motor = leader.GetComponent<ThirdPersonPlayerController>();
             Vector3 returnPosition = leader.transform.position;
             Vector3 capsuleCenterOffset = Vector3.Scale(capsule.center, capsule.transform.lossyScale);
-            motor.Teleport(cube.transform.position - capsuleCenterOffset, Quaternion.identity);
+            Vector3 pickupPosition = cube.transform.position;
+            motor.Teleport(pickupPosition - capsuleCenterOffset, Quaternion.identity);
             deadline = Time.time + 2f;
             while (cube != null && Time.time < deadline) yield return null;
             var awarded = WheelieController.Instances.Where(w => !initial.Contains(w)).ToArray();
             if (!Check(cube == null && rejectedAi && awarded.Length == m_settings.SquadSize &&
                 awarded.All(w => w.AssignedPlayer == leader.NetworkObject),
                 $"Cube trigger awards one squad to the collecting player and rejects AI (aiRejected={rejectedAi}, awarded={awarded.Length}).")) yield break;
+            var agents = awarded.Select(w => w.GetComponent<NavMeshAgent>()).ToArray();
+            if (!Check(awarded.All(w => Mathf.Abs(w.transform.position.y - pickupPosition.y) < .1f) &&
+                agents.All(agent => !agent.enabled), "Reward members spawn at pickup height with navigation suspended.")) yield break;
+
+            var lowestHeight = awarded.Select(w => w.transform.position.y).ToArray();
+            var bounced = new bool[awarded.Length];
+            deadline = Time.time + 2f;
+            while (!bounced.All(value => value) && Time.time < deadline)
+            {
+                for (int i = 0; i < awarded.Length; i++)
+                {
+                    float height = awarded[i].transform.position.y;
+                    lowestHeight[i] = Mathf.Min(lowestHeight[i], height);
+                    bounced[i] |= !agents[i].enabled && pickupPosition.y - lowestHeight[i] > .5f && height - lowestHeight[i] > .5f;
+                }
+                yield return null;
+            }
+            if (!Check(bounced.All(value => value), "Every reward member falls and rebounds from the pillow.")) yield break;
 
             motor.Teleport(returnPosition, Quaternion.identity);
+            deadline = Time.time + 6f;
+            while (agents.Any(agent => !agent.enabled || !agent.isOnNavMesh) && Time.time < deadline) yield return null;
+            if (!Check(agents.All(agent => agent.enabled && agent.isOnNavMesh),
+                "Reward members follow the collecting player off the pillow and resume navigation.")) yield break;
             deadline = Time.time + checkInterval * 3f;
             while (m_rewardPillow.ActiveCube == null && Time.time < deadline) yield return null;
             Check(m_rewardPillow.ActiveCube != null && WheelieController.Instances.Count == initial.Length + m_settings.SquadSize,

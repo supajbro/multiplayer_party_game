@@ -20,6 +20,8 @@ namespace CouchGuys.ProceduralGeneration
     [DisallowMultipleComponent]
     public sealed partial class NeighbourhoodGenerator : MonoBehaviour
     {
+        private const int GenerationWorkBudgetMilliseconds = 5;
+
         public event Action<NeighbourhoodGenerator> RegionGenerated;
         public event Action<NeighbourhoodGenerator> RegionClearing;
         public event Action<NeighbourhoodGenerator, float, string> GenerationProgressed;
@@ -117,6 +119,8 @@ namespace CouchGuys.ProceduralGeneration
         [Header("Navigation")]
         [Tooltip("Built once after every generated object exists. Optional while no AI navigation is present.")]
         [SerializeField] private NavMeshSurface m_navMeshSurface;
+        private NavMeshData m_loadingNavMeshData;
+        private AsyncOperation m_loadingNavMeshBuild;
 
         [Header("Debug")]
         [SerializeField] private bool m_showGrid;
@@ -310,7 +314,7 @@ namespace CouchGuys.ProceduralGeneration
             if (!IsGenerating) StartCoroutine(GenerateAsyncRoutine(m_selectedRegion, seed));
         }
 
-        private IEnumerator GenerateAsyncRoutine(RegionDefinition region, int seed)
+        private IEnumerator GenerateAsyncRoutine(RegionDefinition region, int seed, int attemptIndex = 0)
         {
             IsGenerating = true;
             ApplyRegionConfiguration(region);
@@ -328,6 +332,7 @@ namespace CouchGuys.ProceduralGeneration
             }
 
             Stopwatch stopwatch = Stopwatch.StartNew();
+            var frameBudget = new Stopwatch();
             Clear();
             CurrentSeed = seed;
             System.Random layoutRandom = new System.Random(seed);
@@ -355,20 +360,25 @@ namespace CouchGuys.ProceduralGeneration
             ResolveRoadElevations();
             FinaliseTrafficBoundaryConnections();
             RefreshBlockElevationsFromRoads();
-            CreateRoadVisuals(new System.Random(DeriveSeed(seed, 0x2D31A7B5)));
+            frameBudget.Restart();
+            yield return CreateRoadVisuals(new System.Random(DeriveSeed(seed, 0x2D31A7B5)), frameBudget);
             yield return null;
 
             ReportGenerationProgress(0.34f, "Placing Houses...");
             GenerateParksAndMajorLandmarks(new System.Random(DeriveSeed(seed, 0x3A71C4E9)));
             GenerateLandmarks(new System.Random(DeriveSeed(seed, 0x4F1BBCDC)));
+            GenerateParkFountains(seed);
             GenerateProperties(new System.Random(DeriveSeed(seed, 0x61C88647)));
             BuildPropertySpatialIndex();
             yield return null;
 
             ReportGenerationProgress(0.52f, "Shaping Terrain...");
-            CreateContinuousTerrain();
+            frameBudget.Restart();
+            yield return CreateContinuousTerrain(frameBudget);
+            yield return null;
             CreateSidewalks();
             CreateDriveways();
+            yield return null;
             CreateGrassTufts();
             yield return null;
 
@@ -389,22 +399,29 @@ namespace CouchGuys.ProceduralGeneration
             AnalyseDeliveryDestinations();
             if (m_createDeliveryNpc) CreateDeliveryNpc();
             CalculateWorldBounds();
-            // The first asynchronous pass has a deterministic retry path. Do not
-            // report a retryable layout as a hard error before that path runs.
-            LastValidationSucceeded = ValidateLayout(false);
+            // Preserve the initial repair attempt and the subsequent deterministic seeds.
+            int maximumAttempts = Mathf.Max(2, m_progression.MaximumGenerationAttempts);
+            LastValidationSucceeded = ValidateLayout(attemptIndex + 1 >= maximumAttempts);
             if (!LastValidationSucceeded)
             {
-                // Preserve the established deterministic repair behaviour on the rare
-                // invalid seed, even though the retry itself is a single frame.
-                int retrySeed = DeriveSeed(seed, 0x51ED270B);
-                GenerateInternal(region, retrySeed, 1);
+                LastGenerationMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+                if (attemptIndex + 1 < maximumAttempts)
+                {
+                    int retrySeed = DeriveSeed(seed, 0x51ED270B + attemptIndex);
+                    yield return null;
+                    yield return GenerateAsyncRoutine(region, retrySeed, attemptIndex + 1);
+                }
+                else
+                {
+                    Debug.LogError($"Generated Suburbs seed {CurrentSeed} failed validation after {maximumAttempts} attempts and will not be exposed to gameplay.", this);
+                }
                 IsGenerating = false;
                 yield break;
             }
             yield return null;
 
             ReportGenerationProgress(0.92f, "Baking Navigation...");
-            BuildNavMeshOnce();
+            yield return BuildLoadingNavMesh();
             IsGenerationReady = true;
             stopwatch.Stop();
             LastGenerationMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
@@ -414,6 +431,14 @@ namespace CouchGuys.ProceduralGeneration
             IsGenerating = false;
             EnsurePedestrians();
             RegionGenerated?.Invoke(this);
+        }
+
+        private static bool GenerationBudgetSpent(Stopwatch frameBudget) =>
+            frameBudget != null && frameBudget.ElapsedMilliseconds >= GenerationWorkBudgetMilliseconds;
+
+        private static void RunGenerationStageSynchronously(IEnumerator stage)
+        {
+            while (stage.MoveNext()) { }
         }
 
         private void ReportGenerationProgress(float progress, string status)
@@ -490,12 +515,13 @@ namespace CouchGuys.ProceduralGeneration
             RefreshBlockElevationsFromRoads();
             // Visual selection has its own stream so adding art cannot perturb the
             // logical road/property decisions made for a given seed.
-            CreateRoadVisuals(new System.Random(DeriveSeed(seed, 0x2D31A7B5)));
+            RunGenerationStageSynchronously(CreateRoadVisuals(new System.Random(DeriveSeed(seed, 0x2D31A7B5))));
             GenerateParksAndMajorLandmarks(new System.Random(DeriveSeed(seed, 0x3A71C4E9)));
             GenerateLandmarks(new System.Random(DeriveSeed(seed, 0x4F1BBCDC)));
+            GenerateParkFountains(seed);
             GenerateProperties(new System.Random(DeriveSeed(seed, 0x61C88647)));
             BuildPropertySpatialIndex();
-            CreateContinuousTerrain();
+            RunGenerationStageSynchronously(CreateContinuousTerrain());
             CreateSidewalks();
             CreateDriveways();
             CreateGrassTufts();
@@ -731,6 +757,7 @@ namespace CouchGuys.ProceduralGeneration
             {
                 m_navMeshSurface.RemoveData();
             }
+            ReleaseLoadingNavMesh();
 
             DestroyOwnedRuntimeMaterial(ref m_runtimeRoadMaterial);
             DestroyOwnedRuntimeMaterial(ref m_runtimeRoadMarkingMaterial);
@@ -803,6 +830,8 @@ namespace CouchGuys.ProceduralGeneration
             m_maximumPropertyInfluenceRadius = 0f;
             ClearTrafficBoundaryData();
             m_environmentFootprints.Clear();
+            m_fountainSites.Clear();
+            m_fountainTargetCount = 0;
             m_generatedParks.Clear();
             m_parkBlocks.Clear();
             m_blockElevations = null;
@@ -1644,11 +1673,16 @@ namespace CouchGuys.ProceduralGeneration
             return maximum;
         }
 
-        private void CreateRoadVisuals(System.Random random)
+        private IEnumerator CreateRoadVisuals(System.Random random, Stopwatch frameBudget = null)
         {
             List<MeshFilter> colliderSources = new List<MeshFilter>(m_roadOrder.Count);
             for (int index = 0; index < m_roadOrder.Count; index++)
             {
+                if (GenerationBudgetSpent(frameBudget))
+                {
+                    yield return null;
+                    frameBudget.Restart();
+                }
                 GridCoordinate coordinate = m_roadOrder[index];
                 RoadConnections connections = m_logicalRoads[coordinate];
                 GameObject materialSource = TrySelectRoadPrefab(connections, random);
@@ -1676,8 +1710,14 @@ namespace CouchGuys.ProceduralGeneration
                 colliderSources.Add(road.GetComponent<MeshFilter>());
             }
 
+            if (GenerationBudgetSpent(frameBudget))
+            {
+                yield return null;
+                frameBudget.Restart();
+            }
             CreateCombinedRoadCollider(colliderSources);
-            CreateRoadRenderBatches();
+            var renderBatches = CreateRoadRenderBatches(frameBudget);
+            while (renderBatches.MoveNext()) yield return null;
         }
 
         private GameObject TrySelectRoadPrefab(
@@ -2232,7 +2272,7 @@ namespace CouchGuys.ProceduralGeneration
             totalWeight += weight;
         }
 
-        private void CreateContinuousTerrain()
+        private IEnumerator CreateContinuousTerrain(Stopwatch frameBudget = null)
         {
             float extendedBorder = m_terrainSettings.MapBorder +
                                    (m_borderSettings.Enabled ? m_borderSettings.BorderWidth : 0f);
@@ -2274,6 +2314,11 @@ namespace CouchGuys.ProceduralGeneration
                 float localY = zCoordinates[z];
                 for (int x = 0; x < vertexCountX; x++)
                 {
+                    if (x % 32 == 0 && GenerationBudgetSpent(frameBudget))
+                    {
+                        yield return null;
+                        frameBudget.Restart();
+                    }
                     float localX = xCoordinates[x];
                     Vector3 flatWorldPosition = LocalCoordinatesToWorld(localX, localY, 0f);
                     float height = SampleContinuousTerrainHeight(
@@ -2294,6 +2339,11 @@ namespace CouchGuys.ProceduralGeneration
             {
                 for (int x = 0; x < vertexCountX - 1; x++)
                 {
+                    if (x % 32 == 0 && GenerationBudgetSpent(frameBudget))
+                    {
+                        yield return null;
+                        frameBudget.Restart();
+                    }
                     float centreLocalX = (xCoordinates[x] + xCoordinates[x + 1]) * 0.5f;
                     float centreLocalY = (zCoordinates[z] + zCoordinates[z + 1]) * 0.5f;
                     Vector3 cellCentre = LocalCoordinatesToWorld(centreLocalX, centreLocalY, 0f);
@@ -2318,6 +2368,8 @@ namespace CouchGuys.ProceduralGeneration
                     triangles.Add(bottomRight);
                 }
             }
+
+            if (GenerationBudgetSpent(frameBudget)) yield return null;
 
             Mesh mesh = new Mesh
             {
@@ -2417,6 +2469,7 @@ namespace CouchGuys.ProceduralGeneration
             }
 
             AddGrassExclusionAxisBoundaries(coordinates, minimum, maximum, xAxis);
+            AddFountainTerrainBoundaries(coordinates, minimum, maximum, xAxis);
             coordinates.Sort();
             for (int index = coordinates.Count - 1; index > 0; index--)
             {
@@ -2782,7 +2835,8 @@ namespace CouchGuys.ProceduralGeneration
             height = CarveTrafficTunnelPassages(height, flatWorldPosition);
             height = BlendHousePads(height, flatWorldPosition);
             height = BlendDrivewayGrades(height, flatWorldPosition);
-            return ApplyDepotAndRoadHeights(height, localX, localY, flatWorldPosition);
+            height = ApplyDepotAndRoadHeights(height, localX, localY, flatWorldPosition);
+            return BlendFountainPads(height, flatWorldPosition);
         }
 
         private float SampleTerrainHeightWithoutHousePads(
@@ -3660,7 +3714,8 @@ namespace CouchGuys.ProceduralGeneration
                     renderers,
                     out OrientedFootprint drivewayFootprint,
                     out Vector3 drivewayStart,
-                    out Vector3 drivewayEnd))
+                    out Vector3 drivewayEnd) ||
+                OverlapsFountainBlock(drivewayFootprint))
             {
                 DiscardRejectedProperty(property);
                 return false;
@@ -4206,8 +4261,8 @@ namespace CouchGuys.ProceduralGeneration
 
                 for (int instanceIndex = 0; instanceIndex < minimum; instanceIndex++)
                 {
-                    SpawnRegionObject(rules[ruleIndex], parent, random, hazards);
-                    spawnedPerRule[ruleIndex]++;
+                    if (SpawnRegionObject(rules[ruleIndex], parent, random, hazards))
+                        spawnedPerRule[ruleIndex]++;
                 }
 
                 additionalCount += maximum > minimum
@@ -4223,12 +4278,12 @@ namespace CouchGuys.ProceduralGeneration
                     break;
                 }
 
-                SpawnRegionObject(rules[selectedRule], parent, random, hazards);
-                spawnedPerRule[selectedRule]++;
+                if (SpawnRegionObject(rules[selectedRule], parent, random, hazards))
+                    spawnedPerRule[selectedRule]++;
             }
         }
 
-        private void SpawnRegionObject(
+        private bool SpawnRegionObject(
             RegionSpawnRule rule,
             Transform parent,
             System.Random random,
@@ -4248,11 +4303,16 @@ namespace CouchGuys.ProceduralGeneration
             float offset = Mathf.Lerp(minimumOffset, maximumOffset, (float)random.NextDouble());
             Vector3 direction = new Vector3((float)Math.Cos(angle), 0f, (float)Math.Sin(angle));
             Vector3 position = centre + direction * offset;
+            Quaternion rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
+            if (m_fountainSites.Count > 0 &&
+                OverlapsFountainBlock(CreateEnvironmentFootprint(
+                    rule.Prefab.GetComponent<EnvironmentPlacementMetadata>(), position, rotation)))
+                return false;
             position.y = GetCellHeight(WorldToGrid(position));
             GameObject instance = Instantiate(
                 rule.Prefab,
                 position,
-                Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f),
+                rotation,
                 parent);
             instance.name = hazards
                 ? $"Hazard_{GeneratedHazardCount:000}"
@@ -4265,6 +4325,7 @@ namespace CouchGuys.ProceduralGeneration
             {
                 GeneratedPropCount++;
             }
+            return true;
         }
 
         private static int SelectSpawnRule(
@@ -4308,18 +4369,60 @@ namespace CouchGuys.ProceduralGeneration
 
         private void BuildNavMeshOnce()
         {
-            bool shouldBuild = m_selectedRegion == null || m_selectedRegion.BuildNavMesh;
-            if (shouldBuild && m_navMeshSurface != null)
+            if (!PrepareNavMeshSurface()) return;
+
+            m_navMeshSurface.BuildNavMesh();
+            IsNavMeshReady = m_navMeshSurface.navMeshData != null &&
+                             NavMesh.CalculateTriangulation().vertices.Length > 0;
+        }
+
+        private IEnumerator BuildLoadingNavMesh()
+        {
+            if (!PrepareNavMeshSurface()) yield break;
+
+            var surfaceTransform = m_navMeshSurface.transform;
+            m_loadingNavMeshData = new NavMeshData(m_navMeshSurface.agentTypeID)
             {
-                // Runtime render-mesh collection requires every imported mesh to have
-                // Read/Write enabled. The generated roads, ground and building bounds
-                // already have colliders, so collider geometry is both build-safe and
-                // considerably cheaper than reading decorative house meshes.
-                m_navMeshSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-                m_navMeshSurface.BuildNavMesh();
-                IsNavMeshReady = m_navMeshSurface.navMeshData != null &&
-                                 NavMesh.CalculateTriangulation().vertices.Length > 0;
+                name = m_navMeshSurface.gameObject.name,
+                position = surfaceTransform.position,
+                rotation = surfaceTransform.rotation
+            };
+            m_loadingNavMeshBuild = m_navMeshSurface.UpdateNavMesh(m_loadingNavMeshData);
+            yield return m_loadingNavMeshBuild;
+            m_loadingNavMeshBuild = null;
+
+            m_navMeshSurface.navMeshData = m_loadingNavMeshData;
+            if (m_navMeshSurface.isActiveAndEnabled) m_navMeshSurface.AddData();
+            IsNavMeshReady = NavMesh.CalculateTriangulation().vertices.Length > 0;
+        }
+
+        private bool PrepareNavMeshSurface()
+        {
+            if (m_navMeshSurface == null || (m_selectedRegion != null && !m_selectedRegion.BuildNavMesh))
+                return false;
+
+            // Render-mesh collection requires readable imported meshes. The roads,
+            // ground and building bounds already provide collider geometry.
+            m_navMeshSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            return true;
+        }
+
+        private void OnDestroy() => ReleaseLoadingNavMesh();
+
+        private void ReleaseLoadingNavMesh()
+        {
+            if (m_loadingNavMeshData == null) return;
+
+            if (m_loadingNavMeshBuild != null && !m_loadingNavMeshBuild.isDone)
+                NavMeshBuilder.Cancel(m_loadingNavMeshData);
+            if (m_navMeshSurface != null && m_navMeshSurface.navMeshData == m_loadingNavMeshData)
+            {
+                m_navMeshSurface.RemoveData();
+                m_navMeshSurface.navMeshData = null;
             }
+            Destroy(m_loadingNavMeshData);
+            m_loadingNavMeshData = null;
+            m_loadingNavMeshBuild = null;
         }
 
         private GameObject SelectHousePrefab(System.Random random)
@@ -5045,6 +5148,8 @@ namespace CouchGuys.ProceduralGeneration
 
         private bool CanPlaceRenderedFootprint(OrientedFootprint candidate)
         {
+            if (OverlapsFountainBlock(candidate)) return false;
+
             for (int index = 0; index < m_placedHouseFootprints.Count; index++)
             {
                 if (FootprintsOverlap(
@@ -5243,6 +5348,13 @@ namespace CouchGuys.ProceduralGeneration
 
         private bool ValidateLayout(bool logErrors = true)
         {
+            if (m_fountainSites.Count != m_fountainTargetCount)
+            {
+                if (logErrors)
+                    Debug.LogError($"Seed {CurrentSeed} has only {m_fountainSites.Count} of {m_fountainTargetCount} suitable fountain sites.", this);
+                return false;
+            }
+
             if (GeneratedTerrain == null ||
                 GeneratedTerrain.VertexCount < 4 ||
                 GeneratedTerrain.TriangleCount < 2 ||

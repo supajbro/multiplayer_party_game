@@ -223,6 +223,9 @@ namespace CouchGuys.ProceduralGeneration
             }
 
             Vector2 point = new Vector2(worldPosition.x, worldPosition.z);
+            if (IsInsideFountainBlock(point, clearance))
+                return false;
+
             for (int index = 0; index < m_placedHouseFootprints.Count; index++)
             {
                 if (IsPointInsideFootprint(point, m_placedHouseFootprints[index], clearance))

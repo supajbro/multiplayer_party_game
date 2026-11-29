@@ -50,6 +50,8 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField, Min(0f), Tooltip("Horizontal knockback strength at a full-speed character impact.")] private float m_characterKnockbackForce = 12f;
         [SerializeField, Min(0f), Tooltip("Upward knockback applied to a character hit by the truck.")] private float m_characterKnockbackUpwardForce = 2.5f;
         [SerializeField, Min(0f)] private float m_bulletDamageMultiplier = 1f;
+        [SerializeField, Range(0f, 100f), Tooltip("Chance for a thief to deliberately miss an occupied hover truck, as a percentage.")]
+        private float m_thiefMissChance = 40f;
         [SerializeField, Range(0f, 1f)] private float m_criticalHealthThreshold = 0.25f;
 
         [Header("Interactions")]
@@ -91,6 +93,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField, Min(0.01f)] private float m_visualSmoothing = 8f;
 
         public string DisplayName => m_displayName;
+        public float ThiefMissChance => m_thiefMissChance;
         public float MaxForwardSpeed => m_maxForwardSpeed; public float MaxReverseSpeed => m_maxReverseSpeed;
         public float Acceleration => m_acceleration; public float ReverseAcceleration => m_reverseAcceleration;
         public float BrakingForce => m_brakingForce; public float NaturalDeceleration => m_naturalDeceleration;

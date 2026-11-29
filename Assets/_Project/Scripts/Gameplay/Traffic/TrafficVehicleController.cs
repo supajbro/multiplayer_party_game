@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CouchGuys.Gameplay.Depot;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Player;
@@ -48,12 +49,14 @@ namespace CouchGuys.Gameplay.Traffic
         private Vector3 m_impactVelocity;
         private VehicleAudioEmitter m_audio;
         private RogueCarSettings m_rogueSettings;
+        private Component m_rammedVehicle;
 
         internal void InitialiseRogueServer(RogueCarSettings settings, TrafficManager manager, int visualVariant,
             NetworkObject couch = null)
         {
             InitialiseServer(null, manager, visualVariant);
             m_rogueSettings = settings;
+            m_rammedVehicle = null;
             m_health.Value = Mathf.Max(1f, settings.MaxHealth);
             RogueCar rogue = GetComponent<RogueCar>();
             if (rogue == null) rogue = gameObject.AddComponent<RogueCar>();
@@ -497,6 +500,15 @@ namespace CouchGuys.Gameplay.Traffic
         private void OnCollisionEnter(Collision collision)
         {
             if (!IsServerInitialized || (!m_serverDriving && m_rogueSettings == null) || m_destroyed.Value || m_settings == null) return;
+            if (m_rogueSettings != null && TryGetComponent(out RogueCar rogue))
+            {
+                Component target = collision.collider.GetComponentInParent<MagneticHoverboardController>();
+                if (target == null) target = collision.collider.GetComponentInParent<TruckController>();
+                if (target == null) target = RogueCar.GetMountedVehicle(collision.collider.GetComponentInParent<PlayerHealth>());
+                if (target != null && TryResolveRogueRamServer(target)) return;
+                rogue.HandleStructureCollisionServer(collision);
+                if (IsDestroyed) return;
+            }
             TrafficVehicleController other = collision.collider.GetComponentInParent<TrafficVehicleController>();
             if (collision.rigidbody != null || collision.collider.GetComponentInParent<PlayerHealth>() != null ||
                 collision.collider.GetComponentInParent<ThiefHealth>() != null) KeepFullPhysicsForInteraction();
@@ -510,6 +522,30 @@ namespace CouchGuys.Gameplay.Traffic
                 : Vector3.ProjectOnPlane(m_rigidbody.linearVelocity, Vector3.up);
             ApplyCharacterImpact(collision.collider, velocity,
                 Mathf.Max(collision.relativeVelocity.magnitude, velocity.magnitude));
+        }
+
+        [Server]
+        internal bool TryResolveRogueRamServer(Component target)
+        {
+            if (m_rogueSettings == null || m_settings == null || target == null) return false;
+            // Both rigidbodies may report the same collision. Mark the ram before destruction or damage.
+            if (target == m_rammedVehicle) return true;
+            if (IsDestroyed || IsBatLaunched) return false;
+            var board = target as MagneticHoverboardController;
+            var truck = target as TruckController;
+            bool occupiedBoard = board != null && board.IsServerInitialized && !board.IsDestroyed &&
+                board.Settings != null && board.HasPlayerDriver;
+            bool occupiedTruck = truck != null && truck.IsServerInitialized && !truck.IsDestroyed &&
+                truck.IsHoverTruck && truck.Settings != null && truck.IsOccupied;
+            if (!occupiedBoard && !occupiedTruck) return false;
+            if (DepotSafeZone.Intersects(transform.position, target.transform.position)) return true;
+
+            m_rammedVehicle = target;
+            m_health.Value = 0f;
+            DestroyVehicleServer(false);
+            if (occupiedBoard) board.ApplyRogueRamDamageServer(m_rogueSettings.VehicleRamDamageFraction);
+            else truck.ApplyRogueRamDamageServer(m_rogueSettings.VehicleRamDamageFraction);
+            return true;
         }
 
         private void ResolveCarCollisionServer(TrafficVehicleController other)
@@ -535,7 +571,7 @@ namespace CouchGuys.Gameplay.Traffic
                  (player.TryGetComponent(out PlayerTruckInteractor passenger) && passenger.CurrentTruck != null &&
                   !passenger.CurrentTruck.IsGetawayTruck))) return;
             if (m_rogueSettings != null && player != null && TryGetComponent(out RogueCar rogue) &&
-                !rogue.CanDamagePlayers) return;
+                (!rogue.CanDamagePlayers || RogueCar.GetMountedVehicle(player) != null)) return;
             if (m_rogueSettings != null && player != null && !player.IsEnemyTargetable) return;
             ThiefHealth thief = collider.GetComponentInParent<ThiefHealth>();
             Object victim = player != null ? (Object)player : thief;

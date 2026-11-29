@@ -1421,9 +1421,9 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 4234474516272835632}
   m_maximumStamina: 100
   m_minimumStaminaToResume: 15
-  m_sprintDrain: 12
-  m_couchCarryDrain: 6
-  m_couchSprintAdditionalDrain: 12
+  m_sprintDrain: 6
+  m_couchCarryDrain: 3
+  m_couchSprintAdditionalDrain: 6
   m_recoveryRate: 15
   m_recoveryDelay: 1.5
   m_carrierDrainMultiplier:

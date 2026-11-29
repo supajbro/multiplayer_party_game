@@ -186,11 +186,7 @@ MonoBehaviour:
       MinimumSpacing: 35
       Clearance: 2
       MaximumTerrainSlope: 14
-      Prefabs:
-      - Prefab: {fileID: 7539993096332369416, guid: 5f073b482531af8439406b2a846e3004, type: 3}
-        Weight: 1.2
-        AllowedInParks: 1
-        AllowedRoadside: 0
+      Prefabs: []
     ResidentialDecorations:
       Enabled: 1
       BinProbability: 0.7
@@ -217,7 +213,7 @@ MonoBehaviour:
       Mailbox: {fileID: 0}
       FlowerCluster: {fileID: 0}
       Bush: {fileID: 0}
-      Fountain: {fileID: 7539993096332369416, guid: 5f073b482531af8439406b2a846e3004, type: 3}
+      Fountain: {fileID: 9189205258537389032, guid: 8b4e1efa02e35bb48b79145d218912df, type: 3}
       Statue: {fileID: 0}
       Playground: {fileID: 0}
       Gazebo: {fileID: 0}

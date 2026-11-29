@@ -12,10 +12,9 @@ namespace CouchGuys.Player
         [SerializeField] private WheelieSettings m_settings;
         [SerializeField, Min(1f)] private float m_lifetime = 90f;
         [SerializeField, Min(.1f)] private float m_failedClaimRetryInterval = .5f;
-        private float m_groundHeight, m_expiresAt, m_nextClaim;
+        private float m_expiresAt, m_nextClaim;
         private bool m_claimed;
         public WheelieSettings Settings => m_settings;
-        internal void Initialise(float groundHeight) => m_groundHeight = groundHeight;
         public override void OnStartServer()
         { base.OnStartServer(); m_expiresAt = Time.time + m_lifetime; }
         public override void OnStartClient() { base.OnStartClient(); ClientSpawned?.Invoke(); }
@@ -32,8 +31,7 @@ namespace CouchGuys.Player
                 !player.IsAlive || player.IsAiTeammate || owner.gameObject.scene != gameObject.scene ||
                 GameplaySessionController.IsServerGameOver) return false;
             m_claimed = true; m_nextClaim = Time.time + m_failedClaimRetryInterval;
-            Vector3 origin = new Vector3(player.transform.position.x, m_groundHeight, player.transform.position.z);
-            if (!WheelieSquadSpawner.TrySpawnServer(owner, m_settings, origin)) { m_claimed = false; return false; }
+            if (!WheelieSquadSpawner.TrySpawnServer(owner, m_settings, transform.position)) { m_claimed = false; return false; }
             ServerManager.Despawn(NetworkObject);
             return true;
         }

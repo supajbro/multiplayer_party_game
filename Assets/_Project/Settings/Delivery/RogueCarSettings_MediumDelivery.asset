@@ -18,6 +18,7 @@ MonoBehaviour:
     RotationalTorque: 11
     DestroyedVehicleLifetime: 10
   MaxSpeed: 15
+  VehiclePursuitSpeed: 19
   Acceleration: 10
   ReverseSpeed: 5
   TurnSpeed: 95
@@ -33,6 +34,7 @@ MonoBehaviour:
   MaxHealth: 120
   PlayerCollisionDamage: 28
   PlayerKnockbackForce: 13
+  VehicleRamDamageFraction: 0.25
   StructureCollisionDamageMultiplier: 5
   MinimumDamagingCollisionSpeed: 3.5
   InitialSpawnDelay: 5

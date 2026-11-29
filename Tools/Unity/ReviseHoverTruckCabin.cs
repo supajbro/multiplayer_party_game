@@ -168,7 +168,8 @@ public static class ReviseHoverTruckCabin
                     var effectField = typeof(MagneticCarryAura).GetField("m_auraPrefab", Hidden);
                     var effect = Object.Instantiate((MagneticCarryEffect)effectField.GetValue(avatar.GetComponent<MagneticCarryAura>()));
                     typeof(MagneticCarryEffect).GetMethod("Awake", Hidden).Invoke(effect, null);
-                    effect.Attach(Find(rig, "Hand_L"), Find(rig, "Hand_R"), Find(rig, "Torso"), truck.GetTurretAuraTarget(index));
+                    effect.Attach(Find(rig, "Hand_L"), Find(rig, "Hand_R"), Find(rig, "Torso"),
+                        truck.GetTurretAuraTarget(index), turret: true);
                     typeof(MagneticCarryEffect).GetMethod("LateUpdate", Hidden).Invoke(effect, null);
                     var leftHand = Find(rig, "Hand_R");
                     var rightHand = Find(rig, "Hand_L");

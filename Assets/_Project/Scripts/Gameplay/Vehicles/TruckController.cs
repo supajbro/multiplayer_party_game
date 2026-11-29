@@ -54,6 +54,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private float m_nextCollisionDamageTime;
         private float m_nextHornTime;
         private VehicleAudioEmitter m_audio;
+        private Vector3 m_previousEnginePosition;
         private readonly Dictionary<int, float> m_nextCharacterImpactTime = new();
         private float m_lastInputTime;
         private Vector3[] m_wheelBasePositions;
@@ -235,6 +236,7 @@ namespace CouchGuys.Gameplay.Vehicles
         public override void OnStartClient()
         {
             base.OnStartClient();
+            m_previousEnginePosition = transform.position;
             if (!IsServerInitialized) m_rigidbody.isKinematic = true;
         }
 
@@ -286,6 +288,22 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             UpdateVisuals(Time.deltaTime);
             UpdateHoverVisuals(Time.deltaTime);
+            if (IsClientInitialized && m_audio.HasEngineLoop && m_settings != null)
+                UpdateEngineAudio(Time.deltaTime);
+        }
+
+        private void UpdateEngineAudio(float deltaTime)
+        {
+            Vector3 position = transform.position;
+            // Remote trucks are kinematic. Sample the position smoothed by NetworkTransform.
+            Vector3 velocity = IsServerInitialized ? m_rigidbody.linearVelocity :
+                deltaTime > 0f ? (position - m_previousEnginePosition) / deltaTime : Vector3.zero;
+            m_previousEnginePosition = position;
+
+            // Ignore vertical suspension movement. Magnitude gives the same response in reverse.
+            velocity.y = 0f;
+            float speedFraction = Mathf.Clamp01(velocity.magnitude * 3.6f / m_settings.MaxForwardSpeed);
+            m_audio.UpdateEngineLoop(Driver != null && !IsDestroyed, speedFraction, deltaTime);
         }
 
         [Server]
@@ -663,6 +681,12 @@ namespace CouchGuys.Gameplay.Vehicles
         }
 
         [Server]
+        internal void ApplyRogueRamDamageServer(float healthFraction)
+        {
+            ApplyDamageServer(m_settings.MaxHealth * Mathf.Clamp01(healthFraction));
+        }
+
+        [Server]
         public void ApplyBulletDamageServer(float rawDamage)
         {
             if (rawDamage > 0f && !IsDestroyed) ApplyDamageServer(rawDamage * m_settings.BulletDamageMultiplier);
@@ -721,6 +745,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 return;
 
             var car = collision.collider.GetComponentInParent<TrafficVehicleController>();
+            if (car != null && car.TryResolveRogueRamServer(this)) return;
             if (m_getaway != null && car != null)
             {
                 // Consume wreck/multi-collider contacts too: they must not fall

@@ -19,8 +19,6 @@ public static class AuthorMagneticCarry
         try
         {
             Directory.CreateDirectory(Folder);
-            Directory.CreateDirectory(Root + "Prefabs/VFX");
-            Directory.CreateDirectory(Root + "Materials/Player");
             AssetDatabase.Refresh();
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Models/CouchGuy/CouchGuy_Redesigned.fbx");
             var clips = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(model)).OfType<AnimationClip>()
@@ -66,7 +64,6 @@ public static class AuthorMagneticCarry
                 drop.transitions = new[] { back }.Concat(drop.transitions.Where(t => t != back)).ToArray();
             }
             EditorUtility.SetDirty(controller);
-            BuildEffect();
             AssetDatabase.SaveAssets();
             Validate(model, controller);
             File.WriteAllText("MagneticCarryValidation.txt", "PASS: four clips, existing rig bindings, preserved controller layers, independent prefab instances and authored VFX components.\n");
@@ -158,59 +155,6 @@ public static class AuthorMagneticCarry
         upper.rotation = Quaternion.FromToRotation(lower.position - upper.position, elbow - upper.position) * upper.rotation;
         lower.rotation = Quaternion.FromToRotation(hand.position - lower.position, target - lower.position) * lower.rotation;
     }
-    static void BuildEffect()
-    {
-        string materialPath = Root + "Materials/Player/MagneticAura.mat";
-        var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-        if (material == null) { material = new Material(Shader.Find("CouchGuys/Magnetic Aura")); AssetDatabase.CreateAsset(material, materialPath); }
-        var root = new GameObject("MagneticCarryAura");
-        var effect = root.AddComponent<MagneticCarryEffect>();
-        var left = Line(root, "Left Hand Stream", 14, false, material);
-        var right = Line(root, "Right Hand Stream", 14, false, material);
-        var pulse = Line(root, "Attachment Pulse", 24, true, material);
-        var particles = Particles(root, "Flowing Sparks", material, 64, false);
-        var burst = Particles(root, "Attach Burst", material, 12, true);
-        var so = new SerializedObject(effect);
-        so.FindProperty("m_streams").arraySize = 2;
-        so.FindProperty("m_streams").GetArrayElementAtIndex(0).objectReferenceValue = left;
-        so.FindProperty("m_streams").GetArrayElementAtIndex(1).objectReferenceValue = right;
-        so.FindProperty("m_pulse").objectReferenceValue = pulse;
-        so.FindProperty("m_particles").objectReferenceValue = particles;
-        so.FindProperty("m_attachBurst").objectReferenceValue = burst;
-        so.ApplyModifiedPropertiesWithoutUndo();
-        PrefabUtility.SaveAsPrefabAsset(root, Root + "Prefabs/VFX/MagneticCarryAura.prefab");
-        UnityEngine.Object.DestroyImmediate(root);
-    }
-    static LineRenderer Line(GameObject root, string name, int count, bool loop, Material material)
-    {
-        var go = new GameObject(name); go.transform.SetParent(root.transform, false);
-        var line = go.AddComponent<LineRenderer>();
-        line.sharedMaterial = material; line.positionCount = count; line.loop = loop; line.useWorldSpace = true;
-        line.numCapVertices = 2; line.widthMultiplier = .025f;
-        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; line.receiveShadows = false;
-        return line;
-    }
-    static ParticleSystem Particles(GameObject root, string name, Material material, int maximum, bool burst)
-    {
-        var go = new GameObject(name); go.transform.SetParent(root.transform, false);
-        var ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main = ps.main; main.playOnAwake = false; main.loop = !burst; main.duration = .3f;
-        main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = maximum;
-        main.startLifetime = burst ? .3f : .5f; main.startSpeed = burst ? .6f : 0f;
-        main.startSize = burst ? .065f : .035f;
-        var emission = ps.emission; emission.enabled = burst; emission.rateOverTime = 0;
-        if (burst) emission.SetBursts(new[] { new ParticleSystem.Burst(0, 10) });
-        var shape = ps.shape; shape.enabled = burst; shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = .06f;
-        var fade = ps.colorOverLifetime; fade.enabled = true;
-        var gradient = new Gradient();
-        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
-            new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) });
-        fade.color = gradient;
-        var renderer = ps.GetComponent<ParticleSystemRenderer>(); renderer.sharedMaterial = material;
-        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; renderer.receiveShadows = false;
-        return ps;
-    }
     static void Validate(GameObject model, AnimatorController controller)
     {
         foreach (string name in new[] { "Carry_Start", "Carry_Idle", "Carry_Move", "Carry_Release" })
@@ -221,6 +165,8 @@ public static class AuthorMagneticCarry
                 Require(model.transform.Find(binding.path) != null || binding.path == "", "Broken rig binding " + binding.path);
         }
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/VFX/MagneticCarryAura.prefab");
+        Require(prefab != null, "Saved magnetic carry aura prefab missing");
+        Require(prefab.GetComponentsInChildren<MeshRenderer>().Length == 4, "Carry contact or ground renderer missing");
         Require(prefab.GetComponentsInChildren<ParticleSystem>().Length == 2, "Particle systems missing");
         Require(prefab.GetComponentsInChildren<LineRenderer>().Length == 3, "Lines missing");
         var copies = new List<GameObject>();

@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -44,9 +46,9 @@ namespace CouchGuys.ProceduralGeneration
             public bool ReceiveShadows = true;
         }
 
-        private void CreateRoadRenderBatches()
+        private IEnumerator CreateRoadRenderBatches(Stopwatch frameBudget)
         {
-            if (m_roadsRoot == null || m_generatedRoads.Count == 0) return;
+            if (m_roadsRoot == null || m_generatedRoads.Count == 0) yield break;
 
             GameObject batchRootObject = new GameObject("RoadRenderBatches");
             batchRootObject.transform.SetParent(m_roadsRoot, false);
@@ -57,6 +59,11 @@ namespace CouchGuys.ProceduralGeneration
 
             for (int roadIndex = 0; roadIndex < m_generatedRoads.Count; roadIndex++)
             {
+                if (GenerationBudgetSpent(frameBudget))
+                {
+                    yield return null;
+                    frameBudget.Restart();
+                }
                 GeneratedRoad road = m_generatedRoads[roadIndex];
                 if (road == null) continue;
                 int chunkX = FloorDivide(road.Coordinate.X, RoadRenderChunkSpan);
@@ -101,6 +108,11 @@ namespace CouchGuys.ProceduralGeneration
 
             for (int index = 0; index < keys.Count; index++)
             {
+                if (GenerationBudgetSpent(frameBudget))
+                {
+                    yield return null;
+                    frameBudget.Restart();
+                }
                 RoadBatchKey key = keys[index];
                 RoadBatchSources sources = batches[key];
                 if (key.Material == null || sources.Instances.Count == 0) continue;
@@ -135,6 +147,11 @@ namespace CouchGuys.ProceduralGeneration
             // their hundreds of individual render components, marking children, and meshes.
             for (int roadIndex = 0; roadIndex < m_generatedRoads.Count; roadIndex++)
             {
+                if (GenerationBudgetSpent(frameBudget))
+                {
+                    yield return null;
+                    frameBudget.Restart();
+                }
                 GeneratedRoad road = m_generatedRoads[roadIndex];
                 if (road == null) continue;
                 MeshFilter filter = road.GetComponent<MeshFilter>();

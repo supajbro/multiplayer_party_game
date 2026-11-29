@@ -20,6 +20,7 @@ namespace CouchGuys.Player
         private readonly Transform[] m_upper = new Transform[2], m_lower = new Transform[2], m_hands = new Transform[2];
         private Collider[] m_couchColliders;
         private Vector3 m_previousPosition, m_lean;
+        private bool m_usingTurret;
 
         private void Awake()
         {
@@ -53,17 +54,19 @@ namespace CouchGuys.Player
             var truck = m_truckInteractor != null ? m_truckInteractor.CurrentTruck : null;
             bool usingTurret = truck != null && !m_truckInteractor.IsDriver;
             if (usingTurret) target = truck.GetTurretAuraTarget(m_truckInteractor.CurrentSeatIndex);
-            if (target != m_target)
+            if (target != m_target || usingTurret != m_usingTurret)
             {
                 if (m_effect != null) m_effect.Release();
                 m_effect = null;
                 m_target = target;
+                m_usingTurret = usingTurret;
                 m_couchColliders = couch != null ? couch.GetComponentsInChildren<Collider>() : null;
                 if (target != null && m_auraPrefab != null)
                 {
                     // Instantiate a saved, fully authored effect. Never construct its hierarchy here.
                     m_effect = Instantiate(m_auraPrefab);
-                    m_effect.Attach(m_hands[0], m_hands[1], m_torso, target);
+                    m_effect.Attach(m_hands[0], m_hands[1], m_torso, target, transform,
+                        usingTurret ? target : couch.transform, usingTurret ? null : couch.CargoBounds, usingTurret);
                 }
             }
             Vector3 velocity = (transform.position - m_previousPosition) / Mathf.Max(Time.deltaTime, .0001f);

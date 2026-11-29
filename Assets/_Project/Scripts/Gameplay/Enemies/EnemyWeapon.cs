@@ -80,8 +80,36 @@ namespace CouchGuys.Gameplay.Enemies
         private TruckController m_targetTruck;
         private MagneticHoverboardController m_targetHoverboard;
         private readonly Dictionary<MagneticHoverboardController, float> m_damageByHoverboard = new();
-        private Vector3 TargetAimPoint => m_targetHoverboard != null ? m_targetHoverboard.transform.position : m_targetTruck != null
-            ? m_targetTruck.CameraTarget.position : m_target.AimPoint;
+        private TruckController TargetTruck => m_targetTruck != null ? m_targetTruck :
+            m_target != null && m_target.TryGetComponent(out PlayerTruckInteractor occupant) ? occupant.CurrentTruck : null;
+        private MagneticHoverboardController TargetBoard => m_targetHoverboard != null ? m_targetHoverboard :
+            m_target != null && m_target.TryGetComponent(out PlayerHoverboardInteractor rider) ? rider.CurrentBoard : null;
+
+        private Vector3 TargetAimPoint
+        {
+            get
+            {
+                var board = TargetBoard;
+                if (board != null) return board.CombatAimPoint;
+                var truck = TargetTruck;
+                if (truck != null) return truck.CombatAimPoint;
+                return m_target.AimPoint;
+            }
+        }
+
+        private float? VehicleMissChance
+        {
+            get
+            {
+                var board = TargetBoard;
+                if (board != null && !board.IsDestroyed && board.HasPlayerDriver && board.Settings != null)
+                    return board.Settings.ThiefMissChance;
+                var truck = TargetTruck;
+                if (truck != null && truck.IsHoverTruck && !truck.IsDestroyed && truck.IsOccupied && truck.Settings != null)
+                    return truck.Settings.ThiefMissChance;
+                return null;
+            }
+        }
         private Material m_tracerMaterial;
         private ThiefAnimationDriver m_animationDriver;
         private NavMeshAgent m_agent;
@@ -251,7 +279,7 @@ namespace CouchGuys.Gameplay.Enemies
             {
                 if (m_telegraph.Phase == ThreatAttackPhase.Preparing &&
                     m_telegraph.Remaining <= Mathf.Min(m_settings.Combat.RocketAimCommitLead, m_settings.Combat.RocketWindup))
-                    m_telegraph.LockServer(TargetAimPoint);
+                    m_telegraph.LockServer(GetRocketCommitPoint());
                 if (m_telegraph.Remaining > 0f) return;
                 Vector3 point = m_telegraph.AimPoint;
                 if (DepotSafeZone.Intersects(GetMuzzlePosition(), point))
@@ -279,12 +307,24 @@ namespace CouchGuys.Gameplay.Enemies
         }
 
         [Server]
+        private Vector3 GetRocketCommitPoint()
+        {
+            Vector3 point = TargetAimPoint;
+            if (!(VehicleMissChance is float missChance) || !RollMiss(missChance)) return point;
+            Vector3 origin = GetMuzzlePosition();
+            Vector3 direction = GetMissDirection(origin, 0f, point, m_rocketWeapon?.ExplosionRadius ?? 0f);
+            return origin + direction * Vector3.Distance(origin, point);
+        }
+
         private void FireRocketServer()
         {
             if (m_rocketWeapon?.BulletPrefab == null || m_rocketWeapon.BulletPrefab.GetComponent<RocketProjectile>() == null) return;
             Vector3 origin = GetMuzzlePosition();
+            Vector3 direction = m_aimDirection;
+            if (m_telegraph == null && VehicleMissChance is float missChance && RollMiss(missChance))
+                direction = GetMissDirection(origin, 0f, TargetAimPoint, m_rocketWeapon.ExplosionRadius);
             RocketProjectile rocket = Instantiate(m_rocketWeapon.BulletPrefab, origin,
-                Quaternion.LookRotation(m_aimDirection)).GetComponent<RocketProjectile>();
+                Quaternion.LookRotation(direction)).GetComponent<RocketProjectile>();
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(rocket.gameObject, gameObject.scene);
             rocket.InitializeEnemyServer(GetComponent<ThiefHealth>(), m_rocketWeapon, m_hitMask);
             ServerManager.Spawn(rocket.NetworkObject);
@@ -313,8 +353,7 @@ namespace CouchGuys.Gameplay.Enemies
                 if (hitBoard != null && (hitBoard == m_targetHoverboard ||
                     m_target != null && hitBoard.Driver == m_target.NetworkObject)) return true;
                 TruckController hitTruck = m_hits[i].collider.GetComponentInParent<TruckController>();
-                return hitTruck != null && (m_targetTruck != null
-                    ? hitTruck == m_targetTruck : m_target != null && hitTruck.Driver == m_target.NetworkObject);
+                return hitTruck != null && hitTruck == TargetTruck;
             }
             return false;
         }
@@ -329,7 +368,7 @@ namespace CouchGuys.Gameplay.Enemies
             float accuracy = Mathf.Clamp01(m_baseAccuracy - distance01 * m_distanceAccuracyPenalty -
                 (moving ? m_movingAccuracyPenalty : 0f));
             float spread = m_spreadAngle * Mathf.Lerp(1.8f, 0.25f, accuracy);
-            bool miss = Random.value * 100f < Mathf.Clamp(m_missChance, 0f, 100f) || m_missChance >= 100f;
+            bool miss = RollMiss(VehicleMissChance ?? m_missChance);
             Vector3 shotDirection = miss ? GetMissDirection(origin, spread) : m_aimDirection;
 
             m_damageByPlayer.Clear();
@@ -413,19 +452,20 @@ namespace CouchGuys.Gameplay.Enemies
             ShowShotObserversRpc(origin, m_tracerEnds.ToArray());
         }
 
-        private Vector3 GetMissDirection(Vector3 origin, float spread)
+        private static bool RollMiss(float chance) => Random.value * 100f < chance || chance >= 100f;
+
+        private Vector3 GetMissDirection(Vector3 origin, float spread, Vector3? aimPoint = null, float clearance = 0f)
         {
             // Aim outside the target's bounding sphere, allowing room for pellet spread.
-            Transform targetRoot = m_targetHoverboard != null ? m_targetHoverboard.transform :
-                m_targetTruck != null ? m_targetTruck.transform : m_target.transform;
-            if (m_target != null && m_target.TryGetComponent(out PlayerTruckInteractor interactor) && interactor.CurrentTruck != null)
-                targetRoot = interactor.CurrentTruck.transform;
+            var board = TargetBoard;
+            var truck = TargetTruck;
+            Transform targetRoot = board != null ? board.transform : truck != null ? truck.transform : m_target.transform;
             targetRoot.GetComponentsInChildren<Collider>(m_targetColliders);
             Bounds bounds = new Bounds(TargetAimPoint, Vector3.zero);
             foreach (Collider collider in m_targetColliders)
                 if (collider.enabled && !collider.isTrigger) bounds.Encapsulate(collider.bounds);
-            Vector3 offset = bounds.center - origin;
-            float radius = bounds.extents.magnitude;
+            Vector3 offset = (aimPoint ?? bounds.center) - origin;
+            float radius = bounds.extents.magnitude + clearance;
             float angle = Mathf.Asin(Mathf.Clamp01(radius / Mathf.Max(offset.magnitude, 0.01f))) * Mathf.Rad2Deg;
             angle += spread + Random.Range(2f, 6f);
             if (Random.value < 0.5f) angle = -angle;

@@ -10,6 +10,8 @@ namespace CouchGuys.Gameplay.Enemies
 
         [Header("Movement")]
         [Min(0.1f)] public float MaxSpeed = 15f;
+        [Min(0.1f), Tooltip("Maximum pursuit speed in m/s when chasing an occupied hoverboard or hover truck.")]
+        public float VehiclePursuitSpeed = 19f;
         [Min(0f)] public float Acceleration = 10f;
         [Min(0.1f)] public float ReverseSpeed = 5f;
         [Min(0f), Tooltip("Maximum yaw speed in degrees per second.")] public float TurnSpeed = 95f;
@@ -39,6 +41,8 @@ namespace CouchGuys.Gameplay.Enemies
         [Min(1f)] public float MaxHealth = 120f;
         [Min(0f)] public float PlayerCollisionDamage = 28f;
         [Min(0f)] public float PlayerKnockbackForce = 13f;
+        [Range(0f, 1f), Tooltip("Fraction of the target vehicle's maximum health removed by a rogue ram.")]
+        public float VehicleRamDamageFraction = .25f;
         [Min(0f), Tooltip("Damage per metre/second of impact normal speed.")]
         public float StructureCollisionDamageMultiplier = 5f;
         [Min(0f)] public float MinimumDamagingCollisionSpeed = 3.5f;

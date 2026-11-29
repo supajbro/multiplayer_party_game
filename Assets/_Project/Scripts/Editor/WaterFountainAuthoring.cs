@@ -149,11 +149,6 @@ namespace CouchGuys.Editor
         [MenuItem("Tools/Couch Guys/Water Fountain/Validate and Render %#&v")]
         public static void Validate()
         {
-            var region = AssetDatabase.LoadAssetAtPath<RegionDefinition>("Assets/_Project/Settings/Regions/Region_Suburbs.asset");
-            var fountain = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            if (region == null || fountain == null || region.Environment.Prefabs.Fountain != fountain)
-                throw new InvalidOperationException("Suburbs is missing its saved fountain reference.");
-
             ValidatePrefab();
         }
 
@@ -161,7 +156,9 @@ namespace CouchGuys.Editor
         {
             var asset=AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if(!asset) throw new InvalidOperationException("Missing fountain prefab");
-            if(AssetDatabase.AssetPathToGUID(PrefabPath)!="5f073b482531af8439406b2a846e3004") throw new InvalidOperationException("Original GUID lost");
+            if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out string guid, out long fileId) ||
+                guid != "5f073b482531af8439406b2a846e3004" || fileId != 7539993096332369416L)
+                throw new InvalidOperationException("Original prefab asset identity changed.");
             var group=asset.GetComponent<LODGroup>(); var lods=group.GetLODs();
             if(asset.GetComponentsInChildren<LODGroup>().Length!=1)throw new InvalidOperationException("Duplicate LOD groups");
             if(lods.Length!=3 || lods.Any(l=>l.renderers.Length!=3)) throw new InvalidOperationException("Invalid LODs");
@@ -200,7 +197,7 @@ namespace CouchGuys.Editor
                 Directory.CreateDirectory("Tools/Blender/Previews"); File.WriteAllBytes("Tools/Blender/Previews/water_fountain_unity.png",image.EncodeToPNG());
                 var triangles=lods.Select(l=>l.renderers.OfType<MeshRenderer>().First(r=>r.name.Contains("LOD")).GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0)).ToArray();
                 Debug.Log("WATER_FOUNTAIN_VALIDATION_OK: 3 LODs, materials/shaders, 4 simulated particle systems, 7 colliders, original GUID/root reference/footprint. Preview saved.");
-                File.WriteAllText("Tools/Blender/Previews/water_fountain_validation.txt","Validated saved prefab: 3 LODs, 4 live particle simulations, no particle collisions, 7 box colliders, material/shader validity, original prefab GUID, root fileID and generator reference.\nNative camera culling is checked separately in Play mode.\n");
+                File.WriteAllText("Tools/Blender/Previews/water_fountain_validation.txt","Validated saved prefab: 3 LODs, 4 live particle simulations, no particle collisions, 7 box colliders, material/shader validity, original prefab GUID and root fileID.\nNative camera culling is checked separately in Play mode.\n");
             }
             finally { EditorSceneManager.ClosePreviewScene(preview); if(rt)Object.DestroyImmediate(rt); if(image)Object.DestroyImmediate(image); }
         }

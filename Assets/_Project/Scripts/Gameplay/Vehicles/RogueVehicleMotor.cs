@@ -130,7 +130,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 ? Mathf.Clamp(-Vector3.SignedAngle(forward, -toTarget, normal) / 35f, -1f, 1f)
                 : Mathf.Clamp(angle / 35f, -1f, 1f);
             float desiredSpeed = reversing ? -Mathf.Max(.1f, settings.ReverseSpeed) :
-                Mathf.Min(settings.MaxSpeed, maximumSpeed) * Mathf.Lerp(1f, .35f, Mathf.Abs(angle) / 180f);
+                maximumSpeed * Mathf.Lerp(1f, .35f, Mathf.Abs(angle) / 180f);
             if (m_turnaround && !reversing) desiredSpeed = Mathf.Min(desiredSpeed, settings.ReverseSpeed);
             if (!reversing && stoppingDistance > 0f)
                 desiredSpeed = Mathf.Min(desiredSpeed, Mathf.Sqrt(2f * settings.Acceleration *

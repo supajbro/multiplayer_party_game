@@ -465,7 +465,12 @@ namespace CouchGuys.ProceduralGeneration
                 }
             }
             EnvironmentPrefabLibrary prefabs = m_environmentSettings.Prefabs;
-            return random.Next(0, 3) switch { 0 => prefabs.Fountain, 1 => prefabs.Statue, _ => prefabs.Gazebo };
+            return random.Next(0, 3) switch
+            {
+                0 => CurrentRegionId == "suburbs" ? null : prefabs.Fountain,
+                1 => prefabs.Statue,
+                _ => prefabs.Gazebo
+            };
         }
 
         private void GenerateStreetlights(System.Random random)
@@ -657,21 +662,27 @@ namespace CouchGuys.ProceduralGeneration
             instance = null;
             if (prefab == null || parent == null) return false;
             EnvironmentPlacementMetadata metadata = prefab.GetComponent<EnvironmentPlacementMetadata>();
+            OrientedFootprint footprint = CreateEnvironmentFootprint(metadata, position, rotation);
+            if (OverlapsFountainBlock(footprint) || (reserve && !CanPlaceEnvironmentFootprint(footprint))) return false;
+            position.y = SamplePlacementTerrainHeight(position);
+            instance = Instantiate(prefab, position, rotation, parent);
+            if (reserve && (metadata == null || metadata.BlocksPlacement)) m_environmentFootprints.Add(footprint);
+            return true;
+        }
+
+        private static OrientedFootprint CreateEnvironmentFootprint(
+            EnvironmentPlacementMetadata metadata, Vector3 position, Quaternion rotation)
+        {
             Vector2 size = metadata != null ? metadata.Footprint : Vector2.one;
             float clearance = metadata != null ? metadata.Clearance : 0.25f;
             Vector3 forward3 = Vector3.ProjectOnPlane(rotation * Vector3.forward, Vector3.up).normalized;
             if (forward3.sqrMagnitude < 0.1f) forward3 = Vector3.forward;
             Vector3 right3 = Vector3.Cross(Vector3.up, forward3).normalized;
-            OrientedFootprint footprint = new OrientedFootprint(
+            return new OrientedFootprint(
                 new Vector2(position.x, position.z),
                 new Vector2(right3.x, right3.z),
                 new Vector2(forward3.x, forward3.z),
                 size * 0.5f + Vector2.one * clearance);
-            if (reserve && !CanPlaceEnvironmentFootprint(footprint)) return false;
-            position.y = SamplePlacementTerrainHeight(position);
-            instance = Instantiate(prefab, position, rotation, parent);
-            if (reserve && (metadata == null || metadata.BlocksPlacement)) m_environmentFootprints.Add(footprint);
-            return true;
         }
 
         private static GameObject SelectTreePrefab(GameObject[] prefabs, Vector3 position)

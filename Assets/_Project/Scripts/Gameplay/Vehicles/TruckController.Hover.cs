@@ -11,6 +11,7 @@ namespace CouchGuys.Gameplay.Vehicles
     {
         [Header("Hover Truck")]
         [SerializeField] private HoverTruckSettings m_hoverSettings;
+        [SerializeField] private BoxCollider m_chassisCollider;
         [SerializeField] private TruckTurretSettings m_turretSettings;
         [SerializeField] private Transform[] m_hoverProbes = System.Array.Empty<Transform>();
         [SerializeField] private Transform[] m_hoverGlows = System.Array.Empty<Transform>();
@@ -34,6 +35,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         public bool IsHoverTruck => m_hoverSettings != null && !IsGetawayTruck;
         public HoverTruckSettings HoverSettings => m_hoverSettings;
+        internal Vector3 CombatAimPoint => m_chassisCollider != null ? m_chassisCollider.bounds.center : CameraTarget.position;
 
         public bool HasTurretSeat(int seatIndex) =>
             m_turretSettings != null && TurretReference(m_turretMuzzles, seatIndex) != null;

@@ -18,7 +18,7 @@ namespace CouchGuys.Gameplay.Enemies
         private RogueCarSettings m_settings;
         private PlayerHealth m_target;
         private NetworkObject m_couch;
-        private bool m_targetWasCarrier;
+        private int m_targetPriority;
         private float m_refreshAt;
         private RogueVehicleMotor m_motor;
         private float m_structureDamageAt;
@@ -52,25 +52,43 @@ namespace CouchGuys.Gameplay.Enemies
         private static bool IsCarrier(PlayerHealth player) =>
             player.TryGetComponent(out PlayerCouchCarrier carrier) && carrier.CarriedCouch != null;
 
+        internal static Component GetMountedVehicle(PlayerHealth player)
+        {
+            if (player == null) return null;
+            if (player.TryGetComponent(out PlayerHoverboardInteractor rider) &&
+                rider.CurrentBoard is MagneticHoverboardController board && !board.IsDestroyed)
+                return board;
+            if (player.TryGetComponent(out PlayerTruckInteractor occupant) &&
+                occupant.CurrentTruck is TruckController truck && truck.IsHoverTruck && !truck.IsDestroyed)
+                return truck;
+            return null;
+        }
+
+        private static int TargetPriority(PlayerHealth player, Component vehicle) =>
+            vehicle != null ? 2 : IsCarrier(player) ? 1 : 0;
+
         private void RefreshTarget()
         {
             PlayerHealth nearest = null;
-            bool foundCarrier = false;
+            int bestPriority = -1;
             float distance = float.PositiveInfinity;
             foreach (PlayerHealth player in PlayerHealth.Instances)
             {
                 if (!IsLiving(player)) continue;
-                bool carrier = IsCarrier(player);
-                float candidateDistance = (player.transform.position - transform.position).sqrMagnitude;
-                if ((!foundCarrier && carrier) || (carrier == foundCarrier && candidateDistance < distance))
+                Component vehicle = GetMountedVehicle(player);
+                Vector3 position = vehicle != null ? vehicle.transform.position : player.transform.position;
+                if (DepotSafeZone.Contains(position)) continue;
+                int priority = TargetPriority(player, vehicle);
+                float candidateDistance = (position - transform.position).sqrMagnitude;
+                if (priority > bestPriority || (priority == bestPriority && candidateDistance < distance))
                 {
                     nearest = player;
                     distance = candidateDistance;
-                    foundCarrier = carrier;
+                    bestPriority = priority;
                 }
             }
             m_target = nearest;
-            m_targetWasCarrier = foundCarrier;
+            m_targetPriority = bestPriority;
             m_refreshAt = Time.time + Mathf.Max(0.05f, m_settings.TargetRefreshInterval);
         }
 
@@ -80,10 +98,15 @@ namespace CouchGuys.Gameplay.Enemies
             if (m_vehicle.IsDestroyed || m_vehicle.IsBatLaunched)
             { m_telegraph?.CancelServer(); return; }
             if (m_telegraph != null && UpdateChargeServer()) return;
+            Component vehicle = GetMountedVehicle(m_target);
             if (Time.time >= m_refreshAt || !IsLiving(m_target) ||
-                (m_targetWasCarrier && !IsCarrier(m_target))) RefreshTarget();
+                TargetPriority(m_target, vehicle) != m_targetPriority)
+            {
+                RefreshTarget();
+                vehicle = GetMountedVehicle(m_target);
+            }
 
-            Transform target = m_target != null ? m_target.transform
+            Transform target = vehicle != null ? vehicle.transform : m_target != null ? m_target.transform
                 : m_couch != null && m_couch.IsSpawned ? m_couch.transform : null;
             if (target == null)
             {
@@ -94,6 +117,24 @@ namespace CouchGuys.Gameplay.Enemies
             if (DepotSafeZone.Contains(target.position) || DepotSafeZone.Contains(transform.position))
             { m_motor.Stop(m_settings, true); m_telegraph?.CancelServer(); return; }
             Vector3 offset = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up);
+            if (vehicle != null)
+            {
+                float speed = m_settings.VehiclePursuitSpeed;
+                Vector3 intercept = target.position;
+                if (vehicle.TryGetComponent(out Rigidbody body))
+                {
+                    float lead = Mathf.Min(.7f, offset.magnitude / Mathf.Max(1f, speed));
+                    intercept += Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up) * lead;
+                }
+                if (DepotSafeZone.Intersects(transform.position, intercept))
+                {
+                    m_motor.Stop(m_settings, true);
+                    return;
+                }
+                float pursuitSteering = m_motor.Drive(m_settings, intercept, speed, 0f, Time.fixedDeltaTime);
+                m_vehicle.UpdateRogueImpactsServer(pursuitSteering * 32f);
+                return;
+            }
             if (m_telegraph != null && offset.magnitude <= m_settings.ChargeRange &&
                 Vector3.Angle(transform.forward, offset) <= 22f &&
                 !DepotSafeZone.Intersects(transform.position, target.position))
@@ -144,9 +185,9 @@ namespace CouchGuys.Gameplay.Enemies
             m_telegraph.CommitServer(m_settings.ChargeDuration);
             return true;
         }
-        private void OnCollisionEnter(Collision collision)
+        internal void HandleStructureCollisionServer(Collision collision)
         {
-            if (m_settings == null || !m_vehicle.IsServerInitialized || m_vehicle.IsDestroyed ||
+            if (m_settings == null ||
                 Time.time < m_structureDamageAt || collision.collider.isTrigger ||
                 collision.collider.GetComponentInParent<PlayerHealth>() != null ||
                 collision.collider.GetComponentInParent<ThiefHealth>() != null) return;

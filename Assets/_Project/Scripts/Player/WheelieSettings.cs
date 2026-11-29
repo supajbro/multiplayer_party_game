@@ -28,6 +28,7 @@ namespace CouchGuys.Player
         [Min(1f)] public float TurningSpeed = 400f;
         [Min(.1f)] public float AgentRadius = .29f;
         [Min(.5f)] public float AgentHeight = 1.15f;
+        [Min(.1f)] public float AirGravity = 25f;
         [Header("Formation and Navigation")]
         [Min(.5f)] public float FollowingDistance = 2.75f;
         [Min(.1f)] public float SquadMemberSpacing = 1.2f;
