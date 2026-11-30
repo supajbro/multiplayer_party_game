@@ -71,6 +71,8 @@ namespace CouchGuys.Player
         private float m_recoverAtServerTime;
         private float m_respawnAtServerTime = float.PositiveInfinity;
         private float m_nextRespawnAttempt;
+        private double m_nextFountainLaunchAt;
+        private PlayerHoverboardInteractor m_hoverboard;
         private RobotFaceExpressionController m_faceExpression;
 
         public event Action<float, float> HealthChanged;
@@ -129,6 +131,7 @@ namespace CouchGuys.Player
             m_input = GetComponent<PlayerInputReader>();
             m_carrier = GetComponent<PlayerCouchCarrier>();
             m_truck = GetComponent<PlayerTruckInteractor>();
+            m_hoverboard = GetComponent<PlayerHoverboardInteractor>();
             m_faceExpression = GetComponent<RobotFaceExpressionController>();
             m_ringRecoveryBot = GetComponent<DebugCouchBotController>();
             m_visualRoot ??= transform.Find("Visual");
@@ -605,6 +608,29 @@ namespace CouchGuys.Player
             float acceleration, float speed, float deltaTime)
         {
             if (IsOwner && IsAlive) m_playerController?.ApplyGrapplePull(direction, acceleration, speed, deltaTime);
+        }
+
+        [Server]
+        internal bool TryLaunchFromFountainServer(float height, float cooldown)
+        {
+            if (!IsSpawned || !Owner.IsValid || !Owner.IsActive || !CanUseFountain ||
+                Time.timeAsDouble < m_nextFountainLaunchAt)
+                return false;
+
+            m_nextFountainLaunchAt = Time.timeAsDouble + cooldown;
+            LaunchFromFountainTargetRpc(Owner, height, cooldown);
+            return true;
+        }
+
+        private bool CanUseFountain => isActiveAndEnabled && IsAlive && !IsKnockedDown &&
+            !IsReturningToRing && m_playerController != null && !m_playerController.ExternalControlPaused &&
+            (m_truck == null || m_truck.CurrentTruck == null) && (m_hoverboard == null || !m_hoverboard.IsMounted);
+
+        [TargetRpc]
+        private void LaunchFromFountainTargetRpc(NetworkConnection connection, float height, float cooldown)
+        {
+            if (IsOwner && CanUseFountain)
+                m_playerController.TryLaunchFromFountain(height, cooldown);
         }
 
         [ObserversRpc(RunLocally = true)]

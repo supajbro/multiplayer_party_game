@@ -6,6 +6,7 @@ using FishNet.Object.Synchronizing;
 using FishNet.Component.Transforming;
 using CouchGuys.Gameplay.Sled;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CouchGuys.Gameplay.Weapons
 {
@@ -22,6 +23,7 @@ namespace CouchGuys.Gameplay.Weapons
     public sealed partial class WeaponPickup : NetworkBehaviour
     {
         internal static readonly HashSet<WeaponPickup> ActivePickups = new();
+        internal static event System.Action<Vector3, Scene> FountainRewardSpawnedClient;
         private void OnEnable() => ActivePickups.Add(this);
         private void OnDisable() => ActivePickups.Remove(this);
 
@@ -32,6 +34,16 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private Vector3 m_sledPositionOffset;
         [SerializeField] private Vector3 m_sledRotationOffset;
         private readonly SyncVar<SledPickupAttachment> m_sledAttachment = new();
+        private readonly SyncVar<bool> m_fountainDropping = new();
+        private float m_fountainLandingY;
+        private float m_fountainFallSpeed;
+        private bool m_fountainFloating;
+        private Vector3 m_fountainFloatCentre;
+        private Vector3 m_fountainFloatOffset;
+        private float m_fountainFloatAge;
+        private float m_fountainBobHeight;
+        private float m_fountainOrbitSpeed;
+        private Quaternion m_fountainFloatRotation;
         private SledController m_appliedSled;
         private Rigidbody m_body;
         public SledController MountedSled => m_sledAttachment.Value.Sled != null
@@ -49,18 +61,23 @@ namespace CouchGuys.Gameplay.Weapons
         {
             m_body = GetComponent<Rigidbody>();
             m_sledAttachment.OnChange += OnSledAttachmentChanged;
+            m_fountainDropping.OnChange += OnFountainDroppingChanged;
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
             if (!IsServerInitialized) m_body.isKinematic = true;
+            if (IsServerInitialized && (m_fountainDropping.Value || m_fountainFloating))
+                ConfigureFountainMotion();
+            if (m_fountainDropping.Value) m_body.detectCollisions = false;
             if (MountedSled != null) ApplySledAttachment(false);
         }
 
         private void OnDestroy()
         {
             m_sledAttachment.OnChange -= OnSledAttachmentChanged;
+            m_fountainDropping.OnChange -= OnFountainDroppingChanged;
             if (m_appliedSled != null) m_appliedSled.ForgetWeapon(this);
         }
 
@@ -125,8 +142,10 @@ namespace CouchGuys.Gameplay.Weapons
         [Server]
         internal bool MountOnSledServer(SledController sled, int slot)
         {
-            if (!IsServerInitialized || !IsSpawned || !m_allowSledStorage || m_claimed || m_guidedThrow || MountedSled != null ||
+            if (!IsServerInitialized || !IsSpawned || !m_allowSledStorage || m_claimed || m_guidedThrow ||
+                m_fountainDropping.Value || MountedSled != null ||
                 sled == null || !sled.HasCargoSpace || sled.GetWeaponAnchor(slot) == null) return false;
+            EndFountainFloat();
             m_sledAttachment.Value = new SledPickupAttachment { Sled = sled.NetworkObject, Slot = slot };
             ApplySledAttachment(false);
             return true;
@@ -145,22 +164,113 @@ namespace CouchGuys.Gameplay.Weapons
             GetComponent<NetworkTransform>()?.Teleport();
         }
 
-        public static WeaponPickup SpawnServer(PlayerWeaponType type, Vector3 position, Quaternion rotation,
-            Vector3 velocity, int magazine = -1, int reserve = -1)
+        internal static GameObject ResolvePickupPrefab(PlayerWeaponType type)
         {
-            if (!InstanceFinder.IsServerStarted) return null;
-            GameObject prefab = type == PlayerWeaponType.BaseballBat
+            return type == PlayerWeaponType.BaseballBat
                 ? Resources.Load<BaseballBatAssets>(BaseballBatAssets.ResourcesPath)?.PickupPrefab
                 : type == PlayerWeaponType.RocketLauncher
                 ? Resources.Load<RocketLauncherAssets>("Weapons/RocketLauncherAssets")?.PickupPrefab
                 : Resources.Load<GameObject>($"WeaponPickups/{type}");
+        }
+
+        private static WeaponPickup InstantiateWeapon(PlayerWeaponType type, Vector3 position, Quaternion rotation)
+        {
+            GameObject prefab = ResolvePickupPrefab(type);
             if (prefab == null) { Debug.LogError($"Missing weapon pickup prefab: {type}"); return null; }
-            WeaponPickup pickup = Instantiate(prefab, position, rotation).GetComponent<WeaponPickup>();
+            return Instantiate(prefab, position, rotation).GetComponent<WeaponPickup>();
+        }
+
+        public static WeaponPickup SpawnServer(PlayerWeaponType type, Vector3 position, Quaternion rotation,
+            Vector3 velocity, int magazine = -1, int reserve = -1)
+        {
+            if (!InstanceFinder.IsServerStarted) return null;
+            WeaponPickup pickup = InstantiateWeapon(type, position, rotation);
+            if (pickup == null) return null;
             pickup.m_magazine = magazine;
             pickup.m_reserve = reserve;
             InstanceFinder.ServerManager.Spawn(pickup.NetworkObject);
             pickup.GetComponent<Rigidbody>().linearVelocity = velocity;
             return pickup;
+        }
+
+        internal static void DropIntoFountainServer(PlayerWeaponType type, HealingItemSettings healing,
+            Vector3 surface, Scene scene, Vector3 fountainPosition, float bobHeight, float orbitSpeed)
+        {
+            if (!InstanceFinder.IsServerStarted) return;
+            Vector3 start = surface + Vector3.up * 12f;
+            Quaternion rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            WeaponPickup pickup = healing != null
+                ? (healing.PickupPrefab != null ? Instantiate(healing.PickupPrefab, start, rotation) : null)
+                : InstantiateWeapon(type, start, rotation);
+            if (pickup == null) return;
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(pickup.gameObject, scene);
+            Collider shape = pickup.GetComponent<Collider>();
+            float clearance = shape != null ? Mathf.Max(0f, start.y - shape.bounds.min.y) : 0f;
+            // Keep the entire visible model above the water, even when its pivot is off-centre.
+            foreach (Renderer renderer in pickup.GetComponentsInChildren<Renderer>())
+                clearance = Mathf.Max(clearance, start.y - renderer.bounds.min.y);
+            pickup.m_fountainLandingY = surface.y + clearance + .035f;
+            pickup.m_fountainFloatCentre = new Vector3(fountainPosition.x, pickup.m_fountainLandingY, fountainPosition.z);
+            pickup.m_fountainFloatOffset = new Vector3(surface.x - fountainPosition.x, 0f, surface.z - fountainPosition.z);
+            pickup.m_fountainBobHeight = bobHeight;
+            pickup.m_fountainOrbitSpeed = orbitSpeed;
+            pickup.m_fountainFloatRotation = rotation;
+            pickup.m_fountainFallSpeed = 2f;
+            pickup.m_fountainDropping.Value = true;
+            InstanceFinder.ServerManager.Spawn(pickup.NetworkObject);
+            // The existing server-authoritative NetworkTransform replicates the fall and its final pose.
+            pickup.ConfigureFountainMotion();
+            pickup.m_body.detectCollisions = false;
+            pickup.PlayFountainRewardSoundObserversRpc(fountainPosition);
+        }
+
+        // An unbuffered spawn event avoids replaying the sound for late joiners.
+        [ObserversRpc]
+        private void PlayFountainRewardSoundObserversRpc(Vector3 fountainPosition) =>
+            FountainRewardSpawnedClient?.Invoke(fountainPosition, gameObject.scene);
+
+        private void OnFountainDroppingChanged(bool previous, bool dropping, bool asServer) =>
+            m_body.detectCollisions = !dropping;
+
+        private void StepFountainDrop()
+        {
+            ConfigureFountainMotion();
+            m_fountainFallSpeed += 12f * Time.fixedDeltaTime;
+            Vector3 point = m_body.position;
+            point.y = Mathf.Max(m_fountainLandingY, point.y - m_fountainFallSpeed * Time.fixedDeltaTime);
+            m_body.MovePosition(point);
+            if (point.y <= m_fountainLandingY)
+            {
+                m_fountainFloating = true;
+                m_fountainFloatAge = 0f;
+                m_fountainDropping.Value = false;
+            }
+        }
+
+        private void StepFountainFloat()
+        {
+            ConfigureFountainMotion();
+            m_fountainFloatAge += Time.fixedDeltaTime;
+            Quaternion orbit = Quaternion.Euler(0f, m_fountainFloatAge * m_fountainOrbitSpeed, 0f);
+            m_body.MovePosition(m_fountainFloatCentre + orbit * m_fountainFloatOffset +
+                Vector3.up * (Mathf.Sin(m_fountainFloatAge * 2f) * m_fountainBobHeight));
+            m_body.MoveRotation(orbit * m_fountainFloatRotation);
+        }
+
+        private void ConfigureFountainMotion()
+        {
+            // NetworkTransform configures server bodies as dynamic during client/ownership callbacks.
+            // Fountain motion owns this body until pickup, sled storage or recycling takes over.
+            if (!m_body.isKinematic) m_body.isKinematic = true;
+            if (m_body.interpolation != RigidbodyInterpolation.Interpolate)
+                m_body.interpolation = RigidbodyInterpolation.Interpolate;
+        }
+
+        private void EndFountainFloat()
+        {
+            if (!m_fountainFloating) return;
+            m_fountainFloating = false;
+            m_body.isKinematic = false;
         }
 
         public static WeaponPickup SpawnHealingServer(HealingItemSettings settings, Vector3 position,
@@ -176,7 +286,8 @@ namespace CouchGuys.Gameplay.Weapons
         [Server]
         public bool TryPickupServer(PlayerWeaponController player)
         {
-            if (m_claimed || m_guidedThrow || !IsSpawned || player == null || !player.CanHandleWeaponServer ||
+            if (m_claimed || m_guidedThrow || m_fountainDropping.Value || !IsSpawned ||
+                player == null || !player.CanHandleWeaponServer ||
                 (transform.position - player.transform.position).sqrMagnitude > 2.15f * 2.15f) return false;
             Vector3 origin = player.transform.position + Vector3.up;
             Vector3 offset = transform.position - origin;

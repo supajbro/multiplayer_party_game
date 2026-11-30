@@ -8,14 +8,20 @@ namespace CouchGuys.Gameplay.Shop
     public sealed class ShopCatalogue : ScriptableObject
     {
         [SerializeField] private ShopItemDefinition[] m_items = Array.Empty<ShopItemDefinition>();
+        [Tooltip("Loot-only definitions used for inventory icons and recycling values; unavailable for purchase.")]
+        [SerializeField] private ShopItemDefinition[] m_lootItems = Array.Empty<ShopItemDefinition>();
 
         public IReadOnlyList<ShopItemDefinition> Items => m_items;
 
         public ShopItemDefinition FindInventoryItem(int inventoryId)
         {
-            if (inventoryId < 0 || m_items == null) return null;
-            foreach (var item in m_items)
-                if (item != null && item.InventoryId == inventoryId) return item;
+            if (inventoryId < 0) return null;
+            if (m_items != null)
+                foreach (var item in m_items)
+                    if (item != null && item.InventoryId == inventoryId) return item;
+            if (m_lootItems != null)
+                foreach (var item in m_lootItems)
+                    if (item != null && item.InventoryId == inventoryId) return item;
             return null;
         }
 

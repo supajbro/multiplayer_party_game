@@ -6,9 +6,12 @@ namespace CouchGuys.Gameplay.Weapons
     public sealed class BaseballBatAssets : ScriptableObject
     {
         public const float Cooldown = 2f;
-        public const float ActiveStart = .2f;
-        public const float ActiveEnd = .4f;
-        public const float SwingDuration = .85f;
+        // 12-frame light swing at 60fps. The strike occupies frames 6–8.
+        public const float WindupEnd = 4f / 60f;
+        public const float ImpactTime = 6f / 60f;
+        public const float ActiveStart = 5f / 60f;
+        public const float ActiveEnd = 8f / 60f;
+        public const float SwingDuration = 12f / 60f;
         public const string ResourcesPath = "Weapons/BaseballBatAssets";
 
         [SerializeField] private GameObject m_equippedPrefab;

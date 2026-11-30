@@ -114,7 +114,7 @@ namespace CouchGuys.Editor
                 var trailObject = new GameObject("BlueSwingTrail"); trailObject.transform.SetParent(root.transform, false);
                 trailObject.transform.localPosition = Vector3.forward * .8f;
                 var trail = trailObject.AddComponent<TrailRenderer>();
-                trail.time = .11f; trail.emitting = false; trail.minVertexDistance = .015f;
+                trail.time = .06f; trail.emitting = false; trail.minVertexDistance = .015f;
                 trail.widthCurve = AnimationCurve.Linear(0,.18f,1,0);
                 trail.sharedMaterial = Material("MotionTrail", new Color(.1f,.7f,1f,.7f), true);
                 trail.startColor = new Color(.1f,.8f,1f,.8f); trail.endColor = new Color(.05f,.4f,1f,0);

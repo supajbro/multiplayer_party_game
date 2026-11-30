@@ -82,6 +82,8 @@ namespace CouchGuys.Player
         private bool m_externalRotationLocked;
         private float m_nextCouchBounceTime;
         private float m_nextPillowBounceTime;
+        private double m_nextFountainLaunchTime;
+        private bool m_fountainTakeoffPending;
 
         public bool IsGrounded => m_characterController != null && m_characterController.isGrounded;
         public Vector3 MovementIntent { get; private set; }
@@ -92,6 +94,26 @@ namespace CouchGuys.Player
         public float RunSpeed { get => m_runSpeed; set => m_runSpeed = Mathf.Clamp(value, 0f, 50f); }
         public float JumpHeight { get => m_jumpHeight; set => m_jumpHeight = Mathf.Clamp(value, 0f, 15f); }
         public float Gravity => m_gravity;
+
+        internal bool TryLaunchFromFountain(float height, float cooldown)
+        {
+            if (!isActiveAndEnabled || m_externalControlPaused || m_movementLocked ||
+                m_gravity >= 0f || Time.timeAsDouble < m_nextFountainLaunchTime)
+                return false;
+
+            if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
+            m_grappleFlightUntil = 0f;
+            m_nextFountainLaunchTime = Time.timeAsDouble + cooldown;
+            m_fountainTakeoffPending = true;
+            ApplyVerticalBounce(height);
+            return true;
+        }
+
+        private void ApplyVerticalBounce(float height)
+        {
+            m_verticalVelocity = Mathf.Sqrt(2f * -m_gravity * height);
+            m_externalVelocity.y = 0f;
+        }
 
         public void SetMovementLocked(bool locked)
         {
@@ -365,7 +387,7 @@ namespace CouchGuys.Player
                 m_grappleFlightUntil = 0f;
             }
 
-            if (!m_movementLocked && IsGrounded && m_input.JumpPressedThisFrame)
+            if (!m_fountainTakeoffPending && !m_movementLocked && IsGrounded && m_input.JumpPressedThisFrame)
             {
                 m_verticalVelocity = Mathf.Sqrt(m_jumpHeight * -2f * m_gravity);
                 if (m_jumpAudioSource != null && m_jumpClip != null)
@@ -376,6 +398,7 @@ namespace CouchGuys.Player
                 }
             }
 
+            m_fountainTakeoffPending = false;
             if (m_verticalVelocity > -m_terminalVelocity)
             {
                 m_verticalVelocity += m_gravity * (Time.time < m_grappleFlightUntil ? m_grappleFlightGravity : 1f) * Time.deltaTime;
@@ -537,8 +560,7 @@ namespace CouchGuys.Player
                 return false;
 
             pillow.NotifyPlayerLanding(transform.position, -m_verticalVelocity);
-            m_verticalVelocity = Mathf.Sqrt(2f * -m_gravity * pillow.BounceHeight);
-            m_externalVelocity.y = 0f;
+            ApplyVerticalBounce(pillow.BounceHeight);
             m_nextPillowBounceTime = Time.time + pillow.BounceCooldown;
             return true;
         }

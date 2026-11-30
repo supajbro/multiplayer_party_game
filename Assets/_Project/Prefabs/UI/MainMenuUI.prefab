@@ -2307,6 +2307,8 @@ MonoBehaviour:
   m_slideDuration: 0.4
   m_homePage: {fileID: 1795614657040923299}
   m_hostPage: {fileID: 6209868025509231452}
+  m_hostAnimator: {fileID: 910050000000000001}
+  m_hostEntrance: {fileID: 7400000, guid: 0279e528dfb74fc4a81c2bfd86ef720a, type: 2}
   m_browserPage: {fileID: 8280781073385666560}
   m_lobbyPage: {fileID: 2900640848933966856}
   m_browserRows: {fileID: 6555247308055401409}
@@ -5109,6 +5111,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5745270243898751054}
+  - component: {fileID: 910050000000000001}
   m_Layer: 0
   m_Name: Host Options
   m_TagString: Untagged
@@ -5766,7 +5769,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 660, y: -260}
+  m_AnchoredPosition: {x: 68, y: -260}
   m_SizeDelta: {x: 600, y: 80}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &5400843885521355547
@@ -6742,8 +6745,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 660, y: -550}
-  m_SizeDelta: {x: 600, y: 120}
+  m_AnchoredPosition: {x: 68, y: -555}
+  m_SizeDelta: {x: 570, y: 142}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &8355792876754098762
 CanvasRenderer:
@@ -6808,7 +6811,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.9, a: 1}
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.6, g: 0.28800002, b: 0.036000002, a: 0.85}
+    m_DisabledColor: {r: 0.85, g: 0.94, b: 1, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.12
   m_SpriteState:
@@ -6891,8 +6894,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 660, y: -390}
-  m_SizeDelta: {x: 600, y: 120}
+  m_AnchoredPosition: {x: 68, y: -390}
+  m_SizeDelta: {x: 570, y: 142}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &491876694188333621
 CanvasRenderer:
@@ -6957,7 +6960,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.9, a: 1}
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.6, g: 0.28800002, b: 0.036000002, a: 0.85}
+    m_DisabledColor: {r: 0.85, g: 0.94, b: 1, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.12
   m_SpriteState:
@@ -7451,8 +7454,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 660, y: -730}
-  m_SizeDelta: {x: 600, y: 120}
+  m_AnchoredPosition: {x: 68, y: -720}
+  m_SizeDelta: {x: 570, y: 130}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3001611818153408145
 CanvasRenderer:
@@ -7517,7 +7520,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.9, a: 1}
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.6, g: 0.28800002, b: 0.036000002, a: 0.85}
+    m_DisabledColor: {r: 0.85, g: 0.94, b: 1, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.12
   m_SpriteState:
@@ -7775,3 +7778,25 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!95 &910050000000000001
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6209868025509231452}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c58a8499f1a64ce1b7864a9bdbc1b2bf, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage:
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

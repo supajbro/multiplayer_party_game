@@ -18,6 +18,8 @@ namespace CouchGuys.UI
         [SerializeField, Min(0f)] private float m_slideDuration = 0.4f;
         [SerializeField] private GameObject m_homePage;
         [SerializeField] private GameObject m_hostPage;
+        [SerializeField] private Animator m_hostAnimator;
+        [SerializeField] private AnimationClip m_hostEntrance;
         [SerializeField] private GameObject m_browserPage;
         [SerializeField] private GameObject m_lobbyPage;
         [SerializeField] private Transform m_browserRows;
@@ -93,9 +95,9 @@ namespace CouchGuys.UI
             else SetLegacyMainButtonsVisible(false);
 
             SetPanelInput(false);
-            SamplePanel(0f);
             ShowPage(m_lobby != null && m_lobby.IsInLobby ? m_lobbyPage : page);
             m_panel.gameObject.SetActive(true);
+            SamplePanel(0f);
             if (m_currentPage == m_browserPage) Refresh();
             yield return SlidePanel(true);
             SetPanelInput(true);
@@ -185,9 +187,10 @@ namespace CouchGuys.UI
 
         private IEnumerator SlidePanel(bool visible)
         {
-            for (float elapsed = 0f; elapsed < m_slideDuration; elapsed += Time.unscaledDeltaTime)
+            float duration = UsesHostEntrance ? m_hostEntrance.length : m_slideDuration;
+            for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
             {
-                float progress = elapsed / m_slideDuration;
+                float progress = elapsed / duration;
                 SamplePanel(visible ? progress : 1f - progress);
                 yield return null;
             }
@@ -196,10 +199,25 @@ namespace CouchGuys.UI
 
         private void SamplePanel(float progress)
         {
+            if (UsesHostEntrance)
+            {
+                // Keep the panel fixed: the saved clip provides the main menu's
+                // individual button curves and stagger without a panel fade.
+                ((RectTransform)m_panel.transform).anchoredPosition = m_panelPosition;
+                m_panel.alpha = 1f;
+                m_hostAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                m_hostAnimator.speed = 0f;
+                m_hostAnimator.Play("Slide In", 0, progress);
+                m_hostAnimator.Update(0f);
+                return;
+            }
             float blend = Mathf.SmoothStep(0f, 1f, progress);
             ((RectTransform)m_panel.transform).anchoredPosition = m_panelPosition + m_slideOffset * (1f - blend);
             m_panel.alpha = blend;
         }
+
+        private bool UsesHostEntrance => m_currentPage == m_hostPage &&
+            m_hostAnimator != null && m_hostEntrance != null;
 
         private void SetPanelInput(bool enabled)
         {
@@ -241,7 +259,11 @@ namespace CouchGuys.UI
             if (m_hostPage != null) m_hostPage.SetActive(page == m_hostPage);
             if (m_browserPage != null) m_browserPage.SetActive(page == m_browserPage);
             if (m_lobbyPage != null) m_lobbyPage.SetActive(page == m_lobbyPage);
-            if (!m_transitioning) SelectCurrentPage();
+            if (!m_transitioning)
+            {
+                if (UsesHostEntrance && m_panel.gameObject.activeInHierarchy) SamplePanel(1f);
+                SelectCurrentPage();
+            }
         }
 
         private void SelectCurrentPage()

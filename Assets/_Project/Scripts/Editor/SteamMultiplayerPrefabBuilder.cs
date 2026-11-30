@@ -17,7 +17,7 @@ namespace CouchGuys.Editor
     /// </summary>
     public static class SteamMultiplayerPrefabBuilder
     {
-        private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player.prefab";
+        private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Players/Player.prefab";
         private const string CouchPrefabPath = "Assets/_Project/Prefabs/Couch.prefab";
         private const string SpawnablePrefabsPath = "Assets/_Project/Settings/NetworkSpawnablePrefabs.asset";
         private const string BootstrapPrefabPath = "Assets/_Project/Resources/SteamMultiplayerBootstrap.prefab";
@@ -64,8 +64,7 @@ namespace CouchGuys.Editor
             GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
             if (playerPrefab == null)
             {
-                PlayerPrefabBuilder.BuildPlayerPrefab();
-                return;
+                throw new UnityException($"Missing saved Player prefab at {PlayerPrefabPath}.");
             }
 
             GameObject playerRoot = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);

@@ -5,11 +5,11 @@ namespace CouchGuys.ProceduralGeneration
 {
     public sealed partial class NeighbourhoodGenerator
     {
-        // The imported fountain is 5.347 m across, centred on its ground-level pivot.
-        private const float FountainPadHalfWidth = 3.25f;
-        private const float FountainBlendWidth = 3.5f;
+        // The scaled fountain is about 16 m across, centred on its ground-level pivot.
+        private const float FountainPadHalfWidth = 9.75f;
+        private const float FountainBlendWidth = 8.5f;
         private const float FountainApproachHalfWidth = 1.2f;
-        private const float FountainMaximumCutOrFill = 0.85f;
+        private const float FountainMaximumCutOrFill = 1.8f;
         private const float FountainMaximumSlope = 0.32f;
         private readonly List<FountainSite> m_fountainSites = new List<FountainSite>(3);
         private int m_fountainTargetCount;
@@ -63,12 +63,28 @@ namespace CouchGuys.ProceduralGeneration
                     var block = new OrientedFootprint(new Vector2(centre.x, centre.z),
                         new Vector2(right.x, right.z), new Vector2(forward.x, forward.z),
                         new Vector2(m_blockWidth, m_blockHeight) * (m_roadTileSize * .5f));
-                    if (!CanPlaceEnvironmentFootprint(block)) continue;
+                    float padReach = FountainPadHalfWidth + FountainBlendWidth;
+                    var pad = new OrientedFootprint(block.Centre, Vector2.right, Vector2.up, Vector2.one * padReach);
+                    if (!IsPointInsideFootprint(pad.Centre, block, -padReach) ||
+                        !CanPlaceEnvironmentFootprint(block) || !CanPlaceRenderedFootprint(pad) ||
+                        !TrySampleFountainPad(centre, out float height)) continue;
+
+                    FountainSite chosen = default;
+                    float closestRoad = float.PositiveInfinity;
                     foreach (PropertyCandidate frontage in CreatePropertyCandidates(minX, maxX, minY, maxY))
                     {
-                        if (TryFindFountainSite(frontage, block, blockCells, out FountainSite site))
-                            sites.Add(site);
+                        Vector3 road = GridToWorld(frontage.Road);
+                        float distance = HorizontalSqrDistance(centre, road);
+                        if (distance >= closestRoad || IsTunnelApproachRoad(frontage.Road)) continue;
+                        Vector3 roadward = DirectionVector(frontage.PropertyToRoad);
+                        Vector3 sidewalk = road - roadward * (m_roadTileSize * .5f + m_sidewalkWidth);
+                        if (!TryFindFountainApproach(centre, height, sidewalk, out OrientedFootprint approach)) continue;
+                        Vector3 position = centre;
+                        position.y = m_gridOrigin.y + height;
+                        chosen = new FountainSite(position, roadward, pad, approach, block, blockCells);
+                        closestRoad = distance;
                     }
+                    if (!float.IsPositiveInfinity(closestRoad)) sites.Add(chosen);
                 }
             }
 
@@ -90,8 +106,7 @@ namespace CouchGuys.ProceduralGeneration
                     foreach (FountainSite placed in m_fountainSites)
                     {
                         nearest = Mathf.Min(nearest, HorizontalSqrDistance(site.Position, placed.Position));
-                        overlaps |= site.BlockCells == placed.BlockCells ||
-                                    FootprintsOverlap(site.Pad, placed.Pad, 0f) ||
+                        overlaps |= FootprintsOverlap(site.Pad, placed.Pad, 0f) ||
                                     FootprintsOverlap(site.Approach, placed.Pad, 0f) ||
                                     FootprintsOverlap(site.Pad, placed.Approach, 0f) ||
                                     FootprintsOverlap(site.Approach, placed.Approach, 0f);
@@ -107,6 +122,8 @@ namespace CouchGuys.ProceduralGeneration
                 var instance = Instantiate(prefab, selected.Position,
                     Quaternion.LookRotation(selected.Roadward, Vector3.up), m_landmarksRoot);
                 instance.name = $"Park_Fountain_{m_fountainSites.Count:00}";
+                if (instance.TryGetComponent(out ParkFountain fountain))
+                    fountain.SetGenerationSeed(seed);
                 m_fountainSites.Add(selected);
                 foreach (GridCoordinate cell in selected.BlockCells)
                     m_propertyCells.Add(cell);
@@ -114,28 +131,8 @@ namespace CouchGuys.ProceduralGeneration
             }
         }
 
-        private bool TryFindFountainSite(PropertyCandidate frontage, OrientedFootprint block,
-            List<GridCoordinate> blockCells, out FountainSite site)
+        private bool TrySampleFountainPad(Vector3 centre, out float height)
         {
-            site = default;
-            if (IsTunnelApproachRoad(frontage.Road)) return false;
-
-            Vector3 roadward = DirectionVector(frontage.PropertyToRoad);
-            Vector3 across = Vector3.Cross(Vector3.up, roadward);
-            float padReach = FountainPadHalfWidth + FountainBlendWidth;
-            Vector3 sidewalk = GridToWorld(frontage.Road) - roadward * (m_roadTileSize * .5f + m_sidewalkWidth);
-            Vector3 centre = sidewalk - roadward * (padReach + .35f);
-            var pad = new OrientedFootprint(new Vector2(centre.x, centre.z), Vector2.right,
-                Vector2.up, Vector2.one * padReach);
-            Vector3 approachCentre = (centre + sidewalk) * .5f;
-            var approach = new OrientedFootprint(new Vector2(approachCentre.x, approachCentre.z),
-                new Vector2(across.x, across.z), new Vector2(roadward.x, roadward.z),
-                new Vector2(FountainApproachHalfWidth, padReach * .5f + .175f));
-            if (!IsPointInsideFootprint(pad.Centre, block, -padReach) ||
-                !CanPlaceRenderedFootprint(pad) || !CanPlaceEnvironmentFootprint(pad) ||
-                !CanPlaceEnvironmentFootprint(approach))
-                return false;
-
             float minimum = float.PositiveInfinity;
             float maximum = float.NegativeInfinity;
             float sum = 0f;
@@ -150,38 +147,51 @@ namespace CouchGuys.ProceduralGeneration
                     sum += sample;
                 }
             }
-            float height = sum / 25f;
+            height = sum / 25f;
             if (height - minimum > FountainMaximumCutOrFill || maximum - height > FountainMaximumCutOrFill)
                 return false;
 
-            // Check the full tie-in and all three tracks of the sidewalk approach.
-            // Height sampling uses the same surface function as the eventual terrain mesh.
+            // Check the grade where the level pad ties into the surrounding block.
             for (int i = 0; i < 16; i++)
             {
                 float angle = i * Mathf.PI / 8f;
                 Vector3 radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 float squareEdge = FountainPadHalfWidth / Mathf.Max(Mathf.Abs(radial.x), Mathf.Abs(radial.z));
                 Vector3 point = centre + radial * (squareEdge + FountainBlendWidth * .75f);
-                if (Mathf.Abs(SampleFountainGround(point) - height) > 1.4f) return false;
+                if (Mathf.Abs(SampleFountainGround(point) - height) > 2.4f) return false;
             }
-            float length = padReach + .35f - FountainPadHalfWidth;
-            const int segments = 8;
+            return true;
+        }
+
+        private bool TryFindFountainApproach(Vector3 centre, float height, Vector3 sidewalk,
+            out OrientedFootprint approach)
+        {
+            Vector3 outward = Vector3.ProjectOnPlane(sidewalk - centre, Vector3.up);
+            float length = outward.magnitude;
+            Vector3 direction = outward / length;
+            Vector3 across = Vector3.Cross(Vector3.up, direction);
+            Vector3 midpoint = (centre + sidewalk) * .5f;
+            approach = new OrientedFootprint(new Vector2(midpoint.x, midpoint.z),
+                new Vector2(across.x, across.z), new Vector2(direction.x, direction.z),
+                new Vector2(FountainApproachHalfWidth, length * .5f));
+            if (!CanPlaceEnvironmentFootprint(approach)) return false;
+
+            int segments = Mathf.CeilToInt(length);
+            float step = length / segments;
             for (int track = -1; track <= 1; track++)
             {
                 Vector3 start = sidewalk + across * (track * FountainApproachHalfWidth);
                 float previous = SampleFountainGround(start);
                 for (int i = 1; i <= segments; i++)
                 {
-                    Vector3 point = start - roadward * (length * i / segments);
+                    Vector3 point = start - direction * (step * i);
                     float rawHeight = SampleFountainGround(point);
                     float blended = BlendFountainPad(rawHeight, point, centre, height);
-                    if (Mathf.Abs(blended - previous) > FountainMaximumSlope * length / segments) return false;
+                    if (Mathf.Abs(blended - previous) > FountainMaximumSlope * step) return false;
                     previous = blended;
                 }
             }
 
-            centre.y = m_gridOrigin.y + height;
-            site = new FountainSite(centre, roadward, pad, approach, block, blockCells);
             return true;
         }
 

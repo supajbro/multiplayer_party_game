@@ -18,11 +18,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 16c0a887c1fd36d4e952c0ae979045ed, type: 2}
   - {fileID: 11400000, guid: 9b850f1eb54dfad418a548c8ad296f90, type: 2}
   - {fileID: 11400000, guid: 55d2bcd8014f798479ed993fa912577b, type: 2}
-  - {fileID: 11400000, guid: 809a03a608e944ee86271fd341684416, type: 2}
-  - {fileID: 11400000, guid: 2f875db0762cf9240a7c70616d5112f7, type: 2}
-  - {fileID: 11400000, guid: b30f9cde86697084087c33be974d06da, type: 2}
   - {fileID: 11400000, guid: 95bd38f2beb71c340993380199e26211, type: 2}
   - {fileID: 11400000, guid: 82af34b18cc54eb4e9ce700fccecf680, type: 2}
   - {fileID: 11400000, guid: 2238de3aead748c41a0e84f8da573075, type: 2}
   - {fileID: 11400000, guid: 907eb7c5091548c49ef2e638c1fe1a37, type: 2}
   - {fileID: 11400000, guid: 6b5fdf05f54b7e34195b88644654fa28, type: 2}
+  m_lootItems:
+  - {fileID: 11400000, guid: 809a03a608e944ee86271fd341684416, type: 2}
+  - {fileID: 11400000, guid: 2f875db0762cf9240a7c70616d5112f7, type: 2}
+  - {fileID: 11400000, guid: b30f9cde86697084087c33be974d06da, type: 2}

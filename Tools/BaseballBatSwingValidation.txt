@@ -1,0 +1,43 @@
+PASS Player: 0.2s / 12 frames, 121 grip samples, max support error 0.00320m, in-place, saved controller binding and mask.
+PASS ready, heavy (20 frames), combo (24 frames), equip/unequip (12 frames): saved clips, timing, upper-body bindings and 121 grip samples per clip.
+PASS WheeliePlayer: 0.2s / 12 frames, 121 grip samples, max support error 0.00189m, in-place, saved controller binding and mask.
+PASS ready, heavy (20 frames), combo (24 frames), equip/unequip (12 frames): saved clips, timing, upper-body bindings and 121 grip samples per clip.
+PASS HoverDeliveryPlayer: 0.2s / 12 frames, 121 grip samples, max support error 0.00320m, in-place, saved controller binding and mask.
+PASS ready, heavy (20 frames), combo (24 frames), equip/unequip (12 frames): saved clips, timing, upper-body bindings and 121 grip samples per clip.
+
+Implementation notes
+- Couch Guy and Hover Delivery share the saved CouchGuy animation clips and controller.
+- Wheelie uses separately fitted clips on its own skeleton and existing controller.
+- Primary: 12 frames / 0.2 s. Anticipation at frame 5, forward impact at frame 7,
+  left follow-through at frame 9, ready at frame 13 (inclusive endpoint).
+- The authoritative sweep, whoosh and cyan trail share the three-frame active window
+  from 5/60 to 8/60 seconds. Observer playback uses the server start tick.
+- The existing two-second gameplay cooldown is retained.
+- Bat_Ready and Bat_Swing are used by existing gameplay. Bat_Heavy (20 frames),
+  Bat_Combo (24 frames), Bat_Equip and Bat_Unequip are saved clips and named
+  Animator states for future configuration; no new charge/combo input mechanics were added.
+- Clips animate only eight upper-body bone rotations. No root motion or runtime IK.
+- Existing animation GUIDs, prefab attachments and Inspector customizations are preserved.
+- Pose sheet: ArtSource/Weapons/BaseballBatSwingPreview.png. Rows: Couch Guy,
+  Wheelie, Hover Delivery. Columns: ready, wind-up, impact, follow-through,
+  recovery, ready. Preview substitutes built-in materials in the isolated renderer.
+
+Reproduce the visual checks without the interactive Unity Editor:
+1. Run Tools/prepare_bat_swing_authoring.py with a local Python interpreter.
+2. Run Unity 6000.3.11f1 -batchmode -nographics -projectPath Temp/BatSwingAuthoring
+   -executeMethod AuthorBatSwing.Build -quit -logFile <absolute-log-path>.
+3. For a pose render, replace -nographics with -force-d3d11 and use
+   -executeMethod AuthorBatSwing.Preview. Outputs stay in the isolated project.
+4. Copy only the intended Bat_*.anim files/metas and two animation controllers
+   back into Assets after reviewing. No source prefabs need rebuilding.
+5. Tools/prepare_bat_swing_runtime_validation.py stages actual runtime code and
+   cached packages; ValidateBatSwingRuntime.Run compiles and exercises the driver.
+
+The reference image's optional hit reaction and new heavy/combo gameplay mechanics
+are outside this swing-animation change. No interactive Unity Editor was controlled.
+PASS: actual game runtime scripts and FishNet-generated RPCs compile.
+PASS Player: gameplay driver enters the saved 12-frame swing with a network age offset.
+PASS WheeliePlayer: gameplay driver enters the saved 12-frame swing with a network age offset.
+PASS HoverDeliveryPlayer: gameplay driver enters the saved 12-frame swing with a network age offset.
+PASS: authoritative hit window encloses impact and lasts three frames.
+Not run: full scene play-mode suite or a multi-process host/client gameplay session.

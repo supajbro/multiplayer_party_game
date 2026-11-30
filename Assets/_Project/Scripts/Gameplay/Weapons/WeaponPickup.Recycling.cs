@@ -17,7 +17,9 @@ namespace CouchGuys.Gameplay.Weapons
 
         internal bool BeginRecyclingThrowServer(RecyclingBin bin)
         {
-            if (!IsServerInitialized || !IsSpawned || m_claimed || m_guidedThrow || MountedSled != null || bin == null) return false;
+            if (!IsServerInitialized || !IsSpawned || m_claimed || m_guidedThrow ||
+                m_fountainDropping.Value || MountedSled != null || bin == null) return false;
+            EndFountainFloat();
             m_recycleTarget = bin;
             m_recycleStart = m_body.position;
             m_recycleElapsed = 0f;
@@ -32,7 +34,18 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void FixedUpdate()
         {
-            if (!IsServerInitialized || !m_guidedThrow) return;
+            if (!IsServerInitialized) return;
+            if (m_fountainDropping.Value)
+            {
+                StepFountainDrop();
+                return;
+            }
+            if (m_fountainFloating)
+            {
+                StepFountainFloat();
+                return;
+            }
+            if (!m_guidedThrow) return;
             if (m_recycleTarget == null || !m_recycleTarget.isActiveAndEnabled)
             {
                 EndRecyclingThrowServer();
@@ -57,7 +70,8 @@ namespace CouchGuys.Gameplay.Weapons
 
         internal bool RecycleServer(RecyclingBin bin, DeliveryManager manager, int reward)
         {
-            if (!IsServerInitialized || !IsSpawned || m_claimed || MountedSled != null || manager == null ||
+            if (!IsServerInitialized || !IsSpawned || m_claimed || m_fountainDropping.Value ||
+                MountedSled != null || manager == null ||
                 !manager.IsServerInitialized || manager.NetworkManager != NetworkManager || bin == null ||
                 !bin.Contains(RecyclingPosition) || (m_recycleTarget != null && m_recycleTarget != bin)) return false;
             m_claimed = true; // Atomic with pickup claims; multi-collider callbacks cannot pay twice.

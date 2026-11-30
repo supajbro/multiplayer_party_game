@@ -38,7 +38,9 @@ namespace CouchGuys.Editor
             try
             {
                 var tests=new BaseballBatTests();tests.AssetsSupportPhysicalNetworkPickupAndShop();
-                tests.SwingRetainsTwoHandGripAndDoesNotAnimateTheHoverRing();
+                tests.SwingRetainsTwoHandGripAndDoesNotAnimateTheHoverRing("Player", false);
+                tests.SwingRetainsTwoHandGripAndDoesNotAnimateTheHoverRing("WheeliePlayer", true);
+                tests.SwingRetainsTwoHandGripAndDoesNotAnimateTheHoverRing("HoverDeliveryPlayer", false);
                 tests.ThinWallBlocksBatLineOfSightButOwnColliderDoesNot();
                 Log("PASS: configured assets, network pickup, shop, two-hand animation, hover mask and thin-wall occlusion.");
             }
@@ -91,7 +93,7 @@ namespace CouchGuys.Editor
             while(s_network.ServerManager.Clients.Count==0 && Time.realtimeSinceStartup<timeout)yield return null;
             Check(s_network.ServerManager.Clients.Count>0,"FishNet host did not connect.");
             var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.transform.position=new Vector3(0,-.5f,0);floor.transform.localScale=new Vector3(1000,1,1000);
-            const string playerPath="Assets/_Project/Prefabs/Player.prefab";
+            const string playerPath="Assets/_Project/Prefabs/Players/Player.prefab";
             var shooter=Spawn<PlayerWeaponController>(playerPath,new Vector3(0,.05f,0),true);
             var victim=Spawn<PlayerHealth>(playerPath,new Vector3(0,.05f,1.2f),true);
             var blocked=Spawn<PlayerHealth>(playerPath,new Vector3(-1.1f,.05f,.9f));

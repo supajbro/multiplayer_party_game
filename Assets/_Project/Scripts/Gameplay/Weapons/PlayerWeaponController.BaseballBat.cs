@@ -44,7 +44,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_batSlot = SelectedHotbarSlot;
             m_batVictims.Clear();
             m_batSwinging = true;
-            PlayBatSwingObserversRpc();
+            PlayBatSwingObserversRpc(TimeManager.Tick);
             return true;
         }
 
@@ -73,9 +73,10 @@ namespace CouchGuys.Gameplay.Weapons
         private void SampleBatSweep(float time)
         {
             // Match the authored shoulder-to-front-to-left motion, including its raised wind-up.
-            float progress = Mathf.SmoothStep(0, 1, time <= .3f ?
-                Mathf.InverseLerp(.2f, .3f, time) : Mathf.InverseLerp(.3f, .4f, time));
-            Vector3 localDirection = time <= .3f ?
+            float progress = Mathf.SmoothStep(0, 1, time <= BaseballBatAssets.ImpactTime ?
+                Mathf.InverseLerp(BaseballBatAssets.WindupEnd, BaseballBatAssets.ImpactTime, time) :
+                Mathf.InverseLerp(BaseballBatAssets.ImpactTime, BaseballBatAssets.ActiveEnd, time));
+            Vector3 localDirection = time <= BaseballBatAssets.ImpactTime ?
                 Vector3.Slerp(new Vector3(.42f,.84f,-.35f), new Vector3(0,.06f,1), progress) :
                 Vector3.Slerp(new Vector3(0,.06f,1), new Vector3(-.96f,.1f,.25f), progress);
             Vector3 direction = Quaternion.LookRotation(m_batForward, Vector3.up) * localDirection.normalized;
@@ -149,9 +150,10 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         [ObserversRpc(RunLocally = true)]
-        private void PlayBatSwingObserversRpc()
+        private void PlayBatSwingObserversRpc(uint startedTick)
         {
-            float age = IsServerInitialized ? 0f : Mathf.Min(.18f, TimeManager.HalfRoundTripTime * .001f);
+            float age = IsServerInitialized ? 0f : (float)TimeManager.TimePassed(startedTick);
+            if (age >= BaseballBatAssets.SwingDuration) return;
             m_animationDriver?.PlayBaseballBatSwing(age);
             BatPresentation?.PlaySwing(age);
             if (IsOwner) LocalShotFired?.Invoke(PlayerWeaponType.BaseballBat);

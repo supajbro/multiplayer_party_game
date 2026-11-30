@@ -243,7 +243,8 @@ namespace CouchGuys.Player
             if (!m_batEquipped || m_animator == null || m_batLayer < 0) return;
             m_batSwingUntil = Time.time + BaseballBatAssets.SwingDuration - age;
             m_batWasSwinging = true;
-            m_animator.CrossFadeInFixedTime("Bat_Swing", .035f, m_batLayer, age);
+            // One frame of blending preserves the anticipation in the short 12-frame clip.
+            m_animator.CrossFadeInFixedTime("Bat_Swing", 1f / 60f, m_batLayer, age);
         }
 
         private void UpdateBaseballBatLayer()
@@ -257,7 +258,7 @@ namespace CouchGuys.Player
             if (m_batWasSwinging && Time.time >= m_batSwingUntil)
             {
                 m_batWasSwinging = false;
-                m_animator.CrossFadeInFixedTime("Bat_Ready", .1f, m_batLayer, 0f);
+                m_animator.CrossFadeInFixedTime("Bat_Ready", 1f / 30f, m_batLayer, 0f);
             }
             m_animator.SetLayerWeight(m_batLayer, Mathf.MoveTowards(m_animator.GetLayerWeight(m_batLayer),
                 active ? 1f : 0f, Time.deltaTime * 12f));

@@ -20,6 +20,91 @@ namespace CouchGuys.Tests.Editor
             target.GetType().GetMethod(method, Private).Invoke(target, args);
 
         [Test]
+        public void FountainWaterRampsUpAndDrainsAcrossTheIdleBoundary()
+        {
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/Prefabs/Environment/ParkFountainV2/park_fountain_v2.prefab"));
+            try
+            {
+                var fountain = root.GetComponent<CouchGuys.ProceduralGeneration.ParkFountain>();
+                void Set(string name, object value) => fountain.GetType().GetField(name, Private).SetValue(fountain, value);
+                Set("m_offset", 0f);
+                Set("m_cycleIndex", 0u);
+                Set("m_cycleStart", 0d);
+                Set("m_idleMinSeconds", 5f);
+                Set("m_idleMaxSeconds", 5f);
+                Set("m_buildSeconds", 2f);
+                Set("m_eruptionSeconds", 3f);
+                Set("m_flowRiseSeconds", .45f);
+                Set("m_flowDrainSeconds", .9f);
+                var centre = (Renderer)fountain.GetType().GetField("m_centreStream", Private).GetValue(fountain);
+                var arcs = (Renderer[])fountain.GetType().GetField("m_arcs", Private).GetValue(fountain);
+                var spray = (ParticleSystem)fountain.GetType().GetField("m_droplets", Private).GetValue(fountain);
+                Call(fountain, "RenderAt", 5.0d);
+                Assert.That(centre.enabled || arcs.Any(arc => arc.enabled), Is.False);
+                Assert.That(spray.particleCount, Is.Zero);
+                Call(fountain, "RenderAt", 6.8d);
+                Assert.That(centre.enabled || arcs.Any(arc => arc.enabled), Is.False);
+                Assert.That(spray.particleCount, Is.GreaterThan(0), "Only warning spray should precede eruption.");
+                Call(fountain, "RenderAt", 7.2d);
+                float risingHeight = centre.transform.localScale.y;
+                Call(fountain, "RenderAt", 7.5d);
+                float fullHeight = centre.transform.localScale.y;
+                Assert.That(risingHeight, Is.InRange(.001f, fullHeight - .01f));
+                Call(fountain, "RenderAt", 10d);
+                Assert.That(centre.enabled, Is.True, "Changing to idle must not clear travelling water.");
+                Assert.That(centre.transform.localScale.y, Is.EqualTo(fullHeight).Within(.001f));
+                Call(fountain, "RenderAt", 10.45d);
+                Assert.That(centre.transform.localScale.y, Is.InRange(.001f, fullHeight - .01f));
+                Call(fountain, "RenderAt", 12d);
+                Assert.That(centre.enabled || arcs.Any(arc => arc.enabled), Is.False);
+                Assert.That(spray.particleCount, Is.Zero);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void FountainFloatSurvivesNetworkPhysicsResetAndReleasesForRecycling()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.CreateScene("Fountain float regression",
+                new UnityEngine.SceneManagement.CreateSceneParameters(UnityEngine.SceneManagement.LocalPhysicsMode.Physics3D));
+            try
+            {
+                var pickup = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/_Project/Prefabs/Weapons/RocketLauncher/RocketLauncherPickup.prefab")).GetComponent<WeaponPickup>();
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(pickup.gameObject, scene);
+                var body = pickup.GetComponent<Rigidbody>();
+                void Set(string name, object value) => typeof(WeaponPickup).GetField(name, Private).SetValue(pickup, value);
+                Set("m_body", body);
+                Set("m_fountainFloating", true);
+                Set("m_fountainFloatCentre", Vector3.up * 3f);
+                Set("m_fountainFloatOffset", Vector3.right * 4f);
+                Set("m_fountainFloatRotation", Quaternion.identity);
+                Set("m_fountainBobHeight", .24f);
+                Set("m_fountainOrbitSpeed", 12f);
+                body.position = new Vector3(4f, 3f, 0f);
+                var physics = scene.GetPhysicsScene();
+                float previousHeight = body.position.y;
+                for (int i = 0; i < 200; i++)
+                {
+                    // Reproduce NetworkTransform's host/client initialization restoring dynamic physics.
+                    if (i == 0 || i == 70) body.isKinematic = false;
+                    Call(pickup, "StepFountainFloat");
+                    Assert.That(body.isKinematic, Is.True, "Gravity must never compete with the float path.");
+                    Assert.That(body.interpolation, Is.EqualTo(RigidbodyInterpolation.Interpolate));
+                    physics.Simulate(Time.fixedDeltaTime);
+                    Assert.That(body.position.y, Is.InRange(2.759f, 3.241f));
+                    Assert.That(Mathf.Abs(body.position.y - previousHeight), Is.LessThan(.02f));
+                    previousHeight = body.position.y;
+                }
+                Call(pickup, "EndFountainFloat");
+                Assert.That(body.isKinematic, Is.False, "Sled/recycling transitions must release fountain control.");
+                Assert.That((bool)typeof(WeaponPickup).GetField("m_fountainFloating", Private).GetValue(pickup), Is.False);
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
+        }
+
+        [Test]
         public void DepotInheritsSavedIntakeAndRefundSettings()
         {
             var depot = PrefabUtility.LoadPrefabContents("Assets/_Project/Prefabs/World/depot_02.prefab");
