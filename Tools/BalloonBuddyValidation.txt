@@ -1,0 +1,8 @@
+PASS: prefab, weighted FBX, 4s looping animation with scale curves, settings, pop, FishNet serialization, shader and 2000 edge samples.
+PASS: dedicated server + remote client + late joiner over Tugboat. Synchronized spawn/rotation/dance tick; client damage rejected; valid hurtbox scales; nonlethal damage; exactly one server gun drop at death position and client pop after duplicate lethal hits; replicated despawn; late join receives gun without dead buddy or pop replay. Actual timed edge spawn, initial delay, active cap and region cleanup without reward passed.
+
+Defaults: 90-180 seconds, maximum 1 active, boundary inset 5m, band 12m, player clearance 15m.
+Settings: Assets/_Project/Settings/Gameplay/BalloonBuddySettings.asset
+Prefab: Assets/_Project/Prefabs/Events/Balloon/BalloonBuddy.prefab
+Spawning starts on authoritative server after suburbs generation; decorative/menu scenes are excluded.
+Region teardown despawns active buddies without rewards; death drops a normal server-owned Balloon Gun pickup.

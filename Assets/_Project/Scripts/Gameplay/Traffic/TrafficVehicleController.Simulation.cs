@@ -18,7 +18,8 @@ namespace CouchGuys.Gameplay.Traffic
 
         public bool IsDistantSimulation => m_isDistantSimulation;
         internal float DrivingSpeed => m_settings != null ? m_settings.MaximumDrivingSpeed : 13f;
-        internal bool CanPool => !IsDestroyed && !IsBatLaunched && m_rogueSettings == null;
+        internal bool CanPool => !IsDestroyed && !IsBatLaunched && m_rogueSettings == null &&
+            !CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this);
         internal bool HasRecentInteraction => Time.time < m_fullPhysicsUntil;
 
         private void CaptureSimulationDefaults()
@@ -63,12 +64,21 @@ namespace CouchGuys.Gameplay.Traffic
             if (!IsServerInitialized || !m_serverDriving || m_settings == null) return;
             m_simulationSettings = settings;
             bool protectedPhysics = IsDestroyed || IsBatLaunched || m_rogueSettings != null ||
+                CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this) ||
                 Time.time < m_fullPhysicsUntil || (!m_isDistantSimulation &&
                 (Mathf.Abs(m_rigidbody.linearVelocity.y) > 2f || Vector3.Dot(transform.up, Vector3.up) < 0.8f));
             bool distant = !protectedPhysics && !TrafficSimulationPolicy.NeedsFullPhysics(
                 m_rigidbody.position, Mathf.Max(DrivingSpeed, m_rigidbody.linearVelocity.magnitude),
                 m_isDistantSimulation, observers, settings);
             SetDistantSimulation(distant);
+        }
+
+        [FishNet.Object.Server]
+        internal void BeginBalloonLiftServer()
+        {
+            if (IsDestroyed) return;
+            KeepFullPhysicsForInteraction();
+            m_rigidbody.WakeUp();
         }
 
         private void KeepFullPhysicsForInteraction()

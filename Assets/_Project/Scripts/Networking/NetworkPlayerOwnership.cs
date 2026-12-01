@@ -138,7 +138,7 @@ namespace CouchGuys.Networking
             }
             bool hoverboard = spawnIndex == 7;
             bool vehicle = spawnIndex == 3 || hoverboard;
-            if (spawnIndex < 0 || spawnIndex > 7) return;
+            if (spawnIndex < 0 || spawnIndex > 10) return;
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             Vector3 position = transform.position + forward * (vehicle ? 8f : 2f);
             // Ground the spawn rather than inheriting the player's altitude while jumping.
@@ -148,6 +148,8 @@ namespace CouchGuys.Networking
             if (!vehicle)
             {
                 CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
+                    spawnIndex == 10 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.BalloonGun :
+                    spawnIndex == 9 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.Jetpack :
                     spawnIndex == 6 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.BaseballBat :
                     spawnIndex == 5 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.RocketLauncher :
                     spawnIndex == 4 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.GrappleGun :

@@ -37,6 +37,7 @@ namespace CouchGuys.Player
             Vector3 delta = Vector3.ProjectOnPlane(transform.position - m_previousPosition, Vector3.up);
             m_previousPosition = transform.position;
             Vector3 velocity = delta / dt;
+            if (m_controller.CurrentTruck != null) velocity = Vector3.zero;
             // Ignore spawn/teleport discontinuities in wheel and leaning presentation.
             if (velocity.magnitude > settings.MovementSpeed * 4f) velocity = Vector3.zero;
             float blend = 1f - Mathf.Exp(-settings.PoseBlendSpeed * dt);
@@ -74,6 +75,16 @@ namespace CouchGuys.Player
             float leftBlend = twoHanded ? m_aimBlend : 0f;
             AimArm(m_leftUpperArm, m_leftElbow, 6, m_controller.Combat.AimPoint, leftBlend * .8f, blend);
             AimArm(m_leftForearm, m_leftWrist, 7, m_controller.Combat.AimPoint, leftBlend, blend);
+            var couch = m_controller.CarriedCouch;
+            var grip = couch != null ? couch.GetPoint(m_controller.CarriedPointIndex) : null;
+            if (grip != null)
+            {
+                Vector3 target = grip.transform.position;
+                AimArm(m_rightUpperArm, m_rightElbow, 4, target, 1f, blend);
+                AimArm(m_rightForearm, m_rightWrist, 5, target, 1f, blend);
+                AimArm(m_leftUpperArm, m_leftElbow, 6, target, 1f, blend);
+                AimArm(m_leftForearm, m_leftWrist, 7, target, 1f, blend);
+            }
             // Grip curls are authored into the saved prefab; no hierarchy is generated here.
         }
 

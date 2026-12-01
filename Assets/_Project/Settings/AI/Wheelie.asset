@@ -15,12 +15,13 @@ MonoBehaviour:
   Prefab: {fileID: 5899886064847041357, guid: 7ad4e5e804ba0754d8f58f46709c2bbe, type: 3}
   m_squadSize: 4
   MaximumHealth: 75
-  MovementSpeed: 2.5
-  Acceleration: 8
+  MovementSpeed: 3
+  Acceleration: 10
   Deceleration: 20
   TurningSpeed: 400
   AgentRadius: 0.29
   AgentHeight: 1.15
+  AirGravity: 25
   FollowingDistance: 2.75
   SquadMemberSpacing: 1.2
   DestinationUpdateInterval: 0.25
@@ -31,6 +32,17 @@ MonoBehaviour:
   SpawnSearchRadius: 9
   SpawnPositionAttempts: 96
   GroundClearance: 0.06
+  HelpCarry: 1
+  JoinLeaderTruck: 1
+  DriveDeliveries: 1
+  CarryGrabRange: 1.5
+  TruckBoardRange: 2
+  TruckBoardingWait: 3
+  SeatYieldCooldown: 8
+  DeliveryDrivingSpeed: 24
+  DrivingLookAhead: 5
+  DrivingWaypointRadius: 3
+  DrivingRouteRefresh: 2
   EnemyDetectionRange: 24
   MaximumEngagementDistance: 18
   MaximumDistanceFromLeader: 24

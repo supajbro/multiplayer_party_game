@@ -193,6 +193,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void FixedUpdate()
         {
+            if (CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) return;
             if (IsServerInitialized && !IsDestroyed && !m_ready) { m_body.isKinematic = true; return; }
             if (!IsServerInitialized || IsDestroyed || m_settings == null || m_body.isKinematic) return;
             if (m_batLaunch.Tick(m_body)) return;

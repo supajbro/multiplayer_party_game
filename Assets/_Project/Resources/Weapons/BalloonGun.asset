@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb2a233d145a46379b249f12124cd27e, type: 3}
+  m_Name: BalloonGun
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Weapons.BalloonGunSettings
+  m_equippedPrefab: {fileID: 571955998887915403, guid: bb5011485c22fc447a3e2b86137ae1d6, type: 3}
+  m_pickupPrefab: {fileID: 4089663221041873799, guid: 8e364b201f7cd55498add84780c5ce1f, type: 3}
+  m_liftPrefab: {fileID: 3384687397118233870, guid: de61a2d3ac741f6478b92dbe8fab6911, type: 3}
+  m_slotIcon: {fileID: 21300000, guid: 3f88ff7e0190e764d9129504a6069049, type: 3}
+  m_shotAudioProfile: 3
+  m_weapon:
+    m_type: 9
+    m_displayName: Balloon Gun
+    m_automatic: 0
+    m_fireInterval: 0.65
+    m_range: 45
+    m_pellets: 1
+    m_spreadDegrees: 0
+    m_damagePerPellet: 0
+    m_minimumDamageMultiplier: 1
+    m_falloffStart: 1
+    m_recoil: 3
+    m_magazineCapacity: 6
+    m_startingReserve: 30
+    m_reloadDuration: 1.5
+    m_knockback: 0
+    m_reticleSettings: {fileID: 0}
+    m_pullForce: 45
+    m_pullSpeed: 12
+    m_explosionDamage: 80
+    m_explosionRadius: 5
+    m_projectileCollisionRadius: 0.09
+    m_explosionUpwardForce: 10
+    m_bulletPrefab: {fileID: 2993649980626250065, guid: 2aaa24b3037074a44a4ee7360e9fc006, type: 3}
+    m_bulletSpeed: 45
+    m_bulletLifetime: 1
+    m_bulletSize: {x: 0.06, y: 0.06, z: 0.12}
+    m_bulletColour: {r: 0.08, g: 0.85, b: 1, a: 1}
+    m_trailWidth: 0.025
+    m_trailColour: {r: 0.1, g: 0.8, b: 1, a: 0.7}
+    m_muzzleFlashPrefab: {fileID: 0}
+    m_shellEjectionPrefab: {fileID: 0}
+    m_recoilDistance: 0.025
+    m_cameraShake: 0.025
+    m_impactScale: 0.5
+  m_couch:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_sled:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_hoverboard:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_truck:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_thief:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_rogueCar:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_getawayTruck:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_player:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_pedestrian:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_trafficCar:
+    m_seconds: 8
+    m_riseSpeed: 3
+    m_height: 8
+    m_acceleration: 12
+    m_balloonScale: 1
+  m_anchorClearance: 0.08
+  m_headAttachmentOffset: 0.25

@@ -14,11 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Player.PlayerCharacterCatalog
   m_characters:
   - Id: couch-guy
+    DisplayName: Couch Guy
+    Description: A familiar face. Always up for one more delivery.
     PlayerPrefab: {fileID: 4753475039817145927, guid: f6f46f4c366e46d4969817a026491b76, type: 3}
     MenuVisualPrefab: {fileID: 1024249762418614430, guid: 7a70940c852cdca43bf7678938a61411, type: 3}
   - Id: wheelie
+    DisplayName: Wheelie
+    Description: Small wheels. Big moving-day energy.
     PlayerPrefab: {fileID: 9162198169699341224, guid: 6801410a1c2f94049ad43ce929b652b4, type: 3}
     MenuVisualPrefab: {fileID: 5943717551031116967, guid: 8e133e50af27abd44a151588cc2ea36e, type: 3}
   - Id: hover-delivery
+    DisplayName: Hover Delivery
+    Description: Ready to float through another chaotic shift.
     PlayerPrefab: {fileID: 4175588851070051412, guid: 8905512990b9bc9459243bc550ff5d5b, type: 3}
     MenuVisualPrefab: {fileID: 3808563181969947254, guid: 2eb914cd12e0f8149980bc263477689a, type: 3}

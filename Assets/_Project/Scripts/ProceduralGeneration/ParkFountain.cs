@@ -72,7 +72,7 @@ namespace CouchGuys.ProceduralGeneration
         private readonly Collider[] m_offlineHits = new Collider[32];
         private static readonly PlayerWeaponType[] LaunchRewards =
         {
-            PlayerWeaponType.RocketLauncher, PlayerWeaponType.GrappleGun, PlayerWeaponType.BaseballBat
+            PlayerWeaponType.RocketLauncher, PlayerWeaponType.GrappleGun, PlayerWeaponType.BaseballBat, PlayerWeaponType.Jetpack
         };
         private ParticleSystem.Particle[] m_dropBuffer;
         private ParticleSystem.Particle[] m_ringBuffer;

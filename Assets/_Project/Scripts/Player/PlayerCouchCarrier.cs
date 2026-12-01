@@ -300,6 +300,18 @@ namespace CouchGuys.Player
             return anchor != null;
         }
 
+        internal Vector3 ConstrainJetpackCarryDisplacement(Vector3 displacement)
+        {
+            var couch = CarriedCouch;
+            if (couch == null || couch.IsSled || !couch.JetpackLifted) return displacement;
+            var point = couch.GetPoint(m_carriedPointIndex.Value);
+            if (point == null) return displacement;
+            float centre = point.transform.position.y - CarryHeight;
+            float reach = couch.MaxCarryDistance;
+            displacement.y = Mathf.Clamp(transform.position.y + displacement.y, centre - reach, centre + reach) - transform.position.y;
+            return displacement;
+        }
+
         private Transform GetCurrentCarryAnchor()
         {
             int pointIndex = m_carriedPointIndex.Value;
@@ -505,8 +517,8 @@ namespace CouchGuys.Player
 
             foreach (WeaponPickup pickup in WeaponPickup.ActivePickups)
             {
-                float distance = (pickup.transform.position - transform.position).sqrMagnitude;
-                if (!pickup.IsSpawned || distance > closestDistanceSquared) continue;
+                float distance = (pickup.InteractionPosition - transform.position).sqrMagnitude;
+                if (!pickup.IsSpawned || !pickup.CanBePickedUp || distance > closestDistanceSquared) continue;
                 closestDistanceSquared = distance;
                 closestWeapon = pickup;
                 closestPoint = null;
@@ -633,7 +645,7 @@ namespace CouchGuys.Player
                 m_sledInteractionPrompt += nearbySled.HasCargoSpace ? " | Q to store held item" : string.Empty;
             foreach (WeaponPickup pickup in WeaponPickup.ActivePickups)
             {
-                if (pickup.IsSpawned && (pickup.transform.position - transform.position).sqrMagnitude <= rangeSquared)
+                if (pickup.IsSpawned && pickup.CanBePickedUp && (pickup.InteractionPosition - transform.position).sqrMagnitude <= rangeSquared)
                 {
                     m_sledInteractionPrompt = $"Press E to pick up {pickup.DisplayName}";
                     break;

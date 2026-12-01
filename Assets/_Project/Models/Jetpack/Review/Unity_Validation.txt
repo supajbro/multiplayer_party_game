@@ -1,0 +1,15 @@
+Unity 6000.3.11f1 batch import; 3 meshes; 4178 triangles.
+Metre bounds (Unity X,Y,Z): (0.860000, 0.723500, 0.373000)
+Bounds min: (-0.430000, -0.371000, -0.368000) max: (0.430000, 0.352500, 0.005000)
+CouchGuys_Jetpack(Clone) position=(0.000000, 0.000000, 0.000000) rotation=(0.000, 0.000, 0.000) up=(0.000, 1.000, 0.000) forward=(0.000, 0.000, 1.000)
+Jetpack_Mount position=(0.000000, 0.000000, 0.000000) rotation=(0.000, 0.000, 0.000) up=(0.000, 1.000, 0.000) forward=(0.000, 0.000, 1.000)
+Attachment_Origin position=(0.000000, 0.000000, 0.000000) rotation=(0.000, 0.000, 0.000) up=(0.000, 1.000, 0.000) forward=(0.000, 0.000, 1.000)
+Jetpack_Body position=(0.000000, 0.000000, 0.000000) rotation=(0.000, 0.000, 0.000) up=(0.000, 1.000, 0.000) forward=(0.000, 0.000, 1.000)
+Thruster_L position=(-0.250000, -0.145000, -0.170000) rotation=(0.000, 0.000, 0.000) up=(0.000, 1.000, 0.000) forward=(0.000, 0.000, 1.000)
+Exhaust_Origin_L position=(-0.250000, -0.369000, -0.170000) rotation=(89.980, 0.000, 0.000) up=(0.000, 0.000, 1.000) forward=(0.000, -1.000, 0.000)
+Thruster_R position=(0.250000, -0.145000, -0.170000) rotation=(0.000, 0.000, 0.000) up=(0.000, 1.000, 0.000) forward=(0.000, 0.000, 1.000)
+Exhaust_Origin_R position=(0.250000, -0.369000, -0.170000) rotation=(89.980, 0.000, 0.000) up=(0.000, 0.000, 1.000) forward=(0.000, -1.000, 0.000)
+Materials Jetpack_Body: Props_DarkJoints_73579fa6_6917627726341764577, Props_WhiteBody_73579fa6_8237118932930581458, Wheelie_Cyan
+Materials Thruster_L: Props_DarkJoints_73579fa6_6917627726341764577, Wheelie_Cyan
+Materials Thruster_R: Props_DarkJoints_73579fa6_6917627726341764577, Wheelie_Cyan
+PASS: metre scale, mounting pivot, Unity orientation, downward exhaust origins, UVs and material remaps.

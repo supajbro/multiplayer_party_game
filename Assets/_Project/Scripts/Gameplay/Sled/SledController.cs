@@ -120,6 +120,7 @@ namespace CouchGuys.Gameplay.Sled
 
         private void FixedUpdate()
         {
+            if (CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) return;
             if (!IsServerInitialized || !HasCargoSpace || Time.time < m_nextLoadingScan ||
                 Time.time < m_nextMountTime || m_couchAnchor == null) return;
             m_nextLoadingScan = Time.time + .15f;

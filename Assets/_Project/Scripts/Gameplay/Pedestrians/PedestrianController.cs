@@ -173,11 +173,23 @@ namespace CouchGuys.Gameplay.Pedestrians
             m_collider.enabled = IsServerInitialized;
         }
 
+        internal bool CanBalloonLift => m_initialised && IsAlive && m_ragdoll != null;
+
+        [Server]
+        internal void BeginBalloonLiftServer()
+        {
+            if (!CanBalloonLift) return;
+            // Use the existing replicated living ragdoll without applying damage.
+            if (!m_batAirborne.Value) ApplyBatImpactServer(0f, Vector3.zero);
+            m_batGroundedSince = 0f;
+        }
+
         private bool UpdateBatFlight()
         {
             if (!m_batAirborne.Value || m_ragdoll == null) return false;
             m_ragdoll.FollowRoot(transform, IsServerInitialized);
-            if (IsServerInitialized && IsAlive && !m_grappleHeld && Time.time >= m_batRecoverAfter)
+            if (IsServerInitialized && IsAlive && !m_grappleHeld &&
+                !CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this) && Time.time >= m_batRecoverAfter)
             {
                 if (m_ragdoll.TryGround(out Vector3 ground))
                 {

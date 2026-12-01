@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a33f13251b57431996be57b18ab574d7, type: 3}
+  m_Name: ShoppingTrolleySpawnSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.ProceduralGeneration.ShoppingTrolleySpawnSettings
+  m_prefab: {fileID: 4098952624751179031, guid: 8062299ca99ea1e47abeb6ac8f767d67, type: 3}
+  m_spawnCount: 12
+  m_houseClearance: 3
+  m_fountainClearance: 5
+  m_jumpingPillowClearance: 4
+  m_roadClearance: 1
+  m_trolleySpacing: 3
+  m_attemptsPerTrolley: 400
+  m_maximumGroundVariation: 0.08

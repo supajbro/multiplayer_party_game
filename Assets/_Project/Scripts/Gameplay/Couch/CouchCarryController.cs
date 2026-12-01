@@ -32,6 +32,8 @@ namespace CouchGuys.Gameplay.Couch
     public sealed class CouchCarryController : NetworkBehaviour
     {
         public const int MaximumCarryPoints = 4;
+        private readonly SyncVar<bool> m_jetpackLifted = new();
+        public bool JetpackLifted => m_jetpackLifted.Value;
         private readonly SyncVar<int> m_deliveryId = new();
         public int DeliveryId => m_deliveryId.Value;
         [Server] public void AssignDeliveryServer(int id) => m_deliveryId.Value = id;
@@ -403,6 +405,7 @@ namespace CouchGuys.Gameplay.Couch
 
         private void FixedUpdate()
         {
+            if (BalloonLiftEffect.IsLifted(this)) return;
             if (IsServerInitialized && m_dragDustPrefab != null)
                 m_dragDustGrounded.Value = IsPickupAvailable && !IsLoaded && !m_rigidbody.isKinematic &&
                     Time.fixedTime - m_lastGroundContactTime <= Time.fixedDeltaTime * 1.5f;
@@ -426,6 +429,10 @@ namespace CouchGuys.Gameplay.Couch
                 return;
             }
 
+            m_jetpackLifted.Value = false;
+            foreach (var occupant in m_serverOccupants)
+                if (occupant is PlayerCouchCarrier player && player.TryGetComponent(out PlayerWeaponController pack) && pack.JetpackActive)
+                    m_jetpackLifted.Value = true;
             int carrierCount = CountServerCarriers();
             UpdateCarriedPhysicsState(carrierCount > 0);
             Vector3 combinedMovementIntent = CalculateCombinedMovementIntent(
@@ -502,6 +509,12 @@ namespace CouchGuys.Gameplay.Couch
 
                 float heightError = targetPosition.y - pointPosition.y;
                 float liftForce = CalculateGripLift(IsSled, supportPerCarrier, heightError, pointVelocity.y);
+                if (!IsSled && m_jetpackLifted.Value)
+                {
+                    float limit = carrier is PlayerCouchCarrier player && player.TryGetComponent(out PlayerWeaponController pack) &&
+                        pack.JetpackActive ? pack.JetpackDefinition.CarryLiftForce : MaximumLiftForce;
+                    liftForce = CalculateJetpackGripLift(supportPerCarrier, heightError, pointVelocity.y, limit);
+                }
                 Vector3 verticalForce = Vector3.up * liftForce;
 
                 // Translation and rotation are applied explicitly. This preserves the
@@ -710,6 +723,7 @@ namespace CouchGuys.Gameplay.Couch
 
         internal bool TryGrabPointServer(ICouchCarrierServer carrier, int pointIndex)
         {
+            if (BalloonLiftEffect.IsLifted(this)) return false;
             if (carrier is CouchGuys.Gameplay.Enemies.ThiefNavigator &&
                 CouchGuys.Gameplay.Depot.DepotSafeZone.Contains(transform.position)) return false;
             if (!IsServerInitialized || !IsPickupAvailable || m_loadedTruck.Value != null || carrier == null || !carrier.IsCarrierAvailable ||
@@ -1298,8 +1312,7 @@ namespace CouchGuys.Gameplay.Couch
             int count = 0;
             for (int index = 0; index < MaximumCarryPoints; index++)
             {
-                if (m_serverOccupants[index] != null &&
-                    m_serverOccupants[index] is not PlayerCouchCarrier)
+                if (m_serverOccupants[index] is CouchGuys.Gameplay.Enemies.ThiefNavigator)
                 {
                     count++;
                 }
@@ -1364,7 +1377,7 @@ namespace CouchGuys.Gameplay.Couch
             int count = 0;
             for (int index = 0; index < MaximumCarryPoints; index++)
             {
-                if (m_serverOccupants[index] is PlayerCouchCarrier) count++;
+                if (m_serverOccupants[index] is PlayerCouchCarrier or WheelieController) count++;
             }
             return count;
         }
@@ -1788,6 +1801,9 @@ namespace CouchGuys.Gameplay.Couch
                     ForceMode.Force);
             }
         }
+
+        internal static float CalculateJetpackGripLift(float support, float heightError, float velocity, float limit) =>
+            Mathf.Clamp(support + heightError * LiftForce - velocity * LiftDamping, -limit, limit);
 
         private static float CalculateGripLift(bool sled, float support, float heightError, float verticalVelocity)
         {

@@ -144,7 +144,9 @@ namespace CouchGuys.Gameplay.Weapons
             Component target = collider.GetComponentInParent<DeliveryNPC>();
             if (target == null) target = collider.GetComponentInParent<PedestrianController>();
             if (target == null) target = collider.GetComponentInParent<PlayerHealth>();
+            if (target == null) target = collider.GetComponentInParent<CouchGuys.Gameplay.Balloon.BalloonBuddy>();
             if (target == null) target = collider.GetComponentInParent<ThiefHealth>();
+            if (target == null) target = collider.GetComponentInParent<JetpackFlyerController>();
             if (target == null) target = collider.GetComponentInParent<TruckController>();
             if (target == null) target = collider.GetComponentInParent<MagneticHoverboardController>();
             if (target == null) target = collider.GetComponentInParent<TrafficVehicleController>();
@@ -189,6 +191,8 @@ namespace CouchGuys.Gameplay.Weapons
                         thief.ApplyExplosionDamageServer(damage, direction, force, lift, m_shooter);
                         m_weaponOwner?.ConfirmRocketHitServer(!thief.IsAlive);
                         break;
+                    case CouchGuys.Gameplay.Balloon.BalloonBuddy balloonBuddy: balloonBuddy.ApplyDamageServer(damage); break;
+                    case JetpackFlyerController flyer: flyer.ApplyDamageServer(damage, direction * force + Vector3.up * lift); break;
                     case PedestrianController pedestrian: pedestrian.ApplyBulletDamageServer(damage); break;
                     case TruckController truck: truck.ApplyBulletDamageServer(damage); break;
                     case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage); break;

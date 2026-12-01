@@ -321,7 +321,7 @@ namespace CouchGuys.Editor
             ((int[])weaponType.GetField("m_magazine", flags).GetValue(weapons))[0] = 7;
             ((int[])weaponType.GetField("m_reserve", flags).GetValue(weapons))[0] = 19;
             Call("RefreshWeapons");
-            if (!view.m_ammoPanel.activeSelf || !view.m_ammoText.text.Contains("7 / 19"))
+            if (!view.m_ammoPanel.activeSelf || !System.Text.RegularExpressions.Regex.Replace(view.m_ammoText.text, "<[^>]+>", string.Empty).Contains("7 / 19"))
                 throw new UnityException("Ammo HUD failed.");
             weaponType.GetField("m_localReloading", flags).SetValue(weapons, true);
             Call("RefreshWeapons");

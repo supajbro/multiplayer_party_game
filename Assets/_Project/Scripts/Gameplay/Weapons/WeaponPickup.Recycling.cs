@@ -17,7 +17,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         internal bool BeginRecyclingThrowServer(RecyclingBin bin)
         {
-            if (!IsServerInitialized || !IsSpawned || m_claimed || m_guidedThrow ||
+            if (m_jetpackRecoverySource != null || !IsServerInitialized || !IsSpawned || m_claimed || m_guidedThrow ||
                 m_fountainDropping.Value || MountedSled != null || bin == null) return false;
             EndFountainFloat();
             m_recycleTarget = bin;
@@ -70,7 +70,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         internal bool RecycleServer(RecyclingBin bin, DeliveryManager manager, int reward)
         {
-            if (!IsServerInitialized || !IsSpawned || m_claimed || m_fountainDropping.Value ||
+            if (m_jetpackRecoverySource != null || !IsServerInitialized || !IsSpawned || m_claimed || m_fountainDropping.Value ||
                 MountedSled != null || manager == null ||
                 !manager.IsServerInitialized || manager.NetworkManager != NetworkManager || bin == null ||
                 !bin.Contains(RecyclingPosition) || (m_recycleTarget != null && m_recycleTarget != bin)) return false;

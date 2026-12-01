@@ -1,0 +1,50 @@
+Jetpack headless validation
+PASS: Settings reference the saved pickup prefab
+PASS: Separate configurable flight, cooldown and lifetime fuel defaults
+PASS: Jetpack ID does not overlap healing inventory IDs
+PASS: Jetpack is absent from purchasable shop items
+PASS: Saved cube mounted on player, hidden before pickup
+PASS: Saved mount and settings present on selectable character: WheeliePlayer
+PASS: Saved mount and settings present on selectable character: HoverDeliveryPlayer
+PASS: FishNet host authenticated
+PASS: Player owner and server initialized
+PASS: Player holds another weapon
+PASS: Registered network jetpack pickup enters inventory
+PASS: Jetpack is passive while pistol remains selected
+PASS: Second jetpack cannot overwrite the existing pack's fuel
+PASS: Cube stays mounted while another slot is selected
+PASS: Server rejects activation while standing on ground
+PASS: Airborne jump activation works from a non-selected inventory slot
+PASS: Active pack overrides gravity with configured upward speed
+PASS: Changing selected slot preserves flight and mounted cube
+PASS: Burst ends with cooldown and unspent lifetime fuel
+PASS: Burst expiry restores falling immediately
+PASS: Cooldown prevents activation
+PASS: Jetpack can be dropped
+PASS: Dropping removes mounted cube
+PASS: Drop and re-pick preserve spent fuel and cooldown
+PASS: Cooldown does not refill lifetime fuel
+PASS: Final flight permanently exhausts lifetime fuel
+PASS: Empty pack stays mounted but cannot reactivate
+PASS: Independent client authenticated
+PASS: Late joiner receives saved player prefab
+PASS: Late joiner receives passive mount and permanently exhausted fuel
+PASS: Death drops jetpack through saved pickup path
+PASS: Inventory removal unmounts the cube on independent client
+PASS: Fountain can spawn a networked jetpack reward
+PASS: Fresh pack acquired for couch and HUD regression checks
+PASS: Both players hold the same couch
+PASS: Second carrier stands on the ground
+PASS: Jetpack activates while carrying and engages the shared vertical tether (active=True, carrying=True, tether=True)
+PASS: Carrying uses configurable slower rise speed
+PASS: Flying grip pulls up while grounded grip pulls down on the same couch
+PASS: Vertical attachment constrains players in both directions
+PASS: Grapple-style saved flight and fuel bars stay visible while carrying with another slot selected
+PASS: HUD presents separate current-flight and lifetime-energy fractions
+PASS: Current flight drain replicates to the independent client
+PASS: Burst cutoff shows an empty cooldown bar and retains the separate fuel bar
+PASS: Permanent exhaustion visibly empties both bars
+PASS: Owner movement and authoritative couch physics both gain height during carrying flight (active=True, carrying=True, playerRise=2.792, couchRise=1.789)
+PASS: Grapple acquired for existing HUD regression check
+PASS: Original grapple charge display coexists with passive jetpack meters
+SUCCESS

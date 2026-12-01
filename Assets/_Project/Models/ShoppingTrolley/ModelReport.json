@@ -1,0 +1,163 @@
+{
+  "triangles": 9272,
+  "meshes": 11,
+  "materials": [
+    "Trolley_Silver",
+    "Trolley_Rubber",
+    "Trolley_PinkGrip",
+    "Trolley_Hardware"
+  ],
+  "robot_source": "C:\\Users\\Jaden\\Documents\\Codex\\2026-11-29\\create-a-new-3d-water-fountain\\balloon-buddy-gameplay\\Unity\\Assets\\_Project\\Models\\CouchGuy\\CouchGuy_Redesigned.fbx",
+  "robot_prefab_scale_ratio": 0.5,
+  "pusher_root_blender_m": [
+    0,
+    1.48,
+    0.8
+  ],
+  "rider_root_blender_m": [
+    0,
+    -0.02,
+    0.625
+  ],
+  "basket_floor_m": 0.61,
+  "basket_inner_floor_width_m": 0.98,
+  "basket_inner_floor_length_m": 1.2,
+  "handle_height_m": 1.45,
+  "objects": [
+    {
+      "name": "ShoppingTrolley",
+      "parent": null,
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Basket",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Frame",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Grip",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Swivel_FL",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        -0.5,
+        -0.6800000071525574,
+        0.3149999976158142
+      ]
+    },
+    {
+      "name": "Wheel_FL",
+      "parent": "Swivel_FL",
+      "local_position": [
+        0.0,
+        0.04500001668930054,
+        -0.17999999225139618
+      ]
+    },
+    {
+      "name": "Swivel_FR",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        0.5,
+        -0.6800000071525574,
+        0.3149999976158142
+      ]
+    },
+    {
+      "name": "Wheel_FR",
+      "parent": "Swivel_FR",
+      "local_position": [
+        0.0,
+        0.04500001668930054,
+        -0.17999999225139618
+      ]
+    },
+    {
+      "name": "Swivel_RL",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        -0.5,
+        0.5799999833106995,
+        0.3149999976158142
+      ]
+    },
+    {
+      "name": "Wheel_RL",
+      "parent": "Swivel_RL",
+      "local_position": [
+        0.0,
+        0.04500001668930054,
+        -0.17999999225139618
+      ]
+    },
+    {
+      "name": "Swivel_RR",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        0.5,
+        0.5799999833106995,
+        0.3149999976158142
+      ]
+    },
+    {
+      "name": "Wheel_RR",
+      "parent": "Swivel_RR",
+      "local_position": [
+        0.0,
+        0.04500001668930054,
+        -0.17999999225139618
+      ]
+    },
+    {
+      "name": "SeatPoint",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        0.0,
+        -0.019999999552965164,
+        0.6499999761581421
+      ]
+    },
+    {
+      "name": "LeftGripPoint",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        -0.3199999928474426,
+        1.090000033378601,
+        1.4500000476837158
+      ]
+    },
+    {
+      "name": "RightGripPoint",
+      "parent": "ShoppingTrolley",
+      "local_position": [
+        0.3199999928474426,
+        1.090000033378601,
+        1.4500000476837158
+      ]
+    }
+  ]
+}

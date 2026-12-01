@@ -146,7 +146,9 @@ namespace CouchGuys.Gameplay.Weapons
                     if (icon == null) continue;
                     int index = m_weapons.GetInventoryWeaponIndex(slot);
                     var item = m_view.m_itemCatalogue != null ? m_view.m_itemCatalogue.FindInventoryItem(index) : null;
-                    icon.sprite = item != null ? item.SlotIcon : null;
+                    icon.sprite = index == (int)PlayerWeaponType.BalloonGun ? m_weapons.BalloonGunDefinition?.SlotIcon :
+                        index == (int)PlayerWeaponType.Jetpack ? m_weapons.JetpackDefinition?.SlotIcon :
+                        item != null ? item.SlotIcon : null;
                     icon.enabled = icon.sprite != null;
                 }
             }

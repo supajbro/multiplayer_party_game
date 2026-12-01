@@ -23,7 +23,7 @@ namespace CouchGuys.Gameplay.Weapons
     [DisallowMultipleComponent]
     public sealed partial class PlayerWeaponController : NetworkBehaviour
     {
-        private const int WeaponCount = 6;
+        private const int WeaponCount = 10; // 6-8 remain reserved for healing inventory IDs.
         public const int InventorySlotCount = 5;
         private const int RaycastBufferSize = 16;
 
@@ -71,6 +71,7 @@ namespace CouchGuys.Gameplay.Weapons
         private readonly Dictionary<Component, RaycastHit> m_bloodHits = new(8);
         private readonly Dictionary<PlayerHealth, float> m_playerDamage = new(8);
         private readonly Dictionary<DeliveryNPC, float> m_dispatcherHits = new();
+        private readonly Dictionary<CouchGuys.Gameplay.Balloon.BalloonBuddy, float> m_balloonBuddyDamage = new(4);
         private readonly Dictionary<ThiefHealth, float> m_thiefDamage = new(8);
         private readonly Dictionary<CouchGuys.Gameplay.Pedestrians.PedestrianController, float> m_pedestrianDamage = new(8);
         private readonly Dictionary<TruckController, float> m_truckDamage = new(4);
@@ -100,7 +101,7 @@ namespace CouchGuys.Gameplay.Weapons
         public event System.Action<ReticleSettings> LocalReticleChanged;
 
         public PlayerWeaponType EquippedWeapon => (PlayerWeaponType)Mathf.Clamp(m_equippedIndex.Value, 0, WeaponCount - 1);
-        public string EquippedWeaponName => EquippedHealingItem?.DisplayName ?? GetWeapon(m_equippedIndex.Value)?.DisplayName ?? "None";
+        public string EquippedWeaponName => JetpackSelected ? "Jetpack" : EquippedHealingItem?.DisplayName ?? GetWeapon(m_equippedIndex.Value)?.DisplayName ?? "None";
         public int CurrentMagazine => ValidIndex(m_equippedIndex.Value)
             ? Mathf.Max(0, m_magazine[m_equippedIndex.Value] - m_pendingLocalShots[m_equippedIndex.Value])
             : 0;
@@ -148,6 +149,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_effects == null) m_effects = gameObject.AddComponent<PlayerWeaponEffects>();
             if (m_audio == null) m_audio = gameObject.AddComponent<WeaponAudioEmitter>();
             m_baseballBatAssets ??= Resources.Load<BaseballBatAssets>(BaseballBatAssets.ResourcesPath);
+            InitializeJetpack();
             EnsureWeaponDefinitions();
             ResolveModelReferences();
             SetModelVisibility(-1);
@@ -162,9 +164,14 @@ namespace CouchGuys.Gameplay.Weapons
             for (int i = 0; i < WeaponCount; i++)
             {
                 WeaponDefinition weapon = GetWeapon(i);
+                if (weapon == null) continue;
                 m_magazine[i] = GetMagazineCapacity(i);
                 m_reserve[i] = weapon.StartingReserve;
             }
+            m_jetpackActive.Value = false;
+            m_jetpackFlightRemaining.Value = 0f;
+            m_jetpackFuel.Value = 0f;
+            m_jetpackCooldown.Value = 0f;
             m_inventory.Clear();
             m_healingQuantities.Clear();
             for (int slot = 0; slot < InventorySlotCount; slot++)
@@ -186,6 +193,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void Update()
         {
+            UpdateJetpack();
             UpdatePunchServer();
             UpdateBatSwingServer();
             if (IsServerInitialized && m_reloadingIndex >= 0 && Time.time >= m_reloadCompleteAt)
@@ -245,7 +253,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void UpdateCarryModelVisibility()
         {
-            bool carrying = m_couchCarrier != null && m_couchCarrier.IsCarrying;
+            bool carrying = (m_couchCarrier != null && m_couchCarrier.IsCarrying) || WheelieIsHelping;
             if (carrying == m_modelsHiddenForCarry) return;
             m_modelsHiddenForCarry = carrying;
             SetModelVisibility(m_equippedIndex.Value);
@@ -277,6 +285,7 @@ namespace CouchGuys.Gameplay.Weapons
                 return;
             }
 
+            if (JetpackSelected) return;
             if (EquippedHealingItem != null)
             {
                 if (m_input.ShootPressedThisFrame) GetComponent<HealingItem>()?.RequestUseServerRpc();
@@ -317,7 +326,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (predictedMagazine > 0)
             {
                 Vector3 muzzle = GetMuzzlePosition(weaponIndex, m_health.AimPoint);
-                m_audio?.PlayShot(weapon.Type, muzzle, m_muzzles[weaponIndex]);
+                m_audio?.PlayShot(weapon.Type == PlayerWeaponType.BalloonGun ? m_balloonSettings.ShotAudioProfile : weapon.Type, muzzle, m_muzzles[weaponIndex]);
                 m_pendingLocalShots[weaponIndex]++;
                 if (weapon.Type == PlayerWeaponType.AssaultRifle)
                 {
@@ -334,6 +343,7 @@ namespace CouchGuys.Gameplay.Weapons
         [Server]
         public bool AcquireWeaponServer(PlayerWeaponType type, int magazine = -1, int reserve = -1)
         {
+            if (type == PlayerWeaponType.Jetpack) return AcquireJetpackServer();
             int index = (int)type;
             if (!CanHandleWeaponServer || !ValidIndex(index)) return false;
             int slot = FindPickupSlot();
@@ -412,6 +422,7 @@ namespace CouchGuys.Gameplay.Weapons
         public void CancelActionsForDownedServer()
         {
             ClearItemReleaseServer();
+            StopJetpackServer();
             GetComponent<HealingItem>()?.CancelUseServer();
             m_batSwinging = false;
             StopGrappleServer();
@@ -438,6 +449,12 @@ namespace CouchGuys.Gameplay.Weapons
                             Quaternion.identity, Vector3.zero) == null) return false;
                         RemoveHealingItemServer(slot);
                     }
+                    continue;
+                }
+                if (index == (int)PlayerWeaponType.Jetpack)
+                {
+                    if (!ReleaseJetpackServer(deathPosition + Vector3.up * (0.6f + slot * .15f),
+                            Quaternion.identity, Vector3.zero)) return false;
                     continue;
                 }
                 if (!ValidIndex(index)) continue;
@@ -486,6 +503,8 @@ namespace CouchGuys.Gameplay.Weapons
                 RemoveHealingItemServer(SelectedHotbarSlot);
                 return true;
             }
+            if (index == (int)PlayerWeaponType.Jetpack)
+                return ReleaseJetpackServer(origin + direction * distance, transform.rotation, velocity, sled, thrown);
             if (!ValidIndex(index)) return true;
             WeaponPickup pickup = WeaponPickup.SpawnServer((PlayerWeaponType)index,
                 origin + direction * distance, Quaternion.LookRotation(direction), velocity,
@@ -731,6 +750,8 @@ namespace CouchGuys.Gameplay.Weapons
                 normals = System.Array.Empty<Vector3>();
                 surfaces = System.Array.Empty<byte>();
             }
+            else if (weapon.Type == PlayerWeaponType.BalloonGun)
+                ends = ResolveBalloonHitServer(muzzle, muzzleDirection.normalized, weapon, out normals, out surfaces);
             else ends = ResolveHitsServer(muzzle, muzzleDirection.normalized, weapon, out normals, out surfaces);
             if (weapon.Type == PlayerWeaponType.AssaultRifle)
             {
@@ -761,10 +782,13 @@ namespace CouchGuys.Gameplay.Weapons
             m_playerDamage.Clear();
             m_dispatcherHits.Clear();
             m_thiefDamage.Clear();
+            m_balloonBuddyDamage.Clear();
             m_pedestrianDamage.Clear();
             m_truckDamage.Clear();
             m_hoverboardDamage.Clear();
             m_trafficVehicleDamage.Clear();
+            bool jetpackFlyerHit = false;
+            bool jetpackFlyerDowned = false;
             Vector3[] ends = new Vector3[weapon.Pellets];
             normals = new Vector3[weapon.Pellets];
             surfaces = new byte[weapon.Pellets];
@@ -786,6 +810,17 @@ namespace CouchGuys.Gameplay.Weapons
                 // This is per-instance; normal players and existing teammates keep their existing rules.
                 if (m_wheelieSettings != null && nearest.collider.GetComponentInParent<ThiefHealth>() == null) continue;
                 float damage = weapon.DamageAtDistance(nearest.distance) * (m_wheelieSettings != null ? m_wheelieSettings.DamageMultiplier : 1f);
+                var jetpackFlyer = nearest.collider.GetComponentInParent<JetpackFlyerController>();
+                if (jetpackFlyer != null)
+                {
+                    if (damage > 0f && jetpackFlyer.IsFlying)
+                    {
+                        jetpackFlyer.ApplyDamageServer(damage, forward * weapon.Knockback);
+                        jetpackFlyerHit = true;
+                        jetpackFlyerDowned |= !jetpackFlyer.IsFlying;
+                    }
+                    continue;
+                }
                 var dispatcher = nearest.collider.GetComponentInParent<DeliveryNPC>();
                 if (dispatcher != null)
                 {
@@ -809,6 +844,13 @@ namespace CouchGuys.Gameplay.Weapons
                 {
                     m_playerDamage.TryGetValue(player, out float total);
                     m_playerDamage[player] = total + damage;
+                    continue;
+                }
+                var balloonBuddy = nearest.collider.GetComponentInParent<CouchGuys.Gameplay.Balloon.BalloonBuddy>();
+                if (balloonBuddy != null)
+                {
+                    m_balloonBuddyDamage.TryGetValue(balloonBuddy, out float total);
+                    m_balloonBuddyDamage[balloonBuddy] = total + damage;
                     continue;
                 }
                 ThiefHealth thief = nearest.collider.GetComponentInParent<ThiefHealth>();
@@ -855,6 +897,9 @@ namespace CouchGuys.Gameplay.Weapons
                     Mathf.Clamp01(entry.Value / maximumShotDamage));
                 entry.Key.ApplyDamageServer(entry.Value, forward, force);
             }
+            foreach (var entry in m_balloonBuddyDamage)
+                entry.Key.ApplyDamageServer(entry.Value);
+            if (jetpackFlyerHit && Owner.IsValid) ConfirmHostileHitTargetRpc(Owner, jetpackFlyerDowned);
             foreach (KeyValuePair<ThiefHealth, float> entry in m_thiefDamage)
             {
                 float force = weapon.Knockback * Mathf.Lerp(0.25f, 1f,
@@ -886,7 +931,9 @@ namespace CouchGuys.Gameplay.Weapons
         private static WeaponImpactSurface ClassifySurface(Collider collider)
         {
             if (collider == null) return WeaponImpactSurface.None;
-            if (collider.GetComponentInParent<PlayerHealth>() != null ||
+            if (collider.GetComponentInParent<JetpackFlyerController>() != null) return WeaponImpactSurface.Metal;
+            if (collider.GetComponentInParent<CouchGuys.Gameplay.Balloon.BalloonBuddy>() != null ||
+                collider.GetComponentInParent<PlayerHealth>() != null ||
                 collider.GetComponentInParent<ThiefHealth>() != null ||
                 collider.GetComponentInParent<CouchGuys.Gameplay.Pedestrians.PedestrianController>() != null)
                 return WeaponImpactSurface.Enemy;
@@ -1037,9 +1084,9 @@ namespace CouchGuys.Gameplay.Weapons
                 ? m_muzzles[weaponIndex].position
                 : muzzle;
             if (!IsOwner && weapon != null)
-                m_audio?.PlayShot(weapon.Type, visualMuzzle, m_muzzles[weaponIndex]);
+                m_audio?.PlayShot(weapon.Type == PlayerWeaponType.BalloonGun ? m_balloonSettings.ShotAudioProfile : weapon.Type, visualMuzzle, m_muzzles[weaponIndex]);
             m_effects?.PlayShot(weapon, visualMuzzle, ends, normals, surfaces, IsOwner);
-            m_animationDriver?.PlayWeaponShot((PlayerWeaponType)weaponIndex);
+            m_animationDriver?.PlayWeaponShot(weaponIndex == (int)PlayerWeaponType.BalloonGun ? PlayerWeaponType.Pistol : (PlayerWeaponType)weaponIndex);
             m_faceExpression ??= GetComponent<RobotFaceExpressionController>();
             m_faceExpression?.NotifyShot((PlayerWeaponType)weaponIndex);
             if (IsOwner) LocalShotFired?.Invoke((PlayerWeaponType)weaponIndex);
@@ -1110,14 +1157,14 @@ namespace CouchGuys.Gameplay.Weapons
             System.Array.Clear(m_pendingLocalShots, 0, m_pendingLocalShots.Length);
             SetModelVisibility(index);
             m_animationDriver?.SetEquippedWeapon(ValidIndex(index) ?
-                (index == (int)PlayerWeaponType.BaseballBat ? 0 : index == (int)PlayerWeaponType.GrappleGun ? 1 : index == (int)PlayerWeaponType.RocketLauncher ? 3 : index + 1) : 0);
+                (index == (int)PlayerWeaponType.BaseballBat ? 0 : index == (int)PlayerWeaponType.GrappleGun || index == (int)PlayerWeaponType.BalloonGun ? 1 : index == (int)PlayerWeaponType.RocketLauncher ? 3 : index + 1) : 0);
             m_animationDriver?.SetBaseballBatEquipped(index == (int)PlayerWeaponType.BaseballBat);
             LocalReticleChanged?.Invoke(GetWeaponReticle(index));
         }
 
         private void SetModelVisibility(int equippedIndex)
         {
-            if (m_couchCarrier != null && m_couchCarrier.IsCarrying) equippedIndex = -1;
+            if ((m_couchCarrier != null && m_couchCarrier.IsCarrying) || WheelieIsHelping) equippedIndex = -1;
             if (m_healingModels != null)
                 for (int i = 0; i < m_healingModels.Length; i++)
                     if (m_healingModels[i] != null)
@@ -1141,10 +1188,14 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_muzzles == null || m_muzzles.Length != WeaponCount)
                 System.Array.Resize(ref m_muzzles, WeaponCount);
 
-            string[] names = { "Weapon_Pistol", "Weapon_AssaultRifle", "Weapon_Shotgun", "Weapon_GrappleGun", "Weapon_RocketLauncher", "Weapon_BaseballBat" };
+            string[] names = { "Weapon_Pistol", "Weapon_AssaultRifle", "Weapon_Shotgun", "Weapon_GrappleGun", "Weapon_RocketLauncher", "Weapon_BaseballBat", null, null, null, "Weapon_BalloonGun" };
             EnsureGrappleModel();
+            // Resolve the existing grip before instantiating the saved balloon-gun asset.
+            m_weaponModels[(int)PlayerWeaponType.GrappleGun] ??= FindDescendant(transform, "Weapon_GrappleGun");
+            EnsureBalloonModel();
             for (int i = 0; i < WeaponCount; i++)
             {
+                if (!ValidIndex(i)) continue;
                 m_weaponModels[i] ??= FindDescendant(transform, names[i]);
                 if (m_weaponModels[i] != null)
                 {
@@ -1168,10 +1219,11 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         private WeaponDefinition GetWeapon(int index) => m_wheelieSettings != null ? m_wheelieSettings.GetWeapon(index) :
+            index == (int)PlayerWeaponType.BalloonGun ? m_balloonSettings?.Weapon :
             ValidIndex(index) && m_weapons != null && index < m_weapons.Length ? m_weapons[index] : null;
 
         private ReticleSettings GetWeaponReticle(int index) => GetWeapon(index)?.ReticleSettings ??
-            (index == (int)PlayerWeaponType.GrappleGun ? GetWeapon((int)PlayerWeaponType.Pistol)?.ReticleSettings : null);
+            (index == (int)PlayerWeaponType.GrappleGun || index == (int)PlayerWeaponType.BalloonGun ? GetWeapon((int)PlayerWeaponType.Pistol)?.ReticleSettings : null);
 
         private void EnsureWeaponDefinitions()
         {
@@ -1179,10 +1231,10 @@ namespace CouchGuys.Gameplay.Weapons
             WeaponDefinition[] defaults = WeaponDefinition.CreateDefaults();
             if (m_weapons == null || m_weapons.Length != WeaponCount)
                 System.Array.Resize(ref m_weapons, WeaponCount);
-            for (int i = 0; i < WeaponCount; i++) m_weapons[i] ??= defaults[i];
+            for (int i = 0; i < defaults.Length; i++) m_weapons[i] ??= defaults[i];
         }
 
-        private static bool ValidIndex(int index) => index >= 0 && index < WeaponCount;
+        private static bool ValidIndex(int index) => index >= 0 && (index < 6 || index == (int)PlayerWeaponType.BalloonGun);
 
         private static Transform FindDescendant(Transform root, string name)
         {

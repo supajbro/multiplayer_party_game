@@ -121,7 +121,19 @@ namespace CouchGuys.Gameplay.Vehicles
             (IsGetawayTruck ? m_getaway.MaximumHealth : m_settings.MaxHealth) : 0f;
         public bool IsDestroyed => m_destroyed.Value;
         public bool IsOccupied => OccupantCount > 0;
-        public bool HasAvailableSeat => !IsGetawayTruck && !IsDestroyed && OccupantCount < MaximumSeats;
+        public bool HasAvailableSeat
+        {
+            get
+            {
+                if (IsGetawayTruck || IsDestroyed) return false;
+                for (int index = 0; index < MaximumSeats; index++)
+                    if (CanPlayerClaimSeat(index)) return true;
+                return false;
+            }
+        }
+
+        public bool CanPlayerClaimSeat(int index) => index >= 0 && index < MaximumSeats &&
+            (GetOccupant(index) == null || GetOccupant(index).GetComponent<WheelieController>() != null);
         public NetworkObject Driver => m_driver.Value; public Transform CameraTarget => m_cameraTarget != null ? m_cameraTarget : transform;
         public int OccupantCount
         {
@@ -275,6 +287,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void FixedUpdate()
         {
+            if (CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) return;
             if (IsDestroyed) return;
             if (IsServerInitialized && m_batLaunch.Tick(m_rigidbody)) return;
             if (!IsServerInitialized || m_settings == null || m_rigidbody.isKinematic || IsGetawayTruck) return;
@@ -314,6 +327,11 @@ namespace CouchGuys.Gameplay.Vehicles
                 GetSeatIndex(player.NetworkObject) >= 0) return false;
             seatIndex = FindEntrySeat(player.transform.position);
             if (seatIndex < 0) return false;
+            // Resolve this on the server before assigning the human; simultaneous requests
+            // cannot evict another human or leave the AI attached to the same seat.
+            if (GetOccupant(seatIndex) != null &&
+                GetOccupant(seatIndex).TryGetComponent(out WheelieController wheelie))
+                wheelie.ExitTruckServer(true);
             if (m_rearDoorsOpen.Value && !m_settings.AllowDrivingWithDoorsOpen)
             {
                 // Rear cargo clearance must not prevent entry into a cab seat.
@@ -367,7 +385,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 closest = distance;
                 nearest = index;
             }
-            return nearest >= 0 && GetOccupant(nearest) == null ? nearest : -1;
+            return CanPlayerClaimSeat(nearest) ? nearest : -1;
         }
 
         public NetworkObject GetOccupant(int seatIndex) => seatIndex switch
@@ -720,8 +738,11 @@ namespace CouchGuys.Gameplay.Vehicles
             }
             m_driveInput = Vector2.zero;
             for (int index = 0; index < occupants.Length; index++)
-                if (occupants[index] != null && occupants[index].TryGetComponent(out PlayerTruckInteractor interactor))
-                    interactor.ForceExitServer(this);
+                if (occupants[index] != null)
+                {
+                    if (occupants[index].TryGetComponent(out PlayerTruckInteractor interactor)) interactor.ForceExitServer(this);
+                    else if (occupants[index].TryGetComponent(out WheelieController wheelie)) wheelie.ExitTruckServer();
+                }
         }
 
         [ObserversRpc(RunLocally = true)]

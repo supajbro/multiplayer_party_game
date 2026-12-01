@@ -1,0 +1,14 @@
+Fountain player water effects validation
+Unity 6000.3.11f1, isolated project, headless batch mode (-nographics).
+PASS: runtime scripts compile (one existing third-party obsolete API warning).
+PASS: fountain prefab imports and saved particle references resolve.
+PASS: player effects are independent of the eruption particle systems.
+PASS: landing emits splash droplets and expanding ripple particles.
+PASS: movement emits a splash/ripple trail.
+PASS: idle contact emits ripples without splash droplets.
+PASS: airborne, rim and central opening positions do not emit contact effects.
+PASS: teleport corrections suppress exaggerated splashes.
+PASS: added serialized file IDs are unique and local references resolve.
+Network behavior: local MonoBehaviour samples PlayerHealth.Instances without an ownership filter;
+uses observed transforms only, with no RPCs, SyncVars or new network messages.
+Not performed: visual graphics review or a live multi-client playtest.

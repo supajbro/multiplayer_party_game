@@ -40,6 +40,66 @@ namespace CouchGuys.Tests.Editor
         public void TearDown() => Object.DestroyImmediate(m_host);
 
         [Test]
+        public void EveryHouseTierIsEligibleInEveryZoneRegardlessOfRouteLengthOrTerrain()
+        {
+            var house = new GameObject("Delivery eligibility house");
+            try
+            {
+                var property = house.AddComponent<GeneratedProperty>();
+                var destination = house.AddComponent<DeliveryDestination>();
+                var tiers = new[] { "Easy", "Medium", "Hard" }
+                    .Select(name => AssetDatabase.LoadAssetAtPath<DeliveryTierConfig>(
+                        $"Assets/_Project/Settings/Delivery/{name}Delivery.asset")).ToArray();
+                Assert.That(tiers, Has.All.Not.Null);
+                for (int houseTier = 0; houseTier < tiers.Length; houseTier++)
+                {
+                    property.SetEasyDeliveryHouse(houseTier == 0);
+                    destination.Initialise(house.transform,
+                        houseTier == 2 ? DeliveryDestinationType.Mansion : DeliveryDestinationType.Standard,
+                        "House", 1f, 1f, true);
+                    foreach (SuburbZone zone in System.Enum.GetValues(typeof(SuburbZone)))
+                    foreach (float distance in new[] { 0f, 120f, 300f, 12000f })
+                    {
+                        destination.SetRouteMetrics(new DeliveryRouteMetrics(true, GridCoordinate.Zero,
+                            distance, distance, 12000f, 65f, 0, 0, 0f, 0f, 100f,
+                            DeliveryDifficultyZone.Final, zone));
+                        for (int tier = 0; tier < tiers.Length; tier++)
+                            Assert.That(tiers[tier].IsDestinationEligible(destination), Is.EqualTo(tier == houseTier),
+                                $"House tier {houseTier}, delivery tier {tier}, zone {zone}, distance {distance}");
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(house); }
+        }
+
+        [Test]
+        public void HouseEligibilityStillRequiresAReachableRouteAndValidDeliveryPoint()
+        {
+            var house = new GameObject("Invalid delivery house");
+            try
+            {
+                house.AddComponent<GeneratedProperty>().SetEasyDeliveryHouse(true);
+                var destination = house.AddComponent<DeliveryDestination>();
+                var tier = AssetDatabase.LoadAssetAtPath<DeliveryTierConfig>(
+                    "Assets/_Project/Settings/Delivery/EasyDelivery.asset");
+                Assert.That(tier, Is.Not.Null);
+                Assert.That(tier.IsDestinationEligible(null), Is.False);
+                destination.Initialise(house.transform, DeliveryDestinationType.Standard, "House", 1f, 1f, true);
+                Assert.That(tier.IsDestinationEligible(destination), Is.False);
+                destination.SetRouteMetrics(new DeliveryRouteMetrics(false, GridCoordinate.Zero,
+                    20f, 20f, 0f, 0f, 0, 0, 0f, 0f, 0f, DeliveryDifficultyZone.Easy));
+                Assert.That(tier.IsDestinationEligible(destination), Is.False);
+                destination.SetRouteMetrics(new DeliveryRouteMetrics(true, GridCoordinate.Zero,
+                    20f, 20f, 0f, 0f, 0, 0, 0f, 0f, 0f, DeliveryDifficultyZone.Easy));
+                destination.Initialise(null, DeliveryDestinationType.Standard, "House", 1f, 1f, true);
+                Assert.That(tier.IsDestinationEligible(destination), Is.False);
+                destination.Initialise(house.transform, DeliveryDestinationType.Standard, "House", 1f, 1f, false);
+                Assert.That(tier.IsDestinationEligible(destination), Is.False);
+            }
+            finally { Object.DestroyImmediate(house); }
+        }
+
+        [Test]
         public void ExhaustedDifficultyCannotReuseReservedHousesOrBlockOtherDifficulties()
         {
             Set(m_manager, "m_candidatesReady", true);

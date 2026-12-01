@@ -97,12 +97,6 @@ namespace CouchGuys.Gameplay.Delivery
         public NetworkObject RogueCarPrefab => m_rogueCarPrefab;
 
         [Header("Destination Eligibility")]
-        [SerializeField, Min(0f)] private float m_minimumRouteDistance;
-        [SerializeField, Min(0f)] private float m_maximumRouteDistance = 120f;
-        [SerializeField] private SuburbZone m_minimumProgressionZone = SuburbZone.Start;
-        [SerializeField] private SuburbZone m_maximumProgressionZone = SuburbZone.Easy;
-        [SerializeField, Min(0f)] private float m_maximumElevationGain = 6f;
-        [SerializeField, Range(0f, 60f)] private float m_maximumRoadGrade = 18f;
         [SerializeField] private DeliveryDestinationCategories m_allowedCategories =
             DeliveryDestinationCategories.Standard;
 
@@ -139,18 +133,14 @@ namespace CouchGuys.Gameplay.Delivery
                 DeliveryDestinationType.Mansion => DeliveryDestinationCategories.Mansion,
                 _ => DeliveryDestinationCategories.Standard
             };
+            // House identity determines the tier everywhere on the map.
+            // Route measurements still provide reachability and delivery timing.
             bool easyHouse = destination.TryGetComponent(out GeneratedProperty property) &&
                 property.IsEasyDeliveryHouse;
             bool mansion = destination.DestinationType == DeliveryDestinationType.Mansion;
             return (m_tier == DeliveryTier.Easy ? easyHouse && !mansion :
                     m_tier == DeliveryTier.Hard ? mansion : !easyHouse && !mansion) &&
-                   (m_allowedCategories & category) != 0 &&
-                   metrics.RouteLength >= m_minimumRouteDistance &&
-                   metrics.RouteLength <= m_maximumRouteDistance &&
-                   metrics.ProgressionZone >= m_minimumProgressionZone &&
-                   metrics.ProgressionZone <= m_maximumProgressionZone &&
-                   metrics.CumulativeElevationGain <= m_maximumElevationGain &&
-                   metrics.MaximumRoadGrade <= m_maximumRoadGrade;
+                   (m_allowedCategories & category) != 0;
         }
 
         public float CalculateDuration(DeliveryDestination destination)
@@ -169,8 +159,7 @@ namespace CouchGuys.Gameplay.Delivery
 #if UNITY_EDITOR
         public void ConfigureDefaults(DeliveryTier tier, string displayName, string description,
             int price, int reward, float baseTime, float timePerMetre, float minimumTime,
-            float maximumTime, float minimumRoute, float maximumRoute, SuburbZone minimumZone,
-            SuburbZone maximumZone, float maximumElevation, float maximumGrade,
+            float maximumTime,
             DeliveryDestinationCategories categories, Color colour)
         {
             m_tier = tier;
@@ -186,12 +175,6 @@ namespace CouchGuys.Gameplay.Delivery
             m_timePerRouteMetre = timePerMetre;
             m_minimumDeliveryTime = minimumTime;
             m_maximumDeliveryTime = maximumTime;
-            m_minimumRouteDistance = minimumRoute;
-            m_maximumRouteDistance = maximumRoute;
-            m_minimumProgressionZone = minimumZone;
-            m_maximumProgressionZone = maximumZone;
-            m_maximumElevationGain = maximumElevation;
-            m_maximumRoadGrade = maximumGrade;
             m_allowedCategories = categories;
             m_colour = colour;
         }
@@ -202,9 +185,6 @@ namespace CouchGuys.Gameplay.Delivery
             m_maxSpawnInterval = MaxSpawnInterval;
             m_minThievesPerWave = MinThievesPerWave;
             m_maxThievesPerWave = MaxThievesPerWave;
-            m_maximumRouteDistance = Mathf.Max(m_minimumRouteDistance, m_maximumRouteDistance);
-            if (m_maximumProgressionZone < m_minimumProgressionZone)
-                m_maximumProgressionZone = m_minimumProgressionZone;
             m_maximumDeliveryTime = Mathf.Max(m_minimumDeliveryTime, m_maximumDeliveryTime);
         }
 #endif

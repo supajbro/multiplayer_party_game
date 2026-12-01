@@ -24,6 +24,11 @@ namespace CouchGuys.Gameplay.Enemies
         private float m_structureDamageAt;
         [SerializeField] private ThreatTelegraph m_telegraph;
         private Vector3 m_chargeDestination;
+        private ThreatAttackPhase m_vehiclePhase;
+        private float m_vehiclePhaseEndsAt;
+        private Vector3 m_vehicleAimDirection;
+        internal bool CanRamVehicles => m_vehiclePhase == ThreatAttackPhase.Committed &&
+            Time.time < m_vehiclePhaseEndsAt;
         public bool CanDamagePlayers => m_telegraph == null ||
             (m_telegraph.Phase == ThreatAttackPhase.Committed && m_telegraph.Remaining > 0f);
 
@@ -41,6 +46,7 @@ namespace CouchGuys.Gameplay.Enemies
             m_couch = couch;
             m_target = null;
             m_refreshAt = 0f;
+            m_vehiclePhase = ThreatAttackPhase.Idle;
             m_vehicle = GetComponent<TrafficVehicleController>();
             m_body = GetComponent<Rigidbody>();
             m_motor = new RogueVehicleMotor(m_body);
@@ -94,9 +100,11 @@ namespace CouchGuys.Gameplay.Enemies
 
         private void FixedUpdate()
         {
+            if (CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) return;
             if (m_settings == null || !m_vehicle.IsServerInitialized) return;
             if (m_vehicle.IsDestroyed || m_vehicle.IsBatLaunched)
-            { m_telegraph?.CancelServer(); return; }
+            { m_vehiclePhase = ThreatAttackPhase.Idle; m_telegraph?.CancelServer(); return; }
+            if (UpdateVehicleRamServer()) return;
             if (m_telegraph != null && UpdateChargeServer()) return;
             Component vehicle = GetMountedVehicle(m_target);
             if (Time.time >= m_refreshAt || !IsLiving(m_target) ||
@@ -119,19 +127,23 @@ namespace CouchGuys.Gameplay.Enemies
             Vector3 offset = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up);
             if (vehicle != null)
             {
-                float speed = m_settings.VehiclePursuitSpeed;
-                Vector3 intercept = target.position;
-                if (vehicle.TryGetComponent(out Rigidbody body))
-                {
-                    float lead = Mathf.Min(.7f, offset.magnitude / Mathf.Max(1f, speed));
-                    intercept += Vector3.ProjectOnPlane(body.linearVelocity, Vector3.up) * lead;
-                }
-                if (DepotSafeZone.Intersects(transform.position, intercept))
+                if (DepotSafeZone.Intersects(transform.position, target.position))
                 {
                     m_motor.Stop(m_settings, true);
                     return;
                 }
-                float pursuitSteering = m_motor.Drive(m_settings, intercept, speed, 0f, Time.fixedDeltaTime);
+                if (offset.magnitude <= m_settings.ChargeRange &&
+                    Vector3.Angle(transform.forward, offset) <= 35f)
+                {
+                    // A slow physical line-up is the escape window; no warning cue.
+                    m_vehiclePhase = ThreatAttackPhase.Preparing;
+                    m_vehiclePhaseEndsAt = Time.time + m_settings.VehicleAimDuration;
+                    m_vehicleAimDirection = offset.sqrMagnitude > .001f ? offset.normalized : transform.forward;
+                    UpdateVehicleRamServer();
+                    return;
+                }
+                float pursuitSteering = m_motor.Drive(m_settings, target.position,
+                    m_settings.VehiclePursuitSpeed, 0f, Time.fixedDeltaTime);
                 m_vehicle.UpdateRogueImpactsServer(pursuitSteering * 32f);
                 return;
             }
@@ -149,6 +161,70 @@ namespace CouchGuys.Gameplay.Enemies
                 m_settings.MaxSpeed * (m_telegraph != null ? m_settings.ApproachSpeedMultiplier : 1f),
                 0f, Time.fixedDeltaTime);
             m_vehicle.UpdateRogueImpactsServer(steering * 32f);
+        }
+
+        private bool UpdateVehicleRamServer()
+        {
+            if (m_vehiclePhase == ThreatAttackPhase.Idle) return false;
+            if (DepotSafeZone.Contains(transform.position) || DepotSafeZone.Intersects(transform.position,
+                transform.position + m_body.linearVelocity * Time.fixedDeltaTime))
+            {
+                m_vehiclePhase = ThreatAttackPhase.Idle;
+                m_motor.Stop(m_settings, true);
+                return true;
+            }
+            if (m_vehiclePhase == ThreatAttackPhase.Recovering)
+            {
+                m_motor.Stop(m_settings);
+                if (Time.time >= m_vehiclePhaseEndsAt) m_vehiclePhase = ThreatAttackPhase.Idle;
+                return true;
+            }
+            if (m_vehiclePhase == ThreatAttackPhase.Preparing || m_vehiclePhase == ThreatAttackPhase.Locked)
+            {
+                Component target = GetMountedVehicle(m_target);
+                if (!IsLiving(m_target) || target == null ||
+                    DepotSafeZone.Intersects(transform.position, target.transform.position))
+                {
+                    BeginVehicleRecovery();
+                    return true;
+                }
+                if (m_vehiclePhase == ThreatAttackPhase.Preparing)
+                {
+                    Vector3 offset = Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up);
+                    if (offset.sqrMagnitude > .001f) m_vehicleAimDirection = offset.normalized;
+                    if (m_vehiclePhaseEndsAt - Time.time <= m_settings.VehicleAimCommitLead)
+                        m_vehiclePhase = ThreatAttackPhase.Locked;
+                }
+                if (Time.time < m_vehiclePhaseEndsAt)
+                {
+                    float steering = m_motor.Drive(m_settings, transform.position + m_vehicleAimDirection * 100f,
+                        m_settings.VehicleAimSpeed, 0f, Time.fixedDeltaTime, true, true,
+                        m_settings.VehicleAimTurnSpeed);
+                    m_vehicle.UpdateRogueImpactsServer(steering * 32f);
+                    return true;
+                }
+                m_vehiclePhase = ThreatAttackPhase.Committed;
+                m_vehiclePhaseEndsAt = Time.time + m_settings.VehicleRamDuration;
+                // Ram along the actual chassis bearing after lining up. Never reacquire mid-ram.
+                m_chargeDestination = transform.position + Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized *
+                    (m_settings.VehicleRamSpeed * m_settings.VehicleRamDuration + 10f);
+            }
+            if (Time.time >= m_vehiclePhaseEndsAt)
+            {
+                BeginVehicleRecovery();
+                return true;
+            }
+            float ramSteering = m_motor.Drive(m_settings, m_chargeDestination, m_settings.VehicleRamSpeed,
+                0f, Time.fixedDeltaTime, true, true, m_settings.VehicleRamTurnSpeed);
+            m_vehicle.UpdateRogueImpactsServer(ramSteering * 32f);
+            return true;
+        }
+
+        private void BeginVehicleRecovery()
+        {
+            m_vehiclePhase = ThreatAttackPhase.Recovering;
+            m_vehiclePhaseEndsAt = Time.time + m_settings.VehicleRamRecovery;
+            m_motor.Stop(m_settings);
         }
 
         private bool UpdateChargeServer()
@@ -211,6 +287,7 @@ namespace CouchGuys.Gameplay.Enemies
 
         private void OnDisable()
         {
+            m_vehiclePhase = ThreatAttackPhase.Idle;
             if (m_vehicle != null && m_vehicle.IsServerInitialized) m_telegraph?.CancelServer();
         }
     }

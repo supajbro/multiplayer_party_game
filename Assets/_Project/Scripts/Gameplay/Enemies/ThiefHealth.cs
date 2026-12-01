@@ -108,6 +108,13 @@ namespace CouchGuys.Gameplay.Enemies
         }
 
         [Server]
+        internal void BeginBalloonLiftServer()
+        {
+            m_navigator?.ReleaseHoverboardServer();
+            BeginAirborneRagdoll();
+        }
+
+        [Server]
         internal void ApplyGrappleFlickServer(Vector3 impulse, float maximumSpeed, float drag, float gravity)
         {
             if (!IsAlive || m_ragdoll == null) return;
@@ -130,7 +137,8 @@ namespace CouchGuys.Gameplay.Enemies
             if (m_ragdollState.Value == 0 || m_ragdoll == null || !m_ragdoll.IsFallen ||
                 (!IsServerInitialized && !IsClientInitialized)) return;
             if (m_ragdoll.enabled) m_ragdoll.FollowRoot(transform, IsServerInitialized);
-            if (!IsServerInitialized || !IsAlive || m_grappleHeld || Time.time < m_recoverAfter) return;
+            if (!IsServerInitialized || !IsAlive || m_grappleHeld ||
+                CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this) || Time.time < m_recoverAfter) return;
             if (!m_ragdoll.TryGround(out Vector3 ground))
             {
                 // Small bounces while settling should not restart the fallback

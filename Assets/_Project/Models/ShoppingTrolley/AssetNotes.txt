@@ -1,0 +1,37 @@
+COUCH GUYS / SHOPPING TROLLEY
+
+Delivery
+ShoppingTrolley.blend: clean editable model source.
+ShoppingTrolley.fbx: game model, with meshes, wheel hierarchy and attachment empties only.
+Materials/: four reusable Unity URP/Lit materials; FBX and Blender importer metadata remap by material name. No image textures are required.
+Renders/: final studio views and robot compatibility staging.
+Source~/ShoppingTrolley_Studio.blend: complete lighting, cameras and frozen copies of the existing default robot for the review renders. Unity ignores Source~.
+Source~/build_trolley.py: reproducible Blender 5.2 Python construction and staging.
+Review/: saved refinement images and build/validation logs.
+ModelReport.json and Validation.json: geometry, hierarchy, scale and export checks.
+
+Model
+9,272 triangles. 11 meshes. Four materials. Metres, ground at Z=0 in Blender.
+Silver frame and basket, black rubber tyres, pink handle, darker metal caster hardware.
+No decals, stars or decorative accessories.
+Basket floor interior: approximately 0.98 m wide by 1.20 m long.
+Handle centre: 1.45 m above ground.
+Four Wheel_FL/FR/RL/RR meshes are individually parented to matching Swivel_FL/FR/RL/RR meshes. Wheel origins are centred on their axles. Swivel origins are centred on their vertical kingpins. Blender rotation axes: wheel local X, swivel local Z. The FBX is exported Y-up for Unity.
+Attachment empties: SeatPoint, LeftGripPoint, RightGripPoint.
+FBX contains no robot, stage, lights, cameras, animation, collider or gameplay component.
+
+Player compatibility
+Uses the existing CouchGuy_Redesigned.fbx referenced by Player.prefab. The workspace source matches the live game's robot file by SHA256.
+The FBX root's authored scale is 100; the player prefab overrides it to 50, so the staging uses a 0.5 multiplier on Blender's metric import. The pushing robot keeps the prefab's 0.8 m hover offset.
+The rider uses the same scale, with its arms folded inward to fit the basket. The pusher is placed behind the rear handle, with hands posed at the grip. These are static review poses only.
+Validation tests rider and pusher surfaces against the basket and frame. Hand contact with the hidden handle shaft is recorded separately as intended grip contact.
+The robot's hover assembly retains clearance above the basket grid; the pushing robot's body and hover assembly clear the rear basket and chassis.
+
+Five refinement passes
+1. Established reference taper, tubular chassis, wire grid and independent casters. Found open loop seams, tight basket floor and overly bright chrome.
+2. Closed the perimeter loops, widened the basket floor and staged the existing rider and pushing robot. Found the handle sat close to the pusher's face.
+3. Lowered the handle 10 cm, smoothed its returns, adjusted static arm poses, softened metal reflections and deepened the pink grip.
+4. Moved grid ends away from curved corners, added continuous corner uprights, removed coincident and zero-area geometry, recalculated normals, generated UVs and triangulated the export. Reviewed front, rear, side, three-quarter and robot-fit renders; tested the FBX hierarchy and pivots.
+5. Moved the pusher's hands and grip attachment points inward to clear the metal return bends. Re-rendered final views and repeated geometry, compatibility and FBX roundtrip checks.
+
+Verification is Blender/FBX model validation. No runtime behavior or Unity gameplay changes were implemented.

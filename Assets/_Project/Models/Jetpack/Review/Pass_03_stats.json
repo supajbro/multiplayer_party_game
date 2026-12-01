@@ -1,0 +1,11 @@
+{
+  "pass": 3,
+  "meshes": 11,
+  "triangles": 4100,
+  "vertices": 2072,
+  "mount_blender": [
+    0,
+    0.49,
+    1.06
+  ]
+}

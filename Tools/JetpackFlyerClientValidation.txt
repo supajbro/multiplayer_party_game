@@ -1,0 +1,13 @@
+Jetpack flyer client validation
+PASS: Independent client observes network-spawned flyer
+PASS: Client receives flying state and locked loot
+PASS: Remote flyer plays requested continuous jetpack audio
+PASS: Remote flight movement is synchronized
+PASS: Client observes crash and landed recovery state
+PASS: Crash stops jetpack sound on remote client
+PASS: Late reconnect receives settled crash and available jetpack
+PASS: Late client owns a networked player
+PASS: Remote pickup RPC grants a jetpack
+PASS: Pack removal and exhausted pickup replicate
+PASS: Body cleanup despawns on remote client
+SUCCESS

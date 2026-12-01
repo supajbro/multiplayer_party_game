@@ -1,0 +1,21 @@
+Jetpack audio headless validation
+PASS: Settings reference a saved audio prefab
+PASS: Requested sound is assigned
+PASS: Voice loops in 3D and stays silent until activated
+PASS: FishNet host initialized
+PASS: Networked jetpack player initialized
+PASS: Jetpack acquired
+PASS: Idle inventory does not allocate or play a voice
+PASS: Active flight starts requested sound
+PASS: Loop follows player mount
+PASS: Active updates reuse the same playing voice
+PASS: Flight expiry stops sound
+PASS: Next activation reuses and restarts the loop: active=True, canFly=True, grounded=False, cooldown=0, fuel=4.13605, client=True, voice=True, same=True
+PASS: Dropping an active jetpack stops sound
+PASS: Jetpack reacquired for teardown check
+PASS: Sound playing before disable
+PASS: Component disable immediately stops loop
+PASS: Sound playing before client teardown
+PASS: Client teardown immediately stops loop
+PASS: Despawn leaves no playing loop
+SUCCESS

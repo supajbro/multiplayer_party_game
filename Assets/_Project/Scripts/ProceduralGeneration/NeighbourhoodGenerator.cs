@@ -261,6 +261,13 @@ namespace CouchGuys.ProceduralGeneration
             {
                 GameObject ambience = Resources.Load<GameObject>("NeighbourhoodAmbience");
                 if (ambience != null) Instantiate(ambience, transform);
+                if (m_createDeliveryNpc)
+                {
+                    var balloonEvent = Resources.Load<CouchGuys.Gameplay.Balloon.BalloonBuddyEventAssets>(
+                        CouchGuys.Gameplay.Balloon.BalloonBuddyEventAssets.ResourcesPath);
+                    if (balloonEvent != null && balloonEvent.SpawnerPrefab != null)
+                        Instantiate(balloonEvent.SpawnerPrefab, transform);
+                }
             }
             if (m_generateOnStart && GetComponent<NeighbourhoodSeedSynchroniser>() == null)
             {
@@ -420,6 +427,7 @@ namespace CouchGuys.ProceduralGeneration
             }
             yield return null;
 
+            SpawnSessionShoppingTrolleys();
             ReportGenerationProgress(0.92f, "Baking Navigation...");
             yield return BuildLoadingNavMesh();
             IsGenerationReady = true;
@@ -571,6 +579,7 @@ namespace CouchGuys.ProceduralGeneration
                     this);
                 return;
             }
+            SpawnSessionShoppingTrolleys();
             BuildNavMeshOnce();
             IsGenerationReady = true;
             stopwatch.Stop();
@@ -841,6 +850,7 @@ namespace CouchGuys.ProceduralGeneration
             m_warnedAboutHousePlaceholders = false;
             GeneratedLandmarkCount = 0;
             GeneratedPropCount = 0;
+            m_spawnedShoppingTrolleys.Clear();
             GeneratedHazardCount = 0;
             LastValidationSucceeded = false;
         }

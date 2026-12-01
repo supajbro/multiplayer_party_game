@@ -10,10 +10,10 @@ using UnityEngine.SceneManagement;
 
 namespace CouchGuys.Player
 {
-    /// <summary>Combat-only teammate adapter over the existing health, weapons and NavMeshAgent.</summary>
+    /// <summary>Server-authoritative teammate using shared combat, cargo and truck systems.</summary>
     [RequireComponent(typeof(NavMeshAgent), typeof(PlayerHealth), typeof(PlayerWeaponController))]
     [DisallowMultipleComponent]
-    public sealed class WheelieController : NetworkBehaviour
+    public sealed partial class WheelieController : NetworkBehaviour
     {
         public struct CombatState
         {
@@ -97,7 +97,7 @@ namespace CouchGuys.Player
             base.OnStartClient();
             if (!IsServerInitialized) m_agent.enabled = false;
         }
-        public override void OnStopServer() { s_instances.Remove(this); base.OnStopServer(); }
+        public override void OnStopServer() { ReleaseAssistanceServer(); s_instances.Remove(this); base.OnStopServer(); }
         private void OnDestroy() => s_instances.Remove(this);
 
         private void Update()
@@ -110,6 +110,7 @@ namespace CouchGuys.Player
             { m_weapon.ConfigureAiWeaponServer(m_startingWeapon); m_weaponReady = true; }
             if (!m_health.IsAlive)
             {
+                ReleaseAssistanceServer();
                 Stop(); m_target = null;
                 if (float.IsPositiveInfinity(m_deadAt)) m_deadAt = Time.time + m_settings.CorpseLifetime;
                 Publish(false, transform.position);
@@ -124,7 +125,9 @@ namespace CouchGuys.Player
                 return;
             }
             if (m_health.IsKnockedDown || m_health.IsReturningToRing)
-            { Stop(); ApplyImpulse(); Publish(false, transform.position); return; }
+            { ReleaseAssistanceServer(); Stop(); ApplyImpulse(); Publish(false, transform.position); return; }
+            if (TickAssistanceServer(leader))
+            { m_target = null; Publish(false, transform.position + transform.forward); return; }
             if (!m_agent.enabled || !m_agent.isOnNavMesh) return;
             Vector3 leaderPosition = leader.transform.position;
             if (Time.time >= m_nextScan)

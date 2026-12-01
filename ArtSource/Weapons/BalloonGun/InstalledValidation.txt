@@ -1,0 +1,3 @@
+﻿PASS: 22 installed files match headless-validated staging files byte for byte.
+PASS: All 17 asset GUIDs resolve uniquely.
+PASS: All 14 exported LOD meshes have UVs and zero nonmanifold edges.

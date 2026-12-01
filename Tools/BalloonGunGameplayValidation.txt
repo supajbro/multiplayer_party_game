@@ -1,0 +1,79 @@
+Balloon Gun headless gameplay validation
+PASS: Settings reference saved equipped, pickup and lift prefabs
+PASS: Balloon inventory ID avoids healing IDs 6-8 and jetpack ID 100
+PASS: Non-damaging shot uses saved projectile visual
+PASS: Actual saved player prefab available
+PASS: Actual target prefab: Assets/_Project/Prefabs/Couch.prefab
+PASS: Actual target prefab: Assets/_Project/Prefabs/Vehicles/Sled.prefab
+PASS: Actual target prefab: Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab
+PASS: Actual target prefab: Assets/_Project/Prefabs/Vehicles/Truck.prefab
+PASS: Actual target prefab: Assets/_Project/Prefabs/Enemies/Thief.prefab
+PASS: Actual target prefab: Assets/_Project/Prefabs/Enemies/RogueCar.prefab
+PASS: Actual target prefab: Assets/_Project/Prefabs/Vehicles/ThiefGetawayTruck.prefab
+PASS: FishNet host authenticated
+PASS: Actual player is host owned
+PASS: Debug menu spawn index 10 creates registered network Balloon Gun pickup
+PASS: Balloon Gun pickup enters inventory
+PASS: Gun equips with its name and ammunition
+PASS: Saved gun is mounted and visible at the existing hand grip
+PASS: Invalid aim rejected by server
+PASS: Server fires Balloon Gun hitscan and consumes ammunition
+PASS: Actual shot lifts the couch
+PASS: Lift accepts Couch
+PASS: Classifies and spawns one effect for Couch
+PASS: Physics raises Couch
+PASS: Saved balloon follows above Couch
+PASS: Repeat hit refreshes without duplicate balloon: Couch
+PASS: Lift and balloon expire for Couch
+PASS: Server fires Balloon Gun hitscan and consumes ammunition
+PASS: Wall blocks the lift shot
+PASS: Lift accepts Sled
+PASS: Classifies and spawns one effect for Sled
+PASS: Physics raises Sled
+PASS: Saved balloon follows above Sled
+PASS: Repeat hit refreshes without duplicate balloon: Sled
+PASS: Lift and balloon expire for Sled
+PASS: Lift accepts Hoverboard
+PASS: Classifies and spawns one effect for Hoverboard
+PASS: Physics raises Hoverboard
+PASS: Saved balloon follows above Hoverboard
+PASS: Repeat hit refreshes without duplicate balloon: Hoverboard
+PASS: Lift and balloon expire for Hoverboard
+PASS: Lift accepts Truck
+PASS: Classifies and spawns one effect for Truck
+PASS: Physics raises Truck
+PASS: Saved balloon follows above Truck
+PASS: Repeat hit refreshes without duplicate balloon: Truck
+PASS: Lift and balloon expire for Truck
+PASS: Lift accepts Thief
+PASS: Classifies and spawns one effect for Thief
+PASS: Physics raises Thief
+PASS: Saved balloon follows above Thief
+PASS: Repeat hit refreshes without duplicate balloon: Thief
+PASS: Lift and balloon expire for Thief
+PASS: Lift accepts RogueCar
+PASS: Classifies and spawns one effect for RogueCar
+PASS: Physics raises RogueCar
+PASS: Saved balloon follows above RogueCar
+PASS: Repeat hit refreshes without duplicate balloon: RogueCar
+PASS: Lift and balloon expire for RogueCar
+PASS: Lift accepts GetawayTruck
+PASS: Classifies and spawns one effect for GetawayTruck
+PASS: Physics raises GetawayTruck
+PASS: Saved balloon follows above GetawayTruck
+PASS: Repeat hit refreshes without duplicate balloon: GetawayTruck
+PASS: Lift and balloon expire for GetawayTruck
+PASS: Independent client authenticated
+PASS: Remote player spawned to its owning client
+PASS: Another player can be lifted
+PASS: Remote owner receives lift state and upward movement speed
+PASS: Owning client's existing CharacterController moves upward
+PASS: Timed lift and balloon disappear on independent client
+PASS: Gun drops through existing inventory release path
+PASS: Dropped gun remains a registered network pickup
+PASS: No runtime exceptions during the gameplay probe
+SUCCESS
+
+Installed-source audit: all 19 gameplay files match the headless-validated source.
+Both new network prefabs are registered exactly once in each shipped prefab list.
+Environment note: fresh headless Unity startup logged an unrelated UnityEditor.Search indexing exception; the runtime exception check excludes that editor-only stack.

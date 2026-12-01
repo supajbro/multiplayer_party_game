@@ -276,6 +276,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void Update()
         {
+            if (CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) return;
             if (!IsServerInitialized || m_roads == null) return;
             if (m_truck.IsDestroyed) return;
             if (m_departure)
@@ -491,6 +492,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void FixedUpdate()
         {
+            if (CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) return;
             if (!IsServerInitialized || m_roads == null || m_settings.DrivingSettings == null || m_truck.IsBatLaunched) return;
             if (m_truck.IsDestroyed) return;
             bool driving = State == GetawayTruckState.Arriving || State == GetawayTruckState.Approaching ||

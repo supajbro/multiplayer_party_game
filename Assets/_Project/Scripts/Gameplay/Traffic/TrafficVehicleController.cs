@@ -213,6 +213,7 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void FixedUpdate()
         {
+            if (CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) return;
             TickPlayerVehicleContacts();
             if (IsDestroyed) return;
             if (m_isDistantSimulation) return;
@@ -385,7 +386,7 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void Update()
         {
-            if (IsServerInitialized && m_isDistantSimulation) UpdateDistantRouteServer();
+            if (IsServerInitialized && m_isDistantSimulation && !CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) UpdateDistantRouteServer();
             if (m_visualInstance != null && m_visualInstance.TryGetComponent(out TrafficWheelAnimator wheels))
                 wheels.SetSteering(IsDestroyed ? 0f : m_wheelSteering.Value);
             if (m_serverDriving && !m_isDistantSimulation && !m_destroyed.Value && !m_warnedStationary &&
@@ -539,6 +540,7 @@ namespace CouchGuys.Gameplay.Traffic
                 truck.IsHoverTruck && truck.Settings != null && truck.IsOccupied;
             if (!occupiedBoard && !occupiedTruck) return false;
             if (DepotSafeZone.Intersects(transform.position, target.transform.position)) return true;
+            if (TryGetComponent(out RogueCar rogue) && !rogue.CanRamVehicles) return true;
 
             m_rammedVehicle = target;
             m_health.Value = 0f;

@@ -1,0 +1,86 @@
+Couch Guys Jetpack - Iteration 5 concept adaptation
+
+DELIVERY
+CouchGuys_Jetpack.blend is the editable Blender 5.3 source with a retained render studio.
+CouchGuys_Jetpack.fbx is the validated Unity runtime model. Use this FBX for integration.
+Original robot model files remain unchanged. Saved prefab and multiplayer
+integration is documented in Tools/JetpackFlyerIntegration.txt.
+
+GEOMETRY
+3 meshes: Jetpack_Body, Thruster_L and Thruster_R. Each thruster is independent,
+with its origin at its upper collar and its exhaust marker parented to it.
+2,144 authored vertices; 4,244 polygon-fan triangle equivalents in Blender.
+4,178 triangles in the triangulated exported FBX and Unity import.
+3 shared materials; 7 material submeshes total. No texture dependencies.
+Closed component surfaces, no non-manifold edges or loose vertices, smooth
+bevels/custom normals, applied mesh scales, and one UV channel per mesh.
+Overall dimensions: width 0.860 m, height 0.7235 m, depth 0.373 m.
+
+MATERIALS
+Blender WhiteBody and DarkJoints reuse the robot's source material datablocks.
+The emissive cyan is tuned to the concept. FBX/.blend importer remaps reuse:
+WhiteBody -> Materials/Toon/Generated/Props_WhiteBody_73579fa6_8237118932930581458.mat
+DarkJoints -> Materials/Toon/Generated/Props_DarkJoints_73579fa6_6917627726341764577.mat
+Jetpack_Cyan -> Models/Wheelie/Materials/Wheelie_Cyan.mat
+No existing materials were edited. Unity uses the existing project toon shader.
+
+PIVOT, AXES AND MOUNTING
+Final Unity FBX: +Y up, player forward +Z; pack extends toward -Z.
+The asset root and Jetpack_Mount have zero position/rotation and unit scale.
+Attachment_Origin is at (0,0,0), the inner mounting face.
+Exhaust markers have local +Z (Unity Transform.forward) pointing downward.
+Unity collar origins: L (-0.25,-0.145,-0.17), R (0.25,-0.145,-0.17) metres.
+Unity exhaust origins: L (-0.25,-0.369,-0.17), R (0.25,-0.369,-0.17) metres.
+
+Fit reference: Models/CouchGuy/CouchGuy_Redesigned.blend, in its native metre
+coordinate system. Blender mounting position (0,0.49,1.06); equivalent Unity
+metre-space offset (0,1.06,-0.49). This is relative to the source robot origin,
+not an arbitrary imported bone or the player's legacy scaled/rotated FBX root.
+Use an unscaled mounting parent and account for the player's existing visual
+root offset when integrating. The saved default player now uses a fitted
+half-scale mount at approximately (0,1.3312,-0.2260); the legacy root uses
+Y=0.5312. See Tools/JetpackFlyerIntegration.txt for the saved prefab setup.
+
+Static source fit: attachment pad intentionally contacts the curved torso.
+The outer shells, thrusters, head and arm meshes have no surface intersections.
+Thruster outlets clear the source robot's lower hover ring by 0.444 m vertically.
+The source robot uses a hover ring; fit renders show that actual source asset.
+Fit was checked in the source/rest configuration, not an exhaustive animation sweep.
+The reference robot is excluded from both delivered model files.
+
+FOUR REVIEWED PASSES
+1. Established tapered centre shield, twin cowls and downward thrusters.
+   Render review: too deep/wide, faceted cowls, cyan rings hidden by nozzle lips.
+2. Reduced width/depth and tab height, added curved cowl profiles, exposed cyan rims.
+   Mounted side review: mount stood too far away from the curved torso.
+3. Moved mount inward, unified white armour, lowered emission, closed annular
+   topology and reduced nozzle waist. Underside review: emissive annuli too broad.
+4. Thinned the cyan annuli and smoothed the cowl outline. Final views accepted
+   after inspection. Stationary parts consolidated without changing appearance.
+
+RENDERS
+Review/Iteration_Review.png: labeled four-pass comparison.
+Review/Final_Views.png: front mounting face, outward rear, side and perspective.
+Review/Mounted_Views.png: robot rear perspective and side fit.
+Review/Final_Exhaust.png: lower view of cyan rings and recessed nozzles.
+Individual pass and final PNGs are also retained at 900 x 900 pixels.
+
+VALIDATION
+Review/Validation.json: Blender mesh integrity, UVs, mount collision review,
+lower-ring clearance and FBX reimport dimensions (error below 0.000001 m).
+Review/Unity_Validation.txt: PASS, Unity 6000.3.11f1 headless batch import in an
+isolated temporary project. Verified metre bounds, mount pivot/orientation,
+three meshes, UVs, material remaps, named collar origins and downward exhausts.
+Unity removes its root conversion ambiguity through an explicit FBX export
+basis with reflection baked into geometry and preserved custom corner normals.
+No interactive Unity Editor or live Editor integration was used.
+Main-project runtime, gameplay and animated equip checks were outside this scope.
+
+AUTHORING TOOLS
+Tools/Blender/Jetpack/create_jetpack.py: explicit offline pass authoring/rendering.
+finalize_jetpack.py: consolidate static geometry and remove the reference robot.
+export_jetpack.py: export the final FBX with the validated Unity basis.
+validate_jetpack.py: non-interactive geometry and fit checks.
+package_jetpack.py: review sheets and stable material-remapping metadata.
+Run authoring only explicitly; there are no automatic rebuild/import hooks.
+Saved model files remain editable without running any authoring scripts.

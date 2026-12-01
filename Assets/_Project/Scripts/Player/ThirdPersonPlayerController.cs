@@ -60,6 +60,8 @@ namespace CouchGuys.Player
         private const float CouchBounceCooldown = 0.22f;
         private const float MaximumBounceUpwardSpeed = 13f;
 
+        private Gameplay.Weapons.PlayerWeaponController m_jetpackInventory;
+        private bool m_jetpackWasFlying;
         private CharacterController m_characterController;
         private float m_currentSpeed;
         private float m_verticalVelocity;
@@ -346,6 +348,7 @@ namespace CouchGuys.Player
         private void Awake()
         {
             m_characterController = GetComponent<CharacterController>();
+            m_jetpackInventory = GetComponent<Gameplay.Weapons.PlayerWeaponController>();
 
             if (m_input == null)
             {
@@ -381,6 +384,34 @@ namespace CouchGuys.Player
 
         private void UpdateVerticalMovement()
         {
+            if (Gameplay.Weapons.BalloonLiftEffect.TryGetRiseSpeed(this, out float balloonRiseSpeed))
+            {
+                if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
+                m_verticalVelocity = balloonRiseSpeed;
+                m_externalVelocity.y = 0f;
+                m_grappleFlightUntil = 0f;
+                m_fountainTakeoffPending = false;
+                return;
+            }
+            if (!m_movementLocked && !IsGrounded && m_input.JumpPressedThisFrame)
+                m_jetpackInventory?.TryActivateJetpackInAir();
+            bool flying = m_jetpackInventory != null && m_jetpackInventory.JetpackActive &&
+                m_jetpackInventory.CanFlyWithJetpack;
+            if (flying)
+            {
+                if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
+                m_grappleFlightUntil = 0f;
+                m_verticalVelocity = m_jetpackInventory.JetpackRiseSpeed;
+                m_externalVelocity.y = 0f;
+                m_fountainTakeoffPending = false;
+                m_jetpackWasFlying = true;
+                return;
+            }
+            if (m_jetpackWasFlying)
+            {
+                m_verticalVelocity = Mathf.Min(0f, m_verticalVelocity);
+                m_jetpackWasFlying = false;
+            }
             if (IsGrounded && m_verticalVelocity < 0f)
             {
                 m_verticalVelocity = -m_groundedForce;
@@ -500,6 +531,8 @@ namespace CouchGuys.Player
                 MovementIntent = Vector3.zero;
                 displacement = destination - transform.position;
             }
+            if (TryGetComponent(out PlayerCouchCarrier carrier))
+                displacement = carrier.ConstrainJetpackCarryDisplacement(displacement);
             m_characterController.Move(displacement);
         }
 

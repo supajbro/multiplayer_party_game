@@ -27,6 +27,9 @@ namespace CouchGuys.ProceduralGeneration
 
         private void EnsurePedestrians()
         {
+            if (GetComponent<CouchGuys.UI.MainMenuEnvironment>() == null &&
+                GetComponent<CouchGuys.Gameplay.Enemies.JetpackFlyerSpawner>() == null)
+                gameObject.AddComponent<CouchGuys.Gameplay.Enemies.JetpackFlyerSpawner>();
             if (m_createDeliveryNpc && GetComponent<CouchGuys.Gameplay.Pedestrians.PedestrianManager>() == null)
                 gameObject.AddComponent<CouchGuys.Gameplay.Pedestrians.PedestrianManager>();
         }

@@ -1,0 +1,70 @@
+JETPACK MODEL AND SUBURBS FLYERS
+
+Saved assets
+- Assets/_Project/Prefabs/Equipment/Jetpack/JetpackCube.prefab now contains the
+  reviewed CouchGuys_Jetpack.fbx. Its existing GUID and root Transform/file IDs
+  are retained, so existing player mounts and pickups keep their references.
+- Default-player mount: local position approximately (0,1.3312,-0.2260), scale
+  0.5, identity rotation. The legacy player origin uses Y=0.5312 instead.
+- The existing JetpackPickup collider now fits the model instead of a cube.
+- Assets/_Project/Prefabs/AI/JetpackFlyer.prefab contains the default player's
+  robot visuals, the mounted jetpack, a saved flight-audio voice, a Rigidbody,
+  a capsule, server-authoritative NetworkTransform, AI and recovery pickup.
+  Player controls/inventory scripts and unused weapon visuals are excluded.
+- Both FishNet prefab collections explicitly register the new AI prefab.
+
+Configuration
+Open Assets/_Project/Resources/Equipment/JetpackFlyers.asset in the Inspector.
+It references the saved AI prefab and configures region, enable flag, flying
+population/body caps, spawn delay/interval/chance/attempts, map inset, altitude,
+speed/turning/waypoints/obstacle clearance, damage, crash physics, settling,
+recoverable fuel and post-recovery cleanup. Default region: suburbs.
+Defaults: maximum 3 flying, 8 total bodies, first spawn after 12-25 seconds,
+35-65 seconds between attempts, 80% chance, altitude 18-30 m above the sampled
+surface, speed 6-9 m/s, 1 health, 30 seconds recovered fuel, 30 seconds cleanup.
+The generator installs the lightweight server-gated spawner after generation.
+It skips the main-menu environment and waits for generation readiness.
+Changing/clearing the region removes this spawner's actors.
+
+Player-facing lifecycle
+1. The server samples an air position across the full playable Suburbs bounds.
+2. The robot continuously travels between long, randomly distributed air legs,
+   with obstacle climbing and configurable waypoint timeout. There is no fuel
+   depletion for the AI. All clients receive its movement and flight state.
+3. A damaging player hitscan shot (or rocket damage) depletes the default one
+   health and cuts flight. Server physics takes over; flight audio stops.
+4. The robot falls and settles on a supporting surface. Its jetpack remains
+   visibly mounted and cannot be collected until the body has settled.
+5. Approach the body and press E, using the existing pickup prompt/RPC. Normal
+   inventory capacity, ownership, distance and line-of-sight checks apply.
+6. One server claim grants the configured fuel and hides the body's pack on
+   every client. Failed/full inventory attempts do not consume the jetpack.
+7. The body remains for 30 seconds by default, then the server despawns it.
+   The delay starts on successful collection, not on impact. Uncollected
+   bodies remain recoverable within the configurable overall body cap.
+The AI cannot be stored as sled cargo or recycled as an ordinary loose weapon.
+
+Audio
+Assets/_Project/Prefabs/Equipment/Jetpack/JetpackFlightAudio.prefab contains
+sfxmint-jetpack-04, looping, spatial 3D, play-on-awake disabled, no Doppler.
+The player Jetpack.asset references this saved voice. Player flight state
+starts/stops one reused voice, including remote observers. Disable and client
+teardown explicitly stop playback. Flyers use the same saved voice and stop
+it as soon as their flight state changes to a crash.
+
+Validation
+Tools/JetpackFlyerHostValidation.txt and JetpackFlyerClientValidation.txt record
+the two-process headless FishNet test, including independent client movement,
+hitscan shoot-down, physics landing, late reconnect, actual remote pickup RPC,
+configured fuel, duplicate-claim rejection and replicated timed despawn.
+Tests shorten cleanup to 1.8 seconds and independently assert that the saved
+production default is 30 seconds. Player-audio validation is recorded separately
+in Tools/JetpackAudioValidation.txt. Tests run in isolated .utmp projects; no
+interactive Unity Editor or live Editor integration is used.
+
+Authoring
+Tools/Unity/AuthorJetpackFlyer.cs is an explicit, offline authoring tool. It is
+not an import/play-mode callback. Saved prefabs remain editable without it.
+Tools/apply_jetpack_flyer_assets.py applies the authoring output, transplanting
+only mount-instance blocks into existing player prefabs to retain unrelated
+Inspector customizations. Existing robot model files are unchanged.

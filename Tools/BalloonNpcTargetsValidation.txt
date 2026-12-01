@@ -1,0 +1,33 @@
+PASS: Existing gun and pedestrian settings load
+PASS: Existing network enum IDs preserved
+PASS: Saved network pedestrian and traffic prefabs available
+PASS: Dedicated server and independent client connected
+PASS: Actual NPC hurtbox accepts balloon: 0
+PASS: Correct target classification: 0
+PASS: Living pedestrian enters replicated dynamic ragdoll
+PASS: Server physics raises target: 0 (30.00476 -> 31.76733)
+PASS: Remote client receives balloon target and effect: 0
+PASS: Repeat hit refreshes one balloon: 0
+PASS: Timed balloon expires on server and client: 0
+PASS: Pedestrian survives balloon lift
+PASS: Actual NPC hurtbox accepts balloon: 1
+PASS: Correct target classification: 1
+PASS: NPC car switches to full physics
+PASS: Server physics raises target: 1 (30.00036 -> 31.7385)
+PASS: Remote client receives balloon target and effect: 1
+PASS: Repeat hit refreshes one balloon: 1
+PASS: Timed balloon expires on server and client: 1
+PASS: Distant NPC car starts in kinematic simulation
+PASS: Actual NPC hurtbox accepts balloon: 2
+PASS: Correct target classification: 2
+PASS: NPC car switches to full physics
+PASS: Server physics raises target: 2 (30 -> 31.7026)
+PASS: Remote client receives balloon target and effect: 2
+PASS: Repeat hit refreshes one balloon: 2
+PASS: Lift prevents distant simulation after interaction grace expires
+PASS: Lifted traffic cannot be pooled/despawned as dormant traffic
+PASS: Late joiner receives lifted NPC car
+PASS: Late joiner receives active balloon effect
+PASS: Timed balloon expires on server and client: 2
+PASS: No gameplay exceptions
+SUCCESS

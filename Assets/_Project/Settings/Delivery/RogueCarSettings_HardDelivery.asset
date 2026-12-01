@@ -18,7 +18,15 @@ MonoBehaviour:
     RotationalTorque: 11
     DestroyedVehicleLifetime: 10
   MaxSpeed: 15
-  VehiclePursuitSpeed: 19
+  VehiclePursuitSpeed: 10.5
+  VehicleAimDuration: 1
+  VehicleAimSpeed: 3
+  VehicleAimTurnSpeed: 35
+  VehicleAimCommitLead: 0.6
+  VehicleRamSpeed: 16.5
+  VehicleRamDuration: 1.6
+  VehicleRamTurnSpeed: 3
+  VehicleRamRecovery: 2.5
   Acceleration: 10
   ReverseSpeed: 5
   TurnSpeed: 95

@@ -6316,6 +6316,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 912340002}
   - {fileID: 7274638089578840052}
   - {fileID: 3283745317727199154}
   m_Father: {fileID: 2026244066439498237}
@@ -25661,6 +25662,8 @@ MonoBehaviour:
   _componentIndexCache: 5
   _addedNetworkObject: {fileID: 9162198169699341224}
   _networkObjectCache: {fileID: 9162198169699341224}
+  m_jetpackSettings: {fileID: 11400000, guid: cc7786712af24a8dbce534864cbcec19, type: 2}
+  m_jetpackModel: {fileID: 912340002}
   m_baseballBatAssets: {fileID: 11400000, guid: 515646e576c12f04f830d003d3805534, type: 2}
   m_grappleSettings: {fileID: 11400000, guid: f4f0e78b3561447eb81d830e43ba700f, type: 2}
   m_healingModels:
@@ -29764,4 +29767,38 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 5928179174522468176, guid: 09c7f86e3dc343947a67a4a4b1ca5dbc, type: 3}
   m_PrefabInstance: {fileID: 7417771803020422713}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &912340001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1424556798605633024}
+    m_Modifications:
+    - target: {fileID: 100000, guid: 5d508c5ff5f7446fa9ba09a1585fa812, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 400000, guid: 5d508c5ff5f7446fa9ba09a1585fa812, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 400000, guid: 5d508c5ff5f7446fa9ba09a1585fa812, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 400000, guid: 5d508c5ff5f7446fa9ba09a1585fa812, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.38
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5d508c5ff5f7446fa9ba09a1585fa812, type: 3}
+--- !u!4 &912340002 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 5d508c5ff5f7446fa9ba09a1585fa812, type: 3}
+  m_PrefabInstance: {fileID: 912340001}
   m_PrefabAsset: {fileID: 0}

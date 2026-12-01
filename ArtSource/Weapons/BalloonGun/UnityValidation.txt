@@ -1,0 +1,41 @@
+﻿SUCCESS: FBX import, material remaps, two saved visual-only prefabs, LODs, metre scale, +Z muzzle, grip origin and mesh budgets validated.
+BALLOON PASS: Authoring runs only in the isolated staging project
+BALLOON PASS: BalloonGun root at origin, unit scale
+BALLOON PASS: BalloonGun material remaps: Body_LOD0
+BALLOON PASS: BalloonGun material remaps: Body_LOD1
+BALLOON PASS: BalloonGun material remaps: Chamber_LOD0
+BALLOON PASS: BalloonGun material remaps: Chamber_LOD1
+BALLOON PASS: BalloonGun material remaps: MiniBalloons_LOD0
+BALLOON PASS: BalloonGun material remaps: MiniBalloons_LOD1
+BALLOON PASS: BalloonGun material remaps: Muzzle_LOD0
+BALLOON PASS: BalloonGun material remaps: Muzzle_LOD1
+BALLOON PASS: BalloonGun material remaps: Trigger_LOD0
+BALLOON PASS: BalloonGun material remaps: Trigger_LOD1
+BALLOON PASS: Unity +Z muzzle, +Y up
+BALLOON PASS: Grip socket at palm-centre origin
+BALLOON PASS: Gun size comparable to grapple gun: (0.21, 0.40, 0.58)
+BALLOON PASS: Valid imported mesh: Body_LOD0
+BALLOON PASS: Valid imported mesh: Body_LOD1
+BALLOON PASS: Valid imported mesh: Chamber_LOD0
+BALLOON PASS: Valid imported mesh: Chamber_LOD1
+BALLOON PASS: Valid imported mesh: MiniBalloons_LOD0
+BALLOON PASS: Valid imported mesh: MiniBalloons_LOD1
+BALLOON PASS: Valid imported mesh: Muzzle_LOD0
+BALLOON PASS: Valid imported mesh: Muzzle_LOD1
+BALLOON PASS: Valid imported mesh: Trigger_LOD0
+BALLOON PASS: Valid imported mesh: Trigger_LOD1
+BALLOON PASS: BalloonGun LOD0 triangle budget: 14864
+BALLOON PASS: Visual-only asset: BalloonGun
+BALLOON PASS: Portable serialized asset references
+BALLOON PASS: InflatedBalloon root at origin, unit scale
+BALLOON PASS: InflatedBalloon material remaps: Balloon_LOD0
+BALLOON PASS: InflatedBalloon material remaps: Balloon_LOD1
+BALLOON PASS: InflatedBalloon material remaps: String_LOD0
+BALLOON PASS: InflatedBalloon material remaps: String_LOD1
+BALLOON PASS: Valid imported mesh: Balloon_LOD0
+BALLOON PASS: Valid imported mesh: Balloon_LOD1
+BALLOON PASS: Valid imported mesh: String_LOD0
+BALLOON PASS: Valid imported mesh: String_LOD1
+BALLOON PASS: InflatedBalloon LOD0 triangle budget: 1140
+BALLOON PASS: Visual-only asset: InflatedBalloon
+BALLOON PASS: Portable serialized asset references

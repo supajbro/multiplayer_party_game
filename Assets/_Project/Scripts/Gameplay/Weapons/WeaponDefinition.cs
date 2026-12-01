@@ -103,6 +103,10 @@ namespace CouchGuys.Gameplay.Weapons
             };
         }
 
+        public static WeaponDefinition CreateBalloonGun() =>
+            Create(PlayerWeaponType.BalloonGun, "Balloon Gun", false, .65f, 45f, 1, 0f, 0f,
+                1f, 1f, 3f, 6, 30, 1.5f, 0f, 45f, new Vector3(.06f,.06f,.12f), .025f, .025f, .5f);
+
         private static WeaponDefinition Create(PlayerWeaponType type, string name, bool automatic,
             float interval, float range, int pellets, float spread, float damage,
             float minimumDamage, float falloffStart, float recoil, int magazine,

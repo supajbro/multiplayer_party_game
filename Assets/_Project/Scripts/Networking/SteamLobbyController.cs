@@ -45,6 +45,12 @@ namespace CouchGuys.Networking
         private CSteamID m_currentLobby;
         private bool m_callbacksRegistered;
         private bool m_isCreatingLobby;
+        private bool m_isJoiningLobby;
+        private bool m_isSearchingLobbies;
+        private bool m_hasStatusError;
+        private float m_operationStarted;
+        private float m_searchStarted;
+        [SerializeField, Min(5f)] private float m_menuOperationTimeout = 30f;
         private bool m_loadingRequested;
         private ELobbyType m_pendingLobbyType = ELobbyType.k_ELobbyTypeFriendsOnly;
         private int m_pendingMaximumPlayers = DefaultMaximumPlayers;
@@ -53,6 +59,9 @@ namespace CouchGuys.Networking
         public IReadOnlyList<CSteamID> DiscoveredLobbies => m_discoveredLobbies;
         public CSteamID CurrentLobby => m_currentLobby;
         public string Status => m_status;
+        public bool IsLobbyOperationPending => m_isCreatingLobby || m_isJoiningLobby;
+        public bool IsSearchingLobbies => m_isSearchingLobbies;
+        public bool HasStatusError => m_hasStatusError;
         public int MaximumPlayersSupported => DefaultMaximumPlayers;
         public bool IsInLobby => m_currentLobby.IsValid();
         public bool IsHosting => m_networkManager != null && m_networkManager.ServerManager.Started;
@@ -112,12 +121,13 @@ namespace CouchGuys.Networking
 
         public void HostLobby(bool isPublic, int maximumPlayers)
         {
-            if (!CanBeginLobbyOperation() || m_isCreatingLobby)
+            if (!CanBeginLobbyOperation() || IsLobbyOperationPending || IsInLobby)
             {
                 return;
             }
 
             m_isCreatingLobby = true;
+            m_operationStarted = Time.unscaledTime;
             m_pendingLobbyType = isPublic ? ELobbyType.k_ELobbyTypePublic : ELobbyType.k_ELobbyTypeFriendsOnly;
             m_pendingMaximumPlayers = Mathf.Clamp(maximumPlayers, 2, DefaultMaximumPlayers);
             SetStatus("Creating Steam lobby...");
@@ -126,12 +136,13 @@ namespace CouchGuys.Networking
 
         public void RefreshLobbies()
         {
-            if (!CanBeginLobbyOperation())
+            if (!CanBeginLobbyOperation() || m_isSearchingLobbies || IsLobbyOperationPending)
             {
                 return;
             }
 
-            m_discoveredLobbies.Clear();
+            m_isSearchingLobbies = true;
+            m_searchStarted = Time.unscaledTime;
             SteamMatchmaking.AddRequestLobbyListStringFilter(GameKey, GameValue, ELobbyComparison.k_ELobbyComparisonEqual);
             SteamMatchmaking.AddRequestLobbyListStringFilter(BuildKey, Application.version, ELobbyComparison.k_ELobbyComparisonEqual);
             SteamMatchmaking.AddRequestLobbyListStringFilter(StateKey, WaitingState, ELobbyComparison.k_ELobbyComparisonEqual);
@@ -141,6 +152,7 @@ namespace CouchGuys.Networking
 
         public void JoinLobby(CSteamID lobbyId)
         {
+            if (IsLobbyOperationPending) return;
             if (!CanBeginLobbyOperation() || !lobbyId.IsValid())
             {
                 SetStatus("Enter or select a valid Steam lobby ID.", true);
@@ -152,7 +164,9 @@ namespace CouchGuys.Networking
                 LeaveLobby();
             }
 
-            SetStatus($"Joining Steam lobby {lobbyId.m_SteamID}...");
+            m_isJoiningLobby = true;
+            m_operationStarted = Time.unscaledTime;
+            SetStatus($"Joining {GetLobbyHostName(lobbyId)}'s game...");
             SteamMatchmaking.JoinLobby(lobbyId);
         }
 
@@ -303,6 +317,7 @@ namespace CouchGuys.Networking
 
             m_currentLobby = CSteamID.Nil;
             m_isCreatingLobby = false;
+            m_isJoiningLobby = false;
             m_loadingRequested = false;
             SetStatus("Left multiplayer session.");
         }
@@ -409,6 +424,7 @@ namespace CouchGuys.Networking
             bool clientStarted = serverStarted && m_networkManager.ClientManager.StartConnection();
             if (!serverStarted || !clientStarted)
             {
+                LeaveLobby();
                 SetStatus("Lobby was created, but the FishNet host failed to start.", true);
                 return;
             }
@@ -419,6 +435,7 @@ namespace CouchGuys.Networking
 
         private void OnLobbyEntered(LobbyEnter_t result)
         {
+            m_isJoiningLobby = false;
             EChatRoomEnterResponse response = (EChatRoomEnterResponse)result.m_EChatRoomEnterResponse;
             if (response != EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
             {
@@ -447,6 +464,7 @@ namespace CouchGuys.Networking
             string hostAddress = SteamMatchmaking.GetLobbyData(m_currentLobby, HostAddressKey);
             if (string.IsNullOrWhiteSpace(hostAddress))
             {
+                LeaveLobby();
                 SetStatus("Joined the lobby, but its host address is missing.", true);
                 return;
             }
@@ -454,7 +472,8 @@ namespace CouchGuys.Networking
             bool connectionStarted = m_networkManager.ClientManager.StartConnection(hostAddress);
             if (!connectionStarted)
             {
-                SetStatus($"Joined lobby {m_currentLobby.m_SteamID}, but the network connection could not start.", true);
+                LeaveLobby();
+                SetStatus("The network connection could not start. Try joining again.", true);
                 return;
             }
 
@@ -464,6 +483,7 @@ namespace CouchGuys.Networking
 
         private void OnLobbyMatchList(LobbyMatchList_t result)
         {
+            m_isSearchingLobbies = false;
             m_discoveredLobbies.Clear();
             for (int index = 0; index < result.m_nLobbiesMatching; index++)
             {
@@ -579,6 +599,7 @@ namespace CouchGuys.Networking
         private void SetStatus(string status, bool isError = false)
         {
             m_status = status;
+            m_hasStatusError = isError;
             StateChanged?.Invoke();
             if (isError)
             {
@@ -587,6 +608,20 @@ namespace CouchGuys.Networking
             else
             {
                 Debug.Log(status);
+            }
+        }
+
+        private void Update()
+        {
+            if (IsLobbyOperationPending && Time.unscaledTime - m_operationStarted > m_menuOperationTimeout)
+            {
+                m_isCreatingLobby = m_isJoiningLobby = false;
+                SetStatus("Steam did not respond in time. Try creating or joining the game again.", true);
+            }
+            if (m_isSearchingLobbies && Time.unscaledTime - m_searchStarted > m_menuOperationTimeout)
+            {
+                m_isSearchingLobbies = false;
+                SetStatus("The lobby search timed out. Try Refresh again.", true);
             }
         }
     }

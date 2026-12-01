@@ -69,8 +69,10 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void OnDisable()
         {
+            StopJetpackAudio();
             CancelLocalItemRelease();
             ClearItemReleaseServer();
+            if (IsServerInitialized) StopJetpackServer();
         }
 
         [ServerRpc]

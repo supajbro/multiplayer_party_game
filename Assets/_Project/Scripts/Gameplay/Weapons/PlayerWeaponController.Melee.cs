@@ -132,6 +132,9 @@ namespace CouchGuys.Gameplay.Weapons
                     else thief.ApplyDamageServer(damage, direction, force, m_health);
                     if (Owner.IsValid) ConfirmHostileHitTargetRpc(Owner, !thief.IsAlive);
                     break;
+                case CouchGuys.Gameplay.Balloon.BalloonBuddy balloonBuddy:
+                    balloonBuddy.ApplyDamageServer(damage);
+                    break;
                 case PedestrianController pedestrian:
                     pedestrian.ApplyPunchImpactServer(damage, direction, force, cross, m_crossThiefLift);
                     break;

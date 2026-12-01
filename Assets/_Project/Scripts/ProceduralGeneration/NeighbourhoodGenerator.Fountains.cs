@@ -11,7 +11,10 @@ namespace CouchGuys.ProceduralGeneration
         private const float FountainApproachHalfWidth = 1.2f;
         private const float FountainMaximumCutOrFill = 1.8f;
         private const float FountainMaximumSlope = 0.32f;
-        private readonly List<FountainSite> m_fountainSites = new List<FountainSite>(3);
+        private const int MinimumFountainCount = 4;
+        private const int MaximumFountainCount = 6;
+        private const int MinimumFountainBlockSpacing = 3;
+        private readonly List<FountainSite> m_fountainSites = new List<FountainSite>(MaximumFountainCount);
         private int m_fountainTargetCount;
 
         private readonly struct FountainSite
@@ -22,9 +25,11 @@ namespace CouchGuys.ProceduralGeneration
             public readonly OrientedFootprint Approach;
             public readonly OrientedFootprint Block;
             public readonly List<GridCoordinate> BlockCells;
+            public readonly Vector2Int BlockCoordinate;
 
             public FountainSite(Vector3 position, Vector3 roadward, OrientedFootprint pad,
-                OrientedFootprint approach, OrientedFootprint block, List<GridCoordinate> blockCells)
+                OrientedFootprint approach, OrientedFootprint block, List<GridCoordinate> blockCells,
+                Vector2Int blockCoordinate)
             {
                 Position = position;
                 Roadward = roadward;
@@ -32,6 +37,7 @@ namespace CouchGuys.ProceduralGeneration
                 Approach = approach;
                 Block = block;
                 BlockCells = blockCells;
+                BlockCoordinate = blockCoordinate;
             }
         }
 
@@ -41,7 +47,7 @@ namespace CouchGuys.ProceduralGeneration
             if (CurrentRegionId != "suburbs" || prefab == null) return;
 
             var random = new System.Random(DeriveSeed(seed, 0x18C35B07));
-            m_fountainTargetCount = random.Next(2, 4);
+            m_fountainTargetCount = random.Next(MinimumFountainCount, MaximumFountainCount + 1);
             var sites = new List<FountainSite>();
             for (int y = 0; y < m_gridHeight; y++)
             {
@@ -81,44 +87,28 @@ namespace CouchGuys.ProceduralGeneration
                         if (!TryFindFountainApproach(centre, height, sidewalk, out OrientedFootprint approach)) continue;
                         Vector3 position = centre;
                         position.y = m_gridOrigin.y + height;
-                        chosen = new FountainSite(position, roadward, pad, approach, block, blockCells);
+                        chosen = new FountainSite(position, roadward, pad, approach, block, blockCells,
+                            new Vector2Int(x, y));
                         closestRoad = distance;
                     }
                     if (!float.IsPositiveInfinity(closestRoad)) sites.Add(chosen);
                 }
             }
 
-            // Seed the first site, then favour the candidate farthest from its nearest fountain.
-            // The shuffled order breaks ties deterministically.
+            // Search before instantiating: a greedy first choice can prevent a valid 4-6 site layout.
+            // Shuffling keeps selection varied and deterministic for the generation seed.
             Shuffle(sites, random);
             float minimumSpacing = Mathf.Max(m_environmentSettings.Landmarks.MinimumSpacing,
                 2f * (FountainPadHalfWidth + FountainBlendWidth));
             float minimumSqrSpacing = minimumSpacing * minimumSpacing;
-            while (m_fountainSites.Count < m_fountainTargetCount)
-            {
-                int bestIndex = -1;
-                float bestDistance = -1f;
-                for (int i = 0; i < sites.Count; i++)
-                {
-                    FountainSite site = sites[i];
-                    float nearest = float.PositiveInfinity;
-                    bool overlaps = false;
-                    foreach (FountainSite placed in m_fountainSites)
-                    {
-                        nearest = Mathf.Min(nearest, HorizontalSqrDistance(site.Position, placed.Position));
-                        overlaps |= FootprintsOverlap(site.Pad, placed.Pad, 0f) ||
-                                    FootprintsOverlap(site.Approach, placed.Pad, 0f) ||
-                                    FootprintsOverlap(site.Pad, placed.Approach, 0f) ||
-                                    FootprintsOverlap(site.Approach, placed.Approach, 0f);
-                    }
-                    if (overlaps || nearest < minimumSqrSpacing || nearest <= bestDistance) continue;
-                    bestIndex = i;
-                    bestDistance = nearest;
-                }
-                if (bestIndex < 0) break;
+            var selectedSites = new List<FountainSite>(m_fountainTargetCount);
+            while (!TrySelectFountainSites(sites, selectedSites, m_fountainTargetCount, minimumSqrSpacing) &&
+                   m_fountainTargetCount > MinimumFountainCount)
+                m_fountainTargetCount--;
 
-                FountainSite selected = sites[bestIndex];
-                sites.RemoveAt(bestIndex);
+            // If even four sites cannot fit, existing layout validation requests a repair seed.
+            foreach (FountainSite selected in selectedSites)
+            {
                 var instance = Instantiate(prefab, selected.Position,
                     Quaternion.LookRotation(selected.Roadward, Vector3.up), m_landmarksRoot);
                 instance.name = $"Park_Fountain_{m_fountainSites.Count:00}";
@@ -129,6 +119,35 @@ namespace CouchGuys.ProceduralGeneration
                     m_propertyCells.Add(cell);
                 GeneratedLandmarkCount++;
             }
+        }
+
+        private static bool TrySelectFountainSites(List<FountainSite> candidates, List<FountainSite> selected,
+            int targetCount, float minimumSqrSpacing)
+        {
+            if (selected.Count == targetCount) return true;
+            int needed = targetCount - selected.Count;
+            for (int i = 0; i <= candidates.Count - needed; i++)
+            {
+                FountainSite site = candidates[i];
+                var remaining = new List<FountainSite>();
+                for (int j = i + 1; j < candidates.Count; j++)
+                {
+                    FountainSite other = candidates[j];
+                    // Block coordinates include the intervening street, independently of tile size or map rotation.
+                    if ((site.BlockCoordinate - other.BlockCoordinate).sqrMagnitude <
+                            MinimumFountainBlockSpacing * MinimumFountainBlockSpacing ||
+                        HorizontalSqrDistance(site.Position, other.Position) < minimumSqrSpacing ||
+                        FootprintsOverlap(site.Pad, other.Pad, 0f) ||
+                        FootprintsOverlap(site.Approach, other.Pad, 0f) ||
+                        FootprintsOverlap(site.Pad, other.Approach, 0f) ||
+                        FootprintsOverlap(site.Approach, other.Approach, 0f)) continue;
+                    remaining.Add(other);
+                }
+                selected.Add(site);
+                if (TrySelectFountainSites(remaining, selected, targetCount, minimumSqrSpacing)) return true;
+                selected.RemoveAt(selected.Count - 1);
+            }
+            return false;
         }
 
         private bool TrySampleFountainPad(Vector3 centre, out float height)

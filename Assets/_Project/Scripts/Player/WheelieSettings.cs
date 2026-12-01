@@ -40,6 +40,18 @@ namespace CouchGuys.Player
         [Min(.1f)] public float SpawnSearchRadius = 9f;
         [Min(4)] public int SpawnPositionAttempts = 96;
         [Min(.01f)] public float GroundClearance = .06f;
+        [Header("Carrying and Trucks")]
+        public bool HelpCarry = true;
+        public bool JoinLeaderTruck = true;
+        public bool DriveDeliveries = true;
+        [Min(.5f)] public float CarryGrabRange = 1.5f;
+        [Min(.5f)] public float TruckBoardRange = 2f;
+        [Min(0f)] public float TruckBoardingWait = 3f;
+        [Min(1f)] public float SeatYieldCooldown = 8f;
+        [Min(1f), Tooltip("Autonomous driving speed in km/h.")] public float DeliveryDrivingSpeed = 24f;
+        [Min(1f)] public float DrivingLookAhead = 5f;
+        [Min(.5f)] public float DrivingWaypointRadius = 3f;
+        [Min(.2f)] public float DrivingRouteRefresh = 2f;
         [Header("Combat")]
         [Min(1f)] public float EnemyDetectionRange = 24f;
         [Min(1f)] public float MaximumEngagementDistance = 18f;

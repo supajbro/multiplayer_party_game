@@ -1,0 +1,160 @@
+{
+  "vertices": 16766,
+  "quads": 16764,
+  "triangles": 33528,
+  "bones": 12,
+  "nonmanifold_edges": 0,
+  "unweighted_vertices": 0,
+  "max_influences": 4,
+  "max_weight_error": 4.470348358154297e-08,
+  "fps": 30,
+  "duration_seconds": 4,
+  "samples": [
+    {
+      "frame": 1,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 2.2351741790771484e-08
+    },
+    {
+      "frame": 6,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -1.1548399925231934e-07
+    },
+    {
+      "frame": 11,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -7.450580596923828e-08
+    },
+    {
+      "frame": 16,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -2.9802322387695312e-08
+    },
+    {
+      "frame": 21,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 4.0978193283081055e-08
+    },
+    {
+      "frame": 26,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 4.842877388000488e-08
+    },
+    {
+      "frame": 31,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -1.1175870895385742e-08
+    },
+    {
+      "frame": 36,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 4.842877388000488e-08
+    },
+    {
+      "frame": 41,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 4.0978193283081055e-08
+    },
+    {
+      "frame": 46,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -2.9802322387695312e-08
+    },
+    {
+      "frame": 51,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -7.450580596923828e-08
+    },
+    {
+      "frame": 56,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -9.499490261077881e-08
+    },
+    {
+      "frame": 61,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 5.029141902923584e-08
+    },
+    {
+      "frame": 66,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -1.30385160446167e-07
+    },
+    {
+      "frame": 71,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -5.4016709327697754e-08
+    },
+    {
+      "frame": 76,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 2.9802322387695312e-08
+    },
+    {
+      "frame": 81,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 7.450580596923828e-09
+    },
+    {
+      "frame": 86,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 3.3527612686157227e-08
+    },
+    {
+      "frame": 91,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 2.60770320892334e-08
+    },
+    {
+      "frame": 96,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 3.3527612686157227e-08
+    },
+    {
+      "frame": 101,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 7.450580596923828e-09
+    },
+    {
+      "frame": 106,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 2.9802322387695312e-08
+    },
+    {
+      "frame": 111,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -5.4016709327697754e-08
+    },
+    {
+      "frame": 116,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": -1.0244548320770264e-07
+    },
+    {
+      "frame": 121,
+      "nonadjacent_triangle_intersections": 0,
+      "min_z": 2.2351741790771484e-08
+    }
+  ],
+  "loop_max_vertex_delta": 0.0,
+  "rest_bounds": [
+    [
+      -1.1013966798782349,
+      1.1028497219085693
+    ],
+    [
+      -0.34434083104133606,
+      0.3443908393383026
+    ],
+    [
+      0.0194124486297369,
+      2.444448947906494
+    ]
+  ],
+  "fbx_roundtrip": {
+    "meshes": 1,
+    "armatures": 1,
+    "actions": 1,
+    "bone_count": 12
+  }
+}

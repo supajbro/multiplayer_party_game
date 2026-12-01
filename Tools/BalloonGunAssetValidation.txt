@@ -1,0 +1,1 @@
+﻿PASS: All 14 gameplay-asset GUIDs resolve uniquely; eight target profiles default to 8 seconds.

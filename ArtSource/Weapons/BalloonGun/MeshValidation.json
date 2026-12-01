@@ -1,0 +1,86 @@
+{
+  "Body_LOD0": {
+    "triangles": 9228,
+    "vertices": 4674,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Chamber_LOD0": {
+    "triangles": 256,
+    "vertices": 128,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Trigger_LOD0": {
+    "triangles": 284,
+    "vertices": 144,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Muzzle_LOD0": {
+    "triangles": 3328,
+    "vertices": 1664,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "MiniBalloons_LOD0": {
+    "triangles": 1896,
+    "vertices": 972,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Balloon_LOD0": {
+    "triangles": 748,
+    "vertices": 378,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "String_LOD0": {
+    "triangles": 392,
+    "vertices": 198,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Body_LOD1": {
+    "triangles": 4152,
+    "vertices": 2136,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Chamber_LOD1": {
+    "triangles": 114,
+    "vertices": 57,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Trigger_LOD1": {
+    "triangles": 126,
+    "vertices": 65,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Muzzle_LOD1": {
+    "triangles": 1496,
+    "vertices": 748,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "MiniBalloons_LOD1": {
+    "triangles": 852,
+    "vertices": 450,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "Balloon_LOD1": {
+    "triangles": 336,
+    "vertices": 172,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  },
+  "String_LOD1": {
+    "triangles": 176,
+    "vertices": 90,
+    "nonmanifold_edges": 0,
+    "uv_layers": 1
+  }
+}

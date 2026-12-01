@@ -1,0 +1,67 @@
+fileFormatVersion: 2
+guid: 76c2bc5db95107229a3ac6d7116a3156
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trolley_Silver
+    second: {fileID: 2100000, guid: a41089ef58cd35b05c239411769c2ca0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trolley_Rubber
+    second: {fileID: 2100000, guid: 54c9f16e94d5fdab2ca52c8514cc4491, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trolley_PinkGrip
+    second: {fileID: 2100000, guid: 145c4155336b12968fc92ac358511224, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trolley_Hardware
+    second: {fileID: 2100000, guid: a4eb8297575438fe0f7d505acc1e37dc, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    optimizeGameObjects: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    isReadable: 0
+    importBlendShapes: 0
+    importVisibility: 0
+    importCameras: 0
+    importLights: 0
+    preserveHierarchy: 1
+    weldVertices: 0
+    fileIdsGeneration: 2
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+  referencedClips: []
+  importAnimation: 0
+  animationType: 0
+  userData: Couch Guys shopping trolley model only. Four independent casters and grip/seat attachment transforms.
+  assetBundleName: 
+  assetBundleVariant: 

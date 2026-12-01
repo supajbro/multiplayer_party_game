@@ -13,6 +13,8 @@ namespace CouchGuys.Player
         public sealed class Character
         {
             public string Id;
+            public string DisplayName;
+            [TextArea] public string Description;
             public NetworkObject PlayerPrefab;
             public GameObject MenuVisualPrefab;
         }

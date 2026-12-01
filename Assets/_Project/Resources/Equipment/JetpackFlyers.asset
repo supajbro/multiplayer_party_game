@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dea6244fdca652db8b33bba3cfb66a69, type: 3}
+  m_Name: JetpackFlyers
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Enemies.JetpackFlyerSettings
+  m_prefab: {fileID: 2300432728183935111, guid: 4db62622f4173b7418da94627af7a443, type: 3}
+  m_enabled: 1
+  m_regionId: suburbs
+  m_maximumFlying: 5
+  m_maximumBodies: 8
+  m_initialDelay: {x: 12, y: 25}
+  m_spawnInterval: {x: 15, y: 60}
+  m_spawnChance: 0.8
+  m_spawnAttempts: 16
+  m_boundaryInset: 6
+  m_altitude: {x: 18, y: 30}
+  m_flightSpeed: {x: 15, y: 30}
+  m_turnSpeed: 90
+  m_minimumLegDistance: 45
+  m_waypointRadius: 4
+  m_waypointTimeout: 35
+  m_clearanceRadius: 0.9
+  m_obstacleLookAhead: 7
+  m_avoidanceClimbSpeed: 7
+  m_groundProbeHeight: 150
+  m_groundProbeDistance: 1000
+  m_environmentMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_health: 1
+  m_crashSpin: 2
+  m_hitImpulse: 2
+  m_settleSeconds: 1
+  m_recoveredFuelSeconds: 30
+  m_cleanupSeconds: 30

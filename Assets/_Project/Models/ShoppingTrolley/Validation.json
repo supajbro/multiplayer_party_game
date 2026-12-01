@@ -1,0 +1,283 @@
+{
+  "robot_surface_intersections": {
+    "Rider": [],
+    "Pusher": []
+  },
+  "intentional_hand_contact_with_grip_shaft": [
+    {
+      "robot_mesh": "Fit_Pusher_Hand_L",
+      "trolley_mesh": "Frame",
+      "triangle_pairs": 289
+    },
+    {
+      "robot_mesh": "Fit_Pusher_Hand_R",
+      "trolley_mesh": "Frame",
+      "triangle_pairs": 289
+    }
+  ],
+  "mesh_health": [
+    {
+      "name": "Basket",
+      "triangles": 3592,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Frame",
+      "triangles": 1692,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Grip",
+      "triangles": 228,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Swivel_FL",
+      "triangles": 320,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_FL",
+      "triangles": 620,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Swivel_FR",
+      "triangles": 320,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_FR",
+      "triangles": 620,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Swivel_RL",
+      "triangles": 320,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_RL",
+      "triangles": 620,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Swivel_RR",
+      "triangles": 320,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Wheel_RR",
+      "triangles": 620,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "zero_area_faces": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "bounds_m": {
+    "min": [
+      -0.6659998893737793,
+      -0.9159998297691345,
+      0.0
+    ],
+    "max": [
+      0.6659998893737793,
+      1.1299999952316284,
+      1.4900000095367432
+    ]
+  },
+  "wheel_pivots": [
+    {
+      "wheel": "Wheel_FL",
+      "parent": "Swivel_FL",
+      "world_center": [
+        -0.5,
+        -0.6349999904632568,
+        0.13500000536441803
+      ],
+      "local_axle_axis": [
+        1,
+        0,
+        0
+      ],
+      "swivel_world_pivot": [
+        -0.5,
+        -0.6800000071525574,
+        0.3149999976158142
+      ],
+      "local_steering_axis": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "wheel": "Wheel_FR",
+      "parent": "Swivel_FR",
+      "world_center": [
+        0.5,
+        -0.6349999904632568,
+        0.13500000536441803
+      ],
+      "local_axle_axis": [
+        1,
+        0,
+        0
+      ],
+      "swivel_world_pivot": [
+        0.5,
+        -0.6800000071525574,
+        0.3149999976158142
+      ],
+      "local_steering_axis": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "wheel": "Wheel_RL",
+      "parent": "Swivel_RL",
+      "world_center": [
+        -0.5,
+        0.625,
+        0.13500000536441803
+      ],
+      "local_axle_axis": [
+        1,
+        0,
+        0
+      ],
+      "swivel_world_pivot": [
+        -0.5,
+        0.5799999833106995,
+        0.3149999976158142
+      ],
+      "local_steering_axis": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "wheel": "Wheel_RR",
+      "parent": "Swivel_RR",
+      "world_center": [
+        0.5,
+        0.625,
+        0.13500000536441803
+      ],
+      "local_axle_axis": [
+        1,
+        0,
+        0
+      ],
+      "swivel_world_pivot": [
+        0.5,
+        0.5799999833106995,
+        0.3149999976158142
+      ],
+      "local_steering_axis": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "fbx_roundtrip": {
+    "object_count": 15,
+    "expected_count": 15,
+    "missing_names": [],
+    "extra_names": [],
+    "parent_mismatches": [],
+    "max_pivot_error_m": 2.6656007498500226e-07,
+    "triangle_count": 9272
+  },
+  "passed": true
+}

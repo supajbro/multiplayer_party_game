@@ -1,0 +1,99 @@
+{
+  "objects": {
+    "Jetpack_Body": {
+      "vertices": 1232,
+      "triangles": 2428,
+      "non_manifold_edges": 0,
+      "loose_vertices": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "Thruster_L": {
+      "vertices": 456,
+      "triangles": 908,
+      "non_manifold_edges": 0,
+      "loose_vertices": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "Thruster_R": {
+      "vertices": 456,
+      "triangles": 908,
+      "non_manifold_edges": 0,
+      "loose_vertices": 0,
+      "uv_layers": 1,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "mount_blender": [
+    0.0,
+    0.49,
+    1.06
+  ],
+  "bounds_blender": {
+    "min": [
+      -0.4300000071525574,
+      -0.004999998956918716,
+      -0.3709999918937683
+    ],
+    "max": [
+      0.4300000071525574,
+      0.36800000071525574,
+      0.35249999165534973
+    ]
+  },
+  "dimensions_m": [
+    0.8600000143051147,
+    0.37299999967217445,
+    0.723499983549118
+  ],
+  "triangles": 4244,
+  "mesh_count": 3,
+  "mounted_surface_intersections": [
+    {
+      "jetpack": "Jetpack_Body",
+      "robot": "Torso",
+      "triangle_pairs": 12
+    }
+  ],
+  "lower_ring_vertical_clearance_m": 0.4439999461174011,
+  "fbx_roundtrip": {
+    "mesh_count": 3,
+    "max_bounds_error_m": 2.3748725652694702e-08,
+    "objects": [
+      "Attachment_Origin",
+      "Exhaust_Origin_L",
+      "Exhaust_Origin_R",
+      "Jetpack_Body",
+      "Jetpack_Mount",
+      "Thruster_L",
+      "Thruster_R"
+    ],
+    "triangles": 4244,
+    "basis_note": "Reimport Y reflected back to source Blender basis; Unity import is the authoritative orientation check.",
+    "exhaust_direction_blender": {
+      "Exhaust_Origin_L": [
+        0.0,
+        3.5762786865234375e-07,
+        1.0
+      ],
+      "Exhaust_Origin_R": [
+        0.0,
+        3.5762786865234375e-07,
+        1.0
+      ]
+    }
+  }
+}

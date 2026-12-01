@@ -11,7 +11,18 @@ namespace CouchGuys.Gameplay.Enemies
         [Header("Movement")]
         [Min(0.1f)] public float MaxSpeed = 15f;
         [Min(0.1f), Tooltip("Maximum pursuit speed in m/s when chasing an occupied hoverboard or hover truck.")]
-        public float VehiclePursuitSpeed = 19f;
+        public float VehiclePursuitSpeed = 10.5f;
+        [Header("Vehicle Ram")]
+        [Min(.1f)] public float VehicleAimDuration = 1f;
+        [Min(0f)] public float VehicleAimSpeed = 3f;
+        [Range(0f, 95f)] public float VehicleAimTurnSpeed = 35f;
+        [Min(0f), Tooltip("Seconds before launch when the ram direction stops tracking the target.")]
+        public float VehicleAimCommitLead = .6f;
+        [Min(.1f)] public float VehicleRamSpeed = 16.5f;
+        [Min(.1f)] public float VehicleRamDuration = 1.6f;
+        [Range(0f, 45f)] public float VehicleRamTurnSpeed = 3f;
+        [Min(.1f)] public float VehicleRamRecovery = 2.5f;
+        [Header("Steering")]
         [Min(0f)] public float Acceleration = 10f;
         [Min(0.1f)] public float ReverseSpeed = 5f;
         [Min(0f), Tooltip("Maximum yaw speed in degrees per second.")] public float TurnSpeed = 95f;

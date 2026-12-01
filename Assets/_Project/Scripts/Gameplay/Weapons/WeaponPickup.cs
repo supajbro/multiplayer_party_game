@@ -29,6 +29,8 @@ namespace CouchGuys.Gameplay.Weapons
 
         [SerializeField] private PlayerWeaponType m_weaponType;
         [SerializeField] private HealingItemSettings m_healingItem;
+        [Tooltip("Optional downed flyer. Its jetpack is collectible only after landing; the body remains for cleanup.")]
+        [SerializeField] private CouchGuys.Gameplay.Enemies.JetpackFlyerController m_jetpackRecoverySource;
         [Header("Sled Cargo")]
         [SerializeField] private bool m_allowSledStorage = true;
         [SerializeField] private Vector3 m_sledPositionOffset;
@@ -50,10 +52,14 @@ namespace CouchGuys.Gameplay.Weapons
             ? m_sledAttachment.Value.Sled.GetComponent<SledController>() : null;
         internal int SledSlot => m_sledAttachment.Value.Slot;
         public HealingItemSettings HealingSettings => m_healingItem;
+        private float m_jetpackFuel = -1f;
+        private float m_jetpackReadyAt;
         private int m_magazine = -1;
         private int m_reserve = -1;
         private bool m_claimed;
-        public string DisplayName => m_healingItem != null ? m_healingItem.DisplayName : m_weaponType == PlayerWeaponType.BaseballBat ? "Baseball Bat" : m_weaponType == PlayerWeaponType.RocketLauncher ? "Rocket Launcher" :
+        public bool CanBePickedUp => !m_claimed && (m_jetpackRecoverySource == null || m_jetpackRecoverySource.CanRecover);
+        public Vector3 InteractionPosition => m_jetpackRecoverySource != null ? m_jetpackRecoverySource.InteractionPosition : transform.position;
+        public string DisplayName => m_healingItem != null ? m_healingItem.DisplayName : m_weaponType == PlayerWeaponType.BalloonGun ? "Balloon Gun" : m_weaponType == PlayerWeaponType.BaseballBat ? "Baseball Bat" : m_weaponType == PlayerWeaponType.RocketLauncher ? "Rocket Launcher" :
             m_weaponType == PlayerWeaponType.GrappleGun ? "Grapple Gun" :
             m_weaponType == PlayerWeaponType.AssaultRifle ? "Assault Rifle" : m_weaponType.ToString();
 
@@ -166,7 +172,11 @@ namespace CouchGuys.Gameplay.Weapons
 
         internal static GameObject ResolvePickupPrefab(PlayerWeaponType type)
         {
-            return type == PlayerWeaponType.BaseballBat
+            return type == PlayerWeaponType.BalloonGun
+                ? Resources.Load<BalloonGunSettings>(BalloonGunSettings.ResourcesPath)?.PickupPrefab
+                : type == PlayerWeaponType.Jetpack
+                ? Resources.Load<JetpackSettings>(JetpackSettings.ResourcesPath)?.PickupPrefab
+                : type == PlayerWeaponType.BaseballBat
                 ? Resources.Load<BaseballBatAssets>(BaseballBatAssets.ResourcesPath)?.PickupPrefab
                 : type == PlayerWeaponType.RocketLauncher
                 ? Resources.Load<RocketLauncherAssets>("Weapons/RocketLauncherAssets")?.PickupPrefab
@@ -181,11 +191,14 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         public static WeaponPickup SpawnServer(PlayerWeaponType type, Vector3 position, Quaternion rotation,
-            Vector3 velocity, int magazine = -1, int reserve = -1)
+            Vector3 velocity, int magazine = -1, int reserve = -1,
+            float jetpackFuel = -1f, float jetpackReadyAt = 0f)
         {
             if (!InstanceFinder.IsServerStarted) return null;
             WeaponPickup pickup = InstantiateWeapon(type, position, rotation);
             if (pickup == null) return null;
+            pickup.m_jetpackFuel = jetpackFuel;
+            pickup.m_jetpackReadyAt = jetpackReadyAt;
             pickup.m_magazine = magazine;
             pickup.m_reserve = reserve;
             InstanceFinder.ServerManager.Spawn(pickup.NetworkObject);
@@ -286,21 +299,28 @@ namespace CouchGuys.Gameplay.Weapons
         [Server]
         public bool TryPickupServer(PlayerWeaponController player)
         {
-            if (m_claimed || m_guidedThrow || m_fountainDropping.Value || !IsSpawned ||
+            if (!CanBePickedUp || m_guidedThrow || m_fountainDropping.Value || !IsSpawned ||
                 player == null || !player.CanHandleWeaponServer ||
-                (transform.position - player.transform.position).sqrMagnitude > 2.15f * 2.15f) return false;
+                (InteractionPosition - player.transform.position).sqrMagnitude > 2.15f * 2.15f) return false;
             Vector3 origin = player.transform.position + Vector3.up;
-            Vector3 offset = transform.position - origin;
+            Vector3 offset = InteractionPosition - origin;
             foreach (RaycastHit hit in Physics.RaycastAll(origin, offset.normalized, offset.magnitude,
                          ~0, QueryTriggerInteraction.Ignore))
                 if (hit.transform.root != player.transform.root && hit.transform.root != transform.root) return false;
 
             m_claimed = true;
             if (!(m_healingItem != null ? player.AcquireHealingItemServer(m_healingItem) :
+                m_weaponType == PlayerWeaponType.Jetpack ? player.AcquireJetpackServer(
+                    m_jetpackRecoverySource != null ? m_jetpackRecoverySource.Settings.RecoveredFuelSeconds : m_jetpackFuel, m_jetpackReadyAt) :
                 player.AcquireWeaponServer(m_weaponType, m_magazine, m_reserve)))
             {
                 m_claimed = false;
                 return false;
+            }
+            if (m_jetpackRecoverySource != null)
+            {
+                m_jetpackRecoverySource.RecoverJetpackServer();
+                return true;
             }
             UnmountFromSledServer();
             Despawn(NetworkObject);

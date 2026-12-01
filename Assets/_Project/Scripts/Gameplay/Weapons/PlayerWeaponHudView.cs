@@ -217,30 +217,46 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private Outline m_chargeGlow;
         [SerializeField] private Shadow m_ammoShadow;
         [SerializeField] private Shadow m_chargeShadow;
-        [SerializeField] private Color m_weaponColour = new(0.15f, 0.94f, 1f, 1f);
-        [SerializeField, Range(0f, 1f)] private float m_glowIntensity = 0.35f;
-        [SerializeField, Min(0f)] private float m_glowSpread = 2f;
-        [SerializeField] private Color m_shadowColour = new(0f, 0.03f, 0.06f, 0.8f);
-        [SerializeField] private Vector2 m_shadowOffset = new(1f, -2f);
+        [SerializeField] private Color m_weaponColour = new(169f / 255f, 216f / 255f, 1f, 1f);
+        [SerializeField] private Color m_weaponOutlineColour = new(0.04f, 0.09f, 0.16f, 1f);
+        [SerializeField] private Outline m_reloadOutline;
+        [SerializeField] private Shadow m_reloadShadow;
+        [SerializeField] private Color m_reserveColour = new(0.48f, 0.65f, 0.8f, 1f);
+        [SerializeField, Range(0.5f, 1f)] private float m_reserveTextScale = 0.75f;
+        [SerializeField, InspectorName("Outline Opacity"), Range(0f, 1f)] private float m_glowIntensity = 0.85f;
+        [SerializeField, InspectorName("Outline Width"), Min(0f)] private float m_glowSpread = 1f;
+        [SerializeField] private Color m_shadowColour = new(0.02f, 0.04f, 0.08f, 0.35f);
+        [SerializeField] private Vector2 m_shadowOffset = new(0f, -1f);
         [SerializeField, Min(0f)] private float m_ammoTransitionDuration = 0.15f;
         [SerializeField, Range(0.1f, 1f)] private float m_hiddenAmmoScale = 0.75f;
         [SerializeField, Min(0.1f)] private float m_ammoScale = 1f;
         [SerializeField, Min(0f)] private float m_chargeResponse = 12f;
         private float m_ammoVisibility = 1f;
+        [Header("Passive jetpack display")]
+        [SerializeField] private Slider m_jetpackFlightSlider;
+        [SerializeField] private Slider m_jetpackFuelSlider;
+        [SerializeField] private Text m_jetpackFlightText;
+        [SerializeField] private Text m_jetpackFuelText;
+        [SerializeField] private Color m_jetpackCooldownColour = new(1f, .65f, .15f, 1f);
+        [SerializeField] private Color m_jetpackEmptyColour = new(1f, .25f, .2f, 1f);
+        private bool m_jetpackVisible;
         private bool m_wasCharge;
         private int m_presentedSlot = -1;
 
         public void PresentWeapon(PlayerWeaponController weapons)
         {
+            PresentJetpack(weapons);
             if (m_healingQuantities != null)
                 for (int slot = 0; slot < m_healingQuantities.Length; slot++)
                 {
                     Text label = m_healingQuantities[slot];
                     if (label == null) continue;
                     int quantity = weapons.GetInventoryHealingQuantity(slot);
-                    label.gameObject.SetActive(quantity > 1);
-                    label.text = quantity > 1 ? quantity.ToString() : string.Empty;
+                    bool jetpackSlot = weapons.GetInventoryWeaponIndex(slot) == (int)PlayerWeaponType.Jetpack;
+                    label.gameObject.SetActive(jetpackSlot || quantity > 1);
+                    label.text = jetpackSlot ? "JET" : quantity > 1 ? quantity.ToString() : string.Empty;
                 }
+            bool jetpack = weapons.JetpackSelected;
             bool healing = weapons.EquippedHealingItem != null;
             bool equipped = weapons.HasEquippedWeapon;
             bool melee = equipped && weapons.EquippedWeapon == PlayerWeaponType.BaseballBat;
@@ -249,10 +265,14 @@ namespace CouchGuys.Gameplay.Weapons
             bool switched = m_presentedSlot != weapons.SelectedHotbarSlot || charge != m_wasCharge;
             m_presentedSlot = weapons.SelectedHotbarSlot;
             m_wasCharge = charge;
-            m_ammoPanel.SetActive(healing || (equipped && !melee));
+            m_ammoPanel.SetActive(weapons.HasJetpack || jetpack || healing || (equipped && !melee));
             m_ammoText.gameObject.SetActive(healing || (equipped && !charge));
             m_ammoText.color = m_weaponColour;
-            string ammo = healing ? $"{weapons.EquippedWeaponName}  |  Click to use" : $"{weapons.CurrentMagazine} / {weapons.CurrentReserve}";
+            string ammo = jetpack ? (weapons.JetpackFuelSeconds <= 0f ? "Jetpack | Empty" :
+                weapons.JetpackActive ? $"Jetpack | Flying | {weapons.JetpackFuelSeconds:0.0}s fuel" :
+                weapons.JetpackCooldownSeconds > 0f ? $"Jetpack | Cooldown {weapons.JetpackCooldownSeconds:0.0}s" :
+                $"Jetpack | Jump in air | {weapons.JetpackFuelSeconds:0.0}s fuel") : healing ? $"{weapons.EquippedWeaponName}  |  Click to use" :
+                $"{weapons.CurrentMagazine} <size={Mathf.RoundToInt(m_ammoText.fontSize * m_reserveTextScale)}><color=#{ColorUtility.ToHtmlStringRGBA(m_reserveColour)}>/ {weapons.CurrentReserve}</color></size>";
             if (!charge && m_ammoText.text != ammo) m_ammoText.text = ammo;
             float target = healing || (equipped && !charge && !reloading) ? 1f : 0f;
             m_ammoVisibility = switched ? target : Mathf.MoveTowards(m_ammoVisibility, target,
@@ -262,6 +282,7 @@ namespace CouchGuys.Gameplay.Weapons
                 (m_ammoScale * Mathf.Lerp(m_hiddenAmmoScale, 1f, m_ammoVisibility));
             Style(m_ammoGlow, m_ammoShadow);
             Style(m_chargeGlow, m_chargeShadow);
+            Style(m_reloadOutline, m_reloadShadow);
             if (m_reloadRing != null)
             {
                 m_reloadRing.gameObject.SetActive(reloading);
@@ -280,11 +301,49 @@ namespace CouchGuys.Gameplay.Weapons
             }
         }
 
+        private void PresentJetpack(PlayerWeaponController weapons)
+        {
+            bool visible = weapons.HasJetpack;
+            bool empty = weapons.JetpackFuelSeconds <= 0f;
+            bool cooling = weapons.JetpackCooldownSeconds > 0f;
+            Color colour = empty ? m_jetpackEmptyColour : cooling ? m_jetpackCooldownColour : m_weaponColour;
+            float flight = empty ? 0f : weapons.JetpackActive ? weapons.JetpackFlightFraction :
+                cooling ? weapons.JetpackCooldownProgress : 1f;
+            PresentJetpackBar(m_jetpackFlightSlider, visible, flight, colour);
+            PresentJetpackBar(m_jetpackFuelSlider, visible, weapons.JetpackFuelFraction, empty ? m_jetpackEmptyColour : m_weaponColour);
+            if (m_jetpackFlightText != null)
+            {
+                m_jetpackFlightText.gameObject.SetActive(visible);
+                m_jetpackFlightText.color = colour;
+                m_jetpackFlightText.text = empty ? "JETPACK EMPTY" : cooling ? $"JETPACK COOLDOWN {weapons.JetpackCooldownSeconds:0.0}s" :
+                    weapons.JetpackActive ? "JETPACK FLIGHT" : "JETPACK READY";
+            }
+            if (m_jetpackFuelText != null)
+            {
+                m_jetpackFuelText.gameObject.SetActive(visible);
+                m_jetpackFuelText.color = empty ? m_jetpackEmptyColour : m_weaponColour;
+                m_jetpackFuelText.text = $"FUEL {weapons.JetpackFuelFraction * 100f:0}%";
+            }
+            m_jetpackVisible = visible;
+        }
+
+        private void PresentJetpackBar(Slider slider, bool visible, float value, Color colour)
+        {
+            if (slider == null) return;
+            slider.gameObject.SetActive(visible);
+            // Match the grapple bar: depletion is immediate, recovery is smoothed.
+            slider.SetValueWithoutNotify(!m_jetpackVisible || m_chargeResponse <= 0f || value <= slider.value ? value :
+                Mathf.Lerp(slider.value, value, 1f - Mathf.Exp(-m_chargeResponse * Time.unscaledDeltaTime)));
+            if (slider.fillRect == null) return;
+            slider.fillRect.GetComponent<Image>().color = colour;
+            Style(slider.fillRect.GetComponent<Outline>(), slider.fillRect.GetComponent<Shadow>());
+        }
+
         private void Style(Outline glow, Shadow shadow)
         {
             if (glow != null)
             {
-                Color colour = m_weaponColour;
+                Color colour = m_weaponOutlineColour;
                 colour.a *= m_glowIntensity;
                 glow.effectColor = colour;
                 glow.effectDistance = Vector2.one * m_glowSpread;

@@ -128,6 +128,9 @@ namespace CouchGuys.Gameplay.Weapons
                     thief.ApplyBatImpactServer(settings.Damage, away, settings.NpcKnockback, settings.NpcLift, m_health);
                     if (Owner.IsValid) ConfirmHostileHitTargetRpc(Owner, !thief.IsAlive);
                     break;
+                case CouchGuys.Gameplay.Balloon.BalloonBuddy balloonBuddy:
+                    balloonBuddy.ApplyDamageServer(settings.Damage);
+                    break;
                 case PedestrianController pedestrian:
                     pedestrian.ApplyBatImpactServer(settings.Damage, away * settings.NpcKnockback + Vector3.up * settings.NpcLift);
                     break;
