@@ -54,6 +54,8 @@ namespace CouchGuys.Player
             var truck = m_truckInteractor != null ? m_truckInteractor.CurrentTruck : null;
             bool usingTurret = truck != null && !m_truckInteractor.IsDriver;
             if (usingTurret) target = truck.GetTurretAuraTarget(m_truckInteractor.CurrentSeatIndex);
+            var trolley = TryGetComponent(out PlayerShoppingTrolleyInteractor trolleyPlayer) ? trolleyPlayer.PushingTrolley : null;
+            if(trolley!=null) target=trolley.AuraTarget;
             if (target != m_target || usingTurret != m_usingTurret)
             {
                 if (m_effect != null) m_effect.Release();
@@ -66,7 +68,9 @@ namespace CouchGuys.Player
                     // Instantiate a saved, fully authored effect. Never construct its hierarchy here.
                     m_effect = Instantiate(m_auraPrefab);
                     m_effect.Attach(m_hands[0], m_hands[1], m_torso, target, transform,
-                        usingTurret ? target : couch.transform, usingTurret ? null : couch.CargoBounds, usingTurret);
+                        trolley!=null?trolley.transform:usingTurret?target:couch.transform,
+                        usingTurret?null:trolley!=null?new Bounds(Vector3.up*.7f,new Vector3(1.3f,1.4f,2f)):couch.CargoBounds, usingTurret);
+                    if(trolley!=null)m_effect.ConfigureTrolley(trolley.Settings.AuraColour,trolley.Settings.AuraIntensity,trolley.Settings.AuraAttachTime,trolley.Settings.AuraReleaseTime);
                 }
             }
             Vector3 velocity = (transform.position - m_previousPosition) / Mathf.Max(Time.deltaTime, .0001f);

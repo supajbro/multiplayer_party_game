@@ -1,0 +1,42 @@
+START armed hoverboard gameplay validation
+PASS: Shop replaces old entry and preserves the 8,000 price
+PASS: FishNet host connected
+MOUNT can=True owner=True spawn=True server=True speed=7.301569E-07 distance=1.009352 player=(20001.00, 0.54, 20000.10) mount=(20000.00, 0.68, 20000.10) health=True
+PASS: New prefab mounts as a drivable vehicle
+PASS: Standing driver anchor is behind the gun
+PASS: Landing on the deck automatically boards a passenger
+PASS: Deck passenger keeps normal locomotion and jump controls
+EMPTY (0.00, 0.28, -1.25) -> (0.01, 0.29, -1.25) riding=True driver=(0.00, 0.26, 0.10)
+PASS: Empty-handed passenger follows driven movement and rotation
+PASS: Passenger can retain a normal couch grip
+PASS: Direct server couch-mount contract rejects new board
+PASS: Automatic couch mounting is rejected
+PASS: Manual magnet interaction is rejected
+PASS: Couch stays held by its passenger without becoming cargo
+SAMPLE local=(0.10, 0.29, -1.72) ride=True couch=(1.52, 0.76, -1.25) vertical=-2.060095
+SAMPLE local=(0.09, 0.29, -1.72) ride=True couch=(1.48, 0.32, -1.31) vertical=-2.042418
+SAMPLE local=(0.10, 0.29, -1.73) ride=True couch=(1.45, 0.19, -1.35) vertical=-2.06613
+SAMPLE local=(0.09, 0.29, -1.71) ride=True couch=(1.49, 0.12, -1.36) vertical=-2.056207
+SAMPLE local=(0.07, 0.29, -1.69) ride=True couch=(1.49, 0.06, -1.36) vertical=-2.067457
+SAMPLE local=(0.05, 0.29, -1.69) ride=True couch=(1.48, 0.00, -1.37) vertical=-2.06351
+SAMPLE local=(0.03, 0.29, -1.71) ride=True couch=(1.46, 0.01, -1.39) vertical=-2.06291
+SAMPLE local=(0.00, 0.29, -1.72) ride=True couch=(1.43, 0.01, -1.41) vertical=-2.064672
+SAMPLE local=(-0.03, 0.29, -1.73) ride=True couch=(1.38, 0.01, -1.43) vertical=-2.062993
+SAMPLE local=(-0.05, 0.29, -1.76) ride=True couch=(1.36, 0.01, -1.47) vertical=-2.063807
+DRIVE passenger local (0.10, 0.29, -1.72) -> (-0.02, 0.29, -1.75); grip=True; board=Name [ArmedMagneticHoverboard(Clone)] ComponentId [1] NetworkObject Name [ArmedMagneticHoverboard(Clone)] NetworkObject Id [0]
+PASS: Passenger follows driven translation and turning without sliding off
+PASS: Moving and turning preserves the held couch and delivery identity
+PASS: Independent late client connected
+PASS: Late client reconstructs deck passenger and held couch, with no cargo mount
+PASS: Observer renders the same deck-relative passenger pose
+PASS: Passenger retains an ordinary upward jump from the deck
+PASS: Jump takeoff detaches the passenger without dropping the couch
+PASS: Leaving the deck restores ordinary carried-couch networking
+PASS: Landing while already holding a couch boards normally and retains the grip
+PASS: Remote landing predicts support immediately, before server acknowledgement
+PASS: Independent owner boards through a validated network RPC
+PASS: Out-of-deck network pose request is rejected
+PASS: Independent owner consumes board movement in its locomotion frame
+PASS: Remote passenger can leave the deck
+PASS: Vehicle destruction still releases the driver
+COMPLETE: shop, driver, deck landing, moving/turning with held couch, takeoff, late join, remote RPC authority and destruction passed.

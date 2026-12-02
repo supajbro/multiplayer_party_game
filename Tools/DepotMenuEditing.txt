@@ -1,0 +1,41 @@
+CONNECTED DEPOT MENU
+
+MainMenu.unity references the saved DepotMenuUI prefab under
+Assets/_Project/Prefabs/UI/DepotMenu/.
+
+Edit the root prefab for the logo, shared footer, screen references, audio,
+default lobby options, transition durations and reduced-motion presentation.
+Edit the nested Enter, Home, Host, Join, CrewLobby, Customise and Settings
+screen prefabs for their content and layout. DepotActionButton, DepotPanel
+and DepotLobbyRow are reusable saved controls. All text uses the existing
+Barlow TextMeshPro assets.
+
+The scene instance provides the camera, character anchor, entrance markers
+and original character through Inspector overrides on DepotMenuController.
+PlayerCharacters.asset supplies editable display names, descriptions and
+saved menu visual prefab references. Character changes save automatically.
+
+Runtime code switches saved pages, updates existing controls and instantiates
+saved lobby-row/character assets. It does not construct UI hierarchies.
+No import, script reload or entering-Play-mode callback regenerates this menu.
+The explicit one-shot installer refuses to overwrite an existing root prefab.
+Existing MainMenuUI and MainMenuEnterScreen assets remain intact as legacy
+assets; the new scene uses DepotMenuUI.
+
+Host settings use Public/Friends Only (matching Steam's actual friends-only
+lobby mode) and visible 2/3/4 crew-size choices. Host and Join converge on the
+same crew lobby. Failed connection setup leaves the partial lobby so the
+player can retry. Start Game remains controlled by the lobby host.
+
+Validation records: Tools/DepotMenuValidation.txt and
+Tools/DepotMenuRuntimeValidation.txt. Batch-rendered layouts are under
+Tools/DepotMenuPreviews/. Runtime checks isolate UI navigation from Steam;
+two-account Steam hosting, joining and invitations need a live multiplayer
+smoke test.
+
+Non-interactive authoring and verification use the isolated task project at
+.utmp/depot-menu-unity. Tools/prepare_depot_menu_validation.py prepares that
+copy. Do not run the installer to refresh customized assets: edit their saved
+prefabs directly. DepotMenuValidation.RunRuntime is deliberately restricted
+to the isolated copy and requires --wheelie-validation to suppress the
+existing automatic Steam bootstrap.

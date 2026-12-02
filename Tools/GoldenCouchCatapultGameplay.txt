@@ -1,0 +1,46 @@
+Golden Couch Catapult terrain integration
+
+Prefab: Assets/_Project/Prefabs/Environment/GoldenCouchCatapult.prefab
+Settings: Assets/_Project/Resources/GoldenCouchCatapultSettings.asset
+
+The generator reserves one complete residential block in the Suburbs region,
+restricted to Easy/Medium progression zones. Selection uses a dedicated seeded
+random stream. Equal seeds reproduce placement on every peer; different map
+seeds vary it. Houses, parks, fountains, decoration, grass tufts, region props
+and shopping trolleys cannot occupy that block. Continuous ground remains.
+The pad is level and blended back into the surrounding terrain. Regeneration
+clears the old prefab along with the generated region; no independent respawn
+timer can accumulate catapults. Other regions receive none.
+
+The saved prefab contains the FBX model, collision hulls for foundation,
+pedestal, boarding couch and stairs, five jump platforms with gold treads,
+a launch zone, warning indicator and serialized rig/clip references. It does
+not build any model or collider hierarchy at runtime. The boarding hulls remain
+stationary during warning and are disabled during the throw/reset animation,
+so moving bones cannot repeatedly shove CharacterControllers.
+
+Settings expose the prefab reference, minimum/maximum idle interval, warning,
+launch and reset durations, minimum/maximum horizontal throw distance, minimum/
+maximum elevation and player cooldown. The initial idle interval is 8-14 seconds,
+followed by a 2-second warning. Range is initially 22-36 metres on level ground,
+at 35-55 degrees. Direction is chosen over the complete horizontal circle.
+Hills, collisions and player gravity affect the eventual landing position.
+
+Environmental timing/aim is derived from the generation seed and synchronized
+FishNet tick clock. Only the server detects networked riders and issues the
+owner RPC. Each owner applies one ballistic velocity through the existing
+CharacterController motor. There is no second Rigidbody or transform-tween
+writer controlling the player. A shared scheduled release time gives the
+server couch and all owning players the same takeoff instant.
+
+A held couch keeps its grips. The server launches its player carriers together
+and gives its Rigidbody the same velocity and gravity as the player motor.
+Ordinary carry springs, locomotion resistance, damping and speed caps do not
+fight this ballistic phase; normal carry physics resumes on landing/timeout.
+All attached player carriers must be eligible before the group is launched.
+Loaded couches, sleds and couches held by non-player carriers are not launched.
+
+Authoring and checks are explicit tools under Tools/Unity; they run only in the
+isolated batch QA project. They are not import or Play-mode rebuild hooks.
+The screenshot files under Models/GoldenCouchCatapult/Review were rendered from
+the generated Suburbs terrain, rather than composited onto a background.

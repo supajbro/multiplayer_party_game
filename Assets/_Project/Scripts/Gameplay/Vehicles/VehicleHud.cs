@@ -58,6 +58,8 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             progress = m_interactor.HoldProgress;
             duration = 0f;
+            if (TryGetComponent(out PlayerShoppingTrolleyInteractor trolley))
+            { string prompt=trolley.InteractionPrompt; if(!string.IsNullOrEmpty(prompt)){progress=0;return prompt;} }
             if (TryGetComponent(out PlayerHoverboardInteractor hoverboard))
             {
                 string hoverboardPrompt = hoverboard.InteractionPrompt;

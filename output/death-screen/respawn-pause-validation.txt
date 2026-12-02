@@ -1,0 +1,8 @@
+PASS: Revive start freezes and publishes the exact remaining 17.5 seconds
+PASS: Respawn stays disabled while reviving, even past the former deadline
+PASS: Repeated revive holds do not reduce or reset the frozen time
+PASS: Interrupted revive resumes from 17.5 seconds rather than restarting the full delay
+PASS: Repeated release calls do not extend the countdown
+PASS: Reviving with a quarter second left prevents timeout during the revive
+PASS: A second interruption preserves fractional remaining time
+PASS: AI teammate without a respawn deadline does not acquire one

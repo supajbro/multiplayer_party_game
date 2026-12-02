@@ -1,0 +1,18 @@
+NOTE: Unity's background search index raised an unrelated startup exception.
+PASS: Enter screen is the only interactive page at startup
+PASS: Enter reaches home and consumes the initiating press
+PASS: Host button opens the saved host screen
+PASS: Capacity and visibility choices update without creating UI
+PASS: Back restores the originating Host button
+PASS: Join opens the saved browser screen
+PASS: Browser remains keyboard/controller navigable when Steam is unavailable
+PASS: Browser Back restores Join focus
+PASS: Customise opens with a completed camera transition
+PASS: Character selection updates both saved screens
+PASS: Done preserves the selected character and restores Customise focus
+PASS: Settings opens its saved screen
+PASS: Reduced motion and volume settings apply and persist
+PASS: Settings Done returns to home
+PASS: All navigation preserves the saved UI hierarchy; no runtime UI construction
+PASS: Reduced-motion navigation completes
+PASS: Reduced-motion Back completes

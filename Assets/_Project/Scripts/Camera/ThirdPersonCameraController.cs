@@ -26,9 +26,17 @@ namespace CouchGuys.CameraSystem
         [SerializeField] private float m_pivotHeight = 0.15f;
         [SerializeField] private float m_shoulderOffset = 0.65f;
 
+        [Header("Upward Aim Framing")]
+        [Tooltip("Lowest boom angle while aiming up. Aim rotation still follows the full look range.")]
+        [SerializeField, Range(-30f, 0f)] private float m_upwardBoomAngle = -5f;
+        [Tooltip("Extra world-space camera height, blended in between 10 and 60 degrees of upward aim.")]
+        [SerializeField, Min(0f)] private float m_upwardCameraLift = 1.25f;
+        [Tooltip("Extra shoulder clearance at steep upward angles; follows the selected shoulder side.")]
+        [SerializeField, Min(0f)] private float m_upwardShoulderClearance = 0.6f;
+
         [Header("Orbit")]
         [SerializeField, Min(0f)] private float m_mouseSensitivity = 0.12f;
-        [SerializeField, Range(-89f, 0f)] private float m_minimumVerticalAngle = -35f;
+        [SerializeField, Range(-89f, 0f)] private float m_minimumVerticalAngle = -85f;
         [SerializeField, Range(0f, 89f)] private float m_maximumVerticalAngle = 65f;
         [SerializeField] private float m_initialVerticalAngle = 12f;
 
@@ -77,7 +85,6 @@ namespace CouchGuys.CameraSystem
         private readonly List<Renderer> m_playerVisualRenderers = new();
         private Bounds m_playerVisualBounds;
         private bool m_hasPlayerVisualBounds;
-        private bool m_needsPlayerFraming;
         private Transform m_vehicleTarget;
         private float m_vehicleDistance;
         private float m_vehicleHeight;
@@ -261,7 +268,6 @@ namespace CouchGuys.CameraSystem
 
         private void LateUpdate()
         {
-            m_needsPlayerFraming = false;
             UpdateCarriedCouchBounds(m_couchCarrier != null ? m_couchCarrier.CarriedCouch : null);
             UpdatePlayerVisualBounds();
             if (DispatcherCameraActive)
@@ -327,7 +333,6 @@ namespace CouchGuys.CameraSystem
             if ((transform.position - smoothedPosition).sqrMagnitude > 0.000001f)
                 m_smoothedBoomDistance = Vector3.Distance(pivot, transform.position);
             transform.rotation = Quaternion.Slerp(transform.rotation, desiredRotation, rotationBlend);
-            transform.rotation = CorrectPlayerFraming(transform.rotation);
             if (constrained)
             {
                 // Enforce visibility at the actual, collision-corrected camera pose too.
@@ -482,8 +487,22 @@ namespace CouchGuys.CameraSystem
         {
             pivot = GetClearCollisionPivot(pivot);
             float distance = m_preferredDistance > 0f ? m_preferredDistance : m_cameraDistance;
-            Vector3 desiredOffset = orbitRotation * new Vector3(m_shoulderOffset, 0f, -distance);
+            Vector3 desiredOffset = GetOrbitOffset(orbitRotation, distance);
             return ResolveCollisionPosition(pivot, pivot + desiredOffset);
+        }
+
+        private Vector3 GetOrbitOffset(Quaternion aimRotation, float distance)
+        {
+            float pitch = Mathf.DeltaAngle(0f, aimRotation.eulerAngles.x);
+            float upwardBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 60f, -pitch));
+            float shoulder = m_shoulderOffset + (m_shoulderOffset < 0f ? -1f : 1f) *
+                m_upwardShoulderClearance * upwardBlend;
+            // An unrestricted upward orbit puts the camera below/behind the body.
+            // Keep the boom near horizontal while allowing aim to reach overhead.
+            Quaternion boomRotation = Quaternion.Euler(Mathf.Max(pitch, m_upwardBoomAngle),
+                aimRotation.eulerAngles.y, 0f);
+            return boomRotation * new Vector3(shoulder, 0f, -distance) +
+                Vector3.up * (m_upwardCameraLift * upwardBlend);
         }
 
         private void UpdatePreferredDistance(float deltaTime)
@@ -513,7 +532,7 @@ namespace CouchGuys.CameraSystem
             // Hold compression through brief gaps at wall edges and moving geometry.
             // Small changes do not alternate inward/outward corrections every frame.
             float preferred = m_preferredDistance > 0f ? m_preferredDistance : m_cameraDistance;
-            float preferredBoom = new Vector3(m_shoulderOffset, 0f, preferred).magnitude;
+            float preferredBoom = GetOrbitOffset(Quaternion.Euler(m_pitch, m_yaw, 0f), preferred).magnitude;
             if (targetDistance < preferredBoom - 0.02f) m_collisionReleaseDelay = 0.15f;
             else m_collisionReleaseDelay = Mathf.Max(0f, m_collisionReleaseDelay - deltaTime);
             bool inward = targetDistance < m_smoothedBoomDistance;
@@ -595,7 +614,6 @@ namespace CouchGuys.CameraSystem
 
             // Keep the full boom when lifting it above the body. Aiming the raised
             // pivot at the old destination instead collapses it onto the head.
-            m_needsPlayerFraming = true;
             Vector3 originalPivot = pivot;
             pivot.y = Mathf.Max(pivot.y, playerBounds.max.y + 0.001f);
             pivot = GetClearCollisionPivot(pivot);
@@ -607,18 +625,6 @@ namespace CouchGuys.CameraSystem
             if (distance > 0.0001f && playerBounds.IntersectRay(new Ray(pivot, offset / distance), out float hit))
                 result = pivot + offset / distance * Mathf.Min(distance, Mathf.Max(0f, hit - 0.001f));
             return result;
-        }
-
-        private Quaternion CorrectPlayerFraming(Quaternion rotation)
-        {
-            if (!m_needsPlayerFraming || !m_hasPlayerVisualBounds) return rotation;
-            // Clearance can leave the camera above the robot. Keep the robot in
-            // view without changing the user's orbit angles or weakening collision.
-            Vector3 direction = m_playerVisualBounds.center - transform.position;
-            if (direction.sqrMagnitude < 0.000001f) return rotation;
-            Vector3 up = Mathf.Abs(Vector3.Dot(direction.normalized, Vector3.up)) > .99f
-                ? rotation * Vector3.up : Vector3.up;
-            return Quaternion.LookRotation(direction, up);
         }
 
         private Vector3 CastCameraBoom(Vector3 pivot, Vector3 desiredPosition)

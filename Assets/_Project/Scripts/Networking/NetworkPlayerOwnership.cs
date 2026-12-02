@@ -158,7 +158,7 @@ namespace CouchGuys.Networking
                 return;
             }
 
-            string prefabName = hoverboard ? "MagneticHoverboard" : "Truck";
+            string prefabName = hoverboard ? "ArmedMagneticHoverboard" : "Truck";
             var prefabs = NetworkManager.SpawnablePrefabs;
             if (prefabs == null) return;
             for (int index = 0; index < prefabs.GetObjectCount(); index++)

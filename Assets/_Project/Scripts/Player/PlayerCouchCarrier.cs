@@ -92,6 +92,7 @@ namespace CouchGuys.Player
         internal Vector3 GetCarryInteractionOrigin(CouchCarryController couch) =>
             couch != null && couch.IsSled ? SledGrabOrigin : transform.position;
         internal bool IsAvailableForServerCarry => IsSpawned && !IsCarrying &&
+            !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.IsPushing) &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             (!TryGetComponent(out PlayerHealth health) || health.IsAlive);
         internal bool IsValidServerCarrier => IsSpawned &&
@@ -99,6 +100,7 @@ namespace CouchGuys.Player
 
         NetworkObject ICouchCarrierServer.CarrierNetworkObject => NetworkObject;
         bool ICouchCarrierServer.IsCarrierAvailable => IsSpawned &&
+            !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.IsPushing) &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             (!TryGetComponent(out PlayerHealth health) || health.IsAlive);
 
@@ -132,6 +134,7 @@ namespace CouchGuys.Player
 
             PlayerTruckInteractor truckInteractor = GetComponent<PlayerTruckInteractor>();
             if (m_input != null && m_input.InteractPressedThisFrame &&
+                !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.HasPriorityWorldInteraction()) &&
                 !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.HasPriorityWorldInteraction()) &&
                 (health == null || !health.HasReviveInteraction) &&
                 (truckInteractor == null || !truckInteractor.HasPriorityWorldInteraction()) &&
@@ -297,7 +300,7 @@ namespace CouchGuys.Player
             }
 
             comfortableDistance = maximumDistance * SoftConstraintStartRatio;
-            return anchor != null;
+            return anchor != null && !m_cachedMovementCouch.CatapultInFlight;
         }
 
         internal Vector3 ConstrainJetpackCarryDisplacement(Vector3 displacement)

@@ -372,6 +372,7 @@ namespace CouchGuys.ProceduralGeneration
             yield return null;
 
             ReportGenerationProgress(0.34f, "Placing Houses...");
+            ReserveAndSpawnCatapult(seed);
             GenerateParksAndMajorLandmarks(new System.Random(DeriveSeed(seed, 0x3A71C4E9)));
             GenerateLandmarks(new System.Random(DeriveSeed(seed, 0x4F1BBCDC)));
             GenerateParkFountains(seed);
@@ -524,6 +525,7 @@ namespace CouchGuys.ProceduralGeneration
             // Visual selection has its own stream so adding art cannot perturb the
             // logical road/property decisions made for a given seed.
             RunGenerationStageSynchronously(CreateRoadVisuals(new System.Random(DeriveSeed(seed, 0x2D31A7B5))));
+            ReserveAndSpawnCatapult(seed);
             GenerateParksAndMajorLandmarks(new System.Random(DeriveSeed(seed, 0x3A71C4E9)));
             GenerateLandmarks(new System.Random(DeriveSeed(seed, 0x4F1BBCDC)));
             GenerateParkFountains(seed);
@@ -736,6 +738,10 @@ namespace CouchGuys.ProceduralGeneration
         [ContextMenu("Clear Generated Neighbourhood")]
         public void Clear()
         {
+            if(Application.isPlaying && FishNet.InstanceFinder.IsServerStarted)
+                foreach(var trolley in m_spawnedShoppingTrolleys)
+                    if(trolley!=null && trolley.TryGetComponent(out FishNet.Object.NetworkObject networkTrolley) && networkTrolley.IsSpawned)
+                        FishNet.InstanceFinder.ServerManager.Despawn(networkTrolley);
             UphillExitRestriction.RemoveGenerator(this);
             GeneratedNeighbourhoodRoot[] existingRoots =
                 GetComponentsInChildren<GeneratedNeighbourhoodRoot>(true);
@@ -840,6 +846,8 @@ namespace CouchGuys.ProceduralGeneration
             ClearTrafficBoundaryData();
             m_environmentFootprints.Clear();
             m_fountainSites.Clear();
+            m_hasCatapultBlock = false;
+            m_spawnedCatapult = null;
             m_fountainTargetCount = 0;
             m_generatedParks.Clear();
             m_parkBlocks.Clear();
@@ -2480,6 +2488,7 @@ namespace CouchGuys.ProceduralGeneration
 
             AddGrassExclusionAxisBoundaries(coordinates, minimum, maximum, xAxis);
             AddFountainTerrainBoundaries(coordinates, minimum, maximum, xAxis);
+            AddCatapultTerrainBoundaries(coordinates, minimum, maximum, xAxis);
             coordinates.Sort();
             for (int index = coordinates.Count - 1; index > 0; index--)
             {
@@ -2846,7 +2855,7 @@ namespace CouchGuys.ProceduralGeneration
             height = BlendHousePads(height, flatWorldPosition);
             height = BlendDrivewayGrades(height, flatWorldPosition);
             height = ApplyDepotAndRoadHeights(height, localX, localY, flatWorldPosition);
-            return BlendFountainPads(height, flatWorldPosition);
+            return BlendCatapultPad(BlendFountainPads(height, flatWorldPosition), flatWorldPosition);
         }
 
         private float SampleTerrainHeightWithoutHousePads(
@@ -5158,6 +5167,7 @@ namespace CouchGuys.ProceduralGeneration
 
         private bool CanPlaceRenderedFootprint(OrientedFootprint candidate)
         {
+            if (OverlapsCatapultBlock(candidate)) return false;
             if (OverlapsFountainBlock(candidate)) return false;
 
             for (int index = 0; index < m_placedHouseFootprints.Count; index++)
@@ -5358,6 +5368,11 @@ namespace CouchGuys.ProceduralGeneration
 
         private bool ValidateLayout(bool logErrors = true)
         {
+            if (!ValidateCatapultPlacement())
+            {
+                if (logErrors) Debug.LogError("Suburbs requires one Golden Couch Catapult on an easy/medium block.", this);
+                return false;
+            }
             if (m_fountainSites.Count != m_fountainTargetCount)
             {
                 if (logErrors)

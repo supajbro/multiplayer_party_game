@@ -12,7 +12,7 @@ namespace CouchGuys.Player
     [RequireComponent(typeof(CharacterController))]
     [RequireComponent(typeof(PlayerInputReader))]
     [DisallowMultipleComponent]
-    public sealed class ThirdPersonPlayerController : MonoBehaviour
+    public sealed partial class ThirdPersonPlayerController : MonoBehaviour
     {
         [Header("References")]
         [SerializeField] private PlayerInputReader m_input;
@@ -345,8 +345,13 @@ namespace CouchGuys.Player
             }
         }
 
+        private PlayerShoppingTrolleyInteractor m_trolleyInteractor;
+        private PlayerHoverboardInteractor m_hoverboardInteractor;
+        private Vector3 m_hoverboardDisplacement;
         private void Awake()
         {
+            m_trolleyInteractor=GetComponent<PlayerShoppingTrolleyInteractor>();
+            m_hoverboardInteractor=GetComponent<PlayerHoverboardInteractor>();
             m_characterController = GetComponent<CharacterController>();
             m_jetpackInventory = GetComponent<Gameplay.Weapons.PlayerWeaponController>();
 
@@ -362,10 +367,14 @@ namespace CouchGuys.Player
         {
             if (m_externalControlPaused)
             {
+                m_catapultPending = false;
                 if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
                 return;
             }
+            if (WaitForCatapultTakeoff()) return;
             UpdateVerticalMovement();
+            m_hoverboardDisplacement = m_hoverboardInteractor != null
+                ? m_hoverboardInteractor.ConsumeDeckDisplacement(m_verticalVelocity > 0f) : Vector3.zero;
             if (m_worldGrappleActive) UpdateWorldGrapple();
             if (m_movementLocked || Time.time < m_vehicleImpactUntil)
             {
@@ -379,12 +388,12 @@ namespace CouchGuys.Player
             m_externalVelocity = Vector3.MoveTowards(
                 m_externalVelocity,
                 Vector3.zero,
-                (m_worldGrappleActive ? 0f : Time.time < m_grappleFlightUntil ? m_grappleFlightDrag : m_knockbackDamping) * Time.deltaTime);
+                (CatapultInFlight || m_worldGrappleActive ? 0f : Time.time < m_grappleFlightUntil ? m_grappleFlightDrag : m_knockbackDamping) * Time.deltaTime);
         }
 
         private void UpdateVerticalMovement()
         {
-            if (Gameplay.Weapons.BalloonLiftEffect.TryGetRiseSpeed(this, out float balloonRiseSpeed))
+            if (!CatapultInFlight && Gameplay.Weapons.BalloonLiftEffect.TryGetRiseSpeed(this, out float balloonRiseSpeed))
             {
                 if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
                 m_verticalVelocity = balloonRiseSpeed;
@@ -394,8 +403,8 @@ namespace CouchGuys.Player
                 return;
             }
             if (!m_movementLocked && !IsGrounded && m_input.JumpPressedThisFrame)
-                m_jetpackInventory?.TryActivateJetpackInAir();
-            bool flying = m_jetpackInventory != null && m_jetpackInventory.JetpackActive &&
+                m_jetpackInventory?.TryToggleJetpackInAir();
+            bool flying = !CatapultInFlight && m_jetpackInventory != null && m_jetpackInventory.JetpackActive &&
                 m_jetpackInventory.CanFlyWithJetpack;
             if (flying)
             {
@@ -438,6 +447,12 @@ namespace CouchGuys.Player
 
         private void UpdateHorizontalMovement()
         {
+            if (CatapultInFlight)
+            {
+                MovementIntent = Vector3.zero;
+                MoveWithExitRestriction((m_externalVelocity + Vector3.up*m_verticalVelocity)*Time.deltaTime);
+                return;
+            }
             Vector2 moveInput = Vector2.ClampMagnitude(m_input.Move, 1f);
             float inputMagnitude = moveInput.magnitude;
             IsSprinting = inputMagnitude > 0.05f && m_input.SprintHeld &&
@@ -455,7 +470,7 @@ namespace CouchGuys.Player
             {
                 moveDirection = ApplyDirectionalResistance(
                     moveDirection,
-                    transform.position,
+                    transform.position + m_hoverboardDisplacement,
                     m_resistanceAnchor.position,
                     m_resistanceOutwardDirection,
                     m_minimumResistanceDistance,
@@ -496,7 +511,7 @@ namespace CouchGuys.Player
             Vector3 displacement = (velocity + m_externalVelocity) * Time.deltaTime;
             Vector3 attachmentCorrection = m_resistanceAnchor != null
                 ? CalculateAttachmentCorrection(
-                    transform.position + displacement,
+                    transform.position + m_hoverboardDisplacement + displacement,
                     m_resistanceAnchor.position,
                     m_resistanceOutwardDirection,
                     m_minimumResistanceDistance,
@@ -522,6 +537,9 @@ namespace CouchGuys.Player
 
         private void MoveWithExitRestriction(Vector3 displacement)
         {
+            displacement += m_hoverboardDisplacement;
+            m_hoverboardDisplacement = Vector3.zero;
+            if(m_trolleyInteractor!=null)displacement+=m_trolleyInteractor.ConsumePlatformDisplacement();
             if (UphillExitRestriction.ConstrainPlayer(transform, displacement, m_characterController.radius,
                     Time.deltaTime, ref m_exitSlideLimit, out Vector3 destination))
             {
@@ -531,7 +549,7 @@ namespace CouchGuys.Player
                 MovementIntent = Vector3.zero;
                 displacement = destination - transform.position;
             }
-            if (TryGetComponent(out PlayerCouchCarrier carrier))
+            if (!CatapultInFlight && TryGetComponent(out PlayerCouchCarrier carrier))
                 displacement = carrier.ConstrainJetpackCarryDisplacement(displacement);
             m_characterController.Move(displacement);
         }
@@ -732,6 +750,8 @@ namespace CouchGuys.Player
             float separation = Mathf.Sqrt(separationSquared);
             return correction - awayFromAnchor * ((separation - maximumDistance) / separation);
         }
+
+        public Vector3 TrolleyMovementIntent(Vector2 input) => CalculateCameraRelativeDirection(input) * Mathf.Clamp01(input.magnitude);
 
         private Vector3 CalculateCameraRelativeDirection(Vector2 moveInput)
         {

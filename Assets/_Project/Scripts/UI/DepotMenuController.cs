@@ -145,7 +145,8 @@ namespace CouchGuys.UI
         private IEnumerator Start()
         {
             yield return null; // Consume the input that loaded the scene.
-            if (InstanceFinder.NetworkManager == null && SteamBootstrapPrefab != null) Instantiate(SteamBootstrapPrefab);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "--wheelie-validation") < 0 &&
+                InstanceFinder.NetworkManager == null && SteamBootstrapPrefab != null) Instantiate(SteamBootstrapPrefab);
             m_inputSubscription = InputSystem.onAnyButtonPress.Call(control =>
             {
                 m_gamepad = control.device is Gamepad;
@@ -153,7 +154,11 @@ namespace CouchGuys.UI
                 if (m_waiting) Begin();
             });
             if (s_entered) { SetLogo(1); ShowImmediate(HomePage); }
-            else { ShowImmediate(EnterPage); m_waiting = true; }
+            else
+            {
+                ShowImmediate(EnterPage); m_waiting = true;
+                if (CharacterAnchor != null) CharacterAnchor.gameObject.SetActive(false);
+            }
             UpdatePrompts();
             StartCoroutine(BindLobby());
         }
@@ -175,7 +180,8 @@ namespace CouchGuys.UI
         private void Bind(Button button, UnityEngine.Events.UnityAction action)
         {
             if (button == null) return;
-            button.onClick.AddListener(() => { if (!m_transitioning) { PlayConfirm(); action(); } });
+            // The project's saved UIButtonAudio service supplies button clicks globally.
+            button.onClick.AddListener(() => { if (!m_transitioning) action(); });
         }
         private void PlayConfirm() { if (UiAudio != null && ConfirmClip != null) UiAudio.PlayOneShot(ConfirmClip, ConfirmVolume); }
         public void ShowHint(string text) { if (!string.IsNullOrWhiteSpace(text)) HintLabel.text = text; }
@@ -193,6 +199,7 @@ namespace CouchGuys.UI
             EnterPage.Group.interactable = false; EnterPage.Group.blocksRaycasts = false;
             HomePage.gameObject.SetActive(true); HomePage.Group.interactable = false; HomePage.Group.blocksRaycasts = false;
             SetChrome(HomePage);
+            if (CharacterAnchor != null) CharacterAnchor.gameObject.SetActive(true);
             var animator = CharacterAnchor != null ? CharacterAnchor.GetComponentInChildren<Animator>() : null;
             if (animator != null && !ReducedMotion && animator.HasState(0, Animator.StringToHash("Walk"))) animator.Play("Walk");
             float duration = ReducedMotion ? .12f : EntranceDuration;
@@ -409,7 +416,7 @@ namespace CouchGuys.UI
                 var row = Instantiate(RowPrefab, BrowserRows, false);
                 row.gameObject.SetActive(true);
                 row.Bind(id.m_SteamID, m_lobby.GetLobbyHostName(id), m_lobby.GetLobbyMemberCount(id), m_lobby.GetLobbyMemberLimit(id), false,
-                    () => { if (!m_transitioning && !m_lobby.IsLobbyOperationPending) { PlayConfirm(); m_lobby.JoinLobby(id); UpdateServiceState(); } });
+                    () => { if (!m_transitioning && !m_lobby.IsLobbyOperationPending) { m_lobby.JoinLobby(id); UpdateServiceState(); } });
                 m_rows.Add(row);
                 if (id.m_SteamID == selected && row.JoinButton.interactable) restored = row.JoinButton.gameObject;
             }

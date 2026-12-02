@@ -30,6 +30,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField] private Transform m_rightGrip;
         [SerializeField] private BoxCollider m_cargoCollider;
         [SerializeField] private BoxCollider m_chassisCollider;
+        [SerializeField] private BoxCollider m_deckCollider;
         [SerializeField] private Transform[] m_loadingPoints;
         [SerializeField] private bool m_placeNearDepot;
         private readonly SyncVar<NetworkObject> m_driver = new();
@@ -60,9 +61,20 @@ namespace CouchGuys.Gameplay.Vehicles
         public Transform CameraTarget => m_cameraTarget;
         public Transform LeftGrip => m_leftGrip;
         public Transform RightGrip => m_rightGrip;
+        public bool AllowsCouchMounting => m_settings != null && m_settings.AllowCouchMounting;
+        public bool AllowsDeckRiders => m_settings != null && m_settings.AllowDeckRiders && m_deckCollider != null && !IsDestroyed;
+        public Vector3 DeckVelocity => m_body != null ? m_body.linearVelocity : Vector3.zero;
+        public bool ContainsDeckFeet(Vector3 feet, float extraTolerance = 0f)
+        {
+            if (!AllowsDeckRiders || !m_deckCollider.enabled || !gameObject.activeInHierarchy) return false;
+            Vector3 local = m_deckCollider.transform.InverseTransformPoint(feet) - m_deckCollider.center;
+            Vector3 half = m_deckCollider.size * .5f;
+            return Mathf.Abs(local.x) <= half.x + .08f + extraTolerance && Mathf.Abs(local.z) <= half.z + .08f + extraTolerance &&
+                Mathf.Abs(local.y - half.y) <= m_settings.DeckContactTolerance + extraTolerance;
+        }
         public float Speed => m_body != null ? m_body.linearVelocity.magnitude : 0f;
         public Vector3 MountPosition => transform.TransformPoint(m_settings.DriverPositionOffset);
-        public Vector3 MagnetPosition => m_couchAnchor.position;
+        public Vector3 MagnetPosition => m_couchAnchor != null ? m_couchAnchor.position : transform.position;
 
         private void Awake()
         {
@@ -82,11 +94,15 @@ namespace CouchGuys.Gameplay.Vehicles
                 frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum };
             foreach (Collider c in GetComponentsInChildren<Collider>()) c.sharedMaterial = m_contactMaterial;
             m_visualPosition = m_visual.localPosition; m_visualRotation = m_visual.localRotation;
-            m_leftClosed = m_leftArm.localRotation; m_rightClosed = m_rightArm.localRotation;
+            if (m_leftArm != null) m_leftClosed = m_leftArm.localRotation;
+            if (m_rightArm != null) m_rightClosed = m_rightArm.localRotation;
             m_driverAnchor.localPosition = m_settings.DriverPositionOffset;
             m_driverAnchor.localRotation = Quaternion.Euler(m_settings.DriverRotationOffset);
-            m_couchAnchor.localPosition = m_settings.AttachmentPositionOffset;
-            m_couchAnchor.localRotation = Quaternion.Euler(m_settings.AttachmentRotationOffset);
+            if (m_couchAnchor != null)
+            {
+                m_couchAnchor.localPosition = m_settings.AttachmentPositionOffset;
+                m_couchAnchor.localRotation = Quaternion.Euler(m_settings.AttachmentRotationOffset);
+            }
             m_couch.OnChange += OnCargoChanged;
             m_destroyed.OnChange += OnDestroyedChanged;
         }
@@ -100,7 +116,8 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         private void OnCargoChanged(NetworkObject previous, NetworkObject next, bool asServer)
         {
-            m_cargoCollider.enabled = next != null;
+            if (m_cargoCollider == null) return;
+            m_cargoCollider.enabled = next != null && AllowsCouchMounting;
             CouchCarryController couch = Couch;
             if (couch == null) return;
             Bounds cargo = couch.CargoBounds;
@@ -261,8 +278,8 @@ namespace CouchGuys.Gameplay.Vehicles
             m_visual.localRotation = Quaternion.Slerp(m_visual.localRotation, m_visualRotation *
                 Quaternion.Euler(0,0,-m_steering.Value * m_settings.BankingAngle), blend);
             m_armProgress = Mathf.MoveTowards(m_armProgress, Couch != null ? 1f : 0f, m_settings.ArmAnimationSpeed * Time.deltaTime);
-            m_leftArm.localRotation = m_leftClosed * Quaternion.Euler((1-m_armProgress) * m_settings.ArmOpenAngle,0,0);
-            m_rightArm.localRotation = m_rightClosed * Quaternion.Euler(-(1-m_armProgress) * m_settings.ArmOpenAngle,0,0);
+            if (m_leftArm != null) m_leftArm.localRotation = m_leftClosed * Quaternion.Euler((1-m_armProgress) * m_settings.ArmOpenAngle,0,0);
+            if (m_rightArm != null) m_rightArm.localRotation = m_rightClosed * Quaternion.Euler(-(1-m_armProgress) * m_settings.ArmOpenAngle,0,0);
         }
 
         private void UpdateEngineAudio(float deltaTime)
@@ -279,6 +296,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         public bool IsNearMagnet(Vector3 bodyPosition, CouchCarryController carriedCouch = null)
         {
+            if (!AllowsCouchMounting) return false;
             // A carrier stands beyond the couch, rather than inside it. Include
             // its half-size in reach while still validating the couch at the point.
             float reach=m_settings.LoadingPointRange;
@@ -292,7 +310,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         public bool IsCouchInLoadingRange(CouchCarryController couch)
         {
-            if(couch == null) return false;
+            if(!AllowsCouchMounting || couch == null) return false;
             if(m_loadingPoints == null || m_loadingPoints.Length == 0)
                 return Vector3.Distance(couch.transform.TransformPoint(couch.CargoBounds.center),MagnetPosition) <= m_settings.AttachmentRange;
             foreach(Transform point in m_loadingPoints)
@@ -305,7 +323,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         public CouchCarryController FindAvailableCouch()
         {
-            if (IsDestroyed || Couch != null || Speed > m_settings.MagnetMaximumSpeed) return null;
+            if (!AllowsCouchMounting || IsDestroyed || Couch != null || Speed > m_settings.MagnetMaximumSpeed) return null;
             CouchCarryController closest = null; float distance = float.PositiveInfinity;
             foreach (Collider c in Physics.OverlapSphere(MagnetPosition, m_settings.AttachmentRange + m_settings.LoadingPointRange, ~0, QueryTriggerInteraction.Ignore))
             {
@@ -321,6 +339,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [Server] public bool InteractMagnetServer(PlayerHoverboardInteractor player, out string reason)
         {
             reason="Stop and dismount the hoverboard before loading";
+            if (!AllowsCouchMounting) { reason = "Couches cannot be mounted on this hoverboard"; return false; }
             if (!IsServerInitialized || IsDestroyed || player == null || !player.CanUseMagnet || Speed > m_settings.MagnetMaximumSpeed || Driver != null) return false;
             var carrier=player.GetComponent<PlayerCouchCarrier>();
             var carried=carrier != null ? carrier.CarriedCouch : null;
@@ -348,7 +367,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         internal bool TryAutoLoadCouchServer(CouchCarryController couch, bool mount)
         {
-            if (!IsServerInitialized || !IsSpawned || !m_ready || IsDestroyed || m_settings == null ||
+            if (!AllowsCouchMounting || !IsServerInitialized || !IsSpawned || !m_ready || IsDestroyed || m_settings == null ||
                 Driver != null || Couch != null || Speed > m_settings.MagnetMaximumSpeed ||
                 couch == null || !couch.IsSpawned || couch.IsSled || couch.IsLoaded ||
                 !couch.IsPickupAvailable || couch.IsCargoTransitioning || !IsCouchInLoadingRange(couch) ||
@@ -430,6 +449,8 @@ namespace CouchGuys.Gameplay.Vehicles
             var thief = collision.collider.GetComponentInParent<ThiefHealth>();
             if (player != null || thief != null)
             {
+                if (player != null && player.TryGetComponent(out PlayerHoverboardInteractor passenger) &&
+                    (passenger.RidingBoard == this || ContainsDeckFeet(passenger.DeckFeet))) return;
                 if (player == null || player.NetworkObject != Driver)
                     ApplyCharacterImpactServer(player, thief, velocity, collision.GetContact(0).point);
                 return;

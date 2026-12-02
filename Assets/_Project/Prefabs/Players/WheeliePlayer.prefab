@@ -22186,8 +22186,11 @@ MonoBehaviour:
   m_couchCarryDistanceMultiplier: 1.25
   m_pivotHeight: 0.15
   m_shoulderOffset: 0.65
+  m_upwardBoomAngle: -5
+  m_upwardCameraLift: 1.25
+  m_upwardShoulderClearance: 0.6
   m_mouseSensitivity: 0.12
-  m_minimumVerticalAngle: -35
+  m_minimumVerticalAngle: -85
   m_maximumVerticalAngle: 65
   m_initialVerticalAngle: 12
   m_followSmoothing: 45

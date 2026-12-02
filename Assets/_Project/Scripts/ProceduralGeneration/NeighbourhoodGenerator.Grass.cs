@@ -223,6 +223,7 @@ namespace CouchGuys.ProceduralGeneration
             }
 
             Vector2 point = new Vector2(worldPosition.x, worldPosition.z);
+            if (IsInCatapultBlock(worldPosition)) return false;
             if (IsInsideFountainBlock(point, clearance))
                 return false;
 

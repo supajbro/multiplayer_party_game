@@ -1,0 +1,50 @@
+{
+  "sampled_poses": 64,
+  "max_upper_hinge_error_m": 3.2098083538618706e-07,
+  "minimum_piston_overlap_m": 0.2784169738505362,
+  "minimum_couch_to_turntable_vertical_clearance_m": 1.1233508205413818,
+  "nonmating_arm_piston_surface_intersections": [],
+  "robot_fit": {
+    "source": "CouchGuy_Redesigned.fbx",
+    "player_model_scale": 0.5,
+    "robot_width_m": 1.2050000429153442,
+    "seat_pitch_m": 1.22,
+    "adjacent_clearance_m": 0.014999957084655735,
+    "seating_centers_couch_local": [
+      [
+        -1.83,
+        -0.18,
+        0.8
+      ],
+      [
+        -0.61,
+        -0.18,
+        0.8
+      ],
+      [
+        0.61,
+        -0.18,
+        0.8
+      ],
+      [
+        1.83,
+        -0.18,
+        0.8
+      ]
+    ]
+  },
+  "fbx_roundtrip_bones": [
+    "Base",
+    "Yaw",
+    "Couch",
+    "Arm_L",
+    "Arm_R",
+    "Barrel_L",
+    "Barrel_R",
+    "Rod_L",
+    "Rod_R"
+  ],
+  "fbx_roundtrip_actions": [
+    "GoldenCouchCatapult|Scene"
+  ]
+}

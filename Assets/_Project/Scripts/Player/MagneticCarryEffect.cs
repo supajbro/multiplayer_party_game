@@ -71,6 +71,9 @@ namespace CouchGuys.Player
             public bool Valid;
         }
 
+        public void ConfigureTrolley(Color colour,float intensity,float attach,float release)
+        {m_colour=colour;m_intensity=intensity;m_attachTime=attach;m_dissipateTime=release;}
+
         private void Awake()
         {
             m_properties = new MaterialPropertyBlock();

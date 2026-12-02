@@ -1,0 +1,1 @@
+PASS: saved nested screen prefabs, all controller references, TMP-only text, scene bindings, single EventSystem, 2/3/4 capacity and four crew slots.

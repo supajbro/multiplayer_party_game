@@ -12,7 +12,7 @@ namespace CouchGuys.Player
 {
     [DefaultExecutionOrder(-30)]
     [RequireComponent(typeof(NetworkObject), typeof(PlayerInputReader), typeof(CharacterController))]
-    public sealed class PlayerHoverboardInteractor : NetworkBehaviour
+    public sealed partial class PlayerHoverboardInteractor : NetworkBehaviour
     {
         [SerializeField] private PlayerInputReader m_input;
         [SerializeField] private ThirdPersonPlayerController m_controller;
@@ -29,7 +29,7 @@ namespace CouchGuys.Player
         private float m_feedbackUntil;
         public MagneticHoverboardController CurrentBoard => m_board.Value != null ? m_board.Value.GetComponent<MagneticHoverboardController>() : null;
         public bool IsMounted => m_board.Value != null;
-        public bool CanUseMagnet => IsSpawned && !GameplaySessionController.IsServerGameOver &&
+        public bool CanUseMagnet => !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.IsPushing) && IsSpawned && !GameplaySessionController.IsServerGameOver &&
             TryGetComponent(out PlayerHealth h) && h.IsAlive && !h.IsKnockedDown && !h.HasReviveInteraction &&
             !(TryGetComponent(out PlayerTruckInteractor t) && t.CurrentTruck != null) && !IsMounted;
         public bool CanInteract => CanUseMagnet && !(TryGetComponent(out PlayerCouchCarrier c) && c.IsCarrying);
@@ -52,11 +52,12 @@ namespace CouchGuys.Player
             m_capsule ??= GetComponent<CharacterController>(); m_networkTransform ??= GetComponent<NetworkTransform>();
             m_camera ??= GetComponentInChildren<ThirdPersonCameraController>(true);
             m_board.OnChange += OnBoardChanged;
+            InitializeDeckRiding();
         }
-        private void OnDestroy() => m_board.OnChange -= OnBoardChanged;
-        public override void OnStartClient() { base.OnStartClient(); ApplyState(); }
-        public override void OnStopServer() { ReleaseServer(true); base.OnStopServer(); }
-        public override void OnStopClient() { if (m_applied) RestoreControls(); base.OnStopClient(); }
+        private void OnDestroy() { m_board.OnChange -= OnBoardChanged; DestroyDeckRiding(); }
+        public override void OnStartClient() { base.OnStartClient(); ApplyState(); ApplyDeckState(); }
+        public override void OnStopServer() { ReleaseServer(true); ClearDeckRideServer(); base.OnStopServer(); }
+        public override void OnStopClient() { if (m_applied) RestoreControls(); RestoreDeckState(); base.OnStopClient(); }
 
         // Queried by the existing truck/couch interaction pipeline before consuming E.
         public bool HasPriorityWorldInteraction()
@@ -82,6 +83,7 @@ namespace CouchGuys.Player
         }
         private void Update()
         {
+            UpdateDeckRiding();
             if (!IsOwner || m_input == null) return;
             if (TryGetComponent(out PlayerHealth h) && (!h.IsAlive || h.IsKnockedDown)) return;
             MagneticHoverboardController current = CurrentBoard;
@@ -118,6 +120,7 @@ namespace CouchGuys.Player
             }
             else if (board.TryMountServer(this))
             {
+                ClearDeckRideServer();
                 m_board.Value = boardObject; m_exitPending = false; ApplyState();
             }
         }
@@ -161,7 +164,7 @@ namespace CouchGuys.Player
             m_controller.SetExternalControlPaused(true); m_capsule.enabled=false;
             SetDriverHitbox(board);
             m_networkTransform.SetSynchronizePosition(false); m_networkTransform.SetSynchronizeRotation(false);
-            GetComponent<CouchGuyAnimationDriver>()?.SetVehicleSeated(true,true);
+            GetComponent<CouchGuyAnimationDriver>()?.SetVehicleSeated(!board.Settings.StandingDriver,true);
             GetComponent<CouchGuyAnimationDriver>()?.SetHoverboardGrips(board.LeftGrip,board.RightGrip);
             if (TryGetComponent(out RobotHoverVFX vfx)) vfx.enabled=false;
             if (!IsOwner) return;
@@ -186,6 +189,7 @@ namespace CouchGuys.Player
         }
         private void LateUpdate()
         {
+            LateUpdateDeckRiding();
             MagneticHoverboardController board=CurrentBoard;
             if (m_exitPending) { if(board==null)m_exitPending=false; return; }
             if (board!=null && board.DriverAnchor!=null)

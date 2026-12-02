@@ -1,0 +1,67 @@
+{
+  "iteration": 5,
+  "triangles": 50664,
+  "render_meshes": 1,
+  "bones": 9,
+  "materials": 7,
+  "rigid_weights_per_vertex": 1,
+  "clips": [
+    {
+      "name": "Idle",
+      "first": 1,
+      "last": 61,
+      "seconds": 2.0
+    },
+    {
+      "name": "WindUp",
+      "first": 71,
+      "last": 106,
+      "seconds": 1.1666666666666667
+    },
+    {
+      "name": "Launch",
+      "first": 116,
+      "last": 134,
+      "seconds": 0.6
+    },
+    {
+      "name": "Reset",
+      "first": 144,
+      "last": 189,
+      "seconds": 1.5
+    },
+    {
+      "name": "LaunchAngle",
+      "first": 199,
+      "last": 274,
+      "seconds": 2.5
+    }
+  ],
+  "launch_range_deg": [
+    -15,
+    60
+  ],
+  "direction_range_deg": "unrestricted",
+  "seat_centers_local": [
+    [
+      -1.77,
+      -0.18,
+      0.79
+    ],
+    [
+      -0.59,
+      -0.18,
+      0.79
+    ],
+    [
+      0.59,
+      -0.18,
+      0.79
+    ],
+    [
+      1.77,
+      -0.18,
+      0.79
+    ]
+  ]
+}

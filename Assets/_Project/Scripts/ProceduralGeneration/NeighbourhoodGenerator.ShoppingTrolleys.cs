@@ -30,6 +30,8 @@ namespace CouchGuys.ProceduralGeneration
             if (m_shoppingTrolleysSpawnedThisSession || CurrentRegionId != "suburbs" ||
                 !LastValidationSucceeded) return;
             m_shoppingTrolleysSpawnedThisSession = true;
+            // Multiplayer props are spawned exactly once by the server; clients receive saved network prefabs.
+            if(Application.isPlaying && FishNet.Managing.NetworkManager.Instances.Count>0 && !FishNet.InstanceFinder.IsServerStarted)return;
             ShoppingTrolleySpawnSettings settings = m_shoppingTrolleySettings != null
                 ? m_shoppingTrolleySettings
                 : Resources.Load<ShoppingTrolleySpawnSettings>("ShoppingTrolleySpawnSettings");
@@ -71,6 +73,8 @@ namespace CouchGuys.ProceduralGeneration
                     !TryGroundTrolley(position, rotation, localBounds, wheelContacts, settings, out position)) continue;
                 GameObject instance = Instantiate(settings.Prefab, position, rotation, trolleyRoot);
                 instance.name = $"ShoppingTrolley_{occupied.Count:00}";
+                if(Application.isPlaying && FishNet.InstanceFinder.IsServerStarted && instance.TryGetComponent(out FishNet.Object.NetworkObject networkTrolley))
+                    FishNet.InstanceFinder.ServerManager.Spawn(networkTrolley);
                 occupied.Add(candidate);
                 m_spawnedShoppingTrolleys.Add(instance.transform);
                 GeneratedPropCount++;

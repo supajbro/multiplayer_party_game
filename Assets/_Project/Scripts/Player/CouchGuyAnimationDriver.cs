@@ -83,6 +83,8 @@ namespace CouchGuys.Player
             m_turretRightGrip = right;
         }
 
+        private Transform m_trolleyLeftGrip, m_trolleyRightGrip;
+        public void SetTrolleyGrips(Transform left, Transform right) { m_trolleyLeftGrip=left; m_trolleyRightGrip=right; }
         public void SetHoverboardGrips(Transform left, Transform right)
         { m_hoverLeftGrip=left; m_hoverRightGrip=right; }
 
@@ -155,7 +157,12 @@ namespace CouchGuys.Player
 
             UpdateMovementParameters();
             UpdateCarryingParameters();
-            if (m_vehicleSeated && m_hoverLeftGrip != null && m_hoverRightGrip != null)
+            if(m_trolleyLeftGrip!=null && m_trolleyRightGrip!=null)
+            {
+                ReachGrip(m_upperArmLeft,m_lowerArmLeft,m_handLeft,m_trolleyRightGrip);
+                ReachGrip(m_upperArmRight,m_lowerArmRight,m_handRight,m_trolleyLeftGrip);
+            }
+            else if (m_vehicleSeated && m_hoverLeftGrip != null && m_hoverRightGrip != null)
             {
                 // Imported L bones are physically on the character's right side.
                 ReachGrip(m_upperArmLeft,m_lowerArmLeft,m_handLeft,m_hoverRightGrip);

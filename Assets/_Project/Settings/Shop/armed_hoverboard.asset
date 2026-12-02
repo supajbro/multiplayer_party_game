@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47a9d384fe104a878d888afc5a20adf1, type: 3}
+  m_Name: armed_hoverboard
+  m_EditorClassIdentifier: 
+  m_itemId: armed_hoverboard
+  m_displayName: Magnetic Hoverboard
+  m_description: Hovering transport with space for a driver and standing passengers.
+  m_price: 8000
+  m_category: 0
+  m_icon: {fileID: 0}
+  m_slotIcon: {fileID: 0}
+  m_purchaseBehaviour: {fileID: 11400000, guid: dc3c30a7a19c04948b64bafe23b91a35, type: 2}

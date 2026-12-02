@@ -1,0 +1,4 @@
+ARMED_HOVERBOARD_PASSED
+Bounds: Center: (0.00, 0.94, 0.04), Extents: (0.81, 0.90, 2.25)
+Mesh renderers: 26
+URP materials mapped; saved prefab reopened; pivots and +Z muzzle verified; no cargo hardware or gameplay scripts.

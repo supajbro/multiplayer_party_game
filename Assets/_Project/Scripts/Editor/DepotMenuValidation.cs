@@ -30,6 +30,13 @@ namespace CouchGuys.Editor
         private static bool s_reloadOptionsEnabled;
         private static EnterPlayModeOptions s_reloadOptions;
 
+        public static void RunFinal()
+        {
+            DepotMenuAuthoring.Validate();
+            RenderPreviews();
+            RunRuntime();
+        }
+
         public static void RenderPreviews()
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity", OpenSceneMode.Single);
@@ -59,6 +66,7 @@ namespace CouchGuys.Editor
                 foreach (var other in pages) other.gameObject.SetActive(other == page);
                 page.Group.alpha = 1;
                 bool enter = page == menu.EnterPage;
+                menu.CharacterAnchor.gameObject.SetActive(!enter);
                 menu.Logo.anchoredPosition = enter ? new Vector2(0, -72) : menu.HomeLogoPosition;
                 menu.Logo.sizeDelta = enter ? new Vector2(720, 382) : menu.HomeLogoSize;
                 menu.ScreenTitle.text = enter || page == menu.HomePage ? "" : page == menu.HostPage ? "HOST GAME" : page == menu.JoinPage ? "JOIN GAME" : page == menu.LobbyPage ? "YOUR CREW" : page == menu.CustomisePage ? "CUSTOMISE" : "SETTINGS";
@@ -72,7 +80,7 @@ namespace CouchGuys.Editor
                 menu.MenuCamera.transform.rotation = custom ? Quaternion.LookRotation(menu.CharacterAnchor.position + menu.CharacterFocusOffset - menu.MenuCamera.transform.position, Vector3.up) : rotation;
                 menu.MenuCamera.fieldOfView = custom ? menu.CustomiseFieldOfView : fov;
                 var button = page.FirstSelected != null ? page.FirstSelected.GetComponent<DepotMenuButton>() : null;
-                if (button != null) { button.FocusBorder.enabled = true; button.FocusPointer.SetActive(true); }
+                if (button != null) { button.FocusBorder.enabled = true; if (button.FocusPointer != null) button.FocusPointer.SetActive(true); }
                 Capture(menu, page.name.Replace(" ", ""), 1920, 1080);
                 if (page == menu.HomePage) { Capture(menu, "Home-16x10", 1280, 800); Capture(menu, "Home-Ultrawide", 2560, 1080); }
                 if (page == menu.JoinPage) Capture(menu, "Join-720p", 1280, 720);
@@ -96,6 +104,12 @@ namespace CouchGuys.Editor
 
         public static void RunRuntime()
         {
+            if (!Application.dataPath.Replace('\\', '/').Contains("/.utmp/depot-menu-unity/Assets"))
+                throw new InvalidOperationException("Run this lifecycle fixture only in the isolated depot-menu-unity project.");
+            Results.Clear(); s_failed = false;
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "--wheelie-validation") < 0)
+                throw new InvalidOperationException("Run this isolated lifecycle check with --wheelie-validation to suppress the automatic Steam bootstrap.");
+            PlayerSettings.companyName = "CouchGuysMenuValidation"; PlayerSettings.productName = "DepotMenuValidation";
             EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity", OpenSceneMode.Single);
             s_character = PlayerPrefs.GetString("Player.Character", ""); s_volume = PlayerPrefs.GetFloat("MainMenu.MasterVolume", 1);
             s_motion = PlayerPrefs.GetInt("MainMenu.ReducedMotion", 0);
@@ -117,19 +131,25 @@ namespace CouchGuys.Editor
             if (state == PlayModeStateChange.EnteredEditMode)
             {
                 EditorApplication.playModeStateChanged -= PlayState; Application.logMessageReceived -= Log;
-                EditorSettings.enterPlayModeOptionsEnabled = s_reloadOptionsEnabled; EditorSettings.enterPlayModeOptions = s_reloadOptions;
                 PlayerPrefs.SetString("Player.Character", s_character); PlayerPrefs.SetFloat("MainMenu.MasterVolume", s_volume); PlayerPrefs.SetInt("MainMenu.ReducedMotion", s_motion); PlayerPrefs.Save();
                 Directory.CreateDirectory("Tools"); File.WriteAllLines("Tools/DepotMenuRuntimeValidation.txt", Results);
+                EditorSettings.enterPlayModeOptionsEnabled = s_reloadOptionsEnabled; EditorSettings.enterPlayModeOptions = s_reloadOptions;
                 EditorApplication.Exit(s_failed ? 1 : 0);
             }
         }
         private static void Log(string message, string stack, LogType type)
         {
+            if (stack.Contains("UnityEditor.Search.SearchDatabase"))
+            {
+                Results.Add("NOTE: Unity's background search index raised an unrelated startup exception.");
+                return;
+            }
             if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) { Results.Add("FAIL: " + message); s_failed = true; }
         }
         private static void Check(bool condition, string message)
         {
             Results.Add((condition ? "PASS: " : "FAIL: ") + message);
+            Directory.CreateDirectory("Tools"); File.WriteAllLines("Tools/DepotMenuRuntimeValidation.txt", Results);
             if (!condition) throw new Exception(message);
         }
         private static bool On(DepotMenuPage page) => page.gameObject.activeSelf && page.Group.interactable;

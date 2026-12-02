@@ -66,18 +66,24 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         // Called by the owner motor before its ordinary grounded jump, so a ground
-        // jump cannot also activate the pack on its takeoff frame.
-        public void TryActivateJetpackInAir()
+        // jump cannot also activate the pack on its takeoff frame. A second press
+        // during flight stops thrust and starts the normal cooldown.
+        public void TryToggleJetpackInAir()
         {
-            if (!IsOwner || !IsClientInitialized || !CanFlyWithJetpack || m_jetpackMotor.IsGrounded ||
-                m_jetpackActive.Value || m_jetpackFuel.Value <= 0f || m_jetpackCooldown.Value > 0f) return;
-            ActivateJetpackServerRpc();
+            if (!IsOwner || !IsClientInitialized || !CanFlyWithJetpack || m_jetpackMotor.IsGrounded) return;
+            if (!m_jetpackActive.Value && (m_jetpackFuel.Value <= 0f || m_jetpackCooldown.Value > 0f)) return;
+            ToggleJetpackServerRpc();
         }
 
         [ServerRpc]
-        private void ActivateJetpackServerRpc()
+        private void ToggleJetpackServerRpc()
         {
-            if (!CanFlyWithJetpack || m_jetpackActive.Value || m_jetpackFuel.Value <= 0f ||
+            if (m_jetpackActive.Value)
+            {
+                StopJetpackServer();
+                return;
+            }
+            if (!CanFlyWithJetpack || m_jetpackFuel.Value <= 0f ||
                 m_jetpackCooldown.Value > 0f || IsJetpackGroundedServer()) return;
             StopGrappleServer();
             GetComponent<PlayerEmoteController>()?.InterruptServer();

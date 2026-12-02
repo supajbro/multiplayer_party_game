@@ -663,7 +663,7 @@ namespace CouchGuys.ProceduralGeneration
             if (prefab == null || parent == null) return false;
             EnvironmentPlacementMetadata metadata = prefab.GetComponent<EnvironmentPlacementMetadata>();
             OrientedFootprint footprint = CreateEnvironmentFootprint(metadata, position, rotation);
-            if (OverlapsFountainBlock(footprint) || (reserve && !CanPlaceEnvironmentFootprint(footprint))) return false;
+            if (OverlapsCatapultBlock(footprint) || OverlapsFountainBlock(footprint) || (reserve && !CanPlaceEnvironmentFootprint(footprint))) return false;
             position.y = SamplePlacementTerrainHeight(position);
             instance = Instantiate(prefab, position, rotation, parent);
             if (reserve && (metadata == null || metadata.BlocksPlacement)) m_environmentFootprints.Add(footprint);

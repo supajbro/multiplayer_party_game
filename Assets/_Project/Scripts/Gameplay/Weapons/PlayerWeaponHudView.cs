@@ -45,7 +45,7 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] public Image m_minimapFrame;
         [SerializeField] public RectTransform m_expandedMapRoot;
         [SerializeField] public Text m_healthText;
-        [SerializeField] public Text m_downedText;
+        [SerializeField] public DownedHudView m_downedPanel;
         [SerializeField] public Text m_deliveryTitle;
         [SerializeField] public Text m_deliveryDetail;
         [SerializeField] public Text m_deliveryDistance;

@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52300953a7754e0e99d7b762426a0db2, type: 3}
+  m_Name: ShoppingTrolleySettings
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.ShoppingTrolley.ShoppingTrolleySettings
+  AuraColour: {r: 0.045, g: 0.74, b: 1, a: 0.85}
+  AuraIntensity: 1.4
+  AuraAttachTime: 0.22
+  AuraReleaseTime: 0.24
+  Speed: 10
+  Acceleration: 12
+  Braking: 12
+  TurnSpeed: 75
+  ReverseMultiplier: 0.6
+  GroundLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  ObstacleLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  GroundProbeHeight: 0.65
+  GroundProbeDistance: 2
+  MaximumStep: 0.28
+  GroundClearance: 0.01
+  MaximumSlope: 25
+  CollisionCentre: {x: 0, y: 0.8, z: 0}
+  CollisionHalfSize: {x: 0.65, y: 0.7, z: 0.9}
+  CollisionSkin: 0.025
+  InteractionRange: 2
+  BreakDistance: 3
+  RearTolerance: 0.05
+  InteractionCooldown: 0.3
+  BasketHalfSize: {x: 0.48, y: 0.64}
+  BasketFloor: 2
+  RiderHoverDrop: 0.8
+  EnterHeight: 0.25
+  ExitHeight: 1
+  ExitMargin: 0.24
+  MaximumRiderSpeed: 14
+  InputInterval: 0.05
+  InputTimeout: 0.35
+  LocalPoseSmoothing: 20
+  PromptInterval: 0.1

@@ -29,7 +29,7 @@ namespace CouchGuys.Gameplay.Couch
     [RequireComponent(typeof(Rigidbody))]
     [RequireComponent(typeof(NetworkObject))]
     [DisallowMultipleComponent]
-    public sealed class CouchCarryController : NetworkBehaviour
+    public sealed partial class CouchCarryController : NetworkBehaviour
     {
         public const int MaximumCarryPoints = 4;
         private readonly SyncVar<bool> m_jetpackLifted = new();
@@ -405,6 +405,8 @@ namespace CouchGuys.Gameplay.Couch
 
         private void FixedUpdate()
         {
+            UpdateHoverboardTransportServer();
+            UpdateTrolleyTransportServer();
             if (BalloonLiftEffect.IsLifted(this)) return;
             if (IsServerInitialized && m_dragDustPrefab != null)
                 m_dragDustGrounded.Value = IsPickupAvailable && !IsLoaded && !m_rigidbody.isKinematic &&
@@ -429,6 +431,7 @@ namespace CouchGuys.Gameplay.Couch
                 return;
             }
 
+            if (UpdateCatapultFlightServer()) return;
             m_jetpackLifted.Value = false;
             foreach (var occupant in m_serverOccupants)
                 if (occupant is PlayerCouchCarrier player && player.TryGetComponent(out PlayerWeaponController pack) && pack.JetpackActive)
@@ -585,6 +588,8 @@ namespace CouchGuys.Gameplay.Couch
 
         private void LateUpdate()
         {
+            if (RenderHoverboardTransport()) return;
+            if(RenderTrolleyTransport()) return;
             if (IsClientInitialized && m_dragDust != null)
                 m_dragDust.Tick(transform, m_cargoBounds, m_dragDustContactPoints,
                     m_dragDustGrounded.Value && IsPickupAvailable && !IsLoaded,
@@ -1139,7 +1144,7 @@ namespace CouchGuys.Gameplay.Couch
         internal bool MountOnHoverboardServer(MagneticHoverboardController board, PlayerCouchCarrier loader = null)
         {
             if (!IsServerInitialized || !IsSpawned || IsSled || IsLoaded || !IsPickupAvailable ||
-                board == null || board.Couch != null || board.CouchAnchor == null) return false;
+                board == null || !board.AllowsCouchMounting || board.Couch != null || board.CouchAnchor == null) return false;
             ReleaseAllOccupantsServer();
             m_hoverboardReleasePending = false;
             m_hoverboardTransition = 0f;

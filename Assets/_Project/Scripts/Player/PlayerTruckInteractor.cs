@@ -86,6 +86,8 @@ namespace CouchGuys.Player
         private void Update()
         {
             if (!IsOwner || m_input == null) return;
+            if (TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.HasPriorityWorldInteraction())
+            { m_nearbyTruck = null; m_holdProgress = 0f; m_worldInteractionPrompt = string.Empty; return; }
             if (TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.HasPriorityWorldInteraction())
             { m_nearbyTruck = null; m_holdProgress = 0f; m_worldInteractionPrompt = string.Empty; return; }
             if (TryGetComponent(out PlayerHealth health) && (health.IsKnockedDown || health.HasReviveInteraction))

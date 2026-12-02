@@ -62,6 +62,10 @@ namespace CouchGuys.Player
         /// World-space displacement applied to the rendered robot. Gameplay code can
         /// subtract this from visual sockets to retain an unbobbed authoritative origin.
         /// </summary>
+        private float m_trolleyVisualOffset;
+        public float DefaultVisualLift=>Mathf.Max(0,m_robotBaseLocalPosition.y);
+        public float TrolleyVisualOffset=>m_trolleyVisualOffset;
+        public void SetTrolleyVisualOffset(float offset)=>m_trolleyVisualOffset=offset;
         public Vector3 VisualWorldOffset { get; private set; }
         public Vector3 RingWorldPosition => m_hoverRing != null ? m_hoverRing.position : transform.position;
 
@@ -128,7 +132,7 @@ namespace CouchGuys.Player
                 m_settings.HoverBobAmplitude;
             if (m_robotVisual != null)
             {
-                m_robotVisual.localPosition = m_robotBaseLocalPosition + Vector3.up * bob;
+                m_robotVisual.localPosition = m_robotBaseLocalPosition + Vector3.up * (bob+m_trolleyVisualOffset);
                 VisualWorldOffset = m_robotVisual.parent.TransformVector(Vector3.up * bob);
             }
 
@@ -151,7 +155,7 @@ namespace CouchGuys.Player
             bool detached = m_health != null && m_health.IsKnockedDown;
             m_ringDetached = detached;
             Vector3 position = transform.TransformPoint(m_ringFollowLocalPosition) +
-                Vector3.up * (detached ? 0f : ringBob);
+                Vector3.up * ((detached ? 0f : ringBob)+m_trolleyVisualOffset*Mathf.Abs(transform.lossyScale.y));
             m_ringPivot.SetPositionAndRotation(position, Quaternion.identity);
             if (m_hoverRing != null) m_hoverRing.position = position;
         }

@@ -70,6 +70,7 @@ namespace CouchGuys.Player
         private float m_visualFallProgress;
         private float m_recoverAtServerTime;
         private float m_respawnAtServerTime = float.PositiveInfinity;
+        private float m_pausedRespawnRemaining = -1f;
         private float m_nextRespawnAttempt;
         private double m_nextFountainLaunchAt;
         private PlayerHoverboardInteractor m_hoverboard;
@@ -101,6 +102,7 @@ namespace CouchGuys.Player
         public bool IsBeingRevived => IsDowned && m_reviver.Value != null;
         public bool HasPendingRespawn => IsDowned && !IsAiTeammate;
         public float DownedRemaining => m_downedRemaining.Value;
+        public float RespawnDelay => m_respawnDelay;
         public bool CanRevive => m_wheelieSettings == null && IsSpawned && IsAlive && !IsKnockedDown &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             ((IsAiTeammate && IsServerInitialized && !Owner.IsValid) ||
@@ -163,6 +165,7 @@ namespace CouchGuys.Player
             m_knockedDown.Value = false;
             m_returningToRing.Value = false;
             m_respawnAtServerTime = float.PositiveInfinity;
+            m_pausedRespawnRemaining = -1f;
             m_nextRespawnAttempt = 0f;
             m_downedRemaining.Value = 0f;
             m_reviveProgress.Value = 0f;
@@ -357,6 +360,7 @@ namespace CouchGuys.Player
             if (m_activeReviveTarget != target) CancelOutgoingReviveServer();
             if (target.m_reviver.Value == null)
             {
+                target.PauseRespawnCountdown(Time.time);
                 target.m_reviver.Value = NetworkObject;
                 target.m_reviveStartedAt = Time.time;
                 target.m_reviveProgress.Value = 0f;
@@ -377,10 +381,26 @@ namespace CouchGuys.Player
 
         private void ClearReviveServer()
         {
+            ResumeRespawnCountdown(Time.time);
             if (m_reviver.Value != null && m_reviver.Value.TryGetComponent(out PlayerHealth reviver) &&
                 reviver.m_activeReviveTarget == this) reviver.m_activeReviveTarget = null;
             m_reviver.Value = null;
             m_reviveProgress.Value = 0f;
+        }
+
+        private void PauseRespawnCountdown(float now)
+        {
+            if (m_pausedRespawnRemaining >= 0f || float.IsPositiveInfinity(m_respawnAtServerTime)) return;
+            m_pausedRespawnRemaining = Mathf.Max(0f, m_respawnAtServerTime - now);
+            m_downedRemaining.Value = m_pausedRespawnRemaining;
+            m_respawnAtServerTime = float.PositiveInfinity;
+        }
+
+        private void ResumeRespawnCountdown(float now)
+        {
+            if (m_pausedRespawnRemaining < 0f) return;
+            m_respawnAtServerTime = now + m_pausedRespawnRemaining;
+            m_pausedRespawnRemaining = -1f;
         }
 
         private void UpdateReviveServer()
@@ -393,8 +413,8 @@ namespace CouchGuys.Player
                 Time.time < m_reviveLeaseUntil &&
                 (reviver.transform.position - transform.position).sqrMagnitude <= reviver.m_reviveRange * reviver.m_reviveRange;
             if (!valid) ClearReviveServer();
-            // Timeout wins when both deadlines are crossed in the same server frame.
-            if (valid && Time.time < m_respawnAtServerTime && Time.time >= m_reviveStartedAt + m_reviveDuration)
+            // An active revive holds the respawn deadline, even during the final seconds.
+            if (valid && Time.time >= m_reviveStartedAt + m_reviveDuration)
             {
                 ClearReviveServer();
                 m_respawnAtServerTime = float.PositiveInfinity;
@@ -405,7 +425,8 @@ namespace CouchGuys.Player
             }
             if (Time.time < m_nextStatePublish) return;
             m_nextStatePublish = Time.time + 0.1f;
-            m_downedRemaining.Value = IsAiTeammate ? 0f : Mathf.Max(0f, m_respawnAtServerTime - Time.time);
+            m_downedRemaining.Value = IsAiTeammate ? 0f : m_pausedRespawnRemaining >= 0f
+                ? m_pausedRespawnRemaining : Mathf.Max(0f, m_respawnAtServerTime - Time.time);
             m_reviveProgress.Value = valid ? Mathf.Min(m_reviveDuration, Time.time - m_reviveStartedAt) : 0f;
         }
 
@@ -522,6 +543,7 @@ namespace CouchGuys.Player
                     GetComponent<PlayerHoverboardInteractor>()?.ReleaseServer(true);
                     m_deathPosition = transform.position;
                     m_nextRespawnAttempt = 0f;
+                    m_pausedRespawnRemaining = -1f;
                     m_downedRemaining.Value = m_respawnDelay;
                     GetComponent<PlayerWeaponController>()?.CancelActionsForDownedServer();
                     CancelOutgoingReviveServer();
@@ -622,6 +644,24 @@ namespace CouchGuys.Player
             return true;
         }
 
+        private double m_nextCatapultLaunchAt;
+        internal bool CanCatapultLaunchServer => IsSpawned && Owner.IsValid && Owner.IsActive &&
+            CanUseFountain && Time.timeAsDouble>=m_nextCatapultLaunchAt;
+        [Server]
+        internal bool TryCatapultLaunchServer(Vector3 velocity, float duration, float cooldown, double launchAt = 0)
+        {
+            if (!CanCatapultLaunchServer)
+                return false;
+            m_nextCatapultLaunchAt=Time.timeAsDouble+cooldown;
+            if (launchAt<=0) launchAt=CouchGuys.ProceduralGeneration.GoldenCouchCatapult.Clock+.2d;
+            LaunchFromCatapultTargetRpc(Owner,velocity,duration,cooldown,launchAt);
+            return true;
+        }
+        [TargetRpc]
+        private void LaunchFromCatapultTargetRpc(NetworkConnection connection,Vector3 velocity,float duration,float cooldown,double launchAt)
+        {
+            if(IsOwner && CanUseFountain)m_playerController.TryLaunchFromCatapult(velocity,duration,cooldown,launchAt);
+        }
         private bool CanUseFountain => isActiveAndEnabled && IsAlive && !IsKnockedDown &&
             !IsReturningToRing && m_playerController != null && !m_playerController.ExternalControlPaused &&
             (m_truck == null || m_truck.CurrentTruck == null) && (m_hoverboard == null || !m_hoverboard.IsMounted);

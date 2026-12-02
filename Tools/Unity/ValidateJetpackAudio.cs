@@ -99,7 +99,7 @@ public static class ValidateJetpackAudio
         var tuning=Object.Instantiate(settings);Set(tuning,"m_flightSeconds",.7f);Set(tuning,"m_cooldownSeconds",.1f);Set(tuning,"m_totalUsageSeconds",5f);Set(player,"m_jetpackSettings",tuning);
         Check(player.AcquireJetpackServer(),"Jetpack acquired");yield return null;
         Check(Voice(player)==null,"Idle inventory does not allocate or play a voice");
-        player.TryActivateJetpackInAir();until=Time.realtimeSinceStartup+2;
+        player.TryToggleJetpackInAir();until=Time.realtimeSinceStartup+2;
         while((Voice(player)==null || !Voice(player).isPlaying)&&Time.realtimeSinceStartup<until)yield return null;
         var voice=Voice(player);
         Check(player.JetpackActive && voice!=null && voice.isPlaying,"Active flight starts requested sound");

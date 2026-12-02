@@ -34,6 +34,7 @@ for meta in (ROOT / 'Assets').rglob('*.meta'):
 
 pending = [ROOT / 'Assets/Scenes/MainMenu.unity', ROOT / 'Assets/_Project/Resources/PlayerCharacters.asset',
            ROOT / 'Assets/_Project/Resources/SteamMultiplayerBootstrap.prefab',
+           ROOT / 'Assets/_Project/Resources/UI/UIButtonAudioSettings.asset',
            ROOT / 'Assets/_Project/Concepts/logo.png',
            ROOT / 'Assets/_Project/Audio/UI/floraphonic-casual-click-pop-ui-5-262124.mp3']
 pending += list((ROOT / 'Assets/_Project/Art/Fonts/Barlow_Semi_Condensed').glob('*'))
@@ -57,4 +58,9 @@ while pending:
         if file.suffix.lower() in {'.prefab', '.unity', '.asset', '.mat', '.controller', '.anim', '.overridecontroller', '.meta', '.spriteatlas', '.asmdef'}:
             for guid in re.findall(r'guid: ([a-f0-9]{32})', file.read_text(encoding='utf-8-sig', errors='ignore')):
                 if guid in guid_paths: pending.append(guid_paths[guid])
+# This unrelated legacy editor hook tries to build absent enemy art on entering
+# Play mode. Disable that hook only in the isolated copy; never change the project.
+thief_builder = STAGE / 'Assets/_Project/Scripts/Editor/ThiefPrefabBuilder.cs'
+thief_builder.write_text(thief_builder.read_text(encoding='utf-8-sig').replace(
+    '[InitializeOnLoadMethod]', '// Unrelated automatic authoring disabled in the menu-only validation copy.'), encoding='utf-8')
 print(f'Staged {len(seen)} source assets in {STAGE}')

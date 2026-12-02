@@ -34,8 +34,8 @@ namespace CouchGuys.Editor
         {
             new("truck", "Truck", "Nimble starter truck with room for one couch.", 250,
                 "Assets/_Project/Prefabs/Vehicles/Truck.prefab"),
-            new("magnetic_hoverboard", "Magnetic Hoverboard", "Fast hovering transport with a magnetic platform for one couch.", 350,
-                "Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab")
+            new("armed_hoverboard", "Magnetic Hoverboard", "Hovering transport with space for a driver and standing passengers.", 8000,
+                "Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab")
         };
 
         public static ShopCatalogue EnsureDefaultCatalogue()

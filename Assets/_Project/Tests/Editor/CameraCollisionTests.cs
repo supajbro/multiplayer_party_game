@@ -405,7 +405,7 @@ namespace CouchGuys.Tests.Editor
 
         [TestCase(false)]
         [TestCase(true)]
-        public void CompressedCamera_RecoveryKeepsRobotInViewAndClearOfHeldCouch(bool carrying)
+        public void CompressedCamera_RecoveryPreservesAimAndClearsBodyAndHeldCouch(bool carrying)
         {
             Renderer head = CreatePlayerHead();
             Camera lens = m_camera.gameObject.AddComponent<Camera>();
@@ -420,13 +420,16 @@ namespace CouchGuys.Tests.Editor
                 Physics.SyncTransforms();
                 Vector3 result = Invoke("ResolveCollisionPosition", Origin,
                     Origin + new Vector3(.65f, 0f, -4.5f));
-                m_camera.transform.position = result;
-                m_camera.transform.rotation = (Quaternion)typeof(ThirdPersonCameraController)
-                    .GetMethod("CorrectPlayerFraming", Private).Invoke(m_camera, new object[] { Quaternion.identity });
-                Vector3 screen = lens.WorldToViewportPoint(head.bounds.center);
-                Assert.That(screen.z, Is.GreaterThan(lens.nearClipPlane));
-                Assert.That(screen.x, Is.InRange(.1f, .9f));
-                Assert.That(screen.y, Is.InRange(.1f, .9f));
+                Quaternion aim = Quaternion.Euler(-85f, 0f, 0f);
+                m_camera.transform.SetPositionAndRotation(result, aim);
+                typeof(ThirdPersonCameraController).GetField("m_cameraTarget", Private).SetValue(m_camera, head.transform);
+                typeof(ThirdPersonCameraController).GetField("m_input", Private).SetValue(m_camera,
+                    m_camera.gameObject.AddComponent<CouchGuys.Input.PlayerInputReader>());
+                typeof(ThirdPersonCameraController).GetField("m_pitch", Private).SetValue(m_camera, -85f);
+                typeof(ThirdPersonCameraController).GetMethod("LateUpdate", Private).Invoke(m_camera, null);
+                Assert.That(Quaternion.Angle(m_camera.transform.rotation, aim), Is.LessThan(.01f),
+                    "Body clearance must never turn the camera away from the requested aim.");
+                result = m_camera.transform.position;
                 Assert.That(Vector3.Distance(result, head.bounds.ClosestPoint(result)), Is.GreaterThan(.299f));
                 if (couch != null)
                     Assert.That(Vector3.Distance(result, VisualBounds(couch).ClosestPoint(result)), Is.GreaterThan(.299f));
@@ -520,6 +523,47 @@ namespace CouchGuys.Tests.Editor
                 "Reproduce camera compression inside the saved robot model.");
             Vector3 result = Invoke("ResolveCollisionPosition", pivot, destination);
             Assert.That(Vector3.Distance(result, bounds.ClosestPoint(result)), Is.GreaterThan(0.299f));
+        }
+
+        [TestCase(-35f)]
+        [TestCase(-60f)]
+        [TestCase(-85f)]
+        public void UpwardAim_SavedRobotDoesNotBlockCrosshairOrPushCameraIntoGround(float pitch)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Players/WheeliePlayer.prefab");
+            var savedCamera = prefab.GetComponentInChildren<ThirdPersonCameraController>(true);
+            var saved = new SerializedObject(savedCamera);
+            Assert.That(saved.FindProperty("m_minimumVerticalAngle").floatValue, Is.EqualTo(-85f));
+            Transform savedVisual = (Transform)saved.FindProperty("m_playerVisualRoot").objectReferenceValue;
+            Assert.That(savedVisual, Is.Not.Null);
+            GameObject visual = Object.Instantiate(savedVisual.gameObject);
+            m_objects.Add(visual);
+            visual.transform.position = Origin;
+            typeof(ThirdPersonCameraController).GetField("m_playerVisualRoot", Private).SetValue(m_camera, visual.transform);
+            typeof(ThirdPersonCameraController).GetMethod("UpdatePlayerVisualBounds", Private).Invoke(m_camera, null);
+            Bounds bounds = Field<Bounds>("m_playerVisualBounds");
+            Camera lens = m_camera.gameObject.AddComponent<Camera>();
+            lens.nearClipPlane = .1f;
+            typeof(ThirdPersonCameraController).GetField("m_camera", Private).SetValue(m_camera, lens);
+            CreateBox(new Vector3(Origin.x, bounds.min.y - .1f, Origin.z), new Vector3(30f, .2f, 30f));
+            Physics.SyncTransforms();
+            for (int yaw = 0; yaw < 360; yaw += 15)
+            {
+                Quaternion aim = Quaternion.Euler(pitch, yaw, 0f);
+                Vector3 result = Invoke("CalculateCollisionPosition", bounds.center, aim);
+                m_camera.transform.SetPositionAndRotation(result, aim);
+                Assert.That(bounds.IntersectRay(lens.ViewportPointToRay(new Vector3(.5f, .5f))), Is.False,
+                    $"Robot covers the crosshair at pitch={pitch}, yaw={yaw}");
+                Assert.That(result.y, Is.GreaterThan(bounds.min.y + .3f));
+                Assert.That(Vector3.Distance(result, bounds.ClosestPoint(result)), Is.GreaterThan(.299f));
+            }
+        }
+
+        [Test]
+        public void UpwardAimLimit_AllowsNearVerticalAimAndClampsBeforePole()
+        {
+            m_camera.VerticalAngle = -90f;
+            Assert.That(m_camera.VerticalAngle, Is.EqualTo(-85f));
         }
 
         private Renderer CreatePlayerHead()

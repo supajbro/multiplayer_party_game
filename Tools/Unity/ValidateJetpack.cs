@@ -143,17 +143,38 @@ public static class JetpackValidation
         floor.transform.position = player.transform.TransformPoint(capsule.center) - Vector3.up * (capsule.height * .5f + .5f);
         floor.transform.localScale = new Vector3(5, 1, 5);
         Physics.SyncTransforms();
-        inventory.TryActivateJetpackInAir();
+        inventory.TryToggleJetpackInAir();
+        until = Time.time + .2f;
+        while (Time.time < until) yield return null;
         Check(!inventory.JetpackActive, "Server rejects activation while standing on ground");
         Object.DestroyImmediate(floor);
         Physics.SyncTransforms();
-        inventory.TryActivateJetpackInAir();
+        inventory.TryToggleJetpackInAir();
         until = Time.time + .4f;
         while (!inventory.JetpackActive && Time.time < until) yield return null;
         Check(inventory.JetpackActive, "Airborne jump activation works from a non-selected inventory slot");
         Call(motor, "UpdateVerticalMovement");
         Check((float)typeof(ThirdPersonPlayerController).GetField("m_verticalVelocity", Private).GetValue(motor) == tuning.RiseSpeed,
             "Active pack overrides gravity with configured upward speed");
+        inventory.TryToggleJetpackInAir();
+        until = Time.time + .4f;
+        while (inventory.JetpackActive && Time.time < until) yield return null;
+        Check(!inventory.JetpackActive && inventory.HasJetpack && inventory.JetpackCooldownSeconds > 0,
+            "Second airborne press stops thrust, keeps the pack and starts cooldown");
+        float cancelledFuel = inventory.JetpackFuelSeconds;
+        Call(motor, "UpdateVerticalMovement");
+        Check((float)typeof(ThirdPersonPlayerController).GetField("m_verticalVelocity", Private).GetValue(motor) < 0,
+            "Manual cancellation restores falling immediately");
+        inventory.TryToggleJetpackInAir();
+        Check(!inventory.JetpackActive, "Manual cancellation cooldown prevents immediate reactivation");
+        until = Time.time + 2;
+        while (inventory.JetpackCooldownSeconds > 0 && Time.time < until) yield return null;
+        Check(Mathf.Abs(inventory.JetpackFuelSeconds - cancelledFuel) < .001f,
+            "Manual cancellation preserves unused fuel throughout cooldown");
+        inventory.TryToggleJetpackInAir();
+        until = Time.time + .4f;
+        while (!inventory.JetpackActive && Time.time < until) yield return null;
+        Check(inventory.JetpackActive, "Airborne press reactivates after cancellation cooldown");
         Call(inventory, "EquipInventorySlotServer", 1);
         Check(inventory.JetpackActive && model.gameObject.activeSelf, "Changing selected slot preserves flight and mounted cube");
         until = Time.time + 2;
@@ -163,7 +184,7 @@ public static class JetpackValidation
         Call(motor, "UpdateVerticalMovement");
         Check((float)typeof(ThirdPersonPlayerController).GetField("m_verticalVelocity", Private).GetValue(motor) < 0,
             "Burst expiry restores falling immediately");
-        inventory.TryActivateJetpackInAir();
+        inventory.TryToggleJetpackInAir();
         Check(!inventory.JetpackActive, "Cooldown prevents activation");
         float fuel = inventory.JetpackFuelSeconds;
         Check((bool)Call(inventory, "ReleaseOwnedItemServer", null, false), "Jetpack can be dropped");
@@ -177,13 +198,13 @@ public static class JetpackValidation
         until = Time.time + 2;
         while (inventory.JetpackCooldownSeconds > 0 && Time.time < until) yield return null;
         Check(Mathf.Abs(inventory.JetpackFuelSeconds - fuel) < .001f, "Cooldown does not refill lifetime fuel");
-        inventory.TryActivateJetpackInAir();
+        inventory.TryToggleJetpackInAir();
         until = Time.time + 2;
         while (inventory.JetpackFuelSeconds > 0 && Time.time < until) yield return null;
         Check(inventory.JetpackFuelSeconds == 0 && !inventory.JetpackActive, "Final flight permanently exhausts lifetime fuel");
         until = Time.time + 1;
         while (inventory.JetpackCooldownSeconds > 0 && Time.time < until) yield return null;
-        inventory.TryActivateJetpackInAir();
+        inventory.TryToggleJetpackInAir();
         Check(!inventory.JetpackActive && inventory.HasJetpack, "Empty pack stays mounted but cannot reactivate");
 
         var remoteRoot = new GameObject("Jetpack independent client");
@@ -250,7 +271,7 @@ public static class JetpackValidation
         partner.GetComponent<CharacterController>().Move(Vector3.down * .01f);
         player.GetComponent<CharacterController>().Move(Vector3.up * .02f);
         Check(partner.GetComponent<ThirdPersonPlayerController>().IsGrounded, "Second carrier stands on the ground");
-        inventory.TryActivateJetpackInAir();
+        inventory.TryToggleJetpackInAir();
         until = Time.time + 1f;
         while ((!inventory.JetpackActive || !couch.JetpackLifted) && Time.time < until) yield return null;
         Check(inventory.JetpackActive && carrier.IsCarrying && couch.JetpackLifted,
@@ -313,7 +334,7 @@ public static class JetpackValidation
         player.GetComponent<CouchGuys.Input.PlayerInputReader>().enabled = false;
         motor.enabled = true;
         float playerStartY = player.transform.position.y, couchStartY = couch.transform.position.y;
-        inventory.TryActivateJetpackInAir();
+        inventory.TryToggleJetpackInAir();
         until = Time.time + 1f;
         while (Time.time < until) yield return null;
         motor.enabled = false;

@@ -87,11 +87,18 @@ namespace CouchGuys.Gameplay.Weapons
             m_view.m_staminaBar.SetValue(m_staminaTarget);
 
             RefreshWeapons();
-            if (m_view.m_downedText != null)
+            if (m_view.m_downedPanel != null)
             {
-                m_view.m_downedText.gameObject.SetActive(m_health.IsDowned);
+                bool canBeRevived = false;
                 if (m_health.IsDowned)
-                    m_view.m_downedText.text = $"DOWNED — Respawning in {Mathf.CeilToInt(m_health.DownedRemaining)}s";
+                    foreach (PlayerHealth teammate in PlayerHealth.Instances)
+                        if (teammate != null && teammate != m_health && teammate.CanRevive)
+                        {
+                            canBeRevived = true;
+                            break;
+                        }
+                m_view.m_downedPanel.Present(m_health.IsDowned, m_health.DownedRemaining,
+                    m_health.RespawnDelay, canBeRevived, m_health.IsBeingRevived, Time.unscaledDeltaTime);
             }
             RefreshDeliveryTimer();
             if (Time.unscaledTime >= m_nextSlowRefresh)
