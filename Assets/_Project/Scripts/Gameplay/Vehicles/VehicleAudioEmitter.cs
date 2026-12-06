@@ -23,6 +23,12 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField, Min(0.01f), Tooltip("Pitch and volume response rate, in inverse seconds.")]
         private float m_engineInterpolationSpeed = 8f;
 
+        [Header("Acceleration response")]
+        [SerializeField, Range(0f, .4f)] private float m_accelerationPitchBoost = .12f;
+        [SerializeField, Range(0f, .5f)] private float m_accelerationVolumeBoost = .18f;
+        private float m_previousSpeedFraction;
+        private bool m_engineSpeedInitialized;
+
         private AudioSource m_engine;
         private AudioSource m_horn;
         private readonly AudioSource[] m_impacts = new AudioSource[4];
@@ -45,8 +51,14 @@ namespace CouchGuys.Gameplay.Vehicles
             }
 
             float blend = 1f - Mathf.Exp(-m_engineInterpolationSpeed * deltaTime);
-            source.pitch = Mathf.Lerp(source.pitch, m_enginePitchBySpeed.Evaluate(speedFraction), blend);
-            float targetVolume = running ? m_engineVolumeBySpeed.Evaluate(speedFraction) : 0f;
+            float acceleration = running && m_engineSpeedInitialized && deltaTime > 0f
+                ? Mathf.Clamp01((speedFraction - m_previousSpeedFraction) / deltaTime * 1.5f) : 0f;
+            m_previousSpeedFraction = speedFraction;
+            m_engineSpeedInitialized = running;
+            source.pitch = Mathf.Lerp(source.pitch, m_enginePitchBySpeed.Evaluate(speedFraction) +
+                acceleration * m_accelerationPitchBoost, blend);
+            float targetVolume = running ? Mathf.Clamp01(m_engineVolumeBySpeed.Evaluate(speedFraction) +
+                acceleration * m_accelerationVolumeBoost) : 0f;
             source.volume = Mathf.Lerp(source.volume, targetVolume, blend);
             if (!running && source.volume <= 0.001f)
             {
@@ -104,6 +116,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         public void StopLocal()
         {
+            m_engineSpeedInitialized = false;
             SetEngineRunning(false);
             if (m_engineLoopSource != null)
             {

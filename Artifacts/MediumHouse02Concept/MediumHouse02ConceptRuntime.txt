@@ -1,0 +1,6 @@
+PASS: Application.isPlaying=True; seed=95123; frame=91; runtime errors=0; house=Lot_013; close photo distance LOD=0. Four single-material saved LODs; retired model renderers inactive; original gameplay/collision setup retained; skybox unchanged. Close camera settled for 90 frames before capture.
+LOD0: camera distance 20m; selected by normal runtime controller; renderer visible; triangles=34112; submeshes=1; materials=1.
+LOD1: camera distance 60m; selected by normal runtime controller; renderer visible; triangles=7648; submeshes=1; materials=1.
+LOD2: camera distance 110m; selected by normal runtime controller; renderer visible; triangles=5428; submeshes=1; materials=1.
+LOD3: camera distance 180m; selected by normal runtime controller; renderer visible; triangles=3832; submeshes=1; materials=1.
+PASS: all four runtime distance LOD probes rendered successfully; no manual ForceLOD used; runtime errors=0.

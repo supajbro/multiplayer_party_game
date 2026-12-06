@@ -15,6 +15,8 @@ namespace CouchGuys.Gameplay.Traffic
         [SerializeField, Min(0f)] private float m_brakingStrength = 18f;
         [SerializeField, Min(0f), Tooltip("Braking deceleration used specifically when a player is detected ahead, in metres per second squared.")]
         private float m_playerBrakingStrength = 18f;
+        [SerializeField, Min(0f), Tooltip("Seconds to wait after a player knocked down by this car gets up.")]
+        private float m_playerRecoveryDelay = 2f;
         [SerializeField, Min(1f)] private float m_turningSpeed = 95f;
         [SerializeField, Min(1f)] private float m_safeFollowingDistance = 9f;
 
@@ -34,6 +36,7 @@ namespace CouchGuys.Gameplay.Traffic
         public float Acceleration => m_acceleration;
         public float BrakingStrength => m_brakingStrength;
         public float PlayerBrakingStrength => m_playerBrakingStrength;
+        public float PlayerRecoveryDelay => m_playerRecoveryDelay;
         public float TurningSpeed => m_turningSpeed;
         public float SafeFollowingDistance => m_safeFollowingDistance;
         public float CollisionDamage => m_collisionDamage;
@@ -50,6 +53,7 @@ namespace CouchGuys.Gameplay.Traffic
             m_maximumHealth = Mathf.Max(1f, m_maximumHealth);
             m_maximumDrivingSpeed = Mathf.Max(1f, m_maximumDrivingSpeed);
             m_playerBrakingStrength = Mathf.Max(0f, m_playerBrakingStrength);
+            m_playerRecoveryDelay = Mathf.Max(0f, m_playerRecoveryDelay);
             m_collisionDamageCooldown = Mathf.Max(0.05f, m_collisionDamageCooldown);
             m_explosionRadius = Mathf.Max(0f, m_explosionRadius);
         }

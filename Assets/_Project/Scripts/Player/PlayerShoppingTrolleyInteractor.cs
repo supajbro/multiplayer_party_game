@@ -14,6 +14,8 @@ namespace CouchGuys.Player
         readonly SyncVar<NetworkObject> m_push=new(),m_ride=new();
         readonly SyncVar<Vector3> m_localPosition=new(new SyncTypeSettings(.05f));
         readonly SyncVar<float> m_localYaw=new(new SyncTypeSettings(.05f));
+        readonly SyncVar<Vector3> m_pushLocalPosition=new();
+        readonly SyncVar<Quaternion> m_pushLocalRotation=new();
         RobotHoverVFX m_hoverVFX;
         PlayerInputReader m_input;ThirdPersonPlayerController m_controller;CharacterController m_capsule;
         [SerializeField] CapsuleCollider m_driverHitbox;
@@ -66,7 +68,11 @@ namespace CouchGuys.Player
             if(!IsOwner || m_input==null)return;
             var push=PushingTrolley;var ride=RidingTrolley;
             if(push!=null && Time.unscaledTime>=m_nextInput)
-            {m_nextInput=Time.unscaledTime+push.Settings.InputInterval;InputServerRpc(m_controller.TrolleyMovementIntent(m_input.VehicleMove));}
+            {
+                m_nextInput=Time.unscaledTime+push.Settings.InputInterval;
+                Vector2 move=m_input.CanDriveTrolley?m_input.VehicleMove:Vector2.zero;
+                InputServerRpc(m_controller.TrolleyMovementIntent(move),move.y<0);
+            }
             if(IsHealthy && Time.unscaledTime>=m_nextInteract && m_input.VehicleInteractPressedThisFrame && HasPriorityWorldInteraction() &&
                 m_input.TryConsumeInteractPress(true))
             {
@@ -92,10 +98,11 @@ namespace CouchGuys.Player
             if(target==null){if(PushingTrolley!=null){m_lastServerInteract=Time.unscaledTime+PushingTrolley.Settings.InteractionCooldown;PushingTrolley.ReleaseDriver();}return;}
             var cart=Resolve(target);
             if(cart==null || !cart.IsSpawned || cart.gameObject.scene!=gameObject.scene || !cart.TryGrab(this))return;
+            CapturePushPose(cart);
             m_lastServerInteract=Time.unscaledTime+cart.Settings.InteractionCooldown;m_push.Value=target;ApplyState();
         }
-        [ServerRpc] void InputServerRpc(Vector3 input,Channel channel=Channel.Unreliable)
-        {if(IsHealthy)PushingTrolley?.SetInput(NetworkObject,input);}
+        [ServerRpc] void InputServerRpc(Vector3 input,bool reversing,Channel channel=Channel.Unreliable)
+        {if(IsHealthy)PushingTrolley?.SetInput(NetworkObject,input,reversing);}
         [ServerRpc] void RideServerRpc(NetworkObject target,Vector3 local,float yaw)
         {
             if(target==null){m_ride.Value=null;ApplyState();return;}
@@ -123,6 +130,7 @@ namespace CouchGuys.Player
                 !TryGetComponent(out DebugCouchBotController bot) || !bot.IsAiTeammate ||
                 bot.RoleSettings == null || bot.RoleSettings.Role != AITeammateRole.Trolley ||
                 !cart.TryGrab(this)) return false;
+            CapturePushPose(cart);
             m_push.Value = cart.NetworkObject;
             ApplyState();
             return true;
@@ -133,6 +141,18 @@ namespace CouchGuys.Player
         }
         internal void ClearPushServer(ShoppingTrolleyController cart)
         {if(PushingTrolley==cart){m_push.Value=null;ApplyState();}}
+        void CapturePushPose(ShoppingTrolleyController cart)
+        {
+            // Keep the connection where it started, including the player's height.
+            // Replicate the offset so every peer follows the same attachment point.
+            m_pushLocalPosition.Value=cart.transform.InverseTransformPoint(transform.position);
+            m_pushLocalRotation.Value=Quaternion.Inverse(cart.transform.rotation)*transform.rotation;
+        }
+        void ApplyPushPose(ShoppingTrolleyController cart)
+        {
+            transform.SetPositionAndRotation(cart.transform.TransformPoint(m_pushLocalPosition.Value),
+                cart.transform.rotation*m_pushLocalRotation.Value);
+        }
         void EndAttachments()
         {PushingTrolley?.ReleaseDriver();m_push.Value=null;m_ride.Value=null;ApplyState();}
         void OnAttachment(NetworkObject old,NetworkObject value,bool server)=>ApplyState();
@@ -177,7 +197,11 @@ namespace CouchGuys.Player
         void LateUpdate()
         {
             var push=PushingTrolley;var ride=RidingTrolley;
-            if(push!=null){transform.SetPositionAndRotation(push.PushPoint.position,push.PushPoint.rotation);return;}
+            if(push!=null)
+            {
+                ApplyPushPose(push);
+                return;
+            }
             if(ride==null){if(m_applied)ApplyState();return;}
             if(IsOwner)
             {

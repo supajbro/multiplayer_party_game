@@ -1,0 +1,37 @@
+PASS: Scene managers resolve the small Resources configuration asset
+PASS: Assets/_Project/Prefabs/Players/Player.prefab has saved player feedback
+PASS: Assets/_Project/Prefabs/Players/Player.prefab preserves camera references and isolates cosmetic movement
+PASS: Assets/_Project/Prefabs/Players/Player.prefab starts without an authored camera displacement
+PASS: Assets/_Project/Prefabs/Players/WheeliePlayer.prefab has saved player feedback
+PASS: Assets/_Project/Prefabs/Players/WheeliePlayer.prefab preserves camera references and isolates cosmetic movement
+PASS: Assets/_Project/Prefabs/Players/WheeliePlayer.prefab starts without an authored camera displacement
+PASS: Assets/_Project/Prefabs/Players/HoverDeliveryPlayer.prefab has saved player feedback
+PASS: Assets/_Project/Prefabs/Players/HoverDeliveryPlayer.prefab preserves camera references and isolates cosmetic movement
+PASS: Assets/_Project/Prefabs/Players/HoverDeliveryPlayer.prefab starts without an authored camera displacement
+PASS: Assets/_Project/Prefabs/Player.prefab has saved player feedback
+PASS: Assets/_Project/Prefabs/Player.prefab preserves camera references and isolates cosmetic movement
+PASS: Assets/_Project/Prefabs/Player.prefab starts without an authored camera displacement
+PASS: Truck uses the saved feedback configuration
+PASS: Flamecouch uses the saved feedback configuration
+PASS: ThiefGetawayTruck uses the saved feedback configuration
+PASS: MagneticHoverboard uses the saved feedback configuration
+PASS: ArmedMagneticHoverboard uses the saved feedback configuration
+PASS: TruckController crash RPC passed FishNet code generation
+PASS: MagneticHoverboardController crash RPC passed FishNet code generation
+PASS: Damage target RPC passed FishNet code generation
+PASS: Frontal damage flashes the front edge only
+PASS: Rear-right damage splits across the corresponding edges
+PASS: Repeated hits cap flash intensity
+PASS: High-speed streaks obey the configured opacity cap
+PASS: Driving feedback clears at rest
+PASS: First delivery starts its own stamp
+PASS: Reward count reaches the exact award and finishes its cash cue once
+PASS: Simultaneous deliveries queue without losing the second award
+PASS: Celebrations leave movement, steering and UI input available
+PASS: Speed FOV restores the existing camera baseline
+PASS: External dispatcher/vehicle FOV changes are preserved
+PASS: Disabling presentation restores the cosmetic pivot
+PASS: Teleport clears pending landing feedback
+PASS: Unowned players do not create local feedback UI
+PASS: rendered saved overlay at 1920x1080
+PASS: rendered saved overlay at 1280x720

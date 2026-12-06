@@ -1,0 +1,136 @@
+{
+  "contrast": 6,
+  "postExposure": 0.35,
+  "bakedFillMultiplier": 1.25,
+  "hierarchyObjectIdsPreserved": 1111,
+  "newSerializedUrpLightDataComponents": 7,
+  "changedPrefabComponents": [
+    [
+      "1083885684192713048",
+      "1"
+    ],
+    [
+      "2443905162504473044",
+      "114"
+    ],
+    [
+      "4354649544362494121",
+      "108"
+    ],
+    [
+      "2574291998750500095",
+      "1"
+    ],
+    [
+      "2947963306538382133",
+      "1"
+    ],
+    [
+      "3034742001287858860",
+      "108"
+    ],
+    [
+      "2404843715631532623",
+      "108"
+    ],
+    [
+      "6609097134121513422",
+      "1"
+    ],
+    [
+      "6680629694575258853",
+      "1"
+    ],
+    [
+      "7449351710930386748",
+      "1"
+    ],
+    [
+      "7362298805417000101",
+      "1001"
+    ]
+  ],
+  "changedLightingFiles": [
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallShoe_f8ccb5.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallShoe_f8ccb5.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_IntegratedCorner.001_1d46a2.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_IntegratedCorner.001_1d46a2.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.003_3bc0bd.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.003_3bc0bd.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Badge_Print_d40149.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Badge_Print_d40149.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_Print_54df76.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_Print_54df76.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_IntegratedCorner_0e09c9.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_IntegratedCorner_0e09c9.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_LightSocket.001_ec38cb.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_LightSocket.001_ec38cb.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_BrushedInset.001_635b9a.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_BrushedInset.001_635b9a.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_StandOff.002_9b34c6.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_StandOff.002_9b34c6.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallShoe.003_4b7f83.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallShoe.003_4b7f83.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.007_13f6b9.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.007_13f6b9.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_BrushedInset_a0189d.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_BrushedInset_a0189d.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_IntegratedCorner.002_765ea0.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_IntegratedCorner.002_765ea0.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.002_b04f0b.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.002_b04f0b.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_SilverReveal_edb7ba.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_SilverReveal_edb7ba.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_LightSocket_c65130.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_LightSocket_c65130.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_StandOff.001_547b92.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_StandOff.001_547b92.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.006_57cf84.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.006_57cf84.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.001_319857.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.001_319857.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_CyanLens.001_6fc447.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_CyanLens.001_6fc447.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_CyanLens_163bc0.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_CyanLens_163bc0.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RearShell_e8a3c5.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RearShell_e8a3c5.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Badge_ProtectiveRim_e9cee2.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Badge_ProtectiveRim_e9cee2.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Depot02LightingBake\\Lightmap-0_comp_light.exr",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallChannel_f329a7.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallChannel_f329a7.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedBezel_68a217.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedBezel_68a217.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Floor_Print_565c16.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Floor_Print_565c16.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener_4b53c3.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener_4b53c3.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Depot02LightingBake\\Lightmap-1_comp_light.exr",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallChannel.001_fd061e.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallChannel.001_fd061e.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Depot02InteriorReflection.exr",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_StandOff_f5685d.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_StandOff_f5685d.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallShoe.002_fd2715.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallShoe.002_fd2715.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.005_a61fc7.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.005_a61fc7.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.004_ed80bf.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_RecessedFastener.004_ed80bf.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_IntegratedCorner.003_842dcd.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Sign_IntegratedCorner.003_842dcd.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_StandOff.003_2cb360.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_StandOff.003_2cb360.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallShoe.001_12bc4d.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Mount_WallShoe.001_12bc4d.asset.meta",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Depot02LightingBake\\Lightmap-2_comp_light.exr",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Depot02InteriorVolume.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Badge_Recess_f8e7a7.asset",
+    "Assets\\_Project\\Art\\Environment\\Depot02\\Lighting\\Meshes\\Badge_Recess_f8e7a7.asset.meta"
+  ],
+  "installedPrefabSha256": "f10affc7e1159b165459c8fce2957842813976797b47a81e99170bd37dbdce52",
+  "runtimeLightingErrors": 0,
+  "bakedSurfaceCount": 150,
+  "atlasCount": 3
+}

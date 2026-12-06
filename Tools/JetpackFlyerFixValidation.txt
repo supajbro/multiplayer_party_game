@@ -1,0 +1,7 @@
+Jetpack flyer flight and targeting checks
+PASS: SavedPrefabHasLargerShootableBodyAndLowerSlowerTuning
+PASS: FlightClimbsBeforeWallAndDoesNotClimbIntoOverhang
+PASS: FlightKeepsWholeBodyAboveRoofBeforeDescending
+PASS: DescentIsGradualInClearAir
+PASS: CrashDisablesFlightHitboxAndLeavesBodyWithinPickupReach
+PASS: ReticleRecognisesFlyingTargetButRespectsWallsAndFallenBodies

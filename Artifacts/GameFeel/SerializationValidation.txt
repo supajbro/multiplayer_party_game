@@ -1,0 +1,39 @@
+PASS: Assets/_Project/Prefabs/Player.prefab has unique serialized file IDs
+PASS: Assets/_Project/Prefabs/Player.prefab has reciprocal camera hierarchy links and the saved configuration
+PASS: Assets/_Project/Prefabs/Players/Player.prefab has unique serialized file IDs
+PASS: Assets/_Project/Prefabs/Players/Player.prefab has reciprocal camera hierarchy links and the saved configuration
+PASS: Assets/_Project/Prefabs/Players/WheeliePlayer.prefab has unique serialized file IDs
+PASS: Assets/_Project/Prefabs/Players/WheeliePlayer.prefab has reciprocal camera hierarchy links and the saved configuration
+PASS: Truck references saved feedback settings
+PASS: Flamecouch references saved feedback settings
+PASS: ThiefGetawayTruck references saved feedback settings
+PASS: MagneticHoverboard references saved feedback settings
+PASS: ArmedMagneticHoverboard references saved feedback settings
+PASS: Assets\_Project\Scripts\Feedback\GameFeelSettings.cs preserves a GUID
+PASS: Assets\_Project\Scripts\Feedback\GameFeelView.cs preserves a GUID
+PASS: Assets\_Project\Scripts\Feedback\GameFeelWorldEffect.cs preserves a GUID
+PASS: Assets\_Project\Scripts\Feedback\PlayerGameFeel.cs preserves a GUID
+PASS: Assets\_Project\Prefabs\Feedback\CrashImpact.prefab preserves a GUID
+PASS: Assets\_Project\Prefabs\Feedback\DeliveryBurst.prefab preserves a GUID
+PASS: Assets\_Project\Prefabs\Feedback\GameFeelOverlay.prefab preserves a GUID
+PASS: Assets\_Project\Audio\GameFeel\CashComplete.wav preserves a GUID
+PASS: Assets\_Project\Audio\GameFeel\CashTick.wav preserves a GUID
+PASS: Assets\_Project\Audio\GameFeel\DamageImpact.wav preserves a GUID
+PASS: Assets\_Project\Audio\GameFeel\DrivingWind.wav preserves a GUID
+PASS: Assets\_Project\Audio\GameFeel\Landing.wav preserves a GUID
+PASS: Assets\_Project\Audio\GameFeel\MetalCrash.wav preserves a GUID
+PASS: Assets\_Project\Art\Feedback\CrashImpact.mat preserves a GUID
+PASS: Assets\_Project\Art\Feedback\DamageEdge0.png preserves a GUID
+PASS: Assets\_Project\Art\Feedback\DamageEdge1.png preserves a GUID
+PASS: Assets\_Project\Art\Feedback\DamageEdge2.png preserves a GUID
+PASS: Assets\_Project\Art\Feedback\DamageEdge3.png preserves a GUID
+PASS: Assets\_Project\Art\Feedback\DeliveryBurst.mat preserves a GUID
+PASS: Assets\_Project\Art\Feedback\SpeedStreak.png preserves a GUID
+PASS: Assets\_Project\Resources\Feedback\GameFeel.asset preserves a GUID
+PASS: CashComplete is valid unclipped mono PCM
+PASS: CashTick is valid unclipped mono PCM
+PASS: DamageImpact is valid unclipped mono PCM
+PASS: DrivingWind is valid unclipped mono PCM
+PASS: Wind loop has a quiet continuous seam
+PASS: Landing is valid unclipped mono PCM
+PASS: MetalCrash is valid unclipped mono PCM

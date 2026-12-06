@@ -13291,6 +13291,7 @@ GameObject:
   - component: {fileID: 5924027918282921700}
   - component: {fileID: 5002938277180060633}
   - component: {fileID: 6724694620553982040}
+  - component: {fileID: 6125689741245378630}
   - component: {fileID: 6074253610160910162}
   - component: {fileID: 1085259966961968377}
   m_Layer: 0
@@ -13472,6 +13473,29 @@ CapsuleCollider:
   m_Height: 1.9995015
   m_Direction: 1
   m_Center: {x: 0.049255013, y: 0.99975073, z: 0.10788807}
+--- !u!136 &6125689741245378630
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7753392153227421922}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.75
+  m_Height: 2.5
+  m_Direction: 1
+  m_Center: {x: 0.049255013, y: 0.99975073, z: 0.10788807}
 --- !u!114 &6074253610160910162
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13491,6 +13515,7 @@ MonoBehaviour:
   m_body: {fileID: 5924027918282921700}
   m_mountedJetpack: {fileID: 4550016656733359823}
   m_bodyCollider: {fileID: 6724694620553982040}
+  m_flightHitCollider: {fileID: 6125689741245378630}
   m_flightAudio: {fileID: 762952297177110493}
 --- !u!114 &1085259966961968377
 MonoBehaviour:

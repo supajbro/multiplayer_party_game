@@ -106,10 +106,12 @@ namespace CouchGuys.CameraSystem
         private System.Action m_dispatcherReturned;
 
         public bool DispatcherCameraActive => m_dispatcherFocusing || m_dispatcherReturning;
+        public event System.Action BeforeDispatcherFocus;
 
         public void FocusDispatcher(Transform focus, float seconds, float fieldOfView)
         {
             if (focus == null || m_camera == null) return;
+            BeforeDispatcherFocus?.Invoke();
             if (!DispatcherCameraActive) m_gameplayFov = m_camera.fieldOfView;
             m_dispatcherFocus = focus;
             m_dispatcherFocusing = true;

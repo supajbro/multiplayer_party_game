@@ -22,8 +22,8 @@ MonoBehaviour:
   m_spawnChance: 0.8
   m_spawnAttempts: 16
   m_boundaryInset: 6
-  m_altitude: {x: 18, y: 30}
-  m_flightSpeed: {x: 15, y: 30}
+  m_altitude: {x: 6, y: 10}
+  m_flightSpeed: {x: 6, y: 9}
   m_turnSpeed: 90
   m_minimumLegDistance: 45
   m_waypointRadius: 4
@@ -31,6 +31,7 @@ MonoBehaviour:
   m_clearanceRadius: 0.9
   m_obstacleLookAhead: 7
   m_avoidanceClimbSpeed: 7
+  m_descentSpeed: 2
   m_groundProbeHeight: 150
   m_groundProbeDistance: 1000
   m_environmentMask:

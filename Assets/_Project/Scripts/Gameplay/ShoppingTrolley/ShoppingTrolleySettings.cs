@@ -12,6 +12,8 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
         [Min(0)] public float Speed=3.2f;
         [Min(.1f)] public float Acceleration=8f, Braking=12f, TurnSpeed=150f;
         [Range(0,1)] public float ReverseMultiplier=.6f;
+        [Header("Pedestrian impacts")]
+        [Min(.01f)] public float MinimumPedestrianImpactSpeed=.1f;
         [Header("Terrain and collision")]
         public LayerMask GroundLayers=~0, ObstacleLayers=~0;
         [Min(.01f)] public float GroundProbeHeight=.65f, GroundProbeDistance=2f, MaximumStep=.28f, GroundClearance=.01f;

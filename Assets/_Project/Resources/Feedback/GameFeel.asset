@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba51a38dbdf3e6f4da69bc34f22c50b1, type: 3}
+  m_Name: GameFeel
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Feedback.GameFeelSettings
+  OverlayPrefab: {fileID: 2243277768451281477, guid: 28a841cbd007bd048bacb9e722f30bfb, type: 3}
+  CrashPrefab: {fileID: 6535893449799882345, guid: e899f7b32d4adfd41a9dc5e3a2f8bb68, type: 3}
+  DeliveryPrefab: {fileID: 4375889310839957997, guid: f224bda6c9b27e346bb32ba6107a5fac, type: 3}
+  DamageClip: {fileID: 8300000, guid: 6263d55f8fc4936439cdbd68e9977264, type: 3}
+  LandingClip: {fileID: 8300000, guid: 1876f4a571db44c48b73c33d47ee4c28, type: 3}
+  WindLoop: {fileID: 8300000, guid: 7951f679cfa738a4e84c7924446992df, type: 3}
+  CashTick: {fileID: 8300000, guid: f0afc0bcd62d87e4d8ecd19043f8aec1, type: 3}
+  CashComplete: {fileID: 8300000, guid: 13d5f8b939e1d0445a1c693ed778bed1, type: 3}
+  CameraMotion: 1
+  EdgeFlashOpacity: 0.65
+  DamageFlashDuration: 0.38
+  DamageKickDegrees: 1.8
+  CrashKickDegrees: 3
+  JumpLift: 0.025
+  MaximumLandingDip: 0.065
+  MinimumLandingSpeed: 2.5
+  FullLandingSpeed: 15
+  MinimumCrashSpeed: 3
+  FullCrashSpeed: 18
+  CrashCooldown: 0.3
+  MaximumFovIncrease: 6
+  SpeedFeedbackStart: 0.4
+  StreakStart: 0.82
+  FullAcceleration: 9
+  MaximumStreakOpacity: 0.12
+  WindVolume: 0.3
+  DrivingResponse: 3
+  RewardCountDuration: 0.7
+  DeliveryStampDuration: 2.4

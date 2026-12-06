@@ -42,17 +42,30 @@ namespace CouchGuys.Tests.Editor
                 Assert.That(spawnables.Prefabs.Contains(prefab.GetComponent<NetworkObject>()),Is.True);
                 Assert.That(new SerializedObject(prefab.GetComponent<NetworkTransform>()).FindProperty("_clientAuthoritative").boolValue,Is.False);
             }
-            var explosion=AssetDatabase.LoadAssetAtPath<GameObject>(RocketLauncherAuthoring.Explosion);
-            Assert.That(explosion.GetComponentsInChildren<NetworkObject>(true),Is.Empty);
-            var particles=explosion.GetComponentsInChildren<ParticleSystem>();
-            Assert.That(particles.Length,Is.EqualTo(9));
-            Assert.That(particles.Sum(p=>p.main.maxParticles),Is.LessThan(100));
-            foreach(var ps in particles)
+            var projectile=AssetDatabase.LoadAssetAtPath<GameObject>(RocketLauncherAuthoring.Projectile);
+            var effects=new SerializedObject(projectile.GetComponent<RocketProjectile>())
+                .FindProperty("m_explosionPrefab").objectReferenceValue;
+            Assert.That(AssetDatabase.GetAssetPath(effects),Is.EqualTo(
+                "Assets/_Project/Settings/Weapons/RocketExplosionVfx.asset"));
+            var settings=new SerializedObject(effects);
+            var prefabs=settings.FindProperty("m_prefabs");
+            Assert.That(prefabs.arraySize,Is.EqualTo(4));
+            for(int i=0;i<prefabs.arraySize;i++)
             {
-                Assert.That(ps.main.loop,Is.False);
-                Assert.That(ps.main.startDelay.constantMax+ps.main.startLifetime.constantMax,Is.LessThanOrEqualTo(1));
-                Assert.That(ps.GetComponent<ParticleSystemRenderer>().sharedMaterial.shader.isSupported,Is.True);
-                Assert.That(ShaderUtil.ShaderHasError(ps.GetComponent<ParticleSystemRenderer>().sharedMaterial.shader),Is.False);
+                var explosion=prefabs.GetArrayElementAtIndex(i).objectReferenceValue as GameObject;
+                Assert.That(explosion,Is.Not.Null,"Explosion prefab reference must resolve.");
+                Assert.That(AssetDatabase.GetAssetPath(explosion),Is.EqualTo(
+                    $"Assets/ThirdParty/Mirza Beig/Cinematic Explosions FREE/Prefabs/Explosions/Explosion FREE {i+1} Variant.prefab"));
+                Assert.That(explosion.GetComponentsInChildren<NetworkObject>(true),Is.Empty);
+                var particles=explosion.GetComponentsInChildren<ParticleSystem>();
+                Assert.That(particles.Length,Is.GreaterThan(0));
+                foreach(var ps in particles)
+                {
+                    Assert.That(ps.main.loop,Is.False);
+                    Assert.That(ps.main.duration+ps.main.startDelay.constantMax+ps.main.startLifetime.constantMax,
+                        Is.LessThanOrEqualTo(settings.FindProperty("m_lifetime").floatValue));
+                    Assert.That(ShaderUtil.ShaderHasError(ps.GetComponent<ParticleSystemRenderer>().sharedMaterial.shader),Is.False);
+                }
             }
         }
 

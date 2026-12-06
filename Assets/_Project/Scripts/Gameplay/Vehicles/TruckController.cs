@@ -759,12 +759,47 @@ namespace CouchGuys.Gameplay.Vehicles
             m_runtimeBodyMaterial.color = Color.Lerp(m_originalBodyColour, new Color(.32f, .26f, .22f), criticalProgress);
         }
 
+        [Header("Crash presentation")]
+        [SerializeField] private CouchGuys.Feedback.GameFeelSettings m_gameFeel;
+        private float m_nextCrashFeedback;
+
+        private void SendCrashFeedback(Collision collision)
+        {
+            if (m_gameFeel == null || Time.time < m_nextCrashFeedback) return;
+            float speed = 0f;
+            ContactPoint contact = collision.GetContact(0);
+            for (int i = 0; i < collision.contactCount; i++)
+            {
+                var candidate = collision.GetContact(i);
+                // Ignore road seams, slope transitions, and ordinary suspension contacts.
+                if (Mathf.Abs(candidate.normal.y) > .65f) continue;
+                float approach = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, candidate.normal));
+                if (approach > speed) { speed = approach; contact = candidate; }
+            }
+            if (speed < m_gameFeel.MinimumCrashSpeed) return;
+            m_nextCrashFeedback = Time.time + Mathf.Max(.05f, m_gameFeel.CrashCooldown);
+            CrashFeedbackObserversRpc(contact.point, contact.normal, Mathf.InverseLerp(
+                m_gameFeel.MinimumCrashSpeed, Mathf.Max(m_gameFeel.MinimumCrashSpeed + .1f, m_gameFeel.FullCrashSpeed), speed));
+        }
+
+        [ObserversRpc]
+        private void CrashFeedbackObserversRpc(Vector3 point, Vector3 normal, float strength)
+        {
+            if (m_gameFeel == null) return;
+            CouchGuys.Feedback.GameFeelWorldEffect.Play(m_gameFeel.CrashPrefab, point + normal * .03f, normal, strength);
+            CouchGuys.Feedback.PlayerGameFeel.VehicleCrash(gameObject, normal, strength);
+        }
+
         private void OnCollisionEnter(Collision collision)
         {
             if (!IsServerInitialized || IsDestroyed || m_settings == null ||
                 collision.contactCount == 0)
                 return;
 
+            if (collision.collider.GetComponentInParent<PlayerHealth>() == null &&
+                collision.collider.GetComponentInParent<ThiefHealth>() == null &&
+                collision.collider.GetComponentInParent<CouchGuys.Gameplay.Pedestrians.PedestrianController>() == null)
+                SendCrashFeedback(collision);
             var car = collision.collider.GetComponentInParent<TrafficVehicleController>();
             if (car != null && car.TryResolveRogueRamServer(this)) return;
             if (m_getaway != null && car != null)

@@ -14,6 +14,8 @@ namespace CouchGuys.Gameplay.Enemies
         [SerializeField] private Rigidbody m_body;
         [SerializeField] private GameObject m_mountedJetpack;
         [SerializeField] private Collider m_bodyCollider;
+        [Tooltip("Generous airborne bullet target. Disabled as soon as the flyer is shot down; the body collider handles the crash and recovery.")]
+        [SerializeField] private Collider m_flightHitCollider;
         [SerializeField] private AudioSource m_flightAudio;
         private readonly SyncVar<FlightState> m_state = new();
         private readonly SyncVar<bool> m_showMountedPack = new(true);
@@ -23,7 +25,8 @@ namespace CouchGuys.Gameplay.Enemies
         private float m_speed, m_health, m_waypointDeadline, m_landedAt, m_cleanupAt = float.PositiveInfinity;
         private bool m_configured;
         private float m_lastGroundContact;
-        private readonly RaycastHit[] m_obstacles = new RaycastHit[16];
+        private readonly RaycastHit[] m_obstacles = new RaycastHit[32];
+        private readonly Collider[] m_overlaps = new Collider[32];
         public FlightState State => m_state.Value;
         public bool IsFlying => State == FlightState.Flying;
         public JetpackFlyerSettings Settings => m_settings;
@@ -43,6 +46,7 @@ namespace CouchGuys.Gameplay.Enemies
             m_state.Value = FlightState.Flying;m_showMountedPack.Value = true;m_settled.Value = false;
             m_health = m_settings.Health;m_speed = m_settings.FlightSpeed;
             m_cleanupAt = float.PositiveInfinity;
+            ApplyPresentation();
             ChooseWaypoint();
         }
         public override void OnStartClient() { base.OnStartClient();ApplyPresentation(); }
@@ -52,6 +56,8 @@ namespace CouchGuys.Gameplay.Enemies
         private void StopAudio() { if (m_flightAudio != null) m_flightAudio.Stop(); }
         private void ApplyPresentation()
         {
+            if (m_flightHitCollider != null && m_flightHitCollider.enabled != IsFlying)
+                m_flightHitCollider.enabled = IsFlying;
             if (m_mountedJetpack != null && m_mountedJetpack.activeSelf != m_showMountedPack.Value)
                 m_mountedJetpack.SetActive(m_showMountedPack.Value);
             if (m_flightAudio == null) return;
@@ -97,18 +103,61 @@ namespace CouchGuys.Gameplay.Enemies
                 ChooseWaypoint();
             Vector3 delta = m_waypoint - m_body.position;
             Vector3 direction = delta.sqrMagnitude > .001f ? delta.normalized : transform.forward;
-            int count = Physics.SphereCastNonAlloc(m_body.position + Vector3.up, m_settings.ClearanceRadius,
-                direction, m_obstacles, m_settings.ObstacleLookAhead, m_settings.EnvironmentMask, QueryTriggerInteraction.Ignore);
-            bool blocked = false;
-            for (int i = 0; i < count; i++) if (m_obstacles[i].transform.root != transform.root) { blocked = true;break; }
-            Vector3 next = Vector3.MoveTowards(m_body.position, m_waypoint, m_speed * Time.fixedDeltaTime);
-            if (blocked) next = m_body.position + Vector3.up * (m_settings.AvoidanceClimbSpeed * Time.fixedDeltaTime);
-            next.x = Mathf.Clamp(next.x, m_roamBounds.min.x, m_roamBounds.max.x);
-            next.z = Mathf.Clamp(next.z, m_roamBounds.min.z, m_roamBounds.max.z);
+            Vector3 next = CalculateNextFlightPosition(Time.fixedDeltaTime);
+            if ((next - m_body.position).sqrMagnitude < .000001f) ChooseWaypoint();
             m_body.MovePosition(next);
             Vector3 heading = Vector3.ProjectOnPlane(direction, Vector3.up);
             if (heading.sqrMagnitude > .001f) m_body.MoveRotation(Quaternion.RotateTowards(m_body.rotation,
                 Quaternion.LookRotation(heading), m_settings.TurnSpeed * Time.fixedDeltaTime));
+        }
+        private Vector3 CalculateNextFlightPosition(float deltaTime)
+        {
+            Vector3 position = m_body.position;
+            Vector3 next = Vector3.MoveTowards(position, m_waypoint, m_speed * deltaTime);
+            next.x = Mathf.Clamp(next.x, m_roamBounds.min.x, m_roamBounds.max.x);
+            next.z = Mathf.Clamp(next.z, m_roamBounds.min.z, m_roamBounds.max.z);
+            next.y = Mathf.Clamp(next.y, position.y - m_settings.DescentSpeed * deltaTime,
+                position.y + m_settings.AvoidanceClimbSpeed * deltaTime);
+            Vector3 horizontal = Vector3.ProjectOnPlane(next - position, Vector3.up);
+            Vector3 climb = Vector3.up * (m_settings.AvoidanceClimbSpeed * deltaTime);
+            // Look ahead horizontally: a descending waypoint must not make the flyer
+            // repeatedly dive at a roof it just climbed over.
+            if (horizontal.sqrMagnitude > .000001f && !IsFlightPathClear(horizontal.normalized *
+                Mathf.Max(m_settings.ObstacleLookAhead, horizontal.magnitude)))
+                return IsFlightPathClear(climb) ? position + climb : position;
+            if (IsFlightPathClear(next - position)) return next;
+            // Stay above a roof until the whole body clears its edge before descending.
+            if (horizontal.sqrMagnitude > .000001f && IsFlightPathClear(horizontal)) return position + horizontal;
+            return IsFlightPathClear(climb) ? position + climb : position;
+        }
+        private bool IsFlightPathClear(Vector3 offset)
+        {
+            Collider flightCollider = m_flightHitCollider != null ? m_flightHitCollider : m_bodyCollider;
+            Bounds bodyBounds = flightCollider != null ? flightCollider.bounds :
+                new Bounds(m_body.position + Vector3.up, new Vector3(1.5f, 2.5f, 1.5f));
+            Vector3 relativeCentre = bodyBounds.center - m_body.position;
+            // A conservative box around the complete body, including room to rotate.
+            float radius = Mathf.Max(m_settings.ClearanceRadius, new Vector2(
+                bodyBounds.extents.x + Mathf.Abs(relativeCentre.x),
+                bodyBounds.extents.z + Mathf.Abs(relativeCentre.z)).magnitude);
+            Vector3 halfExtents = new(radius, bodyBounds.extents.y + .1f, radius);
+            Vector3 centre = m_body.position + Vector3.up * relativeCentre.y;
+            float distance = offset.magnitude;
+            if (distance > .0001f)
+            {
+                int count = Physics.BoxCastNonAlloc(centre, halfExtents, offset / distance, m_obstacles,
+                    Quaternion.identity, distance, m_settings.EnvironmentMask, QueryTriggerInteraction.Ignore);
+                // Fail closed if a crowded query fills the buffer.
+                if (count == m_obstacles.Length) return false;
+                for (int i = 0; i < count; i++)
+                    if (!m_obstacles[i].transform.IsChildOf(transform)) return false;
+            }
+            int overlaps = Physics.OverlapBoxNonAlloc(centre + offset, halfExtents, m_overlaps,
+                Quaternion.identity, m_settings.EnvironmentMask, QueryTriggerInteraction.Ignore);
+            if (overlaps == m_overlaps.Length) return false;
+            for (int i = 0; i < overlaps; i++)
+                if (!m_overlaps[i].transform.IsChildOf(transform)) return false;
+            return true;
         }
         [Server]
         public void ApplyDamageServer(float damage, Vector3 impulse)

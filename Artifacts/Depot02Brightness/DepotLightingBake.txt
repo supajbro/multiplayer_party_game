@@ -1,0 +1,1 @@
+PASS: 3 non-directional lightmaps; 150 saved renderer bindings; 36 UV2 mesh copies; custom baked reflection cubemap.

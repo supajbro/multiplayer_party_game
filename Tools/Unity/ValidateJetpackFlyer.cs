@@ -22,9 +22,12 @@ public static class ValidateJetpackFlyer
     const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public;
     static IEnumerator probe;static double deadline;static double resumeAt;
     static bool Client=>Environment.GetCommandLineArgs().Contains("-jetpackFlyerClient");
+    static bool RecoveryProbe=>Environment.GetCommandLineArgs().Contains("-jetpackFlyerRecovery");
     static string Root=>Path.GetFullPath("../..");
-    static string Signals=>Path.Combine(Root,"Tools/JetpackFlyerProbe");
-    static string Results=>Path.Combine(Root,Client?"Tools/JetpackFlyerClientValidation.txt":"Tools/JetpackFlyerHostValidation.txt");
+    static string Signals=>Path.Combine(Root,RecoveryProbe?"Tools/JetpackFlyerRecoveryProbe":"Tools/JetpackFlyerProbe");
+    static string Results=>Path.Combine(Root,RecoveryProbe ?
+        (Client?"Tools/JetpackFlyerRecoveryClientValidation.txt":"Tools/JetpackFlyerRecoveryHostValidation.txt") :
+        (Client?"Tools/JetpackFlyerClientValidation.txt":"Tools/JetpackFlyerHostValidation.txt"));
     static ValidateJetpackFlyer()
     {
         EditorApplication.playModeStateChanged+=state=>
@@ -110,6 +113,8 @@ public static class ValidateJetpackFlyer
         until=Time.realtimeSinceStartup+10;
         while(Flyer()==null&&Time.realtimeSinceStartup<until)yield return null;
         var flyer=Flyer();Check(flyer!=null&&flyer.IsFlying,"Server automatically spawns an airborne flyer in Suburbs");
+        var flightHitbox=(Collider)new SerializedObject(flyer).FindProperty("m_flightHitCollider").objectReferenceValue;
+        Check(flightHitbox!=null&&flightHitbox.enabled,"Airborne target uses the enlarged saved hitbox");
         Check(!flyer.GetComponent<WeaponPickup>().CanBePickedUp,"Flying robot cannot be looted");
         Vector3 first=flyer.transform.position;yield return new WaitForSeconds(.6f);
         Check(Vector3.Distance(first,flyer.transform.position)>1f,"Server continuously flies between waypoints");
@@ -133,6 +138,7 @@ public static class ValidateJetpackFlyer
         var collider=flyer.GetComponent<Collider>();Vector3 aim=collider.bounds.center;
         Call(shooter,"ResolveHitsServer",aim-Vector3.forward*8f,Vector3.forward,weapon,null,null,null);
         Check(flyer.State==JetpackFlyerController.FlightState.Falling,"Actual server hitscan shoots the flyer down");
+        Check(!flightHitbox.enabled&&collider.enabled,"Shootdown immediately removes enlarged hitbox while retaining crash collider");
         Check(RocketProjectile.FindDamageTarget(collider)==flyer,"Rocket damage routing recognises flyer");
         Check(!flyer.GetComponent<WeaponPickup>().TryPickupServer(shooter),"Airborne crash cannot be looted");
         until=Time.realtimeSinceStartup+20;
@@ -176,12 +182,16 @@ public static class ValidateJetpackFlyer
         while(!Seen("Landed")){if(flyer.State==JetpackFlyerController.FlightState.Falling)sawFalling=true;yield return null;}
         until=Time.realtimeSinceStartup+5;while(!flyer.CanRecover&&Time.realtimeSinceStartup<until)yield return null;
         Check(sawFalling&&flyer.CanRecover,"Client observes crash and landed recovery state");
+        Check(!((Collider)new SerializedObject(flyer).FindProperty("m_flightHitCollider").objectReferenceValue).enabled,
+            "Remote client disables the enlarged hitbox after a crash");
         Check(!voice.isPlaying,"Crash stops jetpack sound on remote client");
         Mark("ClientReconnecting");network.ClientManager.StopConnection();
         while(!Seen("HostSawDisconnect"))yield return null;
         network.ClientManager.StartConnection();until=Time.realtimeSinceStartup+20;
         while((!network.IsClientStarted||Flyer()==null||!Flyer().CanRecover)&&Time.realtimeSinceStartup<until)yield return null;
         flyer=Flyer();Check(flyer!=null&&flyer.CanRecover,"Late reconnect receives settled crash and available jetpack");
+        Check(!((Collider)new SerializedObject(flyer).FindProperty("m_flightHitCollider").objectReferenceValue).enabled,
+            "Late join keeps the enlarged hitbox disabled");
         Mark("ClientLateJoinReady");while(!Seen("Recover"))yield return null;
         PlayerWeaponController owner=null;until=Time.realtimeSinceStartup+10;
         while(owner==null&&Time.realtimeSinceStartup<until)
@@ -189,12 +199,17 @@ public static class ValidateJetpackFlyer
             owner=Object.FindObjectsByType<PlayerWeaponController>(FindObjectsSortMode.None).FirstOrDefault(p=>p.IsOwner&&p.IsClientInitialized);yield return null;
         }
         Check(owner!=null,"Late client owns a networked player");owner.GetComponent<ThirdPersonPlayerController>().enabled=false;
-        owner.transform.position=flyer.InteractionPosition+Vector3.right*1.1f-Vector3.up*.5f;
+        Bounds bodyBounds=flyer.GetComponent<Collider>().bounds;
+        owner.transform.position=new Vector3(bodyBounds.max.x+.45f,bodyBounds.min.y+.02f,bodyBounds.center.z);
         yield return new WaitForSeconds(.5f);
         var carrier=owner.GetComponent<PlayerCouchCarrier>();until=Time.realtimeSinceStartup+8;
+        object[] targets={null,null,null,null,false,true};
+        Call(carrier,"FindNearestInteraction",targets);
+        Check(targets[3] as WeaponPickup==flyer.GetComponent<WeaponPickup>(),
+            "Normal interaction selection reaches the fallen body from outside its collider");
         while(!owner.HasJetpack&&Time.realtimeSinceStartup<until)
         {
-            Call(carrier,"RequestWeaponPickupServerRpc",flyer.NetworkObject);yield return new WaitForSeconds(.25f);
+            Call(carrier,"TryRequestNearestInteraction");yield return new WaitForSeconds(.25f);
         }
         Check(owner.HasJetpack,"Remote pickup RPC grants a jetpack");
         until=Time.realtimeSinceStartup+3;while(flyer.State!=JetpackFlyerController.FlightState.Recovered&&Time.realtimeSinceStartup<until)yield return null;

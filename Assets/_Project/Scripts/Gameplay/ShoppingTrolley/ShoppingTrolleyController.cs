@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CouchGuys.Player;
 using CouchGuys.Gameplay.Couch;
+using CouchGuys.Gameplay.Pedestrians;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -17,8 +18,12 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
         readonly SyncVar<NetworkObject> m_driver=new();
         readonly RaycastHit[] m_hits=new RaycastHit[32];
         readonly Collider[] m_overlaps=new Collider[32];
+        readonly RaycastHit[] m_pedestrianHits=new RaycastHit[64];
+        readonly Collider[] m_pedestrianOverlaps=new Collider[64];
+        readonly Vector3[] m_groundPoints=new Vector3[5];
         Rigidbody m_body;
         Vector3 m_input,m_velocity;
+        bool m_reversing;
         float m_lastInput;
         public ShoppingTrolleySettings Settings=>m_settings;
         public NetworkObject Driver=>m_driver.Value;
@@ -57,10 +62,10 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
             var old=Driver;m_driver.Value=null;m_input=Vector3.zero;
             if(old!=null && old.TryGetComponent(out PlayerShoppingTrolleyInteractor player))player.ClearPushServer(this);
         }
-        internal void SetInput(NetworkObject player,Vector3 input)
+        internal void SetInput(NetworkObject player,Vector3 input,bool reversing=false)
         {
             if(player!=Driver || !Finite(input))return;
-            m_input=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(input,Vector3.up),1);m_lastInput=Time.unscaledTime;
+            m_input=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(input,Vector3.up),1);m_reversing=reversing;m_lastInput=Time.unscaledTime;
         }
         public static bool Finite(Vector3 v)=>float.IsFinite(v.x)&&float.IsFinite(v.y)&&float.IsFinite(v.z);
         void Update()
@@ -82,44 +87,88 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
         internal void Simulate(float dt)
         {
             if(dt<=0 || Settings==null)return;
+            // Bound travel per query so terrain support cannot be skipped on long frames.
+            int steps=Mathf.Clamp(Mathf.CeilToInt(dt/Mathf.Min(.02f,.1f/Mathf.Max(1,Mathf.Max(Settings.Speed,m_velocity.magnitude)))),1,64);
+            for(int i=0;i<steps;i++)if(!SimulateStep(dt/steps))break;
+        }
+        bool SimulateStep(float dt)
+        {
             Vector3 input=Driver!=null && Time.unscaledTime-m_lastInput<=Settings.InputTimeout?m_input:Vector3.zero;
-            Vector3 desired=input*Settings.Speed*(Vector3.Dot(input,transform.forward)<-.3f?Settings.ReverseMultiplier:1);
+            Vector3 desired=input*Settings.Speed*(m_reversing?Settings.ReverseMultiplier:1);
             m_velocity=Vector3.MoveTowards(m_velocity,desired,(input.sqrMagnitude>.001f?Settings.Acceleration:Settings.Braking)*dt);
             Vector3 delta=m_velocity*dt;
             Quaternion rotation=transform.rotation;
-            if(input.sqrMagnitude>.01f)rotation=Quaternion.RotateTowards(rotation,Quaternion.LookRotation(input,Vector3.up),Settings.TurnSpeed*dt);
+            if(input.sqrMagnitude>.01f)rotation=Quaternion.RotateTowards(rotation,Quaternion.LookRotation(m_reversing?-input:input,Vector3.up),Settings.TurnSpeed*dt);
             Vector3 position=transform.position;
-            float distance=delta.magnitude;
-            if(distance>.00001f)
-            {
-                int n=Physics.BoxCastNonAlloc(transform.TransformPoint(Settings.CollisionCentre),Settings.CollisionHalfSize,
-                    delta/distance,m_hits,rotation,distance+Settings.CollisionSkin,Settings.ObstacleLayers,QueryTriggerInteraction.Ignore);
-                float safe=distance;
-                for(int i=0;i<n;i++)if(!Ignore(m_hits[i].collider))
-                    safe=Mathf.Min(safe,Mathf.Max(0,m_hits[i].distance-Settings.CollisionSkin));
-                if(n==m_hits.Length)safe=0;
-                delta=delta.normalized*safe;
-                if(safe<distance)m_velocity=Vector3.zero;
-            }
-            Vector3 next=position+delta;
-            if(!TryGround(next,rotation,out float height,out Vector3 normal) ||
-                Mathf.Abs(height-position.y)>Settings.MaximumStep){m_velocity=Vector3.zero;return;}
-            next.y=height+Settings.GroundClearance;
-            rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(rotation*Vector3.forward,normal).normalized,normal);
-            int overlaps=Physics.OverlapBoxNonAlloc(next+rotation*Settings.CollisionCentre,Settings.CollisionHalfSize-Vector3.one*Settings.CollisionSkin,m_overlaps,rotation,Settings.ObstacleLayers,QueryTriggerInteraction.Ignore);
-            if(overlaps==m_overlaps.Length){m_velocity=Vector3.zero;return;}
-            for(int i=0;i<overlaps;i++)if(!Ignore(m_overlaps[i])){m_velocity=Vector3.zero;return;}
+            if(!TryMove(position,delta,ref rotation,out Vector3 next)){m_velocity=Vector3.zero;return false;}
+            if(IsServerInitialized)HitPedestrians(position,rotation,next-position,m_velocity.magnitude);
             // The swept kinematic hull owns motion. No competing wheel forces or dynamic carrier joints.
             m_body.position=next;m_body.rotation=rotation;
             transform.SetPositionAndRotation(next,rotation);
+            return true;
+        }
+        bool TryMove(Vector3 position,Vector3 delta,ref Quaternion rotation,out Vector3 next)
+        {
+            next=position+delta;
+            if(!TryGround(next,rotation,out float height,out Vector3 normal))return false;
+            next.y=height+Settings.GroundClearance;
+            if(Mathf.Abs(next.y-position.y)>Settings.MaximumStep+.001f)return false;
+            rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(rotation*Vector3.forward,normal).normalized,normal);
+
+            // Lift onto a supported small step before sweeping forward. A horizontal
+            // sweep at the old height treats curbs and uphill ground as walls.
+            Vector3 raised=position+Vector3.up*Mathf.Max(0,next.y-position.y);
+            if(!ClearSweep(position,raised,transform.rotation) || !ClearSweep(raised,next,rotation))return false;
+            int overlaps=Physics.OverlapBoxNonAlloc(next+rotation*Settings.CollisionCentre,
+                Vector3.Max(Vector3.one*.001f,Settings.CollisionHalfSize-Vector3.one*Settings.CollisionSkin),
+                m_overlaps,rotation,Settings.ObstacleLayers,QueryTriggerInteraction.Ignore);
+            if(overlaps==m_overlaps.Length)return false;
+            for(int i=0;i<overlaps;i++)if(!Ignore(m_overlaps[i]))return false;
+            return true;
+        }
+        bool ClearSweep(Vector3 from,Vector3 to,Quaternion rotation)
+        {
+            Vector3 delta=to-from;float distance=delta.magnitude;
+            if(distance<.00001f)return true;
+            int n=Physics.BoxCastNonAlloc(from+rotation*Settings.CollisionCentre,Settings.CollisionHalfSize,
+                delta/distance,m_hits,rotation,distance+Settings.CollisionSkin,Settings.ObstacleLayers,QueryTriggerInteraction.Ignore);
+            if(n==m_hits.Length)return false;
+            for(int i=0;i<n;i++)if(!Ignore(m_hits[i].collider))return false;
+            return true;
+        }
+        void HitPedestrians(Vector3 position,Quaternion rotation,Vector3 delta,float speed)
+        {
+            if(speed<Settings.MinimumPedestrianImpactSpeed || delta.sqrMagnitude<.00000001f)return;
+            Vector3 centre=position+rotation*Settings.CollisionCentre;
+            int hits=Physics.BoxCastNonAlloc(centre,Settings.CollisionHalfSize,delta.normalized,
+                m_pedestrianHits,rotation,delta.magnitude,~0,QueryTriggerInteraction.Collide);
+            for(int i=0;i<hits;i++)HitPedestrian(m_pedestrianHits[i].collider,speed,m_pedestrianHits[i].point,delta.normalized);
+            int overlaps=Physics.OverlapBoxNonAlloc(centre+delta,Settings.CollisionHalfSize,
+                m_pedestrianOverlaps,rotation,~0,QueryTriggerInteraction.Collide);
+            for(int i=0;i<overlaps;i++)
+            {
+                var c=m_pedestrianOverlaps[i];
+                HitPedestrian(c,speed,c.ClosestPoint(centre+delta),delta.normalized);
+            }
+        }
+        void HitPedestrian(Collider collider,float speed,Vector3 point,Vector3 direction)
+        {
+            var pedestrian=collider.GetComponentInParent<PedestrianController>();
+            if(pedestrian!=null && pedestrian.IsAlive)
+                pedestrian.ApplyVehicleImpactServer(speed,point,direction,Settings.MinimumPedestrianImpactSpeed);
         }
         bool TryGround(Vector3 position,Quaternion rotation,out float height,out Vector3 normal)
         {
-            height=0;normal=Vector3.zero;
+            height=float.NegativeInfinity;normal=Vector3.zero;
+            Quaternion heading=Quaternion.Euler(0,rotation.eulerAngles.y,0);
             for(int i=0;i<5;i++)
             {
-                Vector3 offset=i==4?Vector3.zero:new Vector3(i%2==0?-.5f:.5f,0,i/2==0?-.65f:.6f);
-                Vector3 origin=position+rotation*offset+Vector3.up*Settings.GroundProbeHeight;
+                // Probe just beyond the swept hull so a curb is detected before
+                // the obstacle skin reaches it. Probes stay vertical on slopes.
+                Vector3 extent=Settings.CollisionHalfSize+Vector3.one*(Settings.CollisionSkin*2);
+                Vector3 offset=i==4?Vector3.zero:new Vector3(Settings.CollisionCentre.x+(i%2==0?-extent.x:extent.x),
+                    0,Settings.CollisionCentre.z+(i/2==0?-extent.z:extent.z));
+                Vector3 origin=position+heading*offset+Vector3.up*Settings.GroundProbeHeight;
                 int count=Physics.RaycastNonAlloc(origin,Vector3.down,m_hits,Settings.GroundProbeDistance,Settings.GroundLayers,QueryTriggerInteraction.Ignore);
                 float closest=float.PositiveInfinity;RaycastHit found=default;
                 for(int j=0;j<count;j++)
@@ -128,16 +177,27 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
                     closest=hit.distance;found=hit;
                 }
                 if(count==m_hits.Length || float.IsPositiveInfinity(closest) || Vector3.Angle(found.normal,Vector3.up)>Settings.MaximumSlope)return false;
-                height+=found.point.y;normal+=found.normal;
+                m_groundPoints[i]=found.point;normal+=found.normal;
             }
-            height/=5;normal.Normalize();return true;
+            normal.Normalize();
+            // Support the highest sampled surface in the fitted ground plane;
+            // averaging heights embeds the hull in bumps and step edges.
+            for(int i=0;i<5;i++)
+            {
+                Vector3 p=m_groundPoints[i];
+                float support=p.y+(normal.x*(p.x-position.x)+normal.z*(p.z-position.z))/normal.y;
+                height=Mathf.Max(height,support);
+            }
+            return true;
         }
         bool IgnoreGround(Collider c)=>c==null || c.transform.IsChildOf(transform) ||
             c.GetComponentInParent<PlayerHealth>()!=null || c.GetComponentInParent<CouchCarryController>()!=null ||
+            c.GetComponentInParent<PedestrianController>()!=null ||
             c.GetComponentInParent<ShoppingTrolleyController>()!=null;
         bool Ignore(Collider c)
         {
             if(c==null || c.transform.IsChildOf(transform))return true;
+            if(c.GetComponentInParent<PedestrianController>()!=null)return true;
             var player=c.GetComponentInParent<PlayerShoppingTrolleyInteractor>();
             if(player!=null && (player.NetworkObject==Driver || player.RidingTrolley==this))return true;
             var couch=c.GetComponentInParent<CouchCarryController>();

@@ -9,7 +9,7 @@ namespace CouchGuys.Gameplay.Vehicles
     [RequireComponent(typeof(Rigidbody), typeof(NetworkObject))]
     public sealed class VehicleDestruction : NetworkBehaviour
     {
-        [SerializeField] private RocketExplosionVfx m_explosion;
+        [SerializeField] private ExplosionVfxSet m_explosion;
         [SerializeField, Min(.1f)] private float m_explosionRadius = 5f;
         private bool m_started;
         private float m_despawnAt;
@@ -37,7 +37,7 @@ namespace CouchGuys.Gameplay.Vehicles
             spin.y *= .35f;
             Launch(GetComponent<Rigidbody>(), settings,
                 new Vector3(horizontal.x, 0f, horizontal.y), spin.normalized);
-            ExplodeObserversRpc(transform.position);
+            ExplodeObserversRpc(transform.position, m_explosion != null ? m_explosion.ChooseIndex() : -1);
         }
 
         internal static void Launch(Rigidbody body, VehicleDestructionSettings settings,
@@ -58,12 +58,12 @@ namespace CouchGuys.Gameplay.Vehicles
         }
 
         [ObserversRpc]
-        private void ExplodeObserversRpc(Vector3 position)
+        private void ExplodeObserversRpc(Vector3 position, int effectIndex)
         {
             CouchGuys.Integrations.CaptureAndPromoteEvents.Report("Vehicle explosion", "Explosion");
             GetComponent<VehicleAudioEmitter>()?.StopLocal();
             if (m_explosion != null)
-                RocketExplosionVfx.Play(m_explosion, position + Vector3.up, position, m_explosionRadius);
+                m_explosion.Play(effectIndex, position + Vector3.up, m_explosionRadius);
         }
 
         private void Update()

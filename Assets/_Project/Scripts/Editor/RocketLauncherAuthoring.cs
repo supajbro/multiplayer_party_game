@@ -239,7 +239,8 @@ namespace CouchGuys.Editor
                 var no=root.AddComponent<NetworkObject>();
                 var nt=root.AddComponent<NetworkTransform>();
                 var rocket=root.AddComponent<RocketProjectile>();
-                Set(rocket,"m_explosionPrefab",AssetDatabase.LoadAssetAtPath<GameObject>(Explosion).GetComponent<RocketExplosionVfx>());
+                Set(rocket,"m_explosionPrefab",AssetDatabase.LoadAssetAtPath<ExplosionVfxSet>(
+                    "Assets/_Project/Settings/Weapons/RocketExplosionVfx.asset"));
                 Mesh sphere=MeshAsset("RoundedPuff",()=>PrimitiveMesh(PrimitiveType.Sphere));
                 Mesh cube=MeshAsset("ChunkyDebris",()=>PrimitiveMesh(PrimitiveType.Cube));
                 MeshPart(root.transform,"BlueRocketBody",sphere,Mat("RL_Blue",Blue),Vector3.zero,new Vector3(.16f,.16f,.48f));

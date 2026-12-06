@@ -1,5 +1,6 @@
 using System.Reflection;
 using CouchGuys.Gameplay.Enemies;
+using CouchGuys.Gameplay.Traffic;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Gameplay.Weapons;
 using CouchGuys.Player;
@@ -14,6 +15,8 @@ namespace CouchGuys.Tests.Editor
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private GameObject m_object;
+        private GameObject m_trafficCar;
+        private CarSettings m_carSettings;
 
         [TestCase(0f)]
         [TestCase(4f)]
@@ -46,6 +49,82 @@ namespace CouchGuys.Tests.Editor
         public void TearDown()
         {
             if (m_object != null) Object.DestroyImmediate(m_object);
+            if (m_trafficCar != null) Object.DestroyImmediate(m_trafficCar);
+            if (m_carSettings != null) Object.DestroyImmediate(m_carSettings);
+        }
+
+        private TrafficVehicleController RecoveryCar(out PlayerHealth player)
+        {
+            m_trafficCar = new GameObject("Recovery traffic car");
+            m_trafficCar.AddComponent<Rigidbody>();
+            m_trafficCar.AddComponent<BoxCollider>();
+            var car = m_trafficCar.AddComponent<TrafficVehicleController>();
+            m_carSettings = ScriptableObject.CreateInstance<CarSettings>();
+            typeof(TrafficVehicleController).GetField("m_settings", Private).SetValue(car, m_carSettings);
+            m_object = new GameObject("Knocked down player");
+            player = m_object.AddComponent<PlayerHealth>();
+            m_object.transform.position = Vector3.forward * 3f;
+            SetKnockedDown(player, true);
+            Call(car, "TrackKnockedDownPlayer", player);
+            return car;
+        }
+
+        private static void SetKnockedDown(PlayerHealth player, bool down) =>
+            ((SyncVar<bool>)typeof(PlayerHealth).GetField("m_knockedDown", Private).GetValue(player)).Value = down;
+
+        private static object Call(TrafficVehicleController car, string method, params object[] args) =>
+            typeof(TrafficVehicleController).GetMethod(method, Private).Invoke(car, args);
+
+        [Test]
+        public void CarWaitsForRecoveryThenTwoFullSecondsEvenIfPlayerWalksAway()
+        {
+            var car = RecoveryCar(out var player);
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 10f), Is.True);
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 100f), Is.True,
+                "The delay must start on recovery, rather than on impact.");
+            SetKnockedDown(player, false);
+            player.transform.position = Vector3.right * 10f;
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 101f), Is.True);
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 102.99f), Is.True);
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 103f), Is.False);
+            Assert.That(Call(car, "IsRecoveringFromThisCar", player), Is.False);
+        }
+
+        [TestCase(0f, 0f, true)]
+        [TestCase(0f, 3f, true)]
+        [TestCase(0f, -3f, false)]
+        [TestCase(4f, 3f, false)]
+        [TestCase(0f, 30f, false)]
+        public void CarBrakesOnlyWhileItsVictimRemainsInFront(float sideways, float forward, bool brakes)
+        {
+            var car = RecoveryCar(out var player);
+            m_trafficCar.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            player.transform.position = m_trafficCar.transform.TransformPoint(new Vector3(sideways, 0f, forward));
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 10f), Is.EqualTo(brakes));
+        }
+
+        [Test]
+        public void LeavingTheLaneWhileDownReleasesBrakeAndPoolResetClearsRecovery()
+        {
+            var car = RecoveryCar(out var player);
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 10f), Is.True);
+            player.transform.position = Vector3.right * 5f;
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 11f), Is.False);
+            Assert.That(Call(car, "IsRecoveringFromThisCar", player), Is.True,
+                "Continued chassis contact must not reapply the impact during recovery.");
+            Call(car, "ResetSimulationServer");
+            Assert.That(Call(car, "IsRecoveringFromThisCar", player), Is.False);
+        }
+
+        [Test]
+        public void UnhitPlayersDoNotMakeTrafficYieldAndRemovedVictimsDoNotBlockIt()
+        {
+            var car = RecoveryCar(out var player);
+            Call(car, "ResetSimulationServer");
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 10f), Is.False);
+            Call(car, "TrackKnockedDownPlayer", player);
+            player.gameObject.SetActive(false);
+            Assert.That(Call(car, "UpdatePlayerRecoveryYield", 11f), Is.False);
         }
 
         [TestCase(0f)]

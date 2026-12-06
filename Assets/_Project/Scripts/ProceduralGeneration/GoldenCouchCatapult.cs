@@ -22,12 +22,18 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField] private Collider[] m_boardingColliders;
         [SerializeField] private AnimationClip m_angleClip;
         [SerializeField] private Renderer m_warningLight;
+        [Header("Audio")]
+        [Tooltip("Saved looping 3D source played during the warning phase and stopped at launch.")]
+        [SerializeField] private AudioSource m_warningAudio;
+        [Tooltip("Saved 3D source played once when the catapult launches.")]
+        [SerializeField] private AudioSource m_launchAudio;
         private readonly Collider[] m_hits = new Collider[64];
         private readonly HashSet<ThirdPersonPlayerController> m_players = new();
         private readonly HashSet<CouchCarryController> m_couches = new();
         private MaterialPropertyBlock m_lightProperties;
         private uint m_seed, m_cycle;
         private uint m_lastFired = uint.MaxValue;
+        private uint m_lastWarning = uint.MaxValue;
         private double m_cycleStart;
         private float m_heading;
         public GoldenCouchCatapultSettings Settings => m_settings;
@@ -48,6 +54,8 @@ namespace CouchGuys.ProceduralGeneration
         {
             m_seed=unchecked((uint)seed ^ 0x63B19F21u);
             m_cycle=0; m_cycleStart=0; m_lastFired=uint.MaxValue;
+            m_lastWarning=uint.MaxValue;
+            StopAudio();
             m_heading=0f;
         }
         private void Awake() { SetGenerationSeed(0); m_lightProperties=new MaterialPropertyBlock(); }
@@ -61,7 +69,7 @@ namespace CouchGuys.ProceduralGeneration
         {
             if(m_settings==null || m_launchZone==null)return;
             double clock=Clock;
-            if(clock<m_cycleStart){m_cycleStart=0;m_cycle=0;m_lastFired=uint.MaxValue;}
+            if(clock<m_cycleStart){m_cycleStart=0;m_cycle=0;m_lastFired=uint.MaxValue;m_lastWarning=uint.MaxValue;StopAudio();}
             float idle=Idle(m_cycle), length=idle+m_settings.WarningSeconds+m_settings.LaunchSeconds+m_settings.ResetSeconds;
             while(clock-m_cycleStart>=length)
             {
@@ -72,13 +80,34 @@ namespace CouchGuys.ProceduralGeneration
             m_heading=Noise(m_seed+m_cycle*101u+31u)*360f;
             float angle=m_settings.Angle(Noise(m_seed+m_cycle*101u+41u));
             PresentCycle(elapsed,idle,angle,m_heading);
+            PresentWarningAudio(elapsed,idle);
             if(elapsed>=fire && m_lastFired!=m_cycle)
             {
                 m_lastFired=m_cycle;
+                // Each peer presents audio on the same clock as the animation;
+                // only the gameplay impulse below is server-authoritative.
+                if(elapsed<fire+m_settings.LaunchSeconds && m_launchAudio!=null)
+                    m_launchAudio.Play();
                 if(elapsed<fire+m_settings.LaunchSeconds &&
                     (!Application.isPlaying || FishNet.Managing.NetworkManager.Instances.Count==0 || InstanceFinder.IsServerStarted))
                     LaunchPlayers(m_heading,angle,m_settings.Distance(Noise(m_seed+m_cycle*101u+53u)));
             }
+        }
+        private void PresentWarningAudio(float elapsed,float idle)
+        {
+            if(m_warningAudio==null)return;
+            if(elapsed>=idle && elapsed<idle+m_settings.WarningSeconds)
+            {
+                if(m_lastWarning==m_cycle)return;
+                m_lastWarning=m_cycle;
+                m_warningAudio.Play();
+            }
+            else if(m_warningAudio.isPlaying)m_warningAudio.Stop();
+        }
+        private void StopAudio()
+        {
+            if(m_warningAudio!=null)m_warningAudio.Stop();
+            if(m_launchAudio!=null)m_launchAudio.Stop();
         }
         internal void PresentCycle(float elapsed,float idle,float angle,float heading)
         {
@@ -140,6 +169,8 @@ namespace CouchGuys.ProceduralGeneration
         }
         private void OnDisable()
         {
+            StopAudio();
+            m_lastWarning=uint.MaxValue;
             if(m_boardingColliders!=null)foreach(var hull in m_boardingColliders)if(hull!=null)hull.enabled=true;
         }
     }

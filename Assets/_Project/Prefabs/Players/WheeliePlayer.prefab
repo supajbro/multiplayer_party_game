@@ -21269,7 +21269,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4741681622818480943}
+  m_Father: {fileID: 8891246700000000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!20 &851122285137664325
 Camera:
@@ -22164,7 +22164,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2732346062981174737}
+  - {fileID: 8891246700000000002}
   m_Father: {fileID: 2026244066439498237}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2112332710392760352
@@ -25065,6 +25065,7 @@ GameObject:
   - component: {fileID: 1171379920892017530}
   - component: {fileID: 6459176589812382388}
   - component: {fileID: 9046265428291235418}
+  - component: {fileID: 8891246700000000003}
   m_Layer: 0
   m_Name: WheeliePlayer
   m_TagString: Untagged
@@ -29805,3 +29806,50 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: 5d508c5ff5f7446fa9ba09a1585fa812, type: 3}
   m_PrefabInstance: {fileID: 912340001}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8891246700000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8891246700000000002}
+  m_Layer: 0
+  m_Name: FeedbackMotion
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8891246700000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8891246700000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2732346062981174737}
+  m_Father: {fileID: 4741681622818480943}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8891246700000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7368878130047290234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2086c14a6efd7b44a98d7f31b8aabd67, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Feedback.PlayerGameFeel
+  m_settings: {fileID: 11400000, guid: c936eee7b68b2a94dbfa53bf3d4fbf69, type: 2}
+  m_cameraMotion: {fileID: 8891246700000000002}
+  m_camera: {fileID: 851122285137664325}

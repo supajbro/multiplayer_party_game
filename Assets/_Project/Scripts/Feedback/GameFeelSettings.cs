@@ -1,0 +1,43 @@
+using UnityEngine;
+
+namespace CouchGuys.Feedback
+{
+    [CreateAssetMenu(menuName = "Couch Guys/Game Feel")]
+    public sealed class GameFeelSettings : ScriptableObject
+    {
+        [Header("Saved presentation assets")]
+        public GameFeelView OverlayPrefab;
+        public GameFeelWorldEffect CrashPrefab;
+        public GameFeelWorldEffect DeliveryPrefab;
+        public AudioClip DamageClip, LandingClip, WindLoop, CashTick, CashComplete;
+
+        [Header("Local camera comfort")]
+        [Range(0f, 2f)] public float CameraMotion = 1f;
+        [Range(0f, 1f)] public float EdgeFlashOpacity = .65f;
+        [Min(.05f)] public float DamageFlashDuration = .38f;
+        [Min(0f)] public float DamageKickDegrees = 1.8f;
+        [Min(0f)] public float CrashKickDegrees = 3f;
+        [Min(0f)] public float JumpLift = .025f;
+        [Min(0f)] public float MaximumLandingDip = .065f;
+        [Min(.1f)] public float MinimumLandingSpeed = 2.5f;
+        [Min(.1f)] public float FullLandingSpeed = 15f;
+
+        [Header("Crash filtering (metres per second)")]
+        [Min(.1f)] public float MinimumCrashSpeed = 3f;
+        [Min(.1f)] public float FullCrashSpeed = 18f;
+        [Min(.05f)] public float CrashCooldown = .3f;
+
+        [Header("Driving")]
+        [Min(0f)] public float MaximumFovIncrease = 6f;
+        [Range(0f, .95f)] public float SpeedFeedbackStart = .4f;
+        [Range(0f, .99f)] public float StreakStart = .82f;
+        [Min(.1f)] public float FullAcceleration = 9f;
+        [Range(0f, .3f)] public float MaximumStreakOpacity = .12f;
+        [Range(0f, 1f)] public float WindVolume = .3f;
+        [Min(.1f)] public float DrivingResponse = 3f;
+
+        [Header("Delivery reward presentation")]
+        [Min(.1f)] public float RewardCountDuration = .7f;
+        [Min(1f)] public float DeliveryStampDuration = 2.4f;
+    }
+}

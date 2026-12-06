@@ -569,7 +569,11 @@ namespace CouchGuys.Player
                 GetComponent<WheelieController>()?.ApplyImpulseServer(impulse);
             }
 
-            if (appliedDamage > 0f) PlayHitObserversRpc();
+            if (appliedDamage > 0f)
+            {
+                PlayHitObserversRpc();
+                if (Owner.IsValid) DamageFeedbackTargetRpc(Owner, appliedDamage / MaximumHealth, -horizontalDirection);
+            }
         }
 
         private float m_enemyGrappleAvailableAt;
@@ -671,6 +675,12 @@ namespace CouchGuys.Player
         {
             if (IsOwner && CanUseFountain)
                 m_playerController.TryLaunchFromFountain(height, cooldown);
+        }
+
+        [TargetRpc]
+        private void DamageFeedbackTargetRpc(NetworkConnection connection, float fraction, Vector3 sourceDirection)
+        {
+            if (IsOwner) GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.Damage(fraction, sourceDirection);
         }
 
         [ObserversRpc(RunLocally = true)]

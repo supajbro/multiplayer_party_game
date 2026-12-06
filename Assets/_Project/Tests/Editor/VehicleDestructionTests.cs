@@ -19,7 +19,9 @@ namespace CouchGuys.Tests.Editor
         [TestCase("Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab")]
         [TestCase("Assets/_Project/Prefabs/Vehicles/TrafficCar.prefab")]
         [TestCase("Assets/_Project/Prefabs/Enemies/RogueCar.prefab")]
-        public void WreckUsesExistingEffectAndServerTransform(string path)
+        [TestCase("Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab")]
+        [TestCase("Assets/_Project/Prefabs/Vehicles/Flamecouch.prefab")]
+        public void WreckUsesVehicleEffectSetAndServerTransform(string path)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var destruction = prefab.GetComponent<VehicleDestruction>();
@@ -27,7 +29,17 @@ namespace CouchGuys.Tests.Editor
             var serialized = new SerializedObject(destruction);
             var explosion = serialized.FindProperty("m_explosion").objectReferenceValue;
             Assert.That(AssetDatabase.GetAssetPath(explosion),
-                Is.EqualTo("Assets/_Project/Prefabs/Weapons/RocketLauncher/RocketExplosion.prefab"));
+                Is.EqualTo("Assets/_Project/Settings/Vehicles/VehicleExplosionVfx.asset"));
+            var effects = new SerializedObject(explosion).FindProperty("m_prefabs");
+            Assert.That(effects.arraySize, Is.EqualTo(3));
+            for (int i = 0; i < effects.arraySize; i++)
+            {
+                var effect = effects.GetArrayElementAtIndex(i).objectReferenceValue as GameObject;
+                Assert.That(effect, Is.Not.Null, "Explosion prefab reference must resolve.");
+                Assert.That(AssetDatabase.GetAssetPath(effect), Is.EqualTo(
+                    $"Assets/ThirdParty/Mirza Beig/Cinematic Explosions FREE/Prefabs/Explosions/Explosion {i + 1}.prefab"));
+                Assert.That(effect.GetComponentsInChildren<ParticleSystem>().Length, Is.GreaterThan(0));
+            }
             var network = new SerializedObject(prefab.GetComponent<NetworkObject>());
             var behaviours = network.FindProperty("NetworkBehaviours");
             int occurrences = 0;

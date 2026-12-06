@@ -43,12 +43,14 @@ namespace CouchGuys.Gameplay.Weapons
                 RaycastHit hit = m_hits[index];
                 if (hit.collider == null || hit.distance >= nearestDistance) continue;
                 PlayerHealth player = hit.collider.GetComponentInParent<PlayerHealth>();
-                if (player == m_ownerHealth) continue;
+                if (player != null && player == m_ownerHealth) continue;
                 nearestDistance = hit.distance;
                 nearest = hit.collider;
             }
 
             if (nearest == null) return ReticleTargetType.Neutral;
+            JetpackFlyerController flyer = nearest.GetComponentInParent<JetpackFlyerController>();
+            if (flyer != null && flyer.IsFlying) return ReticleTargetType.Enemy;
             ThiefHealth thief = nearest.GetComponentInParent<ThiefHealth>();
             if (thief != null && thief.IsAlive) return ReticleTargetType.Enemy;
             PlayerHealth teammate = nearest.GetComponentInParent<PlayerHealth>();

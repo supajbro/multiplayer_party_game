@@ -230,7 +230,12 @@ namespace CouchGuys.Gameplay.Delivery
             SetStateServer(HasActiveDelivery ? DeliveryState.Transport : DeliveryState.Available,
                 HasActiveDelivery ? DeliveryObjectiveStep.DeliverCouch : DeliveryObjectiveStep.AcceptDelivery);
             m_refreshDialogues = true;
-            DeliveryResultObserversRpc(success);
+            var resultDestination = success ? GetDestination(job.DestinationIndex) : null;
+            Vector3 resultPosition = vehicleDelivery && runtime?.Recipient != null
+                ? runtime.Recipient.transform.position
+                : resultDestination != null && resultDestination.DropPosition != null
+                    ? resultDestination.DropPosition.position : transform.position;
+            DeliveryResultObserversRpc(success, id, job.Reward, resultPosition);
             return true;
         }
 
@@ -238,9 +243,14 @@ namespace CouchGuys.Gameplay.Delivery
         // Receive only (no RunLocally): the host plays through its client exactly once, too.
         // Unbuffered: joining players must not replay old delivery results.
         [ObserversRpc]
-        private void DeliveryResultObserversRpc(bool success)
+        private void DeliveryResultObserversRpc(bool success, int id, int reward, Vector3 position)
         {
             CouchGuys.UI.UIButtonAudio.PlayDeliveryResult(success);
+            if (!success) return;
+            if (m_gameFeel != null)
+                CouchGuys.Feedback.GameFeelWorldEffect.Play(m_gameFeel.DeliveryPrefab, position + Vector3.up * .2f, Vector3.up, 1f);
+            var player = CouchGuys.Networking.NetworkPlayerOwnership.LocalPlayer;
+            if (player != null) player.GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.Delivery(id, reward);
         }
 
         private bool CanReceiveCouch(DeliveryInstance job, CouchCarryController couch,

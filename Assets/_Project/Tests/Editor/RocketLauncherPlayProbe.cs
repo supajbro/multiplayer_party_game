@@ -107,7 +107,7 @@ namespace CouchGuys.Editor
             Check(farHealth.CurrentHealth==outside,"Target beyond 5 metres took damage.");
             Log("PASS: authoritative blast applies exactly 140 direct damage once across compound colliders; self/friendly splash, falloff and outside-radius cutoff.");
             yield return null;
-            var vfx=Object.FindObjectsByType<RocketExplosionVfx>(FindObjectsSortMode.None);
+            var vfx=FindRocketExplosions();
             Check(vfx.Length==1,"Host should play one local explosion, not duplicate RPC effects: "+vfx.Length);
             Log("PASS: host explosion event produced exactly one local VFX instance.");
             Check(controller.AcquireWeaponServer(PlayerWeaponType.RocketLauncher,0,3),"Acquire failed.");
@@ -144,9 +144,15 @@ namespace CouchGuys.Editor
             Field(timed,"m_firstStep",false);
             until=Time.time+6.3f;while(Time.time<until)yield return null;
             Check(timed==null || !timed.IsSpawned,"Six-second lifetime did not detonate the rocket.");
-            until=Time.time+1.05f;while(Time.time<until)yield return null;
-            Check(Object.FindObjectsByType<RocketExplosionVfx>(FindObjectsSortMode.None).Length==0,"Explosion did not clear within a second.");
-            Log("PASS: six-second rocket expiry and local VFX pool return.\nALL TARGETED CHECKS PASSED.");
+            var effects=new SerializedObject(AssetDatabase.LoadAssetAtPath<ExplosionVfxSet>(
+                "Assets/_Project/Settings/Weapons/RocketExplosionVfx.asset"));
+            until=Time.time+effects.FindProperty("m_lifetime").floatValue+.1f;while(Time.time<until)yield return null;
+            Check(FindRocketExplosions().Length==0,"Explosion did not clear within its configured lifetime.");
+            Log("PASS: six-second rocket expiry and local VFX cleanup.\nALL TARGETED CHECKS PASSED.");
         }
+
+        private static ParticleSystem[] FindRocketExplosions() =>
+            Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)
+                .Where(p=>p.transform.parent==null && p.name.StartsWith("Explosion FREE ")).ToArray();
     }
 }

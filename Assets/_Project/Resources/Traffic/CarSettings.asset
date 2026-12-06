@@ -17,11 +17,12 @@ MonoBehaviour:
     RandomHorizontalForce: 10
     RotationalTorque: 11
     DestroyedVehicleLifetime: 10
-  m_maximumHealth: 1000
+  m_maximumHealth: 100
   m_maximumDrivingSpeed: 15
   m_acceleration: 10
   m_brakingStrength: 4
   m_playerBrakingStrength: 18
+  m_playerRecoveryDelay: 2
   m_turningSpeed: 95
   m_safeFollowingDistance: 9
   m_collisionDamage: 35

@@ -69,6 +69,7 @@ namespace CouchGuys.Input
         public Vector2 Move => !GameplaySuppressed ? m_moveAction?.ReadValue<Vector2>() ?? Vector2.zero : Vector2.zero;
         /// <summary>Unfiltered movement intent for a system which has temporarily taken gameplay control.</summary>
         public Vector2 VehicleMove => MenuBlocked ? Vector2.zero : m_moveAction?.ReadValue<Vector2>() ?? Vector2.zero;
+        public bool CanDriveTrolley => isActiveAndEnabled && !GameplaySuppressed && Time.timeScale > 0f;
         /// <summary>Unfiltered look intent while seated in a vehicle.</summary>
         public Vector2 VehicleLook => MenuBlocked ? Vector2.zero : m_lookAction?.ReadValue<Vector2>() ?? Vector2.zero;
         /// <summary>Unfiltered interact state used to support hold-to-enter/exit while player gameplay is suppressed.</summary>

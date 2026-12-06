@@ -33,7 +33,8 @@ namespace CouchGuys.Gameplay.Weapons
 
         [Header("Rocket Launcher")]
         [SerializeField, Min(0f)] private float m_explosionDamage = 80f;
-        [SerializeField, Min(0.1f)] private float m_explosionRadius = 5f;
+        [SerializeField, Min(0.1f), Tooltip("Blast damage radius in world metres. Rocket explosion visuals scale automatically to this radius.")]
+        private float m_explosionRadius = 5f;
         [SerializeField, Min(0.01f)] private float m_projectileCollisionRadius = 0.09f;
         [SerializeField, Min(0f)] private float m_explosionUpwardForce = 10f;
         public float ExplosionDamage => m_explosionDamage;

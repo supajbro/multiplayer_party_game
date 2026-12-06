@@ -40,6 +40,7 @@ GameObject:
   - component: {fileID: 9117754773116508317}
   - component: {fileID: 1731224028715452306}
   - component: {fileID: 707825525789189106}
+  - component: {fileID: 8891246700000000003}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -832,7 +833,7 @@ MonoBehaviour:
     m_pullForce: 45
     m_pullSpeed: 12
     m_explosionDamage: 80
-    m_explosionRadius: 5
+    m_explosionRadius: 10
     m_projectileCollisionRadius: 0.09
     m_explosionUpwardForce: 10
     m_bulletPrefab: {fileID: 20715316290972814, guid: 91d590b007a24e744a98a20a0a9525fc, type: 3}
@@ -1168,6 +1169,8 @@ MonoBehaviour:
   m_energyRipples: {fileID: 3058579010959606800}
   m_floatingParticles: {fileID: 328303775653518017}
   m_groundGlow: {fileID: 790011084030071054}
+  m_landingCompression: 0.08
+  m_landingRecovery: 0.28
 --- !u!114 &8461372058193047521
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1337,6 +1340,21 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 4753475039817145927}
   _networkObjectCache: {fileID: 4753475039817145927}
   m_driverHitbox: {fileID: 8364197557648794749}
+--- !u!114 &8891246700000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2086c14a6efd7b44a98d7f31b8aabd67, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Feedback.PlayerGameFeel
+  m_settings: {fileID: 11400000, guid: c936eee7b68b2a94dbfa53bf3d4fbf69, type: 2}
+  m_cameraMotion: {fileID: 8891246700000000002}
+  m_camera: {fileID: 410002}
 --- !u!1 &200000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1523,7 +1541,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 410001}
+  - {fileID: 8891246700000000002}
   m_Father: {fileID: 100001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &400002
@@ -1599,7 +1617,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 400001}
+  m_Father: {fileID: 8891246700000000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!20 &410002
 Camera:
@@ -16608,6 +16626,38 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!1 &8891246700000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8891246700000000002}
+  m_Layer: 0
+  m_Name: FeedbackMotion
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8891246700000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8891246700000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 410001}
+  m_Father: {fileID: 400001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &912340001
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -384,10 +384,11 @@ namespace CouchGuys.Gameplay.Pedestrians
             Destroy(voice.gameObject, clip.length / Mathf.Max(0.01f, Mathf.Abs(voice.pitch)) + 0.1f);
         }
 
-        public bool ApplyVehicleImpactServer(float speed, Vector3? impactPosition = null, Vector3? direction = null)
+        public bool ApplyVehicleImpactServer(float speed, Vector3? impactPosition = null, Vector3? direction = null,
+            float? minimumSpeed = null)
         {
             if (!IsServerInitialized || !m_initialised || m_state.Value == MovementState.Dead ||
-                speed < Mathf.Max(0.1f, m_settings.LethalVehicleSpeed)) return false;
+                speed < Mathf.Max(0.01f, minimumSpeed ?? Mathf.Max(0.1f, m_settings.LethalVehicleSpeed))) return false;
             PlayBloodObserversRpc(impactPosition ?? transform.position + Vector3.up * 0.7f,
                 Vector3.up + (direction ?? Vector3.zero) * 0.35f, true);
             DieServer();

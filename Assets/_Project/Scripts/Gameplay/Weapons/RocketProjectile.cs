@@ -14,7 +14,7 @@ namespace CouchGuys.Gameplay.Weapons
     /// <summary>Server-only swept projectile simulation; clients receive transforms and one VFX event.</summary>
     public sealed class RocketProjectile : NetworkBehaviour
     {
-        [SerializeField] private RocketExplosionVfx m_explosionPrefab;
+        [SerializeField] private ExplosionVfxSet m_explosionPrefab;
         [SerializeField] private AudioSource m_flightAudio;
         private PlayerHealth m_shooter;
         private Transform m_ignoredShooterRoot;
@@ -199,21 +199,19 @@ namespace CouchGuys.Gameplay.Weapons
                     case TrafficVehicleController traffic: traffic.ApplyBulletDamageServer(damage); break;
                 }
             }
-            Vector3 ground = position;
-            if (Physics.Raycast(position + Vector3.up * .2f, Vector3.down, out RaycastHit groundHit,
-                    15f, m_mask, QueryTriggerInteraction.Ignore)) ground = groundHit.point;
-            PlayExplosionObserversRpc(position, ground, m_weapon.ExplosionRadius);
+            PlayExplosionObserversRpc(position, m_weapon.ExplosionRadius,
+                m_explosionPrefab != null ? m_explosionPrefab.ChooseIndex() : -1);
             Despawn(NetworkObject);
         }
 
         [ObserversRpc(RunLocally = true)]
-        private void PlayExplosionObserversRpc(Vector3 position, Vector3 ground, float radius)
+        private void PlayExplosionObserversRpc(Vector3 position, float radius, int effectIndex)
         {
             CouchGuys.Integrations.CaptureAndPromoteEvents.Report("Rocket explosion", "Explosion");
             if (NetworkManager.IsClientStarted)
                 WeaponAudioEmitter.PlayRocketExplosion(position);
             if (NetworkManager.IsClientStarted && m_explosionPrefab != null)
-                RocketExplosionVfx.Play(m_explosionPrefab, position, ground, radius);
+                m_explosionPrefab.Play(effectIndex, position, radius);
         }
     }
 }

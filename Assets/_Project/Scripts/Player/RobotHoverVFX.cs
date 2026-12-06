@@ -43,6 +43,7 @@ namespace CouchGuys.Player
         private Camera m_viewCamera;
         private CouchGuyAnimationDriver m_animationDriver;
         private Vector3 m_robotBaseLocalPosition;
+        private Vector3 m_robotBaseLocalScale;
         private Vector3 m_ringPivotBaseLocalPosition;
         private Quaternion m_ringBaseLocalRotation;
         private Vector3 m_ringFollowLocalPosition;
@@ -62,6 +63,15 @@ namespace CouchGuys.Player
         /// World-space displacement applied to the rendered robot. Gameplay code can
         /// subtract this from visual sockets to retain an unbobbed authoritative origin.
         /// </summary>
+        [Header("Landing response")]
+        [SerializeField, Min(0f)] private float m_landingCompression = .08f;
+        [SerializeField, Min(.05f)] private float m_landingRecovery = .28f;
+        private float m_landingStrength, m_landingAge = 100f;
+        public void NotifyLanding(float strength)
+        {
+            m_landingStrength = Mathf.Clamp01(strength);
+            m_landingAge = 0f;
+        }
         private float m_trolleyVisualOffset;
         public float DefaultVisualLift=>Mathf.Max(0,m_robotBaseLocalPosition.y);
         public float TrolleyVisualOffset=>m_trolleyVisualOffset;
@@ -73,7 +83,11 @@ namespace CouchGuys.Player
         {
             CacheReferences();
             m_health = GetComponent<PlayerHealth>();
-            if (m_robotVisual != null) m_robotBaseLocalPosition = m_robotVisual.localPosition;
+            if (m_robotVisual != null)
+            {
+                m_robotBaseLocalPosition = m_robotVisual.localPosition;
+                m_robotBaseLocalScale = m_robotVisual.localScale;
+            }
             if (m_ringPivot != null) m_ringPivotBaseLocalPosition = m_ringPivot.localPosition;
 
             if (m_hoverRing != null)
@@ -114,7 +128,11 @@ namespace CouchGuys.Player
         private void OnDisable()
         {
             VisualWorldOffset = Vector3.zero;
-            if (m_robotVisual != null) m_robotVisual.localPosition = m_robotBaseLocalPosition;
+            if (m_robotVisual != null)
+            {
+                m_robotVisual.localPosition = m_robotBaseLocalPosition;
+                m_robotVisual.localScale = m_robotBaseLocalScale;
+            }
             if (m_ringPivot != null) m_ringPivot.localPosition = m_ringPivotBaseLocalPosition;
             if (m_hoverRing != null)
                 m_hoverRing.SetPositionAndRotation(transform.TransformPoint(m_ringFollowLocalPosition),
@@ -128,12 +146,19 @@ namespace CouchGuys.Player
 
         private void AnimateHover()
         {
+            m_landingAge += Time.deltaTime;
+            float landing = m_landingAge < m_landingRecovery && (m_health == null || !m_health.IsKnockedDown)
+                ? -Mathf.Sin(Mathf.Clamp01(m_landingAge / m_landingRecovery) * Mathf.PI) *
+                    m_landingCompression * m_landingStrength : 0f;
             float bob = m_health != null && m_health.IsKnockedDown ? 0f : Mathf.Sin(Time.time * m_settings.HoverBobFrequency + m_phase) *
                 m_settings.HoverBobAmplitude;
             if (m_robotVisual != null)
             {
-                m_robotVisual.localPosition = m_robotBaseLocalPosition + Vector3.up * (bob+m_trolleyVisualOffset);
-                VisualWorldOffset = m_robotVisual.parent.TransformVector(Vector3.up * bob);
+                m_robotVisual.localPosition = m_robotBaseLocalPosition + Vector3.up * (bob+landing+m_trolleyVisualOffset);
+                float squash = m_landingCompression > 0f ? -landing / m_landingCompression : 0f;
+                m_robotVisual.localScale = Vector3.Scale(m_robotBaseLocalScale,
+                    new Vector3(1f + squash * .035f, 1f - squash * .07f, 1f + squash * .035f));
+                VisualWorldOffset = m_robotVisual.parent.TransformVector(Vector3.up * (bob+landing));
             }
 
             if (m_ringPivot == null) return;
@@ -155,7 +180,7 @@ namespace CouchGuys.Player
             bool detached = m_health != null && m_health.IsKnockedDown;
             m_ringDetached = detached;
             Vector3 position = transform.TransformPoint(m_ringFollowLocalPosition) +
-                Vector3.up * ((detached ? 0f : ringBob)+m_trolleyVisualOffset*Mathf.Abs(transform.lossyScale.y));
+                Vector3.up * ((detached ? 0f : ringBob + landing * .45f)+m_trolleyVisualOffset*Mathf.Abs(transform.lossyScale.y));
             m_ringPivot.SetPositionAndRotation(position, Quaternion.identity);
             if (m_hoverRing != null) m_hoverRing.position = position;
         }

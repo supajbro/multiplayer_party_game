@@ -18,7 +18,7 @@ namespace CouchGuys.Gameplay.Enemies
         [SerializeField, Min(1)] private int m_spawnAttempts = 16;
         [SerializeField, Min(0f)] private float m_boundaryInset = 6f;
         [Tooltip("Height above terrain/buildings at each sampled point, in metres.")]
-        [SerializeField] private Vector2 m_altitude = new(18f, 30f);
+        [SerializeField] private Vector2 m_altitude = new(6f, 10f);
         [SerializeField] private Vector2 m_flightSpeed = new(6f, 9f);
         [SerializeField, Min(1f)] private float m_turnSpeed = 90f;
         [SerializeField, Min(1f)] private float m_minimumLegDistance = 45f;
@@ -27,6 +27,8 @@ namespace CouchGuys.Gameplay.Enemies
         [SerializeField, Min(.1f)] private float m_clearanceRadius = .9f;
         [SerializeField, Min(1f)] private float m_obstacleLookAhead = 7f;
         [SerializeField, Min(1f)] private float m_avoidanceClimbSpeed = 7f;
+        [Tooltip("Maximum descent speed while returning to cruising height after clearing an obstacle.")]
+        [SerializeField, Min(.1f)] private float m_descentSpeed = 2f;
         [SerializeField, Min(1f)] private float m_groundProbeHeight = 150f;
         [SerializeField, Min(1f)] private float m_groundProbeDistance = 1000f;
         [SerializeField] private LayerMask m_environmentMask = ~0;
@@ -59,6 +61,7 @@ namespace CouchGuys.Gameplay.Enemies
         public float ClearanceRadius => Mathf.Max(.1f, m_clearanceRadius);
         public float ObstacleLookAhead => Mathf.Max(1f, m_obstacleLookAhead);
         public float AvoidanceClimbSpeed => Mathf.Max(1f, m_avoidanceClimbSpeed);
+        public float DescentSpeed => Mathf.Max(.1f, m_descentSpeed);
         public float GroundProbeHeight => Mathf.Max(1f, m_groundProbeHeight);
         public float GroundProbeDistance => Mathf.Max(1f, m_groundProbeDistance);
         public LayerMask EnvironmentMask => m_environmentMask;

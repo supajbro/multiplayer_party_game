@@ -1,0 +1,27 @@
+Jetpack flyer host validation
+PASS: Configured saved flyer prefab exists
+PASS: Production cleanup is 30 seconds and region is Suburbs
+PASS: Serialized FishNet movement, AI and pickup behaviours
+PASS: AI has no player inventory/input controller
+PASS: AI uses reviewed jetpack model
+PASS: Existing jetpack prefab uses new FBX, no cube mesh
+PASS: Host network authenticated
+PASS: Server automatically spawns an airborne flyer in Suburbs
+PASS: Airborne target uses the enlarged saved hitbox
+PASS: Flying robot cannot be looted
+PASS: Server continuously flies between waypoints
+PASS: Configured population cap prevents duplicate spawns
+PASS: Air sampling covers the entire Suburbs bounds
+PASS: Remote player receives a real pistol
+PASS: Actual server hitscan shoots the flyer down
+PASS: Shootdown immediately removes enlarged hitbox while retaining crash collider
+PASS: Rocket damage routing recognises flyer
+PASS: Airborne crash cannot be looted
+PASS: Physics crash lands and settles before enabling recovery
+PASS: Uncollected body stays spawned after landing
+PASS: Remote E interaction transfers jetpack through server inventory
+PASS: Configured recoverable fuel is preserved
+PASS: Recovered corpse cannot grant a second jetpack
+PASS: Body remains during configured post-recovery delay
+PASS: Server despawns body after configured delay (production 30s)
+SUCCESS

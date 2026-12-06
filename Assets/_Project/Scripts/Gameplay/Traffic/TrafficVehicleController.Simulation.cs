@@ -20,7 +20,7 @@ namespace CouchGuys.Gameplay.Traffic
         internal float DrivingSpeed => m_settings != null ? m_settings.MaximumDrivingSpeed : 13f;
         internal bool CanPool => !IsDestroyed && !IsBatLaunched && m_rogueSettings == null &&
             !CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this);
-        internal bool HasRecentInteraction => Time.time < m_fullPhysicsUntil;
+        internal bool HasRecentInteraction => m_playerRecoveries.Count > 0 || Time.time < m_fullPhysicsUntil;
 
         private void CaptureSimulationDefaults()
         {
@@ -45,6 +45,7 @@ namespace CouchGuys.Gameplay.Traffic
             m_pathObstructed = false;
             m_nextObstacleCheck = 0f;
             m_nextImpactTime.Clear();
+            m_playerRecoveries.Clear();
             m_wheelSteering.Value = 0f;
             m_rigidbody.isKinematic = false;
             m_rigidbody.detectCollisions = true;
@@ -65,7 +66,7 @@ namespace CouchGuys.Gameplay.Traffic
             m_simulationSettings = settings;
             bool protectedPhysics = IsDestroyed || IsBatLaunched || m_rogueSettings != null ||
                 CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this) ||
-                Time.time < m_fullPhysicsUntil || (!m_isDistantSimulation &&
+                HasRecentInteraction || (!m_isDistantSimulation &&
                 (Mathf.Abs(m_rigidbody.linearVelocity.y) > 2f || Vector3.Dot(transform.up, Vector3.up) < 0.8f));
             bool distant = !protectedPhysics && !TrafficSimulationPolicy.NeedsFullPhysics(
                 m_rigidbody.position, Mathf.Max(DrivingSpeed, m_rigidbody.linearVelocity.magnitude),

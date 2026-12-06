@@ -163,7 +163,7 @@ MonoBehaviour:
   _componentIndexCache: 1
   _addedNetworkObject: {fileID: 3757371800195292456}
   _networkObjectCache: {fileID: 3757371800195292456}
-  m_explosionPrefab: {fileID: 9053460245295789429, guid: acba88a1e79a35045bbe01fadaa860ea, type: 3}
+  m_explosionPrefab: {fileID: 11400000, guid: a7cc9266d14a4a69a11754294c009ee9, type: 2}
   m_flightAudio: {fileID: 711000000000000001}
 --- !u!1 &270475478474704031
 GameObject:

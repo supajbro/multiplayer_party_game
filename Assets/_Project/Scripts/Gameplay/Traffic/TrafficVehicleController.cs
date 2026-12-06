@@ -224,6 +224,11 @@ namespace CouchGuys.Gameplay.Traffic
             {
                 m_rigidbody.isKinematic = false;
             }
+            if (UpdatePlayerRecoveryYield(Time.time))
+            {
+                BrakeForPlayerRecovery();
+                return;
+            }
             if (m_waypointIndex >= m_route.Waypoints.Length)
             {
                 m_manager?.DespawnVehicle(this);
@@ -416,7 +421,7 @@ namespace CouchGuys.Gameplay.Traffic
                 if (hit == null || hit.attachedRigidbody == m_rigidbody ||
                     hit.transform == transform || hit.transform.IsChildOf(transform)) continue;
                 // Cars never yield to each other; contact triggers a random wreck.
-                // Players are impact targets, never a reason to yield or brake.
+                // Recovery yielding for players hit by this car is handled separately.
                 if (hit.GetComponentInParent<PlayerHealth>() != null) continue;
                 if (hit.GetComponentInParent<ThiefHealth>() != null)
                 {
@@ -566,6 +571,7 @@ namespace CouchGuys.Gameplay.Traffic
         private void ApplyCharacterImpact(Collider collider, Vector3 velocity, float speed)
         {
             PlayerHealth player = collider.GetComponentInParent<PlayerHealth>();
+            if (player != null && IsRecoveringFromThisCar(player)) return;
             // A hoverboard rider has a separate enabled hitbox. Traffic must not
             // knock them off while its chassis passes harmlessly through the board.
             if (IsOrdinaryTraffic && player != null &&
@@ -603,10 +609,14 @@ namespace CouchGuys.Gameplay.Traffic
                 ? velocity.normalized
                 : transform.forward;
             if (player != null)
+            {
+                bool wasKnockedDown = player.IsKnockedDown;
                 player.ApplyVehicleImpactServer((m_rogueSettings != null ?
                     m_rogueSettings.PlayerCollisionDamage : m_settings.CollisionDamage) * scale, direction,
                     (m_rogueSettings != null ? m_rogueSettings.PlayerKnockbackForce :
                     m_settings.CollisionKnockbackStrength) * scale, 0f, true);
+                if (!wasKnockedDown) TrackKnockedDownPlayer(player);
+            }
             else
             {
                 bool alive = thief.IsAlive;

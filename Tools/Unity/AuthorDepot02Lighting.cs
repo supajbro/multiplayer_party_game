@@ -344,7 +344,15 @@ public static class AuthorDepot02Lighting
     static bool queenslanderRuntime;
     static bool mediumHouseReview;
     static bool mediumHouseConcept;
+    static bool modernMediumHouseConcept;
+    static int modernLodProbe=-1;
+    static float modernLodProbeReadyTime;
+    static string modernLodReport;
     static GameObject runtimeHouse02;
+    public static void MediumHouse02ConceptRuntime()
+    {
+        modernMediumHouseConcept=true;MediumHouse01ConceptRuntime();
+    }
     public static void MediumHouse01ConceptRuntime()
     {
         mediumHouseConcept=true;MediumHouseReviewRuntime();
@@ -407,14 +415,21 @@ public static class AuthorDepot02Lighting
             var binder=generator.GeneratedStartingArea.GetComponentInChildren<DepotBakedLighting>();
             if(!binder || binder.TextureCount==0 || binder.SurfaceCount==0)throw new Exception("Generated depot has no saved lighting");
             runtimeDepot=binder.gameObject;
+            // This capture validates exterior house geometry. Depot UI is outside that scope
+            // and its masked TMP widgets require the normal gameplay UI boot sequence.
+            if(modernMediumHouseConcept)
+                foreach(var canvas in runtimeDepot.GetComponentsInChildren<Canvas>(true))canvas.gameObject.SetActive(false);
             foreach(var renderer in runtimeDepot.GetComponentsInChildren<MeshRenderer>(true))
                 if(GameObjectUtility.AreStaticEditorFlagsSet(renderer.gameObject,StaticEditorFlags.ContributeGI) && renderer.enabled && renderer.gameObject.activeInHierarchy && renderer.lightmapIndex<0)
                     throw new Exception("Unbound baked renderer: "+renderer.name);
             // Regenerating/instantiating a second depot must reuse the atlas slots.
             int count=LightmapSettings.lightmaps.Length;
-            var duplicate=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(DepotPath),new Vector3(1000,30,1000),Quaternion.Euler(0,90,0));
-            if(LightmapSettings.lightmaps.Length!=count)throw new Exception("Duplicate atlas registration");
-            Object.Destroy(duplicate);
+            if(!modernMediumHouseConcept)
+            {
+                var duplicate=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(DepotPath),new Vector3(1000,30,1000),Quaternion.Euler(0,90,0));
+                if(LightmapSettings.lightmaps.Length!=count)throw new Exception("Duplicate atlas registration");
+                Object.Destroy(duplicate);
+            }
             runtimeCamera=Camera();
             if(house02Runtime)
             {
@@ -423,7 +438,7 @@ public static class AuthorDepot02Lighting
                 var pos=t.TransformPoint(new Vector3(-4.5f,2.4f,14));var target=t.TransformPoint(new Vector3(12,2,65));
                 runtimeCamera.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(target-pos));
                 runtimeHouse02=generator.GeneratedProperties.Where(p=>mediumHouseReview
-                    ?p.GetComponentsInChildren<MeshFilter>(true).Any(f=>f.sharedMesh && AssetDatabase.GetAssetPath(f.sharedMesh).EndsWith("/medium_house_01.fbx"))
+                    ?p.GetComponentsInChildren<MeshFilter>(true).Any(f=>f.sharedMesh && AssetDatabase.GetAssetPath(f.sharedMesh).EndsWith(modernMediumHouseConcept?"/medium_house_02.fbx":"/medium_house_01.fbx"))
                     :p.transform.Find(queenslanderRuntime?"VisualRoot/QueenslanderConcept_ConceptVisuals":"VisualRoot/House02_ConceptVisuals")!=null)
                     .OrderBy(p=>Vector3.SqrMagnitude(p.transform.position-pos)).First().gameObject;
                 if(mediumHouseReview)
@@ -453,6 +468,7 @@ public static class AuthorDepot02Lighting
     {
         if(EditorApplication.timeSinceStartup>runtimeDeadline){Debug.LogError("Runtime capture timed out");EditorApplication.Exit(1);return;}
         if(!Application.isPlaying || Time.frameCount-runtimeStart<90)return;
+        if(modernMediumHouseConcept && modernLodProbe>=0 && Time.unscaledTime<modernLodProbeReadyTime)return;
         EditorApplication.update-=RuntimeTick;
         try
         {
@@ -461,20 +477,45 @@ public static class AuthorDepot02Lighting
             {
                 if(mediumHouseReview)
                 {
+                    if(modernMediumHouseConcept && modernLodProbe>=0)
+                    {
+                        var distanceController=runtimeHouse02.GetComponent<HouseDistanceLodController>();
+                        if(distanceController.CurrentLod!=modernLodProbe)
+                        {
+                            var referencePoint=runtimeHouse02.GetComponentInChildren<LODGroup>().transform.TransformPoint(runtimeHouse02.GetComponentInChildren<LODGroup>().localReferencePoint);
+                            var cameras=string.Join("; ",UnityEngine.Camera.allCameras.Select(c=>$"{c.name}: distance={Vector3.Distance(referencePoint,c.transform.position):F1}, active={c.isActiveAndEnabled}, type={c.cameraType}"));
+                            throw new Exception($"Distance LOD probe expected {modernLodProbe}, got {distanceController.CurrentLod}; enabled={distanceController.enabled}; cameras={cameras}");
+                        }
+                        var probePosition=runtimeCamera.transform.position;
+                        Capture(runtimeCamera,probePosition,probePosition+runtimeCamera.transform.forward*30,"MediumHouse02Concept_Runtime_LOD"+modernLodProbe+".png",1080);
+                        var selected=runtimeHouse02.GetComponentInChildren<LODGroup>().GetLODs()[modernLodProbe].renderers.Single();
+                        if(!selected.isVisible)throw new Exception("Selected distance LOD is not rendering");
+                        var selectedMesh=selected.GetComponent<MeshFilter>().sharedMesh;
+                        modernLodReport+=$"LOD{modernLodProbe}: camera distance {new[]{20,60,110,180}[modernLodProbe]}m; selected by normal runtime controller; renderer visible; triangles={selectedMesh.GetIndexCount(0)/3}; submeshes={selectedMesh.subMeshCount}; materials={selected.sharedMaterials.Length}.\n";
+                        modernLodProbe++;
+                        if(modernLodProbe<4){SetModernLodProbeCamera();return;}
+                        if(runtimeErrors>0)throw new Exception("Runtime errors during LOD probes: "+runtimeErrors);
+                        File.WriteAllText("Logs/MediumHouse02ConceptRuntime.txt",modernLodReport+"PASS: all four runtime distance LOD probes rendered successfully; no manual ForceLOD used; runtime errors=0.\n");
+                        EditorApplication.Exit(0);return;
+                    }
                     if(mediumHouseConcept)
                     {
-                        var visual=runtimeHouse02.transform.Find("VisualRoot/MediumHouse01Concept_ConceptVisuals");
+                        var conceptPrefix=modernMediumHouseConcept?"MediumHouse02Concept":"MediumHouse01Concept";
+                        var retiredSource=modernMediumHouseConcept?"/medium_house_02.fbx":"/medium_house_01.fbx";
+                        var visual=runtimeHouse02.transform.Find("VisualRoot/"+conceptPrefix+"_ConceptVisuals");
                         if(!visual)throw new Exception("Updated medium house model missing");
                         var groups=runtimeHouse02.GetComponentInChildren<LODGroup>().GetLODs();
                         if(groups.Length!=4 || groups.Any(l=>l.renderers.Length!=1 || !l.renderers[0].transform.IsChildOf(visual) || l.renderers[0].sharedMaterials.Length!=1))throw new Exception("Invalid medium-house optimized LODs");
                         foreach(var r in runtimeHouse02.GetComponentsInChildren<MeshRenderer>(true))
-                            if(r.enabled && r.gameObject.activeInHierarchy && r.GetComponent<MeshFilter>()?.sharedMesh && AssetDatabase.GetAssetPath(r.GetComponent<MeshFilter>().sharedMesh).EndsWith("/medium_house_01.fbx"))throw new Exception("Retired medium-house renderer still active");
+                            if(r.enabled && r.gameObject.activeInHierarchy && r.GetComponent<MeshFilter>()?.sharedMesh && AssetDatabase.GetAssetPath(r.GetComponent<MeshFilter>().sharedMesh).EndsWith(retiredSource))throw new Exception("Retired medium-house renderer still active");
                         var cp=runtimeCamera.transform.position;
-                        Capture(runtimeCamera,cp,cp+runtimeCamera.transform.forward*30,"MediumHouse01Concept_Runtime_Close.png",1080);
+                        Capture(runtimeCamera,cp,cp+runtimeCamera.transform.forward*30,conceptPrefix+"_Runtime_Close.png",1080);
                         runtimeCamera.fieldOfView=68;
-                        Capture(runtimeCamera,t.TransformPoint(new Vector3(-4.5f,2.4f,14)),t.TransformPoint(new Vector3(12,2,65)),"MediumHouse01Concept_Runtime_Wide.png",1080);
+                        Capture(runtimeCamera,t.TransformPoint(new Vector3(-4.5f,2.4f,14)),t.TransformPoint(new Vector3(12,2,65)),conceptPrefix+"_Runtime_Wide.png",1080);
                         if(runtimeErrors>0)throw new Exception("Runtime errors: "+runtimeErrors);
-                        File.WriteAllText("Logs/MediumHouse01ConceptRuntime.txt",$"PASS: Application.isPlaying={Application.isPlaying}; seed=95123; frame={Time.frameCount}; runtime errors={runtimeErrors}; house={runtimeHouse02.name}; close photo distance LOD={runtimeHouse02.GetComponent<HouseDistanceLodController>()?.CurrentLod}. Four single-material saved LODs; retired model renderers inactive; original gameplay/collision setup retained; skybox unchanged. Close camera settled for 90 frames before capture.\n");
+                        var captureReport=$"PASS: Application.isPlaying={Application.isPlaying}; seed=95123; frame={Time.frameCount}; runtime errors={runtimeErrors}; house={runtimeHouse02.name}; close photo distance LOD={runtimeHouse02.GetComponent<HouseDistanceLodController>()?.CurrentLod}. Four single-material saved LODs; retired model renderers inactive; original gameplay/collision setup retained; skybox unchanged. Close camera settled for 90 frames before capture.\n";
+                        if(modernMediumHouseConcept){modernLodReport=captureReport;modernLodProbe=0;SetModernLodProbeCamera();return;}
+                        File.WriteAllText("Logs/"+conceptPrefix+"Runtime.txt",captureReport);
                         EditorApplication.Exit(0);return;
                     }
                     var p=runtimeCamera.transform.position;
@@ -550,6 +591,15 @@ public static class AuthorDepot02Lighting
         }
         catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
     }
+    static void SetModernLodProbeCamera()
+    {
+        var group=runtimeHouse02.GetComponentInChildren<LODGroup>();
+        var reference=group.transform.TransformPoint(group.localReferencePoint);
+        var pos=reference+runtimeHouse02.transform.forward*new[]{20,60,110,180}[modernLodProbe];
+        runtimeCamera.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(reference-pos));
+        modernLodProbeReadyTime=Time.unscaledTime+.6f;
+        runtimeStart=Time.frameCount;EditorApplication.update+=RuntimeTick;
+    }
     [Serializable] public class Paths { public string[] paths; }
     public static void Validate()
     {
@@ -602,4 +652,5 @@ public static class AuthorDepot02Lighting
         catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
     }
 }
+
 

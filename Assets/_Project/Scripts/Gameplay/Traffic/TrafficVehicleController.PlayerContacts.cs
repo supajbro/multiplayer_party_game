@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Vehicles;
+using CouchGuys.Player;
 using UnityEngine;
 
 namespace CouchGuys.Gameplay.Traffic
@@ -9,6 +10,75 @@ namespace CouchGuys.Gameplay.Traffic
     {
         private readonly List<Collider> m_trafficContactColliders = new();
         private readonly List<Collider> m_playerVehicleColliders = new();
+        private sealed class PlayerRecovery
+        {
+            public PlayerHealth Player;
+            public bool Yielded;
+            public float ResumeAt = float.PositiveInfinity;
+        }
+
+        private readonly List<PlayerRecovery> m_playerRecoveries = new();
+
+        private bool IsRecoveringFromThisCar(PlayerHealth player)
+        {
+            foreach (PlayerRecovery recovery in m_playerRecoveries)
+                if (recovery.Player == player) return true;
+            return false;
+        }
+
+        private void TrackKnockedDownPlayer(PlayerHealth player)
+        {
+            if (!IsOrdinaryTraffic || !player.IsKnockedDown || IsRecoveringFromThisCar(player)) return;
+            m_playerRecoveries.Add(new PlayerRecovery { Player = player });
+            KeepFullPhysicsForInteraction();
+        }
+
+        private bool UpdatePlayerRecoveryYield(float now)
+        {
+            bool yield = false;
+            for (int index = m_playerRecoveries.Count - 1; index >= 0; index--)
+            {
+                PlayerRecovery recovery = m_playerRecoveries[index];
+                if (recovery.Player == null || !recovery.Player.isActiveAndEnabled)
+                {
+                    m_playerRecoveries.RemoveAt(index);
+                    continue;
+                }
+
+                if (recovery.Player.IsKnockedDown)
+                {
+                    recovery.ResumeAt = float.PositiveInfinity;
+                    // Include the front half of the chassis: a hit can leave a player
+                    // partly underneath it. Ignore players behind or in another lane.
+                    Vector3 local = transform.InverseTransformPoint(recovery.Player.transform.position);
+                    Vector3 centre = m_bodyCollider != null ? m_bodyCollider.center : Vector3.zero;
+                    Vector3 size = m_bodyCollider != null ? m_bodyCollider.size : new Vector3(1.78f, 1.08f, 3.75f);
+                    bool ahead = local.z >= centre.z &&
+                        local.z <= centre.z + size.z * .5f + m_settings.SafeFollowingDistance &&
+                        Mathf.Abs(local.x - centre.x) <= size.x * .5f + .75f &&
+                        Mathf.Abs(local.y - centre.y) <= 3f;
+                    recovery.Yielded |= ahead;
+                    yield |= ahead;
+                    continue;
+                }
+
+                if (float.IsPositiveInfinity(recovery.ResumeAt))
+                    recovery.ResumeAt = recovery.Yielded ? now + m_settings.PlayerRecoveryDelay : now;
+                if (now < recovery.ResumeAt) yield = true;
+                else m_playerRecoveries.RemoveAt(index);
+            }
+            return yield;
+        }
+
+        private void BrakeForPlayerRecovery()
+        {
+            Vector3 normal = TryGetGroundNormal(out Vector3 groundNormal) ? groundNormal : Vector3.up;
+            Vector3 velocity = Vector3.ProjectOnPlane(m_rigidbody.linearVelocity, normal);
+            Vector3 stopped = Vector3.MoveTowards(velocity, Vector3.zero,
+                m_settings.PlayerBrakingStrength * Time.fixedDeltaTime);
+            m_rigidbody.AddForce(stopped - velocity, ForceMode.VelocityChange);
+            m_wheelSteering.Value = 0f;
+        }
 
         // Rogue cars share this controller, but retain their combat collisions.
         internal bool IsOrdinaryTraffic => m_rogueSettings == null && GetComponent<RogueCar>() == null;

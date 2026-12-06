@@ -21,6 +21,7 @@ MonoBehaviour:
   Braking: 12
   TurnSpeed: 75
   ReverseMultiplier: 0.6
+  MinimumPedestrianImpactSpeed: 0.1
   GroundLayers:
     serializedVersion: 2
     m_Bits: 4294967295

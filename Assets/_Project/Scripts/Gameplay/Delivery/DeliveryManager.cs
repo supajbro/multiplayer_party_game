@@ -42,6 +42,9 @@ namespace CouchGuys.Gameplay.Delivery
         [SerializeField, Range(0f, 45f)] private float m_vehicleMaximumSlope = 18f;
         [SerializeField, Min(0f)] private float m_vehicleGroundOffset = 0.12f;
 
+        [Header("Delivery Feedback")]
+        [SerializeField] private CouchGuys.Feedback.GameFeelSettings m_gameFeel;
+
         [Header("Delivery Completion")]
         [SerializeField, Min(0.25f)] private float m_collectionRadius = 5f;
         [SerializeField, Min(0.25f)] private float m_vehicleDeliveryRadius = 5f;
@@ -128,6 +131,7 @@ namespace CouchGuys.Gameplay.Delivery
             m_generator ??= GetComponent<NeighbourhoodGenerator>();
             m_chapterManager ??= GetComponent<SuburbsChapterManager>();
             m_shopCatalogue ??= Resources.Load<ShopCatalogue>("Shop/DeliveryManagerShop");
+            m_gameFeel ??= Resources.Load<CouchGuys.Feedback.GameFeelSettings>("Feedback/GameFeel");
             m_currency.OnChange += OnCurrencyChanged;
             m_state.OnChange += OnStateChanged;
             m_objectiveStep.OnChange += OnObjectiveStepChanged;

@@ -96,6 +96,7 @@ namespace CouchGuys.Player
         public float RunSpeed { get => m_runSpeed; set => m_runSpeed = Mathf.Clamp(value, 0f, 50f); }
         public float JumpHeight { get => m_jumpHeight; set => m_jumpHeight = Mathf.Clamp(value, 0f, 15f); }
         public float Gravity => m_gravity;
+        public float VerticalSpeed => m_verticalVelocity;
 
         internal bool TryLaunchFromFountain(float height, float cooldown)
         {
@@ -325,6 +326,7 @@ namespace CouchGuys.Player
 
         public void Teleport(Vector3 position, Quaternion rotation)
         {
+            GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.ResetTraversal();
             if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
             bool wasEnabled = m_characterController != null && m_characterController.enabled;
             if (wasEnabled)
@@ -430,6 +432,7 @@ namespace CouchGuys.Player
             if (!m_fountainTakeoffPending && !m_movementLocked && IsGrounded && m_input.JumpPressedThisFrame)
             {
                 m_verticalVelocity = Mathf.Sqrt(m_jumpHeight * -2f * m_gravity);
+                GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.Takeoff();
                 if (m_jumpAudioSource != null && m_jumpClip != null)
                 {
                     float variation = Mathf.Clamp(m_jumpPitchVariation, 0f, 0.5f);
@@ -751,7 +754,10 @@ namespace CouchGuys.Player
             return correction - awayFromAnchor * ((separation - maximumDistance) / separation);
         }
 
-        public Vector3 TrolleyMovementIntent(Vector2 input) => CalculateCameraRelativeDirection(input) * Mathf.Clamp01(input.magnitude);
+        // W/S control travel along the mouse-controlled heading. Ignore lateral
+        // input, including the normalized diagonal produced by W+A or W+D.
+        public Vector3 TrolleyMovementIntent(Vector2 input) => Mathf.Abs(input.y) < .001f
+            ? Vector3.zero : CalculateCameraRelativeDirection(Vector2.up) * Mathf.Sign(input.y);
 
         private Vector3 CalculateCameraRelativeDirection(Vector2 moveInput)
         {
