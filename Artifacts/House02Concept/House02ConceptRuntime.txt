@@ -1,0 +1,2 @@
+PASS: Application.isPlaying=True; frame=91; seed=95123; existing skybox unchanged. Exact concept comparison camera: depot local (-4.5,2.4,14), target (12,2,65), FOV 68; normal runtime LOD selection settled for 90 frames at that position.
+Nearest updated house=Lot_001; instance position=(-27.50, 0.03, 55.00); selected LOD=1; runtime errors=0. Generated region, saved house prefab, existing access paths and colliders. Wide comparison and additional close runtime capture saved.

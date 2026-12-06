@@ -384,10 +384,10 @@ namespace CouchGuys.ProceduralGeneration
             frameBudget.Restart();
             yield return CreateContinuousTerrain(frameBudget);
             yield return null;
-            CreateSidewalks();
+            frameBudget.Restart();
+            yield return CreateSidewalksRoutine(frameBudget);
             CreateDriveways();
             yield return null;
-            CreateGrassTufts();
             yield return null;
 
             ReportGenerationProgress(0.68f, "Adding Landmarks...");
@@ -395,6 +395,7 @@ namespace CouchGuys.ProceduralGeneration
             PopulateGeneratedParks(new System.Random(DeriveSeed(seed, 0x6D2B79F3)));
             GenerateResidentialDecorations(new System.Random(DeriveSeed(seed, 0x24C18E6B)));
             GenerateRoadsideDecorations(new System.Random(DeriveSeed(seed, 0x7B531D29)));
+            CreateGrassTufts();
             CreateNeighbourhoodBorder();
             CreateDistantSuburbs();
             GenerateRegionObjects(m_selectedRegion != null ? m_selectedRegion.Props : null, m_propsRoot,
@@ -534,11 +535,11 @@ namespace CouchGuys.ProceduralGeneration
             RunGenerationStageSynchronously(CreateContinuousTerrain());
             CreateSidewalks();
             CreateDriveways();
-            CreateGrassTufts();
             GenerateStreetlights(new System.Random(DeriveSeed(seed, 0x0F4A7C15)));
             PopulateGeneratedParks(new System.Random(DeriveSeed(seed, 0x6D2B79F3)));
             GenerateResidentialDecorations(new System.Random(DeriveSeed(seed, 0x24C18E6B)));
             GenerateRoadsideDecorations(new System.Random(DeriveSeed(seed, 0x7B531D29)));
+            CreateGrassTufts();
             CreateNeighbourhoodBorder();
             CreateDistantSuburbs();
             GenerateRegionObjects(
@@ -814,6 +815,9 @@ namespace CouchGuys.ProceduralGeneration
             m_roadsideDecorationsRoot = null;
             m_generatedRoadCollider = null;
             m_generatedTerrainCollider = null;
+            m_sidewalkTerrainX = null;
+            m_sidewalkTerrainZ = null;
+            m_sidewalkTerrainHeights = null;
             GeneratedStartingArea = null;
             GeneratedTerrain = null;
             GeneratedDrivewaySurface = null;
@@ -2326,6 +2330,10 @@ namespace CouchGuys.ProceduralGeneration
                 typeof(GeneratedTerrainMesh));
             terrainObject.transform.SetParent(m_residentialGroundRoot, false);
             Vector3[] vertices = new Vector3[vertexCountX * vertexCountZ];
+            m_sidewalkTerrainX = xCoordinates;
+            m_sidewalkTerrainZ = zCoordinates;
+            m_sidewalkTerrainHeights = m_selectedRegion != null && m_selectedRegion.Sidewalks != null
+                ? new float[vertices.Length] : null;
             Vector2[] uvs = new Vector2[vertices.Length];
             for (int z = 0; z < vertexCountZ; z++)
             {
@@ -2346,6 +2354,7 @@ namespace CouchGuys.ProceduralGeneration
                     Vector3 worldPosition = LocalCoordinatesToWorld(localX, localY, height);
                     int vertexIndex = z * vertexCountX + x;
                     vertices[vertexIndex] = terrainObject.transform.InverseTransformPoint(worldPosition);
+                    if (m_sidewalkTerrainHeights != null) m_sidewalkTerrainHeights[vertexIndex] = worldPosition.y;
                     uvs[vertexIndex] = new Vector2(
                         localX * m_roadTileSize / m_terrainSettings.TextureScale,
                         localY * m_roadTileSize / m_terrainSettings.TextureScale);
@@ -2515,13 +2524,20 @@ namespace CouchGuys.ProceduralGeneration
 
         private void CreateSidewalks()
         {
+            IEnumerator routine = CreateSidewalksRoutine(null);
+            while (routine.MoveNext()) { }
+        }
+
+        private IEnumerator CreateSidewalksRoutine(Stopwatch frameBudget)
+        {
             m_pedestrianSidewalks.Clear();
             if (m_sidewalkWidth <= 0.001f)
             {
-                return;
+                yield break;
             }
 
             m_sidewalkPlayableBounds = CalculatePlayableLocalBounds();
+            BeginSidewalkDetail();
 
             List<Vector3> vertices = m_sidewalkPrefab == null
                 ? new List<Vector3>(m_roadCells.Count * 16)
@@ -2535,6 +2551,11 @@ namespace CouchGuys.ProceduralGeneration
             int pieceIndex = 0;
             foreach (GridCoordinate roadCell in m_roadOrder)
             {
+                if (GenerationBudgetSpent(frameBudget))
+                {
+                    yield return null;
+                    frameBudget.Restart();
+                }
                 Vector3 centre = GridToWorld(roadCell);
                 int boundaryMask = 0;
                 for (int directionIndex = 0; directionIndex < 4; directionIndex++)
@@ -2598,13 +2619,19 @@ namespace CouchGuys.ProceduralGeneration
                         vertices,
                         triangles,
                         uvs,
-                        ref pieceIndex);
+                        ref pieceIndex, corner: true);
                 }
             }
 
+            if (m_activeSidewalkDetail != null)
+            {
+                IEnumerator finish = FinishSidewalkDetail(frameBudget);
+                while (finish.MoveNext()) yield return finish.Current;
+                yield break;
+            }
             if (m_sidewalkPrefab != null || vertices == null || vertices.Count == 0)
             {
-                return;
+                yield break;
             }
 
             GameObject sidewalkObject = new GameObject(
@@ -2658,7 +2685,7 @@ namespace CouchGuys.ProceduralGeneration
             List<Vector3> vertices,
             List<int> triangles,
             List<Vector2> uvs,
-            ref int pieceIndex)
+            ref int pieceIndex, bool corner = false, bool rampStart = false, bool rampEnd = false)
         {
             if (!ClipSidewalkPieceToPlayableBounds(
                     ref first, ref second, ref third, ref fourth))
@@ -2673,6 +2700,12 @@ namespace CouchGuys.ProceduralGeneration
             if (Vector3.Cross(second - first, third - first).y < 0f)
             {
                 (second, fourth) = (fourth, second);
+            }
+
+            if (m_activeSidewalkDetail != null)
+            {
+                AddDetailedSidewalk(first, second, third, fourth, pieceIndex++, corner, rampStart, rampEnd);
+                return;
             }
 
             if (m_sidewalkPrefab != null)

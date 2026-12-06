@@ -35,7 +35,7 @@ public static class ValidateCatapultGameplay
             var region=AssetDatabase.LoadAssetAtPath<RegionDefinition>("Assets/_Project/Settings/Regions/Region_Suburbs.asset");
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(AuthorGoldenCouchCatapultGameplay.PrefabPath);
             Check(prefab!=null && prefab.GetComponent<GoldenCouchCatapult>()!=null,"saved prefab resolves");
-            Check(prefab.GetComponentsInChildren<Collider>().Count(c=>!c.isTrigger)>=15,"saved boarding, base, stairs and jump colliders");
+            Check(prefab.GetComponentsInChildren<Collider>().Count(c=>!c.isTrigger)>=10,"saved boarding and base colliders");
             Check(Resources.Load<GoldenCouchCatapultSettings>("GoldenCouchCatapultSettings").Prefab==prefab,"resource configuration references saved prefab");
             Vector3? previous=null;bool varied=false;
             foreach(int seed in new[]{72139,38107,95123})
@@ -58,12 +58,7 @@ public static class ValidateCatapultGameplay
             }
             Check(varied,"different seeds select different catapult blocks");
             var final=generator.SpawnedCatapult;Physics.SyncTransforms();
-            for(int i=1;i<=5;i++)
-            {
-                var step=final.transform.Find("Jump step "+i);Check(step!=null,"saved jump step "+i);
-                float top=step.localPosition.y+step.localScale.y*.5f;
-                Check(i==1?top<=1.2f:top-(final.transform.Find("Jump step "+(i-1)).localPosition.y+final.transform.Find("Jump step "+(i-1)).localScale.y*.5f)<=1.2f,"step rise reachable with standard jump");
-            }
+            Check(!final.GetComponentsInChildren<Transform>().Any(t=>t.name.StartsWith("Jump step ")),"no additional climbing platforms");
             foreach(float heading in new[]{0f,91f,217f})
             {
                 Vector3 velocity=GoldenCouchCatapultSettings.CalculateVelocity(30,45,heading,-25);
@@ -105,7 +100,9 @@ public static class ValidateCatapultGameplay
         var root=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(AuthorGoldenCouchCatapultGameplay.PrefabPath));
         var renderer=root.GetComponentInChildren<SkinnedMeshRenderer>();var mesh=renderer.sharedMesh;
         Vector3 couch=root.transform.InverseTransformPoint(root.GetComponentsInChildren<Transform>().Single(t=>t.name=="Couch").position);
-        var back=mesh.vertices.Select(v=>root.transform.InverseTransformPoint(renderer.transform.TransformPoint(v))-couch).Where(v=>Mathf.Abs(v.x)<1.5f && v.y>.95f).ToArray();
+        var yaw=root.GetComponentsInChildren<Transform>().Single(t=>t.name=="Yaw");
+        Vector3 restCouch=couch-root.transform.InverseTransformVector(yaw.parent.TransformVector(yaw.localPosition));
+        var back=mesh.vertices.Select(v=>root.transform.InverseTransformPoint(renderer.transform.TransformPoint(v))-restCouch).Where(v=>Mathf.Abs(v.x)<1.5f && v.y>.95f).ToArray();
         float backZ=back.Average(v=>v.z);
         File.AppendAllText(Result,$"ALIGNMENT couch={couch} high central backrest mean z={backZ}\n");
         var backHull=root.transform.Find("Back collision").GetComponent<BoxCollider>();
@@ -187,8 +184,9 @@ public static class ValidateCatapultGameplay
         var access=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(AuthorGoldenCouchCatapultGameplay.PrefabPath),origin+new Vector3(45,0,45),Quaternion.identity);
         access.GetComponent<GoldenCouchCatapult>().enabled=false;
         var walker=new GameObject("Jump route probe");var capsule=walker.AddComponent<CharacterController>();capsule.radius=cc.radius;capsule.height=cc.height;capsule.center=Vector3.up*(cc.height*.5f);capsule.stepOffset=cc.stepOffset;
-        walker.transform.position=access.transform.position+new Vector3(-5.2f,.03f,.6f);
-        Vector3[] waypoints={new Vector3(-5.2f,.65f,-.6f),new Vector3(-5.2f,1.35f,-2.2f),new Vector3(-5.2f,2.05f,-3.8f),new Vector3(-3.6f,2.75f,-3.8f),new Vector3(-1.6f,3.45f,-2.2f),new Vector3(-1.6f,4.07f,-.95f)};
+        walker.transform.position=access.transform.position+new Vector3(0,.68f,-3);
+        var boarding=access.transform.Find("Seat collision").GetComponent<BoxCollider>();
+        Vector3[] waypoints={new Vector3(0,1.15f,-2),new Vector3(0,boarding.center.y+boarding.size.y*.5f,-.95f)};
         Physics.SyncTransforms();
         for(int leg=0;leg<waypoints.Length;leg++)
         {

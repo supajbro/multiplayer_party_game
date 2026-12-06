@@ -32,7 +32,7 @@ for rel in ['Assets/_Project/Settings/Regions/Region_Suburbs.asset','Assets/_Pro
 dependency(ROOT/'Assets/_Project/Models/GoldenCouchCatapult/GoldenCouchCatapult.fbx')
 for p in (ROOT/'Assets/_Project/Models/GoldenCouchCatapult/Materials').glob('*'):copy(p)
 for name in ['ProjectVersion.txt','TagManager.asset','ProjectSettings.asset','GraphicsSettings.asset','QualitySettings.asset']:dependency(ROOT/'ProjectSettings'/name)
-for name in ['AuthorGoldenCouchCatapultGameplay.cs','ValidateCatapultGameplay.cs']:
+for name in ['AuthorGoldenCouchCatapultGameplay.cs','ValidateCatapultGameplay.cs','LowerGoldenCouchCatapult.cs']:
     p=ROOT/'Tools/Unity'/name
     if p.exists():shutil.copy2(p,STAGE/'Assets/Editor'/name)
 cache={}

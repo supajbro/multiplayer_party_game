@@ -1,0 +1,5 @@
+PASS: saved small_house_02 prefab updated in place; original collision and gameplay components retained; no runtime hierarchy builders. Final imported geometry:
+LOD0: 27964 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD1: 16788 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD2: 3528 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD3: 2416 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled

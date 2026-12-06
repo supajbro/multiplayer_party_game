@@ -1,0 +1,1 @@
+PASS: saved House_02 prefab updated in place. Authored Blender LOD triangles: 55064, 20144, 6716, 2052. Disabled 231 legacy visual renderers; existing collider and access objects retained. Collider count=4. Material references saved. No runtime model/prefab builders.

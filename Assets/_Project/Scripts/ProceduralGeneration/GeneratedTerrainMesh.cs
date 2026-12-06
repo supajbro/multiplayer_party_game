@@ -11,6 +11,8 @@ namespace CouchGuys.ProceduralGeneration
 
         private Mesh m_mesh;
         private Material m_runtimeMaterial;
+        private Texture2D m_surfaceMask;
+        public void OwnSurfaceMask(Texture2D mask) => m_surfaceMask = mask;
 
         public int VertexCount => m_vertexCount;
         public int TriangleCount => m_triangleCount;
@@ -27,6 +29,7 @@ namespace CouchGuys.ProceduralGeneration
         {
             DestroyOwnedObject(m_mesh);
             DestroyOwnedObject(m_runtimeMaterial);
+            DestroyOwnedObject(m_surfaceMask);
             m_mesh = null;
             m_runtimeMaterial = null;
         }

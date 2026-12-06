@@ -1,0 +1,1 @@
+PASS: Application.isPlaying=True; seed=95123; frame=91; runtime errors=0; source=Assets/_Project/Prefabs/Houses/House_01.prefab; model=medium_house_01.fbx; instance=Lot_012; distance LOD=0; current region lighting and skybox. Read-only photo capture; no prefab, scene or lighting assets saved.

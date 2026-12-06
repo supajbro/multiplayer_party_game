@@ -1,0 +1,26 @@
+{
+  "replacements": [
+    {
+      "oldGuid": "337770482cfeb374091f66b2b88d6c32",
+      "newGuid": "6f13b7a2d29f4b5468a833d3d73e3023",
+      "oldId": 7848282507088266179,
+      "newId": 4300000,
+      "removedTriangles": 360
+    },
+    {
+      "oldGuid": "a9a9ef318fd8d5f4189704ee0bdc2dd9",
+      "newGuid": "758ca32055fb9224d9a03d36a59ada18",
+      "oldId": 4300000,
+      "newId": 4300000,
+      "removedTriangles": 4
+    },
+    {
+      "oldGuid": "a36e7bf44058b414f94bd5c3f366bcbb",
+      "newGuid": "74c6f03e47fd0a048a03425d34f4f5f7",
+      "oldId": 4300000,
+      "newId": 4300000,
+      "removedTriangles": 0
+    }
+  ],
+  "preservation": "PASS: exactly three MeshFilter references changed; all other serialized lines, including disabled objects, unchanged."
+}

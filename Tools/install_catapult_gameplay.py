@@ -25,4 +25,6 @@ sites=[]
 for line in report.splitlines():
     if line.startswith('SITE ') and line not in sites:sites.append(line)
 (ROOT/'Tools/CatapultGameplayValidation.txt').write_text('Golden Couch Catapult final validation\nUnity 6000.3.11f1, isolated batch project.\nThree deterministic terrain seeds: exactly one catapult, Easy/Medium zone, no other rendered objects in the reserved block.\n'+'\n'.join(sites)+'\n\n'+tail)
+lowering=STAGE/'Logs/CatapultLoweringValidation.txt'
+if lowering.exists():shutil.copy2(lowering,ROOT/'Tools/CatapultLoweringValidation.txt')
 print('Installed saved prefab, settings, collision meshes and suburbs screenshots.')

@@ -1,0 +1,1 @@
+PASS: installed depot prefab loads; all mesh/material references resolved. Decorative assemblies=12; decorative colliders=0; decorative runtime scripts=0. Floor texture and UVs present. Two Unity batch renders captured.

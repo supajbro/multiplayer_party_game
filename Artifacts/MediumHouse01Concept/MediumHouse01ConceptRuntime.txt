@@ -1,0 +1,1 @@
+PASS: Application.isPlaying=True; seed=95123; frame=91; runtime errors=0; house=Lot_012; close photo distance LOD=0. Four single-material saved LODs; retired model renderers inactive; original gameplay/collision setup retained; skybox unchanged. Close camera settled for 90 frames before capture.

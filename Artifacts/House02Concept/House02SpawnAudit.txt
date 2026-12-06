@@ -1,0 +1,11 @@
+Updated House_02 instances=5; active legacy house renderers=0
+Lot_002: position=(112.50, 0.03, 55.00); updated House_02=False; active legacy house renderers=0
+Lot_004: position=(-167.50, 3.17, 125.00); updated House_02=False; active legacy house renderers=0
+Lot_006: position=(-27.50, 2.87, 125.00); updated House_02=False; active legacy house renderers=0
+Lot_001: position=(-27.50, 0.03, 55.00); updated House_02=True; active legacy house renderers=0
+Lot_000: position=(-97.50, 0.03, 55.00); updated House_02=True; active legacy house renderers=0
+Lot_009: position=(182.50, 2.96, 125.00); updated House_02=True; active legacy house renderers=0
+Lot_007: position=(42.50, 3.20, 125.00); updated House_02=True; active legacy house renderers=0
+Lot_005: position=(-97.50, 3.13, 125.00); updated House_02=False; active legacy house renderers=0
+Lot_008: position=(112.50, 3.19, 125.00); updated House_02=True; active legacy house renderers=0
+Lot_003: position=(182.50, 0.03, 55.00); updated House_02=False; active legacy house renderers=0

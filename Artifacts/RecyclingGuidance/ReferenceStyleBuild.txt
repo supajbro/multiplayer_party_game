@@ -1,0 +1,2 @@
+PASS: updated guidance prefab in place; existing root GUID/fileID retained. Reference sign, weapon pictogram, cyan trajectory, floor marker, interior light, animated glow and rising particles saved. Bin assets unchanged.
+Verified unchanged hashes for RecyclingBin.prefab and depot_02.prefab. Guidance prefab GUID and root fileID preserved.

@@ -1,7 +1,6 @@
 """Stage camera regression tests in an isolated headless Unity project."""
 import re
 import shutil
-import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,9 +31,10 @@ pending += [ROOT / 'Assets/_Project/Prefabs/Player.prefab',
             ROOT / 'Assets/_Project/Prefabs/Couch.prefab']
 pending += list((ROOT / 'Assets').rglob('*.cs'))
 pending += list((ROOT / 'Assets').rglob('*.asmdef'))
+pending += list((ROOT / 'Assets').rglob('*.asmref'))
 pending += list((ROOT / 'Assets').rglob('*.dll'))
 pending += list((ROOT / 'Assets/TextMesh Pro').rglob('*'))
-# Serialized renderer configuration is needed to render the actual depot scene.
+# Include dependencies referenced by project rendering settings.
 for path in (ROOT / 'ProjectSettings').glob('*.asset'):
     for guid in re.findall(r'guid: ([a-f0-9]{32})', path.read_text(encoding='utf-8-sig', errors='ignore')):
         if guid in guid_paths: pending.append(guid_paths[guid])
@@ -50,9 +50,10 @@ while pending:
         if file.suffix.lower() in {'.prefab', '.unity', '.asset', '.mat', '.controller', '.anim', '.overridecontroller', '.meta', '.spriteatlas', '.asmdef'}:
             for guid in re.findall(r'guid: ([a-f0-9]{32})', file.read_text(encoding='utf-8-sig', errors='ignore')):
                 if guid in guid_paths: pending.append(guid_paths[guid])
-# This unrelated legacy editor hook tries to build absent enemy art on entering
-# Play mode. Disable that hook only in the isolated copy; never change the project.
-thief_builder = STAGE / 'Assets/_Project/Scripts/Editor/ThiefPrefabBuilder.cs'
-thief_builder.write_text(thief_builder.read_text(encoding='utf-8-sig').replace(
-    '[InitializeOnLoadMethod]', '// Unrelated automatic authoring disabled in the menu-only validation copy.'), encoding='utf-8')
+# Disable automatic authoring only in the isolated test copy.
+for script in (STAGE / 'Assets/_Project/Scripts/Editor').glob('*.cs'):
+    source = script.read_text(encoding='utf-8-sig')
+    for attribute in ['[InitializeOnLoadMethod]', '[InitializeOnLoad]']:
+        source = source.replace(attribute, '// Automatic authoring disabled in camera validation copy.')
+    script.write_text(source, encoding='utf-8')
 print(f'Staged {len(seen)} source assets in {STAGE}')

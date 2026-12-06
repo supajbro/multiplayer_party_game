@@ -1,0 +1,1 @@
+PASS: Application.isPlaying=True; elapsedFrames=14677; active particles=23; runtime errors=0. Saved depot prefab, current baked lightmaps and local lighting. Normal runtime LOD and particle simulation; no HUD. Two 1920x1372 runtime captures. No recycling gameplay code modified.

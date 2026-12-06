@@ -1,0 +1,40 @@
+{
+  "blenderVersion": "5.2.3 LTS",
+  "originalSourceHash": "4bce802a2feb661306da799da6c1abecaaba35610d566ded69dcc999d1acd863",
+  "sourcePreserved": true,
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 61563,
+      "vertices": 36069,
+      "materials": 1,
+      "submeshes": 1
+    },
+    {
+      "level": 1,
+      "triangles": 13339,
+      "vertices": 8659,
+      "materials": 1,
+      "submeshes": 1
+    },
+    {
+      "level": 2,
+      "triangles": 6399,
+      "vertices": 4059,
+      "materials": 1,
+      "submeshes": 1
+    },
+    {
+      "level": 3,
+      "triangles": 5127,
+      "vertices": 3341,
+      "materials": 1,
+      "submeshes": 1
+    }
+  ],
+  "materialsPerLod": 1,
+  "atlasSize": [
+    1280,
+    1024
+  ]
+}

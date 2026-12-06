@@ -115,6 +115,8 @@ MonoBehaviour:
   m_aiTeammateCount: 1
   m_aiSpawnRadius: 3
   m_aiNavMeshSampleRadius: 4
+  m_trolleyTeammatePrefab: {fileID: 212384198320056155, guid: 941e561e1d3cff94dbda07a25daf9d45, type: 3}
+  m_spawnTrolleyTeammate: 1
 --- !u!114 &6103787389915878323
 MonoBehaviour:
   m_ObjectHideFlags: 0

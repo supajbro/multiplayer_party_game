@@ -1,0 +1,1 @@
+PASS: Application.isPlaying=True; seed=95123; frame=91; runtime errors=0; house=Lot_006; close photo distance LOD=0. Saved prefab with four optimized single-material/single-submesh LODs; retired source renderers inactive; existing skybox unchanged. Close camera settled for 90 frames before capture.

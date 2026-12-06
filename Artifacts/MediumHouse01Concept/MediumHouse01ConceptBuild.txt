@@ -1,0 +1,5 @@
+PASS: saved House_01 prefab updated in place; original collision and gameplay components retained; no runtime hierarchy builders. Final imported geometry:
+LOD0: 60843 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD1: 13339 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD2: 6399 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD3: 5127 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled

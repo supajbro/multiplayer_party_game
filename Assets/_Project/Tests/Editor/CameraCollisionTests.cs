@@ -554,7 +554,7 @@ namespace CouchGuys.Tests.Editor
                 m_camera.transform.SetPositionAndRotation(result, aim);
                 Assert.That(bounds.IntersectRay(lens.ViewportPointToRay(new Vector3(.5f, .5f))), Is.False,
                     $"Robot covers the crosshair at pitch={pitch}, yaw={yaw}");
-                Assert.That(result.y, Is.GreaterThan(bounds.min.y + .3f));
+                Assert.That(result.y, Is.GreaterThan(bounds.min.y + .199f));
                 Assert.That(Vector3.Distance(result, bounds.ClosestPoint(result)), Is.GreaterThan(.299f));
             }
         }

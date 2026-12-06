@@ -1,0 +1,5 @@
+LOD0: 27964 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD1: 16788 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD2: 3528 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+LOD3: 2416 triangles, one renderer, one shared atlas material, one submesh, CPU Read/Write disabled
+Distance thresholds preserved: 40 / 80 / 140 metres. No extra realtime lights or transparent surface passes. Geometry/draw structure validated; no target-device FPS benchmark performed.

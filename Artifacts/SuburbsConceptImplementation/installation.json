@@ -1,0 +1,43 @@
+{
+  "modifiedAssets": [
+    "Assets/_Project/Settings/Regions/Region_Suburbs.asset",
+    "Assets/_Project/Settings/Environment/SuburbsGrassSettings.asset",
+    "Assets/_Project/Prefabs/Roads/Road_Straight.prefab",
+    "Assets/_Project/Prefabs/Roads/Road_Corner.prefab",
+    "Assets/_Project/Prefabs/Roads/Road_T.prefab",
+    "Assets/_Project/Prefabs/Roads/Road_Cross.prefab",
+    "Assets/_Project/Prefabs/Roads/Road_End.prefab",
+    "Assets/_Project/Art/Environment/Sidewalks/SidewalkConcrete.mat",
+    "Assets/_Project/Settings/Environment/NeighbourhoodVolumeProfile.asset",
+    "Assets/Settings/PC_RPAsset.asset",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_Garage.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_Leaf.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_LimestoneLight.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_Limestone.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_Glass.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_Charcoal.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_Concrete.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_WarmLight.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_Timber.mat",
+    "Assets/_Project/Materials/Toon/MediumHouse02/MH02_Cream.mat"
+  ],
+  "newAssetFilesIncludingMetadata": 20,
+  "protectedPrefabGameplayAndTransformBlocksUnchanged": 25,
+  "roadLayoutAndBuildingPlacementsUnchanged": true,
+  "runtimeCaptureSeed": 95123,
+  "cameraLocalPosition": [
+    -4.5,
+    2.4,
+    14
+  ],
+  "cameraLocalTarget": [
+    12,
+    2,
+    65
+  ],
+  "imageSize": [
+    1920,
+    1080
+  ],
+  "runtimeCloudSimulation": false
+}

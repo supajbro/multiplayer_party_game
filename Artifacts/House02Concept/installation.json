@@ -1,0 +1,221 @@
+{
+  "prefab": "Assets\\_Project\\Prefabs\\Houses\\House_02.prefab",
+  "protectedOriginalComponentBlocks": 96,
+  "preservedOriginalObjectIds": 377,
+  "originalSourceModelsUnchanged": true,
+  "skyboxUnchanged": true,
+  "runtimeErrors": 0,
+  "installedFiles": 47,
+  "geometry": {
+    "blenderVersion": "5.2.3 LTS",
+    "sourceReference": "Assets\\_Project\\Models\\Houses\\SmallHouses\\small_house_01.blend",
+    "sourceSha256": "642dc38c6514ecfb4f822a7aaab75f91528367f63fa86e5d4354730608982e1c",
+    "originalMeshObjects": 198,
+    "lods": [
+      {
+        "level": 0,
+        "triangles": 55400,
+        "vertices": 29248,
+        "materials": 18,
+        "signedVolume": 67.77259080202764
+      },
+      {
+        "level": 1,
+        "triangles": 20368,
+        "vertices": 11056,
+        "materials": 18,
+        "signedVolume": 66.84791474233289
+      },
+      {
+        "level": 2,
+        "triangles": 6716,
+        "vertices": 3664,
+        "materials": 18,
+        "signedVolume": 60.29381187303958
+      },
+      {
+        "level": 3,
+        "triangles": 2052,
+        "vertices": 1308,
+        "materials": 18,
+        "signedVolume": 59.816075577268805
+      }
+    ],
+    "materialSpecifications": {
+      "WallCream": {
+        "color": [
+          0.78,
+          0.72,
+          0.61
+        ],
+        "roughness": 0.72,
+        "metallic": 0
+      },
+      "WallSheet": {
+        "color": [
+          0.78,
+          0.72,
+          0.61
+        ],
+        "roughness": 0.72,
+        "metallic": 0
+      },
+      "TrimIvory": {
+        "color": [
+          0.94,
+          0.91,
+          0.82
+        ],
+        "roughness": 0.38,
+        "metallic": 0
+      },
+      "GableTimber": {
+        "color": [
+          0.28,
+          0.2,
+          0.155
+        ],
+        "roughness": 0.65,
+        "metallic": 0
+      },
+      "RoofClay": {
+        "color": [
+          0.47,
+          0.225,
+          0.135
+        ],
+        "roughness": 0.56,
+        "metallic": 0
+      },
+      "RoofClayLight": {
+        "color": [
+          0.55,
+          0.285,
+          0.18
+        ],
+        "roughness": 0.53,
+        "metallic": 0
+      },
+      "RoofSheet": {
+        "color": [
+          0.5,
+          0.25,
+          0.16
+        ],
+        "roughness": 0.56,
+        "metallic": 0
+      },
+      "Stone": {
+        "color": [
+          0.57,
+          0.53,
+          0.46
+        ],
+        "roughness": 0.82,
+        "metallic": 0
+      },
+      "StoneLight": {
+        "color": [
+          0.67,
+          0.62,
+          0.53
+        ],
+        "roughness": 0.8,
+        "metallic": 0
+      },
+      "Concrete": {
+        "color": [
+          0.62,
+          0.59,
+          0.52
+        ],
+        "roughness": 0.75,
+        "metallic": 0
+      },
+      "Window": {
+        "color": [
+          1,
+          1,
+          1
+        ],
+        "roughness": 0.18,
+        "metallic": 0.15
+      },
+      "Oak": {
+        "color": [
+          0.44,
+          0.235,
+          0.105
+        ],
+        "roughness": 0.44,
+        "metallic": 0
+      },
+      "Hardware": {
+        "color": [
+          0.1,
+          0.12,
+          0.14
+        ],
+        "roughness": 0.34,
+        "metallic": 0.5
+      },
+      "Brass": {
+        "color": [
+          0.63,
+          0.45,
+          0.19
+        ],
+        "roughness": 0.28,
+        "metallic": 0.65
+      },
+      "Recess": {
+        "color": [
+          0.075,
+          0.1,
+          0.115
+        ],
+        "roughness": 0.84,
+        "metallic": 0
+      },
+      "Leaf": {
+        "color": [
+          0.2,
+          0.38,
+          0.12
+        ],
+        "roughness": 0.76,
+        "metallic": 0
+      },
+      "LeafLight": {
+        "color": [
+          0.32,
+          0.49,
+          0.17
+        ],
+        "roughness": 0.72,
+        "metallic": 0
+      },
+      "Mulch": {
+        "color": [
+          0.19,
+          0.135,
+          0.085
+        ],
+        "roughness": 0.95,
+        "metallic": 0
+      },
+      "Lamp": {
+        "color": [
+          1,
+          0.67,
+          0.27
+        ],
+        "roughness": 0.25,
+        "metallic": 0
+      }
+    },
+    "sourcePreserved": true,
+    "forwardAxis": "-Y",
+    "geometryOriginPreserved": true
+  }
+}

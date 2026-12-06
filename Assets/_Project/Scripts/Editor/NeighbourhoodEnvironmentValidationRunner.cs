@@ -216,8 +216,8 @@ namespace CouchGuys.Editor
 
             GeneratedGrassTufts grass = generator.GetComponentInChildren<GeneratedGrassTufts>(true);
             if (grass == null || grass.TuftCount <= 0 ||
-                !grass.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null ||
-                filter.sharedMesh.vertexCount != grass.TuftCount * 8 ||
+                grass.ClusterPrefab == null || grass.BatchCount <= 0 ||
+                grass.TriangleCount > 20000 ||
                 grass.TryGetComponent(out Collider _))
             {
                 throw new InvalidOperationException(

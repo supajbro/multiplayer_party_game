@@ -1,0 +1,12 @@
+Sidewalk batch/terrain validation
+PASS seed=95123: chunks=60; triangles=179565; vertices checked=359706; elevation span=30.71m; maximum decorative lift=0.055m; added colliders=0; sidewalk Update methods=0
+Review camera visible sidewalk chunks=9; triangle upper bound=30404; shared materials=1
+Sidewalk generation only (3 warmed builds): baseline mean=111.8ms; detailed mean=966.1ms. Editor batch timings, not player FPS.
+PASS frame-budgeted generation: yields=153; longest editor slice=8.7ms; identical geometry
+PASS seed=72139: chunks=56; triangles=174354; vertices checked=349295; elevation span=31.84m; maximum decorative lift=0.055m; added colliders=0; sidewalk Update methods=0
+Review camera visible sidewalk chunks=6; triangle upper bound=18752; shared materials=1
+Sidewalk generation only (3 warmed builds): baseline mean=110.7ms; detailed mean=920.1ms. Editor batch timings, not player FPS.
+PASS seed=38107: chunks=57; triangles=172718; vertices checked=346283; elevation span=32.93m; maximum decorative lift=0.055m; added colliders=0; sidewalk Update methods=0
+Review camera visible sidewalk chunks=7; triangle upper bound=21536; shared materials=1
+Sidewalk generation only (3 warmed builds): baseline mean=103.7ms; detailed mean=919.8ms. Editor batch timings, not player FPS.
+No scene assets saved. No extra per-slab GameObjects, materials, colliders or Update callbacks. One shared material; spatial chunk culling. GPU/frame-time impact requires target-player profiling.

@@ -1,0 +1,1 @@
+PASS: saved prefab loads; 194 renderer bindings resolve inside instance; UV2 and atlas rectangles valid; 3 atlases register once; materials/shaders resolve; custom baked reflection and local volume resolve.

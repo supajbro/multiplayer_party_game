@@ -21,6 +21,7 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField] private LandmarkRoadSettings m_landmarkRoads = LandmarkRoadSettings.SuburbsDefault;
         [SerializeField] private GeneratedTerrainSettings m_terrain = GeneratedTerrainSettings.SuburbsDefault;
         [SerializeField] private SuburbsGrassSettings m_grass;
+        [SerializeField] private SuburbsSidewalkSettings m_sidewalks;
         [SerializeField] private NeighbourhoodBorderSettings m_border =
             NeighbourhoodBorderSettings.SuburbsDefault;
 
@@ -71,6 +72,7 @@ namespace CouchGuys.ProceduralGeneration
         public LandmarkRoadSettings LandmarkRoads => m_landmarkRoads;
         public GeneratedTerrainSettings Terrain => m_terrain;
         public SuburbsGrassSettings Grass => m_grass;
+        public SuburbsSidewalkSettings Sidewalks => m_sidewalks;
         public NeighbourhoodBorderSettings Border => m_border;
         public GameObject[] RoadPrefabs => m_roadPrefabs;
         public GameObject GroundPrefab => m_groundPrefab;

@@ -13,11 +13,17 @@ clears the old prefab along with the generated region; no independent respawn
 timer can accumulate catapults. Other regions receive none.
 
 The saved prefab contains the FBX model, collision hulls for foundation,
-pedestal, boarding couch and stairs, five jump platforms with gold treads,
+pedestal, boarding couch and original base entrance steps,
 a launch zone, warning indicator and serialized rig/clip references. It does
-not build any model or collider hierarchy at runtime. The boarding hulls remain
+not build any model or collider hierarchy at runtime. The added climbing platforms
+have been removed. At idle the connected lifting assembly stows 2.1m lower inside
+the base housing, bringing the cushion surface to about 1.97m above ground. Players
+can reach it from the existing pedestal with a standard jump. The boarding hulls remain
 stationary during warning and are disabled during the throw/reset animation,
 so moving bones cannot repeatedly shove CharacterControllers.
+Lift and shortest-path heading rotation ease smoothly during launch; reset eases
+both back to the lowered boarding position without snapping at either boundary.
+Boarding lowering and raised yaw position are serialized on the saved prefab.
 
 Settings expose the prefab reference, minimum/maximum idle interval, warning,
 launch and reset durations, minimum/maximum horizontal throw distance, minimum/
@@ -25,6 +31,10 @@ maximum elevation and player cooldown. The initial idle interval is 8-14 seconds
 followed by a 2-second warning. Range is initially 22-36 metres on level ground,
 at 35-55 degrees. Direction is chosen over the complete horizontal circle.
 Hills, collisions and player gravity affect the eventual landing position.
+To increase launch strength, raise Minimum Distance and Maximum Distance on
+GoldenCouchCatapultSettings.asset (currently 22m and 36m). Raising the angle range
+increases the arc height for the selected distance. Launch Seconds controls the
+visual animation duration, rather than the ballistic force.
 
 Environmental timing/aim is derived from the generation seed and synchronized
 FishNet tick clock. Only the server detects networked riders and issues the

@@ -1,0 +1,2 @@
+PASS: saved 2048x1024 HDR sky panorama, warm region lighting and depth settings, grass settings, rough asphalt, warmer concrete, 10 environment material adjustments, and two editable low-poly planting prefabs. Road layout, house positions, seed and gameplay references untouched. No runtime cloud simulation or prefab builders.
+Refined: 4096x2048 baked cloud scattering panorama; no runtime raymarching. Close lawn fibres fade with screen size.

@@ -33,6 +33,8 @@ namespace CouchGuys.Networking
         [SerializeField, Min(0.5f)] private float m_aiNavMeshSampleRadius = 4f;
 
         private NetworkManager m_networkManager;
+        [SerializeField] private NetworkObject m_trolleyTeammatePrefab;
+        [SerializeField] private bool m_spawnTrolleyTeammate = true;
         private bool m_aiTeamSpawned;
         private readonly HashSet<int> m_pendingConnections = new HashSet<int>();
         private readonly HashSet<int> m_spawnedConnections = new HashSet<int>();
@@ -261,7 +263,7 @@ namespace CouchGuys.Networking
             NetworkObject leaderObject,
             NeighbourhoodGenerator generator)
         {
-            if (m_aiTeamSpawned || m_aiTeammateCount <= 0 || leaderObject == null ||
+            if (m_aiTeamSpawned || (m_aiTeammateCount <= 0 && (!m_spawnTrolleyTeammate || m_trolleyTeammatePrefab == null)) || leaderObject == null ||
                 generator == null || !generator.IsGenerationReady || !generator.IsNavMeshReady ||
                 !leaderObject.TryGetComponent(out PlayerHealth leaderHealth) ||
                 !leaderObject.TryGetComponent(out PlayerCouchCarrier leaderCarrier))
@@ -271,7 +273,8 @@ namespace CouchGuys.Networking
 
             // Set this before spawning so connection callbacks cannot create a second team.
             m_aiTeamSpawned = true;
-            int count = Mathf.Clamp(m_aiTeammateCount, 0, 3);
+            int regularCount = Mathf.Clamp(m_aiTeammateCount, 0, 3);
+            int count = regularCount + (m_spawnTrolleyTeammate && m_trolleyTeammatePrefab != null ? 1 : 0);
             for (int index = 0; index < count; index++)
             {
                 if (!TryFindAiSpawnPosition(leaderObject.transform, index, count, out Vector3 position))
@@ -281,7 +284,7 @@ namespace CouchGuys.Networking
                 }
 
                 NetworkObject bot = Instantiate(
-                    m_playerPrefab,
+                    index >= regularCount ? m_trolleyTeammatePrefab : m_playerPrefab,
                     position,
                     leaderObject.transform.rotation);
                 if (!bot.TryGetComponent(out DebugCouchBotController controller))

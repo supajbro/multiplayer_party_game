@@ -1,0 +1,234 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8aecb5a9f5a0fa4093c4ce2bc49d678, type: 3}
+  m_Name: Region_Suburbs
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.ProceduralGeneration.RegionDefinition
+  m_regionId: suburbs
+  m_displayName: Suburbs
+  m_description: 
+  m_unlockCost: 0
+  m_difficulty: 1
+  m_roadStrategy: {fileID: 11400000, guid: 41cedb1556ec4fb699342f8710a95dc6, type: 2}
+  m_grid:
+    GridWidth: 6
+    GridHeight: 6
+    BlockWidth: 6
+    BlockHeight: 6
+    RoadTileSize: 10
+    MinimumLotsPerBlock: 1
+    LotsPerBlock: 1
+    MinimumLotSpacing: 1
+  m_elevation:
+    Enabled: 1
+    MinimumStep: 2
+    MaximumStep: 4
+    MaximumElevation: 30
+    MaximumRoadSlope: 30
+  m_progression:
+    Enabled: 1
+    EasyEndNormalized: 0.28
+    MediumEndNormalized: 0.55
+    HillyEndNormalized: 0.8
+    DepotFlatRadiusTiles: 4
+    ElevationTrendExponent: 1.15
+    ElevationNoiseAmplitude: 7
+    ElevationNoiseFrequency: 0.075
+    OuterElevationMultiplier: 1.2
+    PrimaryRoadMaximumSlope: 10
+    ResidentialRoadMaximumSlope: 18
+    MinimumDestinationsPerZone: 2
+    MaximumGenerationAttempts: 3
+  m_landmarkRoads:
+    Enabled: 1
+    UphillLengthTiles: 24
+    SummitHeight: 100
+    MaximumSlope: 30
+    ElevationCurveExponent: 1.35
+    EmbankmentBlendWidth: 22
+    GenerateGuardRails: 1
+    GuardRailHeight: 1.1
+    GuardRailPostIntervalTiles: 2
+    TransitionTriggerDepth: 6
+    NextRegionId: countryside
+  m_terrain:
+    VertexSpacing: 2
+    MapBorder: 8
+    RoadHalfWidth: 4
+    RoadShoulderWidth: 4
+    DepotBlendWidth: 4
+    DepotSurfaceClearance: 0.2
+    HousePadBlendWidth: 3
+    RoadSurfaceOffset: 0.035
+    TextureScale: 16
+    SurfaceMaterial: {fileID: 0}
+  m_grass: {fileID: 11400000, guid: f41c147eab304a879a1ac24be761cb79, type: 2}
+  m_sidewalks: {fileID: 11400000, guid: d3ce3e75766b50844b36fb624863a9c9, type: 2}
+  m_border:
+    Enabled: 1
+    BorderWidth: 18
+    EnabledTypes: -1
+    SceneryDensity: 0.65
+    MinimumSectionLength: 28
+    MaximumSectionLength: 65
+    HillHeight: 12
+    HillDepth: 90
+    SlopeSmoothness: 1.25
+    HillNoiseAmount: 2
+    HillNoiseFrequency: 0.018
+    HillVariation: 0.4
+    TreeDensity: 0.9
+    MinimumTreeSpacing: 5
+    MaximumTreeSpacing: 10
+    TunnelClearance: 8
+    MaximumTreeSlope: 38
+    TreeScaleRange: {x: 0.8, y: 1.35}
+    TreePrefabs:
+    - {fileID: 1001001, guid: f19c7a1d8e23456789abcdef01234567, type: 3}
+    - {fileID: 1001001, guid: a27d8b2e9f34567890abcdef12345678, type: 3}
+    - {fileID: 1001001, guid: b38e9c3fa045678901bcdef234567890, type: 3}
+    StandardTunnelPrefab: {fileID: 137631538979413839, guid: 58b298961a2fb484f9be4fb4c5ea4c6c, type: 3}
+    SummitGatewayPrefab: {fileID: 137631538979413839, guid: 58b298961a2fb484f9be4fb4c5ea4c6c, type: 3}
+    TunnelWidth: 12
+    TunnelHeight: 8
+    TunnelDepth: 12
+    ForestPrefabs: []
+    MountainPrefabs: []
+    ConstructionPrefabs: []
+    RoadClosurePrefabs: []
+    ColliderHeightAboveTerrain: 18
+    ColliderDepthBelowTerrain: 12
+    ColliderThickness: 2
+    FallRecoveryDepth: 18
+  m_roadPrefabs:
+  - {fileID: 5829771970680532857, guid: 177b5b5d1f130604fadd58a080d3a87b, type: 3}
+  - {fileID: 7279090636439207543, guid: 117251c449fe5f04aaac8d409cd59b3a, type: 3}
+  - {fileID: 390435489318421988, guid: ecd18de936dcdb34dbf16ab9deb43629, type: 3}
+  - {fileID: 2038927126481807055, guid: 71428dd5478758e488012140f51f73c0, type: 3}
+  - {fileID: 7446332652584344945, guid: fac88f3d511c80b429e881e1e72a2691, type: 3}
+  m_groundPrefab: {fileID: 0}
+  m_startingAreaPrefab: {fileID: 2422709034906193783, guid: b80d882ee067c0d4f9080596e5cec0c2, type: 3}
+  m_deliveryNpcPrefab: {fileID: 100000, guid: 745a18178b59482a906e0b428dbcb8ce, type: 3}
+  m_mansionPrefab: {fileID: 4271396772608569660, guid: 2b7a3bbfba241044cae6b210d5d811e0, type: 3}
+  m_easyHouseVariants:
+  - {fileID: 100000, guid: b8b918f438cf4837ba31ec4e98de36a3, type: 3}
+  - {fileID: 2181625618289386113, guid: c114e23197d34214d9bfe7364942d271, type: 3}
+  m_mediumHouseVariants:
+  - {fileID: 100000, guid: a14321c10e5647e78aa2b0fd2e4e9cb1, type: 3}
+  - {fileID: 9020402326782235797, guid: b2f149be89796f04984dd61acf0214cb, type: 3}
+  m_lots:
+  - Definition: {fileID: 11400000, guid: 15aab6b7cac24f2499d3f3ef9c445f8b, type: 2}
+    Weight: 1
+  - Definition: {fileID: 11400000, guid: da535d9f3e6065e4cbeefe6818c04af9, type: 2}
+    Weight: 1
+  m_lotDensity: 1
+  m_minimumLandmarks: 0
+  m_maximumLandmarks: 0
+  m_houseLod:
+    Lod1Distance: 40
+    Lod2Distance: 80
+    Lod3Distance: 140
+    Hysteresis: 2
+    UpdateInterval: 0.2
+  m_environment:
+    Lighting:
+      Enabled: 1
+      SunColour: {r: 1, g: 0.91, b: 0.76, a: 1}
+      SunIntensity: 1.25
+      SunEulerAngles: {x: 48, y: -32, z: 0}
+      AmbientSkyColour: {r: 0.46, g: 0.72, b: 1, a: 1}
+      AmbientEquatorColour: {r: 0.55, g: 0.72, b: 0.82, a: 1}
+      AmbientGroundColour: {r: 0.28, g: 0.36, b: 0.29, a: 1}
+      AmbientIntensity: 1.05
+      FogEnabled: 1
+      FogColour: {r: 0.62, g: 0.82, b: 0.96, a: 1}
+      FogStartDistance: 180
+      FogEndDistance: 520
+      SkyboxMaterial: {fileID: 2100000, guid: 26a5cae073663d4418f9d07bafb20cd3, type: 2}
+      PostProcessingProfile: {fileID: 11400000, guid: ecef0f2599bb0c34db79514a416cba63, type: 2}
+    Streetlights:
+      Enabled: 1
+      Prefab: {fileID: 7914762818287219891, guid: dd01c544d4fdf9b43acc71200fbed86d, type: 3}
+      AverageSpacing: 24
+      SpacingVariation: 4
+      SidewalkOffset: 0.7
+      MinimumDistanceFromIntersections: 10
+      MinimumClearanceFromDriveways: 3.5
+      MaximumCount: 96
+      LightingEnabled: 0
+      LightColour: {r: 1, g: 0.68, b: 0.28, a: 1}
+      LightIntensity: 2.2
+      LightRange: 11
+    Parks:
+      Enabled: 1
+      MinimumParks: 2
+      MaximumParks: 2
+      SmallProbability: 0.45
+      MediumProbability: 0.4
+      LargeProbability: 0.15
+      SmallFootprint: {x: 2, y: 2}
+      MediumFootprint: {x: 4, y: 4}
+      LargeFootprint: {x: 6, y: 6}
+      MaximumTerrainSlope: 12
+      DecorationDensity: 0.8
+      BoundaryClearance: 1
+    Landmarks:
+      Enabled: 1
+      MinimumCount: 1
+      MaximumCount: 3
+      MinimumSpacing: 35
+      Clearance: 2
+      MaximumTerrainSlope: 14
+      Prefabs: []
+    ResidentialDecorations:
+      Enabled: 1
+      BinProbability: 0.7
+      SecondBinProbability: 0.2
+      MailboxProbability: 0.8
+      FlowerBedProbability: 0.72
+      BushProbability: 0.68
+      OrnamentalTreeProbability: 0.18
+      GardenDensity: 0.85
+      DoorClearance: 2.5
+      DrivewayClearance: 1.25
+    DrivewayMaterial: {fileID: 2100000, guid: 51cd20bb51f348b98e913ef10c33d5ab, type: 2}
+    Prefabs:
+      SmallPark: {fileID: 8500776512651561806, guid: bc8423e0867d9c443b221a23aa31ddb1, type: 3}
+      MediumPark: {fileID: 8500776512651561806, guid: bc8423e0867d9c443b221a23aa31ddb1, type: 3}
+      LargePark: {fileID: 8500776512651561806, guid: bc8423e0867d9c443b221a23aa31ddb1, type: 3}
+      TreePrefabs:
+      - {fileID: 1001001, guid: f19c7a1d8e23456789abcdef01234567, type: 3}
+      - {fileID: 1001001, guid: a27d8b2e9f34567890abcdef12345678, type: 3}
+      - {fileID: 1001001, guid: b38e9c3fa045678901bcdef234567890, type: 3}
+      Bench: {fileID: 0}
+      Bin: {fileID: 0}
+      PublicBin: {fileID: 0}
+      Mailbox: {fileID: 0}
+      FlowerCluster: {fileID: 0}
+      Bush: {fileID: 0}
+      Fountain: {fileID: 9189205258537389032, guid: 8b4e1efa02e35bb48b79145d218912df, type: 3}
+      Statue: {fileID: 0}
+      Playground: {fileID: 0}
+      Gazebo: {fileID: 0}
+      BusStop: {fileID: 0}
+      ParkSign: {fileID: 0}
+      ParkPath: {fileID: 0}
+      ParkBoundary: {fileID: 0}
+      NoticeBoard: {fileID: 0}
+      PicnicArea: {fileID: 0}
+      Plaza: {fileID: 0}
+      FireHydrant: {fileID: 0}
+      StreetSign: {fileID: 0}
+      UtilityBox: {fileID: 0}
+      PlantingBed: {fileID: 0}
+  m_props: []
+  m_hazards: []
+  m_buildNavMesh: 1

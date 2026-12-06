@@ -1,0 +1,1 @@
+PASS: saved 4K sky panorama resolves; two editable planting prefabs resolve, have outward normals, fewer than 1000 triangles each, no collision and no runtime builders; grass instance budget remains 4000; grass, asphalt and sidewalk shaders report no compilation errors.

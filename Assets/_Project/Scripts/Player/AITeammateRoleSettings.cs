@@ -2,12 +2,15 @@ using UnityEngine;
 
 namespace CouchGuys.Player
 {
-    public enum AITeammateRole { HumanSupport, Combat, Carrier, Support }
+    public enum AITeammateRole { HumanSupport, Combat, Carrier, Support, Trolley }
 
     [CreateAssetMenu(menuName = "Couch Guys/AI Teammate Role")]
     public sealed class AITeammateRoleSettings : ScriptableObject
     {
         public AITeammateRole Role;
+        [Header("Trolley Helper")]
+        [Min(.05f)] public float TrolleyStoppingDistance = .2f;
+        [Min(.1f)] public float TrolleyGrabDistance = .45f;
         [Tooltip("Shared couch clearance profile used by existing couch navigation.")]
         public CouchGuys.Gameplay.Vehicles.GetawayTruckSettings CouchNavigationSettings;
         [Min(1f)] public float CombatDetectionRange = 18f;

@@ -45,6 +45,7 @@ namespace CouchGuys.Player
         {
             m_autonomousCarry = false;
             if (m_roleSettings == null) return false; // Preserve legacy/debug pull modes.
+            if (m_roleSettings.Role == AITeammateRole.Trolley) return TickTrolleyHelper();
             while (m_damageTimes.Count > 0 && m_damageTimes.Peek() < Time.time - m_roleSettings.CarrierDamageTimeWindow)
                 m_damageTimes.Dequeue();
             bool sustainedDamage = m_damageTimes.Count >= m_roleSettings.CarrierDamageHitThreshold;

@@ -26,7 +26,7 @@ namespace CouchGuys.Editor
         [InitializeOnLoadMethod]
         private static void BuildMissingPrefabsAfterImport()
         {
-            if (!PrefabUsesCurrentModel(House01PrefabPath) ||
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(House01PrefabPath) == null ||
                 !PrefabUsesCurrentModel(House03PrefabPath))
             {
                 EditorApplication.delayCall += EnsureHousePrefabs;
@@ -39,7 +39,7 @@ namespace CouchGuys.Editor
             EnsureFolder("Assets/_Project/Prefabs", "Houses");
             EnsureFolder("Assets/_Project", "Generated");
             EnsureFolder("Assets/_Project/Generated", "HouseLods");
-            if (!PrefabUsesCurrentModel(House01PrefabPath))
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(House01PrefabPath) == null)
                 BuildWrapper(HouseModelPath, House01PrefabPath, "House_01");
             if (AssetDatabase.LoadAssetAtPath<GameObject>(House02PrefabPath) == null)
                 BuildWrapper(House02ModelPath, House02PrefabPath, "House_02");

@@ -14,6 +14,10 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField] private GameObject m_model;
         [SerializeField] private Transform m_yaw;
         [SerializeField] private float m_headingOffset = 180f;
+        [Header("Boarding position")]
+        [Tooltip("Retracts the lifting assembly into the base housing while boarding.")]
+        [SerializeField, Min(0f)] private float m_boardingLowering = 2.1f;
+        [SerializeField] private Vector3 m_raisedYawLocalPosition = Vector3.zero;
         [SerializeField] private BoxCollider m_launchZone;
         [SerializeField] private Collider[] m_boardingColliders;
         [SerializeField] private AnimationClip m_angleClip;
@@ -67,31 +71,45 @@ namespace CouchGuys.ProceduralGeneration
             float elapsed=(float)(clock-m_cycleStart), fire=idle+m_settings.WarningSeconds;
             m_heading=Noise(m_seed+m_cycle*101u+31u)*360f;
             float angle=m_settings.Angle(Noise(m_seed+m_cycle*101u+41u));
-            bool airborneVisual=elapsed>=fire && elapsed<fire+m_settings.LaunchSeconds+m_settings.ResetSeconds;
-            // Boarding hulls stay still during warning. All moving collider hulls are disabled
-            // once the single launch impulse is applied, so animation never shoves riders.
-            if(m_boardingColliders!=null)foreach(var hull in m_boardingColliders)if(hull!=null)hull.enabled=!airborneVisual;
-            float elevation=0f;
-            if(elapsed>=fire && elapsed<fire+m_settings.LaunchSeconds)
-                elevation=angle*Mathf.SmoothStep(0,1,(elapsed-fire)/m_settings.LaunchSeconds);
-            else if(airborneVisual)elevation=angle*(1-Mathf.SmoothStep(0,1,(elapsed-fire-m_settings.LaunchSeconds)/m_settings.ResetSeconds));
-            if(m_angleClip!=null && m_model!=null)m_angleClip.SampleAnimation(m_model,m_angleClip.length*(elevation+15f)/75f);
-            // The warning holds the boarding surface neutral; aiming and articulation happen
-            // after release. Heading returns to the access steps before boarding resumes.
-            if(m_yaw!=null)m_yaw.localRotation=Quaternion.Euler(0,airborneVisual?m_heading-transform.eulerAngles.y-m_headingOffset:0,0);
-            if(m_warningLight!=null)
-            {
-                m_lightProperties??=new MaterialPropertyBlock();
-                m_lightProperties.SetColor("_EmissionColor",elapsed>=idle && elapsed<fire
-                    ? Color.Lerp(Color.cyan,Color.yellow,.5f+.5f*Mathf.Sin(elapsed*12))*3 : Color.cyan*2);
-                m_warningLight.SetPropertyBlock(m_lightProperties);
-            }
+            PresentCycle(elapsed,idle,angle,m_heading);
             if(elapsed>=fire && m_lastFired!=m_cycle)
             {
                 m_lastFired=m_cycle;
                 if(elapsed<fire+m_settings.LaunchSeconds &&
                     (!Application.isPlaying || FishNet.Managing.NetworkManager.Instances.Count==0 || InstanceFinder.IsServerStarted))
                     LaunchPlayers(m_heading,angle,m_settings.Distance(Noise(m_seed+m_cycle*101u+53u)));
+            }
+        }
+        internal void PresentCycle(float elapsed,float idle,float angle,float heading)
+        {
+            float fire=idle+m_settings.WarningSeconds;
+            bool airborneVisual=elapsed>=fire && elapsed<fire+m_settings.LaunchSeconds+m_settings.ResetSeconds;
+            // Boarding hulls stay still during warning. All moving collider hulls are disabled
+            // once the single launch impulse is applied, so animation never shoves riders.
+            if(m_boardingColliders!=null)foreach(var hull in m_boardingColliders)if(hull!=null)hull.enabled=!airborneVisual;
+            float extension=0f;
+            if(elapsed>=fire && elapsed<fire+m_settings.LaunchSeconds)
+                extension=Mathf.SmoothStep(0,1,(elapsed-fire)/m_settings.LaunchSeconds);
+            else if(airborneVisual)extension=1-Mathf.SmoothStep(0,1,(elapsed-fire-m_settings.LaunchSeconds)/m_settings.ResetSeconds);
+            float elevation=angle*extension;
+            if(m_angleClip!=null && m_model!=null)m_angleClip.SampleAnimation(m_model,m_angleClip.length*(elevation+15f)/75f);
+            // Retain complete connected arm/piston transforms as the assembly stows in
+            // its housing. Idle is the low boarding position; reset lowers it again.
+            // Easing the shortest yaw arc in both directions avoids phase-boundary snaps.
+            if(m_yaw!=null)
+            {
+                Vector3 lowering=transform.TransformVector(Vector3.up*(m_boardingLowering*(1-extension)));
+                m_yaw.localPosition=m_raisedYawLocalPosition-m_yaw.parent.InverseTransformVector(lowering);
+                float turn=Mathf.DeltaAngle(0,heading-transform.eulerAngles.y-m_headingOffset);
+                Vector3 yawAxis=m_yaw.parent.InverseTransformDirection(transform.up).normalized;
+                m_yaw.localRotation=Quaternion.AngleAxis(turn*extension,yawAxis);
+            }
+            if(m_warningLight!=null)
+            {
+                m_lightProperties??=new MaterialPropertyBlock();
+                m_lightProperties.SetColor("_EmissionColor",elapsed>=idle && elapsed<fire
+                    ? Color.Lerp(Color.cyan,Color.yellow,.5f+.5f*Mathf.Sin(elapsed*12))*3 : Color.cyan*2);
+                m_warningLight.SetPropertyBlock(m_lightProperties);
             }
         }
         internal void LaunchPlayers(float heading,float angle,float distance)

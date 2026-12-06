@@ -1,0 +1,1 @@
+PASS: depot loads with guidance; meshes, materials and fonts resolve; decorative collision absent; saved particle systems emit successfully. Headless render captured.

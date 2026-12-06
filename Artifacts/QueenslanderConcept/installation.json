@@ -1,0 +1,50 @@
+{
+  "prefab": "Assets\\_Project\\Prefabs\\Houses\\small_house_02.prefab",
+  "protectedOriginalComponentBlocks": 79,
+  "preservedOriginalObjectIds": 379,
+  "originalSourceModelsUnchanged": true,
+  "skyboxUnchanged": true,
+  "runtimeErrors": 0,
+  "installedFiles": 7,
+  "geometry": {
+    "blenderVersion": "5.2.3 LTS",
+    "originalSourceHash": "e6e7b9f39d7ab626d82b2fdc29eb8601740e5544706b2200cbbf6b454e016322",
+    "sourcePreserved": true,
+    "lods": [
+      {
+        "level": 0,
+        "triangles": 30036,
+        "vertices": 16872,
+        "materials": 1,
+        "submeshes": 1
+      },
+      {
+        "level": 1,
+        "triangles": 17844,
+        "vertices": 9688,
+        "materials": 1,
+        "submeshes": 1
+      },
+      {
+        "level": 2,
+        "triangles": 3528,
+        "vertices": 2216,
+        "materials": 1,
+        "submeshes": 1
+      },
+      {
+        "level": 3,
+        "triangles": 2416,
+        "vertices": 1544,
+        "materials": 1,
+        "submeshes": 1
+      }
+    ],
+    "materialsPerLod": 1,
+    "atlasSize": [
+      1280,
+      1024
+    ],
+    "foliageBladesRefined": 360
+  }
+}

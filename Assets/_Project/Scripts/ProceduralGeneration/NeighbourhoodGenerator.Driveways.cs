@@ -526,11 +526,25 @@ namespace CouchGuys.ProceduralGeneration
             List<Vector2> uvs,
             ref int pieceIndex)
         {
+            float minimumAlong = -along, maximumAlong = along;
+            if (m_activeSidewalkDetail != null && Mathf.Abs(outward.z) > 0.5f)
+            {
+                // At inside junction corners the perpendicular strips cover the same
+                // square. Give that square to the east/west-facing strip exactly once.
+                var across = new GridCoordinate(Mathf.RoundToInt(outward.x), Mathf.RoundToInt(outward.z));
+                var step = new GridCoordinate(Mathf.RoundToInt(tangent.x), Mathf.RoundToInt(tangent.z));
+                if (m_roadCells.Contains(roadCell - step) && m_roadCells.Contains(roadCell - step + across))
+                    minimumAlong += outer - inner;
+                if (m_roadCells.Contains(roadCell + step) && m_roadCells.Contains(roadCell + step + across))
+                    maximumAlong -= outer - inner;
+            }
             List<DrivewaySidewalkCut> cuts = new List<DrivewaySidewalkCut>();
             for (int index = 0; index < m_generatedProperties.Count; index++)
             {
                 GeneratedProperty property = m_generatedProperties[index];
-                if (property == null || property.RoadCoordinate != roadCell ||
+                // Wide/angled driveways can cross the neighbouring road tile's
+                // frontage too. Cut every intersecting approach, not just its anchor tile.
+                if (property == null ||
                     !TryCalculateSidewalkCut(
                         property,
                         centre,
@@ -544,16 +558,22 @@ namespace CouchGuys.ProceduralGeneration
                     continue;
                 }
 
-                cuts.Add(cut);
+                cut = new DrivewaySidewalkCut(
+                    Mathf.Clamp(cut.InnerMinimum, minimumAlong, maximumAlong),
+                    Mathf.Clamp(cut.InnerMaximum, minimumAlong, maximumAlong),
+                    Mathf.Clamp(cut.OuterMinimum, minimumAlong, maximumAlong),
+                    Mathf.Clamp(cut.OuterMaximum, minimumAlong, maximumAlong));
+                if (cut.InnerMaximum > cut.InnerMinimum + 0.001f && cut.OuterMaximum > cut.OuterMinimum + 0.001f)
+                    cuts.Add(cut);
             }
 
             if (cuts.Count == 0)
             {
                 AddSidewalkPiece(
-                    centre + outward * inner - tangent * along,
-                    centre + outward * inner + tangent * along,
-                    centre + outward * outer + tangent * along,
-                    centre + outward * outer - tangent * along,
+                    centre + outward * inner + tangent * minimumAlong,
+                    centre + outward * inner + tangent * maximumAlong,
+                    centre + outward * outer + tangent * maximumAlong,
+                    centre + outward * outer + tangent * minimumAlong,
                     vertices,
                     triangles,
                     uvs,
@@ -564,8 +584,8 @@ namespace CouchGuys.ProceduralGeneration
             cuts.Sort((first, second) =>
                 (first.InnerMinimum + first.OuterMinimum).CompareTo(
                     second.InnerMinimum + second.OuterMinimum));
-            float previousInner = -along;
-            float previousOuter = -along;
+            float previousInner = minimumAlong;
+            float previousOuter = minimumAlong;
             for (int index = 0; index < cuts.Count; index++)
             {
                 DrivewaySidewalkCut cut = cuts[index];
@@ -580,24 +600,24 @@ namespace CouchGuys.ProceduralGeneration
                         vertices,
                         triangles,
                         uvs,
-                        ref pieceIndex);
+                        ref pieceIndex, rampStart: index > 0, rampEnd: true);
                 }
 
                 previousInner = Mathf.Max(previousInner, cut.InnerMaximum);
                 previousOuter = Mathf.Max(previousOuter, cut.OuterMaximum);
             }
 
-            if (previousInner < along - 0.001f && previousOuter < along - 0.001f)
+            if (previousInner < maximumAlong - 0.001f && previousOuter < maximumAlong - 0.001f)
             {
                 AddSidewalkPiece(
                     centre + outward * inner + tangent * previousInner,
-                    centre + outward * inner + tangent * along,
-                    centre + outward * outer + tangent * along,
+                    centre + outward * inner + tangent * maximumAlong,
+                    centre + outward * outer + tangent * maximumAlong,
                     centre + outward * outer + tangent * previousOuter,
                     vertices,
                     triangles,
                     uvs,
-                    ref pieceIndex);
+                    ref pieceIndex, rampStart: true);
             }
         }
 

@@ -1,0 +1,1 @@
+PASS: Application.isPlaying=True; frame=91; seed=95123. Current project region and depot assets. Camera just outside depot; actual region lighting, materials, runtime LODs, terrain and vegetation. Three 1920x1080 runtime camera captures. Runtime errors=0. No scene or prefab assets changed.

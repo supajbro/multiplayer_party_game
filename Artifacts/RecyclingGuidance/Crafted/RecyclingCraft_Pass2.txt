@@ -1,0 +1,1 @@
+PASS: saved prefab reload, mesh/material references, 2048px artwork, no added collision. Current depot lighting and baked lightmaps. Two headless Unity captures.

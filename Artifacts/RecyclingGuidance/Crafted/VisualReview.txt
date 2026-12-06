@@ -1,0 +1,49 @@
+Weapon recycling signage — visual review
+
+Reference: user-supplied 1000015575.png. All station review images use the same camera:
+position (-4.4,3.8,-1.8), target (0.55,3.0,7.7), 60-degree field of view.
+No depot geometry or overall lighting settings were redesigned for these images.
+
+PASS 1 — Blender casing and first artwork
+Screenshot: RecyclingCraft_Pass1.png; additional close-up: RecyclingCraft_Pass1_Detail.png.
+Proportions: casing and floor keep the existing dimensions, but TOSS is too small.
+Geometry: integrated corner guards and real casing depth improve the old flat board;
+the edge radii need more definition and some trim surfaces are suspiciously dark.
+Typography: Barlow Semi Condensed ExtraBold is readable, but TO RECYCLE lacks width.
+Materials: cyan lens emission does not read strongly enough; sign is underexposed.
+Fidelity: oversized weapon and arrow-like attention marks weaken the concept's balance.
+Corrections: larger headings, 18% smaller weapon, lower hazard band, softer case/guard
+bevels, localized warm sign wash and adjusted printed-material brightness.
+
+PASS 2 — Hierarchy, spacing, geometry and lighting adjustments
+Screenshot: RecyclingCraft_Pass2.png; additional close-up: RecyclingCraft_Pass2_Detail.png.
+Proportions: headline, weapon and receiving-bin balance is closer to the concept.
+Geometry: close-up exposes incorrect outward normals on custom extruded plates;
+these suppress the broad yellow guard faces and create inconsistent badge edges.
+Typography: hierarchy is now clear without clipping; high-resolution artwork remains clean.
+Materials: inspection confirms Unity marks the cloned materials EmissiveIsBlack,
+which strips the emission keyword despite the assigned colour.
+Fidelity: attention marks still look like extra directional arrows; cyan lenses stay dull.
+Corrections: recalculate Blender face normals; explicitly set emissive material flags;
+use restrained cyan emission, soften the sign wash, and redraw separated attention rays.
+Remove obsolete renderer overrides/lightmap references belonging only to the removed sign.
+
+PASS 3 — Corrected casing surfaces, emission and graphic details
+Screenshot: RecyclingCraft_Pass3.png; additional close-up: RecyclingCraft_Pass3_Detail.png.
+Proportions: unchanged station envelope, casing placement and floor footprint.
+Geometry: outward-facing bevelled shells, continuous yellow corner guards, rounded
+lamp housings and satin wall-mounting channels replace the old primitive construction.
+Typography: bold Barlow artwork, deliberate margins and stable yellow/white hierarchy.
+Materials: existing depot metals/teal/yellow retained; cyan lens emission works;
+sign graphics remain readable with a controlled emissive contribution.
+Fidelity: genuine recycle glyphs, continuous cyan throw arrow, outlined weapon and
+matching rounded floor graphic carry the concept's visual language. The surrounding
+depot is darker than the concept; its lighting and architecture remain unchanged.
+Acceptance: no graphic text/icons are assembled from primitive meshes; artwork is
+2048x2048; silhouettes and wording read from the station camera and in close-up.
+
+FINAL RUNTIME REVIEW
+RecyclingCraft_Final_InGame.png and RecyclingCraft_Final_Detail.png are captured
+during actual headless Play mode from the installed saved depot asset setup.
+RecyclingCraft_Runtime.txt records frame count, live particles and runtime errors.
+Recycling bin geometry, collision and recycling gameplay are unchanged.

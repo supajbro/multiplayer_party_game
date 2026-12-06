@@ -71,6 +71,7 @@ MonoBehaviour:
     TextureScale: 16
     SurfaceMaterial: {fileID: 0}
   m_grass: {fileID: 11400000, guid: f41c147eab304a879a1ac24be761cb79, type: 2}
+  m_sidewalks: {fileID: 11400000, guid: d3ce3e75766b50844b36fb624863a9c9, type: 2}
   m_border:
     Enabled: 1
     BorderWidth: 18
@@ -140,17 +141,17 @@ MonoBehaviour:
   m_environment:
     Lighting:
       Enabled: 1
-      SunColour: {r: 1, g: 0.91, b: 0.76, a: 1}
-      SunIntensity: 1.25
-      SunEulerAngles: {x: 48, y: -32, z: 0}
-      AmbientSkyColour: {r: 0.46, g: 0.72, b: 1, a: 1}
-      AmbientEquatorColour: {r: 0.55, g: 0.72, b: 0.82, a: 1}
-      AmbientGroundColour: {r: 0.28, g: 0.36, b: 0.29, a: 1}
-      AmbientIntensity: 1.05
+      SunColour: {r: 1, g: 0.89, b: 0.73, a: 1}
+      SunIntensity: 1.45
+      SunEulerAngles: {x: 32, y: 38, z: 0}
+      AmbientSkyColour: {r: 0.48, g: 0.61, b: 0.82, a: 1}
+      AmbientEquatorColour: {r: 0.48, g: 0.55, b: 0.67, a: 1}
+      AmbientGroundColour: {r: 0.25, g: 0.31, b: 0.22, a: 1}
+      AmbientIntensity: 1
       FogEnabled: 1
-      FogColour: {r: 0.62, g: 0.82, b: 0.96, a: 1}
-      FogStartDistance: 180
-      FogEndDistance: 520
+      FogColour: {r: 0.63, g: 0.74, b: 0.84, a: 1}
+      FogStartDistance: 330
+      FogEndDistance: 1250
       SkyboxMaterial: {fileID: 2100000, guid: 26a5cae073663d4418f9d07bafb20cd3, type: 2}
       PostProcessingProfile: {fileID: 11400000, guid: ecef0f2599bb0c34db79514a416cba63, type: 2}
     Streetlights:
@@ -211,8 +212,8 @@ MonoBehaviour:
       Bin: {fileID: 0}
       PublicBin: {fileID: 0}
       Mailbox: {fileID: 0}
-      FlowerCluster: {fileID: 0}
-      Bush: {fileID: 0}
+      FlowerCluster: {fileID: 1696377432342482301, guid: 9d961b3cde92a68468a4ae0ac1ce71d9, type: 3}
+      Bush: {fileID: 7674781485554449515, guid: 5341c1bcd581e5f4a89f0bfa2d89dd3b, type: 3}
       Fountain: {fileID: 9189205258537389032, guid: 8b4e1efa02e35bb48b79145d218912df, type: 3}
       Statue: {fileID: 0}
       Playground: {fileID: 0}

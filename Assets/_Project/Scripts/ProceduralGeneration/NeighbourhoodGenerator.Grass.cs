@@ -1,204 +1,170 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace CouchGuys.ProceduralGeneration
 {
     public sealed partial class NeighbourhoodGenerator
     {
-        private const float TuftBaseLift = 0.012f;
-        private const float TuftHalfWidth = 0.075f;
-        private const float TuftMaximumWindDisplacement = 0.16f;
-        private const float GrassChunkSize = 48f;
-
-        private sealed class GrassChunkData
-        {
-            public readonly List<Vector3> Vertices = new List<Vector3>(2048);
-            public readonly List<Vector3> Normals = new List<Vector3>(2048);
-            public readonly List<Vector2> Uvs = new List<Vector2>(2048);
-            public readonly List<Vector2> Phases = new List<Vector2>(2048);
-            public readonly List<Color32> Colours = new List<Color32>(2048);
-            public readonly List<int> Triangles = new List<int>(3072);
-            public int TuftCount;
-        }
+        private const float GrassChunkSize = 24f;
+        private const float TuftBaseLift = 0.008f;
 
         private Material CreateLawnMaterial()
         {
-            if (m_grassSettings == null)
-            {
-                return null;
-            }
-
+            if (m_grassSettings == null) return null;
             Shader shader = Shader.Find("Couch Guys/Suburbs Mowed Lawn");
-            if (shader == null)
-            {
-                Debug.LogError("The Suburbs Mowed Lawn shader could not be found.", this);
-                return null;
-            }
-
-            Material material = new Material(shader) { name = "Generated Mowed Lawn" };
+            if (shader == null) return null;
+            var material = new Material(shader) { name = "Generated Mowed Lawn" };
             material.SetColor("_BaseColor", m_grassSettings.BaseGrassColour);
             material.SetColor("_LightStripeColor", m_grassSettings.LightStripeColour);
             material.SetColor("_DarkStripeColor", m_grassSettings.DarkStripeColour);
             material.SetFloat("_StripeWidth", m_grassSettings.StripeWidth);
             material.SetFloat("_StripeContrast", m_grassSettings.StripeContrast);
             material.SetFloat("_DetailStrength", m_grassSettings.GrassDetailStrength);
-            material.SetFloat("_WindEnabled", m_grassSettings.WindEnabled ? 1f : 0f);
-            material.SetFloat("_WindStrength", m_grassSettings.WindStrength);
-            material.SetFloat("_WindSpeed", m_grassSettings.WindSpeed);
+            material.SetTexture("_SurfaceDetail", m_grassSettings.SurfaceDetail);
+            material.SetFloat("_DetailTileSize", m_grassSettings.DetailTileSize);
+            material.SetFloat("_NormalStrength", m_grassSettings.NormalStrength);
+            material.SetFloat("_ContactStrength", m_grassSettings.ContactStrength);
             return material;
         }
 
+        // Runs once after the saved driveway/path modules have been placed.
         private void CreateGrassTufts()
         {
-            if (m_grassSettings == null || !m_grassSettings.EnableGrassTufts ||
-                m_grassSettings.GrassTuftDensity <= 0f || GeneratedTerrain == null)
+            if (m_grassSettings == null || GeneratedTerrain == null) return;
+            var contacts = new List<OrientedFootprint>(m_placedHouseFootprints);
+            contacts.AddRange(m_environmentFootprints);
+            // Use rendered slabs rather than their wider gameplay reservation, so colour and
+            // border grass meet the actual concrete edges while leaving access routes clear.
+            foreach (var module in m_generatedRoot.GetComponentsInChildren<GeneratedHouseAccessModule>())
             {
+                if (module.Kind != HouseAccessModuleKind.FootpathSlab && module.Kind != HouseAccessModuleKind.DrivewaySlab) continue;
+                var renderers = module.GetComponentsInChildren<MeshRenderer>();
+                if (renderers.Length == 0) continue;
+                var bounds = renderers[0].bounds;
+                foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+                contacts.Add(new OrientedFootprint(new Vector2(bounds.center.x, bounds.center.z),
+                    Vector2.right, Vector2.up, new Vector2(bounds.extents.x, bounds.extents.z)));
+            }
+            BakeLawnMask(contacts);
+            if (!m_grassSettings.EnableGrassTufts || m_grassSettings.MaximumClusters <= 0) return;
+            if (m_grassSettings.GrassFieldPrefab == null)
+            {
+                Debug.LogError("Assign the saved grass field prefab in SuburbsGrassSettings.", this);
                 return;
             }
-
-            float spacing = Mathf.Sqrt(1f / m_grassSettings.GrassTuftDensity);
-            float clearance = TuftHalfWidth + TuftMaximumWindDisplacement *
-                              m_grassSettings.WindStrength + 0.06f;
-            Rect bounds = CalculatePlayableLocalBounds();
-            int columns = Mathf.Max(1, Mathf.CeilToInt(bounds.width / spacing));
-            int rows = Mathf.Max(1, Mathf.CeilToInt(bounds.height / spacing));
-            System.Random random = new System.Random(DeriveSeed(CurrentSeed, 0x45A17D2B));
-
-            Dictionary<Vector2Int, GrassChunkData> chunks =
-                new Dictionary<Vector2Int, GrassChunkData>();
-            int accepted = 0;
-            int rejected = 0;
-
-            for (int row = 0; row < rows; row++)
+            var chunks = new Dictionary<Vector2Int, List<Matrix4x4>>();
+            var random = new System.Random(DeriveSeed(CurrentSeed, 0x45A17D2B));
+            int accepted = 0, rejected = 0;
+            var occupied = new HashSet<Vector2Int>();
+            float spacing = Mathf.Max(0.2f, m_grassSettings.EdgeClusterSpacing);
+            // Spend the first part of the budget where blades contribute visible edge silhouettes.
+            foreach (var footprint in contacts)
             {
-                for (int column = 0; column < columns; column++)
+                for (int side = 0; side < 4; side++)
                 {
-                    float jitterX = ((float)random.NextDouble() - 0.5f) * spacing * 0.74f;
-                    float jitterZ = ((float)random.NextDouble() - 0.5f) * spacing * 0.74f;
-                    Vector3 mapLocal = new Vector3(
-                        bounds.xMin + (column + 0.5f) * spacing + jitterX,
-                        0f,
-                        bounds.yMin + (row + 0.5f) * spacing + jitterZ);
-                    Vector3 world = MapLocalToWorld(mapLocal);
-                    if (!IsValidGrassTuftPosition(world, clearance))
+                    Vector2 normal = side < 2 ? footprint.Right : footprint.Forward;
+                    Vector2 tangent = side < 2 ? footprint.Forward : footprint.Right;
+                    float extent = side < 2 ? footprint.HalfSize.x : footprint.HalfSize.y;
+                    float length = side < 2 ? footprint.HalfSize.y : footprint.HalfSize.x;
+                    normal *= (side % 2 == 0 ? 1 : -1);
+                    for (float distance = -length + spacing * 0.35f; distance < length; distance += spacing)
                     {
-                        rejected++;
-                        continue;
+                        if (random.NextDouble() < 0.30) continue;
+                        Vector2 point = footprint.Centre + normal * (extent + 0.26f + (float)random.NextDouble() * 0.22f) +
+                            tangent * (distance + ((float)random.NextDouble() - 0.5f) * spacing * 0.6f);
+                        Place(new Vector3(point.x, 0, point.y));
                     }
-
-                    world.y = SampleTerrainHeight(world) + TuftBaseLift;
-                    Vector3 normal = SampleGrassSurfaceNormal(world);
-                    if (Vector3.Angle(normal, Vector3.up) > 34f)
-                    {
-                        rejected++;
-                        continue;
-                    }
-
-                    float height = Mathf.Lerp(0.15f, 0.28f, (float)random.NextDouble());
-                    float width = TuftHalfWidth * Mathf.Lerp(0.78f, 1.16f, (float)random.NextDouble());
-                    float yaw = (float)random.NextDouble() * 180f;
-                    float phase = (float)random.NextDouble();
-                    byte tint = (byte)Mathf.RoundToInt(Mathf.Lerp(220f, 255f, (float)random.NextDouble()));
-                    Vector2Int chunkCoordinate = new Vector2Int(
-                        Mathf.FloorToInt(mapLocal.x / GrassChunkSize),
-                        Mathf.FloorToInt(mapLocal.z / GrassChunkSize));
-                    if (!chunks.TryGetValue(chunkCoordinate, out GrassChunkData chunk))
-                    {
-                        chunk = new GrassChunkData();
-                        chunks.Add(chunkCoordinate, chunk);
-                    }
-                    AddTuft(chunk.Vertices, chunk.Normals, chunk.Uvs, chunk.Phases,
-                        chunk.Colours, chunk.Triangles,
-                        m_residentialGroundRoot, world, normal,
-                        width, height, yaw, phase, new Color32(tint, 255, tint, 255));
-                    chunk.TuftCount++;
-                    accepted++;
                 }
             }
+            float openSpacing = Mathf.Sqrt(1f / Mathf.Max(0.0001f, m_grassSettings.GrassTuftDensity));
+            Rect playable = CalculatePlayableLocalBounds();
+            for (float z = playable.yMin; z < playable.yMax; z += openSpacing)
+                for (float x = playable.xMin; x < playable.xMax; x += openSpacing)
+                    Place(MapLocalToWorld(new Vector3(x + (float)random.NextDouble() * openSpacing,
+                        0, z + (float)random.NextDouble() * openSpacing)));
+            var field = Instantiate(m_grassSettings.GrassFieldPrefab, m_residentialGroundRoot);
+            field.name = "GeneratedGrassTufts";
+            field.Initialise(chunks, rejected, m_grassSettings);
 
-            if (accepted == 0)
+            void Place(Vector3 world)
             {
-                return;
+                if (accepted >= m_grassSettings.MaximumClusters) return;
+                var cell = new Vector2Int(Mathf.FloorToInt(world.x / 0.65f), Mathf.FloorToInt(world.z / 0.65f));
+                // Enclose the complete saved art footprint, including maximum wind and scale.
+                float clearance = 0.24f * Mathf.Max(m_grassSettings.ClusterScale.x, m_grassSettings.ClusterScale.y) +
+                    0.16f * m_grassSettings.WindStrength;
+                if (occupied.Contains(cell) || !IsValidGrassTuftPosition(world, clearance)) { rejected++; return; }
+                // Footpaths are not part of the driveway exclusion query.
+                var point = new Vector2(world.x, world.z);
+                foreach (var contact in contacts)
+                    if (IsPointInsideFootprint(point, contact, clearance)) { rejected++; return; }
+                world.y = SampleTerrainHeight(world) + TuftBaseLift;
+                Vector3 normal = SampleGrassSurfaceNormal(world);
+                if (Vector3.Angle(normal, Vector3.up) > 34) { rejected++; return; }
+                occupied.Add(cell);
+                Vector3 local = WorldToMapLocal(world);
+                var coordinate = new Vector2Int(Mathf.FloorToInt(local.x / GrassChunkSize), Mathf.FloorToInt(local.z / GrassChunkSize));
+                if (!chunks.TryGetValue(coordinate, out var matrices)) chunks.Add(coordinate, matrices = new List<Matrix4x4>());
+                float scale = Mathf.Lerp(m_grassSettings.ClusterScale.x, m_grassSettings.ClusterScale.y, (float)random.NextDouble());
+                matrices.Add(Matrix4x4.TRS(world, Quaternion.FromToRotation(Vector3.up, normal) *
+                    Quaternion.Euler(0, (float)random.NextDouble() * 360, 0), Vector3.one * scale));
+                accepted++;
             }
-
-            Shader shader = Shader.Find("Couch Guys/Suburbs Grass Tuft");
-            if (shader == null)
-            {
-                Debug.LogError("The Suburbs Grass Tuft shader could not be found.", this);
-                return;
-            }
-
-            Material material = new Material(shader) { name = "Generated Grass Tufts" };
-            material.SetColor("_BaseColor", m_grassSettings.DarkStripeColour);
-            material.SetColor("_TipColor", m_grassSettings.LightStripeColour);
-            material.SetFloat("_WindEnabled", m_grassSettings.WindEnabled ? 1f : 0f);
-            material.SetFloat("_WindStrength", m_grassSettings.WindStrength);
-            material.SetFloat("_WindSpeed", m_grassSettings.WindSpeed);
-            material.SetFloat("_DrawDistance", m_grassSettings.GrassTuftDrawDistance);
-
-            GameObject tuftRoot = new GameObject(
-                "GeneratedGrassTufts",
-                typeof(GeneratedTerrainMesh),
-                typeof(GeneratedGrassTufts));
-            tuftRoot.transform.SetParent(m_residentialGroundRoot, false);
-            // The root owns the one shared runtime material. Each child owns only its mesh,
-            // avoiding duplicate material destruction during teardown.
-            tuftRoot.GetComponent<GeneratedTerrainMesh>().Initialise(null, material);
-            tuftRoot.GetComponent<GeneratedGrassTufts>().Initialise(accepted, rejected);
-
-            List<Vector2Int> chunkCoordinates = new List<Vector2Int>(chunks.Keys);
-            chunkCoordinates.Sort((first, second) =>
-            {
-                int yComparison = first.y.CompareTo(second.y);
-                return yComparison != 0 ? yComparison : first.x.CompareTo(second.x);
-            });
-            for (int index = 0; index < chunkCoordinates.Count; index++)
-            {
-                Vector2Int coordinate = chunkCoordinates[index];
-                CreateGrassChunk(tuftRoot.transform, coordinate, chunks[coordinate], material);
-            }
-            tuftRoot.AddComponent<GeneratedGrassChunkCuller>().Initialise(
-                m_grassSettings.GrassTuftDrawDistance);
         }
 
-        private static void CreateGrassChunk(
-            Transform parent,
-            Vector2Int coordinate,
-            GrassChunkData chunk,
-            Material material)
+        private void BakeLawnMask(List<OrientedFootprint> contacts)
         {
-            Mesh mesh = new Mesh
+            var renderer = GeneratedTerrain.GetComponent<MeshRenderer>();
+            Bounds bounds = renderer.bounds;
+            int resolution = m_grassSettings.ContactResolution;
+            float stepX = bounds.size.x / resolution, stepZ = bounds.size.z / resolution;
+            var pixels = new Color32[resolution * resolution];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(0, 0, 128, 255);
+            float width = Mathf.Max(0.1f, m_grassSettings.ContactWidth);
+            foreach (var footprint in contacts)
             {
-                name = $"GeneratedGrassTufts_{coordinate.x}_{coordinate.y}",
-                indexFormat = chunk.Vertices.Count > ushort.MaxValue
-                    ? IndexFormat.UInt32
-                    : IndexFormat.UInt16
-            };
-            mesh.SetVertices(chunk.Vertices);
-            mesh.SetNormals(chunk.Normals);
-            mesh.SetUVs(0, chunk.Uvs);
-            mesh.SetUVs(1, chunk.Phases);
-            mesh.SetColors(chunk.Colours);
-            mesh.SetTriangles(chunk.Triangles, 0);
-            mesh.RecalculateBounds();
-            Bounds meshBounds = mesh.bounds;
-            meshBounds.Expand(TuftMaximumWindDisplacement * 2f);
-            mesh.bounds = meshBounds;
-
-            GameObject chunkObject = new GameObject(
-                $"GrassChunk_{coordinate.x}_{coordinate.y}",
-                typeof(MeshFilter),
-                typeof(MeshRenderer),
-                typeof(GeneratedTerrainMesh));
-            chunkObject.transform.SetParent(parent, false);
-            chunkObject.GetComponent<MeshFilter>().sharedMesh = mesh;
-            MeshRenderer renderer = chunkObject.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = true;
-            chunkObject.GetComponent<GeneratedTerrainMesh>().Initialise(mesh, null);
+                Vector2 half = new Vector2(Mathf.Abs(footprint.Right.x) * footprint.HalfSize.x + Mathf.Abs(footprint.Forward.x) * footprint.HalfSize.y,
+                    Mathf.Abs(footprint.Right.y) * footprint.HalfSize.x + Mathf.Abs(footprint.Forward.y) * footprint.HalfSize.y) + Vector2.one * width;
+                int minX = Mathf.Clamp(Mathf.FloorToInt((footprint.Centre.x - half.x - bounds.min.x) / stepX), 0, resolution - 1);
+                int maxX = Mathf.Clamp(Mathf.CeilToInt((footprint.Centre.x + half.x - bounds.min.x) / stepX), 0, resolution - 1);
+                int minZ = Mathf.Clamp(Mathf.FloorToInt((footprint.Centre.y - half.y - bounds.min.z) / stepZ), 0, resolution - 1);
+                int maxZ = Mathf.Clamp(Mathf.CeilToInt((footprint.Centre.y + half.y - bounds.min.z) / stepZ), 0, resolution - 1);
+                for (int z = minZ; z <= maxZ; z++)
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        Vector2 offset = new Vector2(bounds.min.x + (x + 0.5f) * stepX, bounds.min.z + (z + 0.5f) * stepZ) - footprint.Centre;
+                        Vector2 q = new Vector2(Mathf.Abs(Vector2.Dot(offset, footprint.Right)), Mathf.Abs(Vector2.Dot(offset, footprint.Forward))) - footprint.HalfSize;
+                        float distance = new Vector2(Mathf.Max(q.x, 0), Mathf.Max(q.y, 0)).magnitude;
+                        byte contact = (byte)Mathf.RoundToInt(255 * Mathf.Pow(Mathf.Clamp01(1 - distance / width), 1.6f));
+                        int index = z * resolution + x;
+                        pixels[index].r = Math.Max(pixels[index].r, contact);
+                    }
+            }
+            // Per-property mowing direction/tint; blend back into the surrounding open grass.
+            foreach (var property in m_generatedProperties)
+            {
+                Vector3 centre = property.transform.position;
+                const float reach = 26f;
+                int minX = Mathf.Clamp((int)((centre.x - reach - bounds.min.x) / stepX), 0, resolution - 1);
+                int maxX = Mathf.Clamp((int)((centre.x + reach - bounds.min.x) / stepX), 0, resolution - 1);
+                int minZ = Mathf.Clamp((int)((centre.z - reach - bounds.min.z) / stepZ), 0, resolution - 1);
+                int maxZ = Mathf.Clamp((int)((centre.z + reach - bounds.min.z) / stepZ), 0, resolution - 1);
+                Vector3 direction = property.DrivewayEnd - property.DrivewayStart;
+                byte axis = (byte)(Mathf.Abs(direction.x) > Mathf.Abs(direction.z) ? 255 : 0);
+                for (int z = minZ; z <= maxZ; z++)
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        int index = z * resolution + x;
+                        pixels[index].g = axis;
+                    }
+            }
+            var mask = new Texture2D(resolution, resolution, TextureFormat.RGBA32, true, true)
+                { name = "Generated lawn contacts", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            mask.SetPixels32(pixels); mask.Apply(true, true);
+            renderer.sharedMaterial.SetTexture("_LawnMask", mask);
+            renderer.sharedMaterial.SetVector("_LawnMaskBounds", new Vector4(bounds.min.x, bounds.min.z, 1 / bounds.size.x, 1 / bounds.size.z));
+            GeneratedTerrain.OwnSurfaceMask(mask);
         }
 
         private bool IsValidGrassTuftPosition(Vector3 worldPosition, float clearance)
@@ -268,55 +234,6 @@ namespace CouchGuys.ProceduralGeneration
             float back = SampleTerrainHeight(worldPosition - Vector3.forward * epsilon);
             float front = SampleTerrainHeight(worldPosition + Vector3.forward * epsilon);
             return new Vector3(-(right - left), epsilon * 2f, -(front - back)).normalized;
-        }
-
-        private static void AddTuft(
-            List<Vector3> vertices,
-            List<Vector3> normals,
-            List<Vector2> uvs,
-            List<Vector2> phases,
-            List<Color32> colours,
-            List<int> triangles,
-            Transform meshSpace,
-            Vector3 centre,
-            Vector3 surfaceNormal,
-            float halfWidth,
-            float height,
-            float yaw,
-            float phase,
-            Color32 colour)
-        {
-            Quaternion rotation = Quaternion.FromToRotation(Vector3.up, surfaceNormal) *
-                                  Quaternion.Euler(0f, yaw, 0f);
-            AddBlade(0f);
-            AddBlade(90f);
-
-            void AddBlade(float angle)
-            {
-                int first = vertices.Count;
-                Vector3 right = rotation * (Quaternion.Euler(0f, angle, 0f) * Vector3.right);
-                Vector3 up = rotation * Vector3.up;
-                Vector3 normal = Vector3.Cross(up, right).normalized;
-                vertices.Add(meshSpace.InverseTransformPoint(centre - right * halfWidth));
-                vertices.Add(meshSpace.InverseTransformPoint(centre + right * halfWidth));
-                vertices.Add(meshSpace.InverseTransformPoint(
-                    centre + up * height + right * halfWidth * 0.28f));
-                vertices.Add(meshSpace.InverseTransformPoint(
-                    centre + up * height - right * halfWidth * 0.28f));
-                Vector3 localNormal = meshSpace.InverseTransformDirection(normal).normalized;
-                for (int i = 0; i < 4; i++)
-                {
-                    normals.Add(localNormal);
-                    phases.Add(new Vector2(phase, 0f));
-                    colours.Add(colour);
-                }
-                uvs.Add(new Vector2(0f, 0f));
-                uvs.Add(new Vector2(1f, 0f));
-                uvs.Add(new Vector2(1f, 1f));
-                uvs.Add(new Vector2(0f, 1f));
-                triangles.Add(first); triangles.Add(first + 2); triangles.Add(first + 1);
-                triangles.Add(first); triangles.Add(first + 3); triangles.Add(first + 2);
-            }
         }
 
         private void AddGrassExclusionAxisBoundaries(

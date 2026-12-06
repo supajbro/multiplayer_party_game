@@ -116,6 +116,21 @@ namespace CouchGuys.Player
             if(!cart.ContainsFeet(feet,true)){m_ride.Value=null;ApplyState();return;}
             m_localPosition.Value=local;m_localYaw.Value=Mathf.DeltaAngle(0,yaw);m_lastRideUpdate=Time.unscaledTime;
         }
+        internal bool TryGrabTrolleyForAiServer(ShoppingTrolleyController cart)
+        {
+            if (!IsServerInitialized || Owner.IsValid || cart == null || !cart.IsSpawned ||
+                cart.gameObject.scene != gameObject.scene ||
+                !TryGetComponent(out DebugCouchBotController bot) || !bot.IsAiTeammate ||
+                bot.RoleSettings == null || bot.RoleSettings.Role != AITeammateRole.Trolley ||
+                !cart.TryGrab(this)) return false;
+            m_push.Value = cart.NetworkObject;
+            ApplyState();
+            return true;
+        }
+        internal void ReleaseTrolleyForAiServer()
+        {
+            if (IsServerInitialized && !Owner.IsValid) EndAttachments();
+        }
         internal void ClearPushServer(ShoppingTrolleyController cart)
         {if(PushingTrolley==cart){m_push.Value=null;ApplyState();}}
         void EndAttachments()

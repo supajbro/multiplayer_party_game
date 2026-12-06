@@ -1,0 +1,1 @@
+PASS: 12 saved surface assemblies; mesh, UV and material references resolved; no colliders or runtime scripts.

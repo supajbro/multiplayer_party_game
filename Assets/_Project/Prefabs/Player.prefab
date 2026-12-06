@@ -2331,7 +2331,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.CameraSystem.ThirdPersonCameraController
   m_cameraTarget: {fileID: 3092041441408306003}
   m_input: {fileID: 5799266299426418915}
-  m_playerVisualRoot: {fileID: 0}
+  m_playerVisualRoot: {fileID: 6196057446866739520}
   m_cameraDistance: 4.5
   m_couchCarryDistanceMultiplier: 1.25
   m_pivotHeight: 0.15

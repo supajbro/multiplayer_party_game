@@ -13,6 +13,13 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField, Min(0.5f)] private float m_stripeWidth = 3.5f;
         [SerializeField, Range(0f, 1f)] private float m_stripeContrast = 0.42f;
         [SerializeField, Range(0f, 1f)] private float m_grassDetailStrength = 0.32f;
+        [SerializeField] private Texture2D m_surfaceDetail;
+        [SerializeField, Min(0.5f)] private float m_detailTileSize = 4f;
+        [SerializeField, Range(0f, 1f)] private float m_normalStrength = 0.22f;
+        [SerializeField, Range(0f, 1f)] private float m_contactStrength = 0.38f;
+        [SerializeField, Min(0.1f)] private float m_contactWidth = 0.65f;
+        [Tooltip("One transient mask for the neighbourhood, generated once.")]
+        [SerializeField, Range(256, 2048)] private int m_contactResolution = 1024;
 
         [Header("Wind")]
         [SerializeField] private bool m_windEnabled = true;
@@ -21,9 +28,13 @@ namespace CouchGuys.ProceduralGeneration
 
         [Header("Grass Tufts")]
         [SerializeField] private bool m_enableGrassTufts = true;
-        [Tooltip("Average decorative tufts per square metre. Tufts are batched into one mesh.")]
+        [Tooltip("Average clusters per square metre in open lawn. Borders share the same total budget.")]
         [SerializeField, Range(0f, 0.2f)] private float m_grassTuftDensity = 0.045f;
         [SerializeField, Min(5f)] private float m_grassTuftDrawDistance = 42f;
+        [SerializeField] private GeneratedGrassTufts m_grassFieldPrefab;
+        [SerializeField, Min(0)] private int m_maximumClusters = 4000;
+        [SerializeField, Min(0.2f)] private float m_edgeClusterSpacing = 1.4f;
+        [SerializeField] private Vector2 m_clusterScale = new Vector2(0.75f, 1.3f);
 
         public Color BaseGrassColour => m_baseGrassColour;
         public Color LightStripeColour => m_lightStripeColour;
@@ -31,6 +42,16 @@ namespace CouchGuys.ProceduralGeneration
         public float StripeWidth => m_stripeWidth;
         public float StripeContrast => m_stripeContrast;
         public float GrassDetailStrength => m_grassDetailStrength;
+        public Texture2D SurfaceDetail => m_surfaceDetail;
+        public float DetailTileSize => m_detailTileSize;
+        public float NormalStrength => m_normalStrength;
+        public float ContactStrength => m_contactStrength;
+        public float ContactWidth => m_contactWidth;
+        public int ContactResolution => Mathf.Clamp(m_contactResolution, 256, 2048);
+        public GeneratedGrassTufts GrassFieldPrefab => m_grassFieldPrefab;
+        public int MaximumClusters => m_maximumClusters;
+        public float EdgeClusterSpacing => m_edgeClusterSpacing;
+        public Vector2 ClusterScale => m_clusterScale;
         public bool WindEnabled => m_windEnabled;
         public float WindStrength => m_windStrength;
         public float WindSpeed => m_windSpeed;
@@ -40,6 +61,15 @@ namespace CouchGuys.ProceduralGeneration
 
         private void OnValidate()
         {
+            m_detailTileSize = Mathf.Max(0.5f, m_detailTileSize);
+            m_normalStrength = Mathf.Clamp01(m_normalStrength);
+            m_contactStrength = Mathf.Clamp01(m_contactStrength);
+            m_contactWidth = Mathf.Max(0.1f, m_contactWidth);
+            m_contactResolution = Mathf.Clamp(m_contactResolution, 256, 2048);
+            m_maximumClusters = Mathf.Max(0, m_maximumClusters);
+            m_edgeClusterSpacing = Mathf.Max(0.2f, m_edgeClusterSpacing);
+            m_clusterScale.x = Mathf.Max(0.1f, m_clusterScale.x);
+            m_clusterScale.y = Mathf.Max(m_clusterScale.x, m_clusterScale.y);
             m_stripeWidth = Mathf.Max(0.5f, m_stripeWidth);
             m_stripeContrast = Mathf.Clamp01(m_stripeContrast);
             m_grassDetailStrength = Mathf.Clamp01(m_grassDetailStrength);

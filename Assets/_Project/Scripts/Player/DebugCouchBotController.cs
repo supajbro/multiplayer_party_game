@@ -37,7 +37,9 @@ namespace CouchGuys.Player
             CarrySled,
             Combat,
             Dead,
-            Revive
+            Revive,
+            MoveToTrolley,
+            HoldTrolley
         }
 
         private static readonly Dictionary<CouchCarryPoint, DebugCouchBotController>
@@ -195,6 +197,10 @@ namespace CouchGuys.Player
             {
                 return;
             }
+
+            if (m_roleSettings != null && m_roleSettings.Role == AITeammateRole.Trolley &&
+                (!m_health.IsAlive || m_health.IsKnockedDown || m_health.IsReturningToRing || m_grappleFlying || Time.time < m_vehicleImpactUntil))
+                ReleaseTrolleyHelper();
 
             if (!m_weaponConfigured)
             {
@@ -1008,6 +1014,7 @@ namespace CouchGuys.Player
 
         private void OnDestroy()
         {
+            ReleaseTrolleyHelper(false);
             if (m_health != null) m_health.DamageReceivedServer -= RecordDamage;
             ReleaseReviveClaim();
             if (m_isInitialised)
@@ -1020,6 +1027,7 @@ namespace CouchGuys.Player
 
         internal void PrepareForDebugDespawnServer()
         {
+            ReleaseTrolleyHelper(false);
             m_carrier?.SetDebugBotMovementIntentServer(Vector3.zero);
             m_carrier?.ReleaseForAiServer();
             ReleaseTargetPointReservation();

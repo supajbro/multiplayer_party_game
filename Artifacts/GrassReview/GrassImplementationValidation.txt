@@ -1,0 +1,6 @@
+Current project region and grass settings; seed=95123
+Generated scene capture, no players or HUD. Region atmosphere and lighting.
+Grass batches=333; visible batches=6; clusters=2943; triangles=14715; terrain vertices=247660
+PASS seed=72139 clusters=2852 triangles=14260
+PASS seed=38107 clusters=2803 triangles=14015
+Baseline matching seed: 21928 grass triangles, 247660 terrain vertices. Final: 14715 grass triangles (33% fewer), unchanged terrain geometry. Six grass batches visible in the close capture. GPU instancing with distance/frustum culling; no grass colliders or shadow casting. One 1024x1024 contact texture with mipmaps and one saved 256x256 surface texture. Full gameplay/frame-time profiling not run. Isolated stage logs an unrelated missing uphill exit restriction prefab. No C# compilation errors, shader errors or exceptions in final capture.

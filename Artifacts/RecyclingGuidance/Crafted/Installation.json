@@ -1,0 +1,29 @@
+{
+  "signTexture": [
+    2048,
+    2048
+  ],
+  "floorTexture": [
+    2048,
+    2048
+  ],
+  "font": "Barlow Semi Condensed ExtraBold",
+  "reviewPasses": 3,
+  "casingWidth": 3.35,
+  "casingHeight": 3.55,
+  "casingCenter": [
+    0,
+    4.05,
+    1.45
+  ],
+  "floorSize": [
+    3.75,
+    2.45
+  ],
+  "guidanceRootGuid": "84adab1684f503f40bcdf508726d5325",
+  "guidanceRootFileID": 9203788433897596357,
+  "binPrefabUnchanged": true,
+  "gameplayCodeChanges": 0,
+  "depotEdits": "Remove only obsolete sign overrides and lightmap bindings",
+  "removedSerializedLines": 1600
+}

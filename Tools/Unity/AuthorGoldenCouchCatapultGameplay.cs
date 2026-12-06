@@ -37,7 +37,7 @@ public static class AuthorGoldenCouchCatapultGameplay
             var clips=AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Models/GoldenCouchCatapult/GoldenCouchCatapult.fbx").OfType<AnimationClip>().ToArray();
             var angle=clips.Single(c=>c.name=="LaunchAngle");angle.SampleAnimation(model,angle.length*.2f);
             Vector3 seat=root.transform.InverseTransformPoint(couch.position);
-            Cylinder(root.transform,3.65f,0,.65f);Cylinder(root.transform,2.45f,.65f,1.15f);Cylinder(root.transform,1.85f,1.15f,1.55f);
+            Cylinder(root.transform,3.65f,0,.65f);Cylinder(root.transform,2.45f,.65f,1.15f);
             for(int i=0;i<4;i++)Box(root.transform,"Front stairs "+i,new Vector3(0,.075f*(i+1),-3.75f+i*.3f),new Vector3(2.35f,.15f*(i+1),1));
             var hulls=new System.Collections.Generic.List<Collider>();
             hulls.Add(Box(root.transform,"Seat collision",seat+new Vector3(0,.64f,-.18f),new Vector3(4.75f,.30f,1.36f)));
@@ -46,20 +46,16 @@ public static class AuthorGoldenCouchCatapultGameplay
             var zone=Box(root.transform,"Launch zone",seat+new Vector3(0,1.05f,-.15f),new Vector3(5.1f,2.4f,2.1f));zone.isTrigger=true;
             var gold=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Models/GoldenCouchCatapult/Materials/GCC_PolishedGold.mat");
             var dark=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Models/GoldenCouchCatapult/Materials/GCC_Graphite.mat");
-            Vector3[] steps={new Vector3(-5.2f,.65f,.6f),new Vector3(-5.2f,1.35f,2.2f),new Vector3(-5.2f,2.05f,3.8f),new Vector3(-3.6f,2.75f,3.8f),new Vector3(-2f,3.45f,2.2f)};
-            for(int i=0;i<steps.Length;i++)
-            {
-                var column=GameObject.CreatePrimitive(PrimitiveType.Cube);column.name="Jump step "+(i+1);column.transform.SetParent(root.transform,false);
-                steps[i].z=-steps[i].z;
-                column.transform.localPosition=new Vector3(steps[i].x,steps[i].y*.5f,steps[i].z);column.transform.localScale=new Vector3(1.4f,steps[i].y,1.4f);column.GetComponent<Renderer>().sharedMaterial=dark;
-                var tread=GameObject.CreatePrimitive(PrimitiveType.Cube);tread.name="Gold tread "+(i+1);tread.transform.SetParent(root.transform,false);tread.transform.localPosition=steps[i]+Vector3.up*.015f;tread.transform.localScale=new Vector3(1.45f,.1f,1.45f);tread.GetComponent<Renderer>().sharedMaterial=gold;Object.DestroyImmediate(tread.GetComponent<Collider>());
-            }
             var light=GameObject.CreatePrimitive(PrimitiveType.Cube);light.name="Cycle warning light";light.transform.SetParent(root.transform,false);light.transform.localPosition=new Vector3(0,1.16f,-2.61f);light.transform.localScale=new Vector3(1.1f,.08f,.06f);Object.DestroyImmediate(light.GetComponent<Collider>());
             light.GetComponent<Renderer>().sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Models/GoldenCouchCatapult/Materials/GCC_CyanEmission.mat");
             Ref(logic,"m_settings",settings);Ref(logic,"m_model",model);Ref(logic,"m_yaw",yaw);Ref(logic,"m_launchZone",zone);Ref(logic,"m_angleClip",angle);Ref(logic,"m_warningLight",light.GetComponent<Renderer>());
             var serialized=new SerializedObject(logic);var array=serialized.FindProperty("m_boardingColliders");array.arraySize=hulls.Count;for(int i=0;i<hulls.Count;i++)array.GetArrayElementAtIndex(i).objectReferenceValue=hulls[i];serialized.ApplyModifiedPropertiesWithoutUndo();
+            float lowering=serialized.FindProperty("m_boardingLowering").floatValue;
+            foreach(BoxCollider hull in hulls)hull.center-=Vector3.up*lowering;
+            zone.center-=Vector3.up*lowering;
+            typeof(GoldenCouchCatapult).GetMethod("PresentCycle",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(logic,new object[]{0f,10f,45f,0f});
             var prefab=PrefabUtility.SaveAsPrefabAsset(root,PrefabPath);Ref(settings,"m_prefab",prefab);AssetDatabase.SaveAssets();Object.DestroyImmediate(root);
-            File.WriteAllText("Logs/CatapultAuthoring.txt","Saved configurable prefab, compound collision hulls, five jump steps, cycle settings and serialized rig references.\n");
+            File.WriteAllText("Logs/CatapultAuthoring.txt","Saved configurable prefab, lowered boarding pose, collision hulls, cycle settings and serialized rig references.\n");
             EditorApplication.Exit(0);
         }
         catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
@@ -81,8 +77,10 @@ public static class AuthorGoldenCouchCatapultGameplay
         Vector3[] steps={new Vector3(-5.2f,.65f,-.6f),new Vector3(-5.2f,1.35f,-2.2f),new Vector3(-5.2f,2.05f,-3.8f),new Vector3(-3.6f,2.75f,-3.8f),new Vector3(-2f,3.45f,-2.2f)};
         for(int i=0;i<steps.Length;i++)
         {
-            var step=root.transform.Find("Jump step "+(i+1));step.localPosition=new Vector3(steps[i].x,steps[i].y*.5f,steps[i].z);
-            root.transform.Find("Gold tread "+(i+1)).localPosition=steps[i]+Vector3.up*.015f;
+            var step=root.transform.Find("Jump step "+(i+1));
+            if(step!=null)step.localPosition=new Vector3(steps[i].x,steps[i].y*.5f,steps[i].z);
+            var tread=root.transform.Find("Gold tread "+(i+1));
+            if(tread!=null)tread.localPosition=steps[i]+Vector3.up*.015f;
         }
         PrefabUtility.SaveAsPrefabAsset(root,PrefabPath);PrefabUtility.UnloadPrefabContents(root);AssetDatabase.SaveAssets();EditorApplication.Exit(0);
     }

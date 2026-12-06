@@ -72,7 +72,8 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
                 if(IsClientInitialized){m_body.position=transform.position;m_body.rotation=transform.rotation;}
                 return;
             }
-            if(Driver!=null && (!Driver.IsSpawned || !Driver.Owner.IsActive ||
+            if(Driver!=null && (!Driver.IsSpawned || (!Driver.Owner.IsActive &&
+                !(Driver.TryGetComponent(out DebugCouchBotController aiDriver) && aiDriver.IsAiTeammate)) ||
                 !Driver.TryGetComponent(out PlayerShoppingTrolleyInteractor player) || !player.IsHealthy ||
                 Vector3.Distance(player.transform.position,PushPoint.position)>Settings.BreakDistance))ReleaseDriver();
             if(Driver==null&&m_velocity.sqrMagnitude<.000001f)return;

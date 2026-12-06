@@ -1,0 +1,3 @@
+Current project region and grass settings; seed=95123
+Generated scene capture, no players or HUD. Region atmosphere and lighting.
+Grass chunks=105; triangles=21928

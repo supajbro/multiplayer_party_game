@@ -1,0 +1,1 @@
+PASS: saved prefab, all four authored LODs and all materials resolve; strictly decreasing geometry within budgets; existing delivery, road and access template references resolve. Prefab photos captured from the saved asset using region lighting plus a studio fill.

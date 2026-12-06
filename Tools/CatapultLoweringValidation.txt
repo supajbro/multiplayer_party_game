@@ -1,0 +1,29 @@
+Lowered boarding and smooth heading validation
+PASS no added climbing steps
+PASS boarding collider aligns with lowered cushions
+PASS seat reachable from existing base with a standard jump
+PASS yaw stays horizontal at 0 degrees
+PASS continuous launch/reset heading and lift at 0 degrees
+PASS neutral heading restored without snapping
+PASS couch returns to low boarding height
+PASS yaw stays horizontal at 1 degrees
+PASS continuous launch/reset heading and lift at 1 degrees
+PASS neutral heading restored without snapping
+PASS couch returns to low boarding height
+PASS yaw stays horizontal at 90 degrees
+PASS continuous launch/reset heading and lift at 90 degrees
+PASS neutral heading restored without snapping
+PASS couch returns to low boarding height
+PASS yaw stays horizontal at 179 degrees
+PASS continuous launch/reset heading and lift at 179 degrees
+PASS neutral heading restored without snapping
+PASS couch returns to low boarding height
+PASS yaw stays horizontal at 181 degrees
+PASS continuous launch/reset heading and lift at 181 degrees
+PASS neutral heading restored without snapping
+PASS couch returns to low boarding height
+PASS yaw stays horizontal at 359 degrees
+PASS continuous launch/reset heading and lift at 359 degrees
+PASS neutral heading restored without snapping
+PASS couch returns to low boarding height
+PASS launch pose raises the complete mechanism
