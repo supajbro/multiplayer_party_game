@@ -1,0 +1,18 @@
+Angry gnome death now immediately hides its intact mesh, disables navigation and
+colliders, and despawns the enemy. It no longer plays the falling Death clip.
+
+The server sends one reliable, unbuffered shatter event with the authoritative
+death position, rotation, scale and fragment seed. Observing clients instantiate
+the same saved ceramic fracture prefab used by regular gnomes. Shards retain the
+regular burst, gravity, shrinking and cleanup behaviour.
+
+AngryGnomeSettings.asset -> Shatter Settings references GardenGnomeSettings.asset.
+This reuses its fracture prefab and cosmetic tuning only. Killing angry gnomes
+does not run the regular gnome's railgun-drop or swarm-spawning logic.
+
+Nonlethal damage, targeting, chase and melee behaviour are preserved. Existing
+animation assets remain available; the falling clip is no longer used for death.
+
+Validation.txt records the headless host/remote/late-observer checks, including
+duplicate lethal hits, client authority, matching death poses, no gameplay shard
+colliders, no additional rewards, cleanup and joining after death.

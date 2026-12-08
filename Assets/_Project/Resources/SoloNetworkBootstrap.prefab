@@ -115,6 +115,12 @@ MonoBehaviour:
   m_aiTeammateCount: 1
   m_aiSpawnRadius: 3
   m_aiNavMeshSampleRadius: 4
+  m_debugTeammatePrefabs:
+  - {fileID: 8813844825310267904, guid: 726fb5d84ffcee4419fe7258e8220310, type: 3}
+  - {fileID: 8783483943842533436, guid: 6d0631f106b674f4d84e1877017956a7, type: 3}
+  - {fileID: 7354334349625703673, guid: c76731e0e20d15b4f88288a9fdbca7ef, type: 3}
+  - {fileID: 4220591809739183955, guid: dc48bf384e456e645985d09492dd3f4b, type: 3}
+  - {fileID: 212384198320056155, guid: 941e561e1d3cff94dbda07a25daf9d45, type: 3}
   m_trolleyTeammatePrefab: {fileID: 212384198320056155, guid: 941e561e1d3cff94dbda07a25daf9d45, type: 3}
   m_spawnTrolleyTeammate: 1
 --- !u!114 &6103787389915878323

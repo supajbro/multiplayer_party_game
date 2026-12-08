@@ -1,0 +1,23 @@
+PASS FBX imports
+PASS Mesh renderers present
+PASS URP material GR_EnergyCore
+PASS URP material GR_EnergyRings
+PASS URP material GR_NoseCeramic
+PASS URP material GR_SurfaceAtlas
+PASS UV0 on every mesh
+PASS Normals on every mesh
+PASS Triangle budget < 30000: 24912
+PASS Metre scale and +Z longitudinal axis, bounds=Center: (0.00, 0.14, 0.17), Extents: (0.14, 0.22, 0.34)
+PASS Attachment GripSocket
+PASS Attachment RightHandSocket
+PASS Attachment LeftHandSocket
+PASS Attachment MuzzleSocket
+PASS Grip pivot at origin
+PASS Muzzle points +Z: (0.00, 0.12, 0.52)
+PASS Muzzle VFX forward axis +Z
+PASS EnergyCore separate renderer
+PASS EnergyCore HDR emission editable
+PASS EnergyRings separate renderer
+PASS EnergyRings HDR emission editable
+PASS Model only; no gameplay scripts
+PASS Saved editable visual prefab

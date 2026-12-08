@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4128c489204cdcb00985564bac9517, type: 3}
+  m_Name: WoodlandVergeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.ProceduralGeneration.WoodlandVergeSettings
+  m_fieldPrefab: {fileID: 8082455300638500400, guid: af3966c4eefa78c4a97742d8e3b7ad85, type: 3}
+  m_inwardBlend: 9
+  m_outwardBlend: 5
+  m_edgeFeather: 6
+  m_edgeIrregularity: 5
+  m_clusterDensity: 0.85
+  m_maximumClusters: 32000
+  m_clusterScale: {x: 0.65, y: 1.2}
+  m_clusterWidth: 1.7
+  m_rearDensityMultiplier: 0.18
+  m_maximumShrubs: 180
+  m_maximumRocks: 60
+  m_groundGreen: {r: 0.28, g: 0.36, b: 0.11, a: 1}
+  m_groundDry: {r: 0.43, g: 0.4, b: 0.17, a: 1}
+  m_grassBase: {r: 0.25, g: 0.34, b: 0.08, a: 1}
+  m_grassTips: {r: 0.68, g: 0.62, b: 0.28, a: 1}
+  m_drawDistance: 125
+  m_windStrength: 0.65
+  m_windSpeed: 0.7

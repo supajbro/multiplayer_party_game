@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1a3e05488af5eec9df32d9fba030b8a, type: 3}
+  m_Name: AngryGnomeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Gnomes.AngryGnomeSettings
+  m_prefab: {fileID: 8872803583956136349, guid: ff7f77302d840af4a8cfe7b197c7fbb2, type: 3}
+  m_shatterSettings: {fileID: 11400000, guid: ada941a8212b6b644946971b363116d9, type: 2}
+  m_spawnCount: {x: 5, y: 10}
+  m_maximumActive: 80
+  m_spawnAttempts: 200
+  m_forestInwardReach: 18
+  m_maximumTreeDistance: 24
+  m_navMeshSampleRadius: 4
+  m_spawnSpacing: 1.1
+  m_scaleRange: {x: 0.65, y: 0.8}
+  m_runSpeed: 4.2
+  m_attackRange: 1.15
+  m_attackInterval: 1.3
+  m_attackWindup: 0.45
+  m_thiefSearchRadius: 30
+  m_health: 20
+  m_maximumLifetime: 150
+  m_noTargetLifetime: 10

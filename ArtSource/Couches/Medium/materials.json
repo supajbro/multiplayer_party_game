@@ -1,0 +1,183 @@
+{
+  "material": "MC_SharedUpholsteryAtlas",
+  "tiles": [
+    {
+      "name": "EmeraldLeather",
+      "base_color_linear": [
+        0.075,
+        0.245,
+        0.115
+      ],
+      "roughness": 0.43,
+      "metallic": 0,
+      "pattern": "leather"
+    },
+    {
+      "name": "LeatherWelt",
+      "base_color_linear": [
+        0.055,
+        0.15,
+        0.065
+      ],
+      "roughness": 0.48,
+      "metallic": 0,
+      "pattern": "leather"
+    },
+    {
+      "name": "OceanWeave",
+      "base_color_linear": [
+        0.055,
+        0.255,
+        0.39
+      ],
+      "roughness": 0.84,
+      "metallic": 0,
+      "pattern": "weave"
+    },
+    {
+      "name": "CreamWelt",
+      "base_color_linear": [
+        0.92,
+        0.78,
+        0.51
+      ],
+      "roughness": 0.72,
+      "metallic": 0,
+      "pattern": "weave"
+    },
+    {
+      "name": "SunsetVelvet",
+      "base_color_linear": [
+        0.73,
+        0.19,
+        0.095
+      ],
+      "roughness": 0.67,
+      "metallic": 0,
+      "pattern": "velvet"
+    },
+    {
+      "name": "SunsetWelt",
+      "base_color_linear": [
+        0.48,
+        0.09,
+        0.035
+      ],
+      "roughness": 0.72,
+      "metallic": 0,
+      "pattern": "velvet"
+    },
+    {
+      "name": "Walnut",
+      "base_color_linear": [
+        0.23,
+        0.095,
+        0.035
+      ],
+      "roughness": 0.4,
+      "metallic": 0,
+      "pattern": "wood"
+    },
+    {
+      "name": "HoneyOak",
+      "base_color_linear": [
+        0.58,
+        0.3,
+        0.095
+      ],
+      "roughness": 0.44,
+      "metallic": 0,
+      "pattern": "wood"
+    },
+    {
+      "name": "AgedBrass",
+      "base_color_linear": [
+        0.67,
+        0.43,
+        0.13
+      ],
+      "roughness": 0.3,
+      "metallic": 0.75,
+      "pattern": "metal"
+    },
+    {
+      "name": "OchrePillow",
+      "base_color_linear": [
+        0.92,
+        0.52,
+        0.08
+      ],
+      "roughness": 0.83,
+      "metallic": 0,
+      "pattern": "herringbone"
+    },
+    {
+      "name": "CreamKnit",
+      "base_color_linear": [
+        0.91,
+        0.82,
+        0.64
+      ],
+      "roughness": 0.9,
+      "metallic": 0,
+      "pattern": "herringbone"
+    },
+    {
+      "name": "Terracotta",
+      "base_color_linear": [
+        0.73,
+        0.205,
+        0.09
+      ],
+      "roughness": 0.85,
+      "metallic": 0,
+      "pattern": "weave"
+    },
+    {
+      "name": "TealPillow",
+      "base_color_linear": [
+        0.055,
+        0.34,
+        0.31
+      ],
+      "roughness": 0.82,
+      "metallic": 0,
+      "pattern": "weave"
+    },
+    {
+      "name": "Underside",
+      "base_color_linear": [
+        0.055,
+        0.07,
+        0.075
+      ],
+      "roughness": 0.95,
+      "metallic": 0,
+      "pattern": "weave"
+    },
+    {
+      "name": "DeepSeam",
+      "base_color_linear": [
+        0.04,
+        0.075,
+        0.045
+      ],
+      "roughness": 0.72,
+      "metallic": 0,
+      "pattern": "leather"
+    },
+    {
+      "name": "IvoryEmbroidery",
+      "base_color_linear": [
+        0.99,
+        0.9,
+        0.67
+      ],
+      "roughness": 0.76,
+      "metallic": 0,
+      "pattern": "weave"
+    }
+  ],
+  "tile_size": 512,
+  "atlas_size": 2048
+}

@@ -1,0 +1,57 @@
+GNOME RAILGUN - VARIANT 1 / FOUR IMPLEMENTATION AND VISUAL PASSES
+
+Pass 1 - Integration and first component review
+Added GnomeRailgun to the existing weapon enum and PlayerWeaponController partials.
+Used WeaponDefinition for charge/energy/heat/damage/knockback tuning. The server
+owns the charge clock and hit resolution; ordinary firearm RPCs reject railgun
+shots. Input carries only hold/release and aim. Existing per-slot inventory,
+pickup claims, hostile damage, recoil, audio and observer shot events are reused.
+Authored saved equipped, pickup and pulse prefabs plus an existing-HUD extension.
+Found an oversized travelling-ring scale, hard beam bands, weak smoke and a HUD
+capture visibility problem. Corrected native material-block initialization so
+prefab import cannot create Unity native objects from field constructors.
+
+Pass 2 - Scale, colour and feedback
+Preserved the authored 42 mm charge-ring radius during motion. Fixed the review
+camera direction and unpacked review-scene instances so their active state and
+material blocks remain stable during editor rendering. The shipped prefab still
+uses normal saved references. Red heat feedback, charge progression and HUD bars
+were checked in URP. The loopback probe confirmed cancellation, charge timing,
+penetration, one damage event per multi-collider enemy, world blocking and one
+shot presentation per host/remote peer. Beam edges and smoke still needed work.
+
+Pass 3 - Pulse readability and smoke
+Added a saved soft beam profile with a white-hot centre, gold body and orange
+trail. Moved the three expanding rings closer together so they read as one pulse.
+Raised and enlarged the sparse overheat smoke and checked particle simulation.
+The continuous-hold probe passed five finite-energy shots, overheat lockout,
+cooling recovery, late joining and pickup energy persistence. Review found that
+the charge core washed out its ring separation and the discharge arcs were too
+long and straight. These were corrected in pass 4.
+
+Pass 4 - Final polish, clipping and authority review
+Kept an orange core and distinct yellow rings at high charge. Shortened the arcs
+into irregular electrical zigzags, strengthened the softened beam, and shortened
+the trail fade to 0.21 seconds. Added numeric energy/heat labels, an authored
+reticle and a rendered single-sprite hotbar icon. The first icon import was in
+multiple-sprite mode with no slices; corrected it to Single before final checks.
+Used the existing animation driver's arm solver for the offhand socket and held
+its existing aim pose during charging. Added a near-wall check so a muzzle beyond
+the camera's blocking surface cannot fire through it. Final loopback checks cover
+lease expiry, non-owner requests, invalid aim, switching, knockdown, hot pickup
+persistence, depleted pickup persistence and independent copies of the weapon.
+
+Final screenshots: Pass04/Charging.png, Firing.png and Overheated.png.
+These are headless URP renders of the saved equipped/pulse/HUD assets with their
+actual presentation methods sampled at representative states. Gameplay timing and
+multiplayer authority are tested separately in MultiplayerValidation.txt.
+
+The network probe runs one host, a remote owner and a late observer in the same
+headless Unity process over loopback. Remote collider copies are disabled only in
+that test fixture, so shared-process physics cannot duplicate gameplay hits.
+No internet transport/latency test or interactive Editor session was used.
+
+Installation preserves every existing HUD block except its new child/reference
+links, adds one network pickup entry, and appends serialized settings references
+to existing player controller components. Source model/FBX assets are preserved.
+No gnome drop or reward behaviour was implemented.

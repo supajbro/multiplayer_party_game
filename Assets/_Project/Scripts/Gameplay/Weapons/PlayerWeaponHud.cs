@@ -62,25 +62,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void Update()
         {
-            bool owner = m_networkObject != null && m_networkObject.IsOwner && !m_health.IsAiTeammate;
-            if (!owner)
-            {
-                if (m_view != null) ReleaseHud();
-                return;
-            }
-            if (!m_hudBuilt)
-            {
-                if (m_hudPrefab == null)
-                {
-                    Debug.LogError("PlayerWeaponHud prefab is not assigned.", this);
-                    enabled = false;
-                    return;
-                }
-                m_view = Instantiate(m_hudPrefab);
-                m_canvasRoot = m_view.gameObject;
-                BindEvents();
-                m_hudBuilt = true;
-            }
+            if (!EnsureHud()) return;
 
             m_healthDisplay = Mathf.MoveTowards(m_healthDisplay, m_healthTarget, Time.unscaledDeltaTime * 2.8f);
             m_view.m_healthBar.SetValue(m_healthDisplay);
@@ -108,6 +90,37 @@ namespace CouchGuys.Gameplay.Weapons
                 m_nextSlowRefresh = Time.unscaledTime + 0.25f;
             }
             m_view.PresentCurrency(m_delivery != null ? m_delivery.CurrentCurrency : 0, Time.unscaledDeltaTime);
+        }
+
+        public void NotifyDeliveryCompleted(int id, int reward)
+        {
+            if (EnsureHud()) m_view.PresentDeliverySuccess(id, reward);
+        }
+
+        private bool EnsureHud()
+        {
+            if (!isActiveAndEnabled) return false;
+            bool owner = m_networkObject != null && m_networkObject.IsOwner && !m_health.IsAiTeammate;
+            if (!owner)
+            {
+                if (m_view != null) ReleaseHud();
+                return false;
+            }
+            if (!m_hudBuilt)
+            {
+                if (m_hudPrefab == null)
+                {
+                    Debug.LogError("PlayerWeaponHud prefab is not assigned.", this);
+                    enabled = false;
+                    return false;
+                }
+                m_view = Instantiate(m_hudPrefab);
+                m_canvasRoot = m_view.gameObject;
+                BindEvents();
+                m_hudBuilt = true;
+            }
+
+            return true;
         }
 
         private void BindEvents()
@@ -153,7 +166,8 @@ namespace CouchGuys.Gameplay.Weapons
                     if (icon == null) continue;
                     int index = m_weapons.GetInventoryWeaponIndex(slot);
                     var item = m_view.m_itemCatalogue != null ? m_view.m_itemCatalogue.FindInventoryItem(index) : null;
-                    icon.sprite = index == (int)PlayerWeaponType.BalloonGun ? m_weapons.BalloonGunDefinition?.SlotIcon :
+                    icon.sprite = index == (int)PlayerWeaponType.GnomeRailgun ? m_weapons.RailgunDefinition?.SlotIcon :
+                        index == (int)PlayerWeaponType.BalloonGun ? m_weapons.BalloonGunDefinition?.SlotIcon :
                         index == (int)PlayerWeaponType.Jetpack ? m_weapons.JetpackDefinition?.SlotIcon :
                         item != null ? item.SlotIcon : null;
                     icon.enabled = icon.sprite != null;

@@ -11,6 +11,21 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 73288e0222416cf478a65cf57466951e, type: 3}
   m_Name: ArmedMagneticHoverboardSettings
+  WeaponEnabled: 1
+  BlastSpherePrefab: {fileID: 100000, guid: db7f38363bf949b5b70c43566d6e20bc, type: 3}
+  WeaponReticle: {fileID: 11400000, guid: b5bd8a4c54dc5f04ca9d2869aface38d, type: 2}
+  BlastDamage: 100
+  BlastRadius: 4
+  BlastCooldown: 0.9
+  BlastSpeed: 32
+  BlastRange: 35
+  BlastProjectileRadius: 0.25
+  BlastVisualDuration: 0.25
+  BlastKnockback: 8
+  BlastUpwardForce: 3
+  BlastHitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.MagneticHoverboardSettings
   Destruction:
     ExplosionLaunchForce: 24

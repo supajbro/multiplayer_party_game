@@ -16,6 +16,17 @@ namespace CouchGuys.Gameplay.Weapons
         private ReticleSettings m_settings;
         private float m_hitMarkerEndsAt;
         private float m_hitMarkerStartedAt;
+        private Vector2 m_aimOffset;
+
+        public void SetAimScreenPoint(Vector3? point)
+        {
+            Canvas canvas = GetComponent<Canvas>();
+            m_aimOffset = point.HasValue ? ((Vector2)point.Value - new Vector2(Screen.width, Screen.height) * .5f) /
+                Mathf.Max(.001f, canvas != null ? canvas.scaleFactor : 1f) : Vector2.zero;
+            if (m_canvasGroup != null) m_canvasGroup.alpha = m_settings != null && (!point.HasValue || point.Value.z > 0f) ? 1f : 0f;
+            if (m_centreDot != null) m_centreDot.rectTransform.anchoredPosition = m_aimOffset;
+            if (m_hitMarkerGroup != null) ((RectTransform)m_hitMarkerGroup.transform).anchoredPosition = m_aimOffset;
+        }
 
         public void SetSettings(ReticleSettings settings)
         {
@@ -89,7 +100,7 @@ namespace CouchGuys.Gameplay.Weapons
                 if (segment == null) continue;
                 float angle = index * Mathf.PI * 2f / m_circleSegments.Length;
                 RectTransform rect = segment.rectTransform;
-                rect.anchoredPosition = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                rect.anchoredPosition = m_aimOffset + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
                 rect.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg + 90f);
                 rect.sizeDelta = new Vector2(m_settings.LineLength, m_settings.LineThickness);
                 segment.color = colour;
@@ -113,10 +124,10 @@ namespace CouchGuys.Gameplay.Weapons
             }
         }
 
-        private static void SetLine(Image image, Vector2 position, Vector2 size, Color colour)
+        private void SetLine(Image image, Vector2 position, Vector2 size, Color colour)
         {
             if (image == null) return;
-            image.rectTransform.anchoredPosition = position;
+            image.rectTransform.anchoredPosition = m_aimOffset + position;
             image.rectTransform.sizeDelta = size;
             image.color = colour;
         }

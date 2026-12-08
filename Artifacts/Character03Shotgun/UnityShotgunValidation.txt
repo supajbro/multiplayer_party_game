@@ -1,0 +1,3 @@
+PASS: saved Character03 shotgun model/prefab defaults to T-pose.
+PASS: Character03 meshes, materials, bone references and existing gameplay/weapon links resolve.
+PASS: matching Character03 clips run all five existing controller states; walk deformation=0.1025; no nonfinite skinning.

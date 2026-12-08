@@ -35,6 +35,9 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField, Min(0)] private int m_maximumClusters = 4000;
         [SerializeField, Min(0.2f)] private float m_edgeClusterSpacing = 1.4f;
         [SerializeField] private Vector2 m_clusterScale = new Vector2(0.75f, 1.3f);
+        [Header("Woodland Border")]
+        [SerializeField] private WoodlandVergeSettings m_woodlandVerge;
+        public WoodlandVergeSettings WoodlandVerge => m_woodlandVerge;
 
         public Color BaseGrassColour => m_baseGrassColour;
         public Color LightStripeColour => m_lightStripeColour;

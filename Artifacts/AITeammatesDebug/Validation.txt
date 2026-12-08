@@ -1,0 +1,53 @@
+AI teammates debug menu validation
+PASS: SoloNetworkBootstrap has saved HumanSupport prefab
+PASS: SoloNetworkBootstrap: HumanSupport is network registered
+PASS: SoloNetworkBootstrap has saved Combat prefab
+PASS: SoloNetworkBootstrap: Combat is network registered
+PASS: SoloNetworkBootstrap has saved Carrier prefab
+PASS: SoloNetworkBootstrap: Carrier is network registered
+PASS: SoloNetworkBootstrap has saved Support prefab
+PASS: SoloNetworkBootstrap: Support is network registered
+PASS: SoloNetworkBootstrap has saved Trolley prefab
+PASS: SoloNetworkBootstrap: Trolley is network registered
+PASS: Unknown role has no prefab
+PASS: SteamMultiplayerBootstrap has saved HumanSupport prefab
+PASS: SteamMultiplayerBootstrap: HumanSupport is network registered
+PASS: SteamMultiplayerBootstrap has saved Combat prefab
+PASS: SteamMultiplayerBootstrap: Combat is network registered
+PASS: SteamMultiplayerBootstrap has saved Carrier prefab
+PASS: SteamMultiplayerBootstrap: Carrier is network registered
+PASS: SteamMultiplayerBootstrap has saved Support prefab
+PASS: SteamMultiplayerBootstrap: Support is network registered
+PASS: SteamMultiplayerBootstrap has saved Trolley prefab
+PASS: SteamMultiplayerBootstrap: Trolley is network registered
+PASS: Unknown role has no prefab
+PASS: AI teammates debug tab exists
+PASS: FishNet host connected
+PASS: HumanSupport button RPC spawns exactly one bot
+PASS: HumanSupport retains configured behavior and server authority
+PASS: HumanSupport spawns near requester in gameplay scene
+PASS: Rapid duplicate request is throttled
+PASS: HumanSupport spawn reaches client
+PASS: Combat button RPC spawns exactly one bot
+PASS: Combat retains configured behavior and server authority
+PASS: Combat spawns near requester in gameplay scene
+PASS: Rapid duplicate request is throttled
+PASS: Combat spawn reaches client
+PASS: Carrier button RPC spawns exactly one bot
+PASS: Carrier retains configured behavior and server authority
+PASS: Carrier spawns near requester in gameplay scene
+PASS: Rapid duplicate request is throttled
+PASS: Carrier spawn reaches client
+PASS: Support button RPC spawns exactly one bot
+PASS: Support retains configured behavior and server authority
+PASS: Support spawns near requester in gameplay scene
+PASS: Rapid duplicate request is throttled
+PASS: Support spawn reaches client
+PASS: Trolley button RPC spawns exactly one bot
+PASS: Trolley retains configured behavior and server authority
+PASS: Trolley spawns near requester in gameplay scene
+PASS: Rapid duplicate request is throttled
+PASS: Trolley spawn reaches client
+PASS: Unknown role cannot spawn
+PASS: Missing navigation fails without spawning an unusable bot
+COMPLETE

@@ -100,6 +100,7 @@ MonoBehaviour:
     MountainPrefabs: []
     ConstructionPrefabs: []
     RoadClosurePrefabs: []
+    BarrierPrefab: {fileID: 100000, guid: 274c6a5e0e894b33a04365c1b026ba3b, type: 3}
     ColliderHeightAboveTerrain: 18
     ColliderDepthBelowTerrain: 12
     ColliderThickness: 2

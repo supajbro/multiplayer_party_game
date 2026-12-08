@@ -1,0 +1,47 @@
+{
+  "iteration": 2,
+  "height_m": 1.086,
+  "normal_triangles": 27272,
+  "angry_triangles": 28536,
+  "bones": 11,
+  "animations": [
+    {
+      "name": "Idle",
+      "frames": [
+        1.0,
+        31.0
+      ]
+    },
+    {
+      "name": "AngryCharge_Run",
+      "frames": [
+        1.0,
+        25.0
+      ]
+    },
+    {
+      "name": "MeleeAttack",
+      "frames": [
+        1.0,
+        33.0
+      ]
+    },
+    {
+      "name": "HitReaction",
+      "frames": [
+        1.0,
+        22.0
+      ]
+    },
+    {
+      "name": "Death",
+      "frames": [
+        1.0,
+        45.0
+      ]
+    }
+  ],
+  "fracture_pieces": 0,
+  "shared_mesh_datablocks": 66,
+  "texture_size": 1536
+}

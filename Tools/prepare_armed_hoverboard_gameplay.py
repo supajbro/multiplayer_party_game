@@ -28,14 +28,16 @@ def dependency(path):
     if path.suffix in ('.prefab','.asset','.mat','.controller','.anim'):
         for guid in re.findall(r'guid: ([a-f0-9]{32})',path.read_text(errors='ignore')):
             if guid in guids:dependency(guids[guid])
-for relative in ['Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab','Assets/_Project/Prefabs/Vehicles/ArmedHoverboard.prefab',
+for relative in ['Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab',
+                 'Assets/_Project/Prefabs/Vehicles/TrafficCar.prefab','Assets/_Project/Prefabs/Enemies/Thief.prefab',
+                 'Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab','Assets/_Project/Prefabs/Vehicles/ArmedHoverboard.prefab',
                  'Assets/_Project/Prefabs/Player.prefab','Assets/_Project/Prefabs/Couch.prefab',
                  'Assets/_Project/Resources/SoloNetworkBootstrap.prefab','Assets/_Project/Resources/Shop/DeliveryManagerShop.asset',
                  'Assets/_Project/Settings/NetworkSpawnablePrefabs.asset']:
     dependency(ROOT/relative)
 for name in ['ProjectVersion.txt','TagManager.asset','ProjectSettings.asset']:
     copy(ROOT/'ProjectSettings'/name)
-for name in ['AuthorArmedHoverboardGameplay.cs','ValidateArmedHoverboardGameplay.cs']:
+for name in ['AuthorArmedHoverboardGameplay.cs','ValidateArmedHoverboardGameplay.cs','ValidateHoverboardWeapon.cs']:
     shutil.copy2(ROOT/'Tools/Unity'/name,PROJECT/'Assets/Editor'/name)
 cache={}
 for path in list((ROOT/'Library/PackageCache').glob('*/package.json'))+list((ROOT/'Packages').glob('*/package.json')):

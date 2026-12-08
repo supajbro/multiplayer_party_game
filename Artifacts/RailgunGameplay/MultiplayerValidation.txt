@@ -1,0 +1,50 @@
+Railgun authoritative controller / host + remote owner + late observer
+PASS Saved configuration, model, pickup and VFX references
+PASS Configured default charge time is 2.5 seconds
+PASS Existing Variant 1 muzzle retained
+PASS Existing pickup and network architecture
+PASS One saved charging presenter; no runtime hierarchy builder
+PASS Existing reticle and hotbar have saved railgun assets
+PASS Debug menu includes Gnome Railgun
+PASS Loopback host started
+PASS Remote owner connected
+PASS Remote owns authoritative player controller
+PASS Railgun acquired through existing inventory
+PASS Early release cancels without energy consumption or shot
+PASS Ordinary fire RPC cannot bypass charge or duplicate energy
+PASS Charge cannot fire before 2.5 server seconds
+PASS Server committed expected shot sequence 1
+PASS One pulse penetrates two enemies; duplicate colliders take damage once
+PASS Solid world geometry stops penetration
+PASS Energy consumption is server authoritative and replicated to owner
+PASS One firing presentation on host and remote owner; no host duplicates
+PASS Server committed expected shot sequence 3
+PASS Consecutive shots overheat the weapon
+PASS Overheat blocks held fire and cools while charging is blocked
+PASS Late joiner receives authoritative railgun state
+PASS Late-join heat and overheat presentation match server
+PASS Server committed expected shot sequence 4
+PASS Held fire resumes only after cooling and a fresh full charge
+PASS Server committed expected shot sequence 5
+PASS Finite energy prevents a sixth shot under continuous hold
+PASS Charging/fire replication produces one shot event per observing peer
+PASS Existing drop path accepts depleted railgun
+PASS Dropped railgun uses existing pickup claim path
+PASS Drop and pickup do not refill depleted energy
+PASS Second railgun can occupy another existing inventory slot
+PASS Separate inventory copy retains its own energy capacity
+PASS Invalid aim payload cancels charge safely
+PASS Switching cancels charge and cannot release a delayed shot
+PASS Lost hold heartbeat cancels safely without consuming energy
+PASS Non-owner observer cannot cancel another player's charge
+PASS Server committed expected shot sequence 6
+PASS Muzzle beyond a near wall cannot shoot through it
+PASS Server committed expected shot sequence 8
+PASS Fresh inventory copy reaches overheat independently
+PASS Hot railgun drops through existing inventory path
+PASS Hot pickup can be claimed
+PASS Dropping and picking up cannot reset heat or refill energy
+PASS Additional inventory copy acquired
+PASS Existing knockdown cancels charge
+PASS Knocked-down player cannot release a charged shot
+PASS no gnome drop/reward behaviour implemented

@@ -430,6 +430,7 @@ namespace CouchGuys.ProceduralGeneration
             yield return null;
 
             SpawnSessionShoppingTrolleys();
+            SpawnGardenGnomes();
             ReportGenerationProgress(0.92f, "Baking Navigation...");
             yield return BuildLoadingNavMesh();
             IsGenerationReady = true;
@@ -583,6 +584,7 @@ namespace CouchGuys.ProceduralGeneration
                 return;
             }
             SpawnSessionShoppingTrolleys();
+            SpawnGardenGnomes();
             BuildNavMeshOnce();
             IsGenerationReady = true;
             stopwatch.Stop();
@@ -739,6 +741,7 @@ namespace CouchGuys.ProceduralGeneration
         [ContextMenu("Clear Generated Neighbourhood")]
         public void Clear()
         {
+            ClearGardenGnomes();
             if(Application.isPlaying && FishNet.InstanceFinder.IsServerStarted)
                 foreach(var trolley in m_spawnedShoppingTrolleys)
                     if(trolley!=null && trolley.TryGetComponent(out FishNet.Object.NetworkObject networkTrolley) && networkTrolley.IsSpawned)
@@ -4459,7 +4462,11 @@ namespace CouchGuys.ProceduralGeneration
             return true;
         }
 
-        private void OnDestroy() => ReleaseLoadingNavMesh();
+        private void OnDestroy()
+        {
+            ClearGardenGnomes();
+            ReleaseLoadingNavMesh();
+        }
 
         private void ReleaseLoadingNavMesh()
         {

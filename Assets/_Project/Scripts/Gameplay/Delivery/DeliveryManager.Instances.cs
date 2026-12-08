@@ -127,7 +127,7 @@ namespace CouchGuys.Gameplay.Delivery
             CouchCarryController couch = instance.GetComponent<CouchCarryController>();
             Spawn(instance);
             couch.AssignDeliveryServer(id);
-            couch.SelectRandomModelVariantServer(GetTierConfig(job.TierIndex).Tier == DeliveryTier.Easy);
+            couch.SelectDeliveryModelVariantServer(GetTierConfig(job.TierIndex).Tier);
             job.CouchObjectId = instance.ObjectId;
             job.Status = conveyor ? DeliveryState.CouchSpawned : DeliveryState.Transport;
             SetDelivery(job);
@@ -250,7 +250,7 @@ namespace CouchGuys.Gameplay.Delivery
             if (m_gameFeel != null)
                 CouchGuys.Feedback.GameFeelWorldEffect.Play(m_gameFeel.DeliveryPrefab, position + Vector3.up * .2f, Vector3.up, 1f);
             var player = CouchGuys.Networking.NetworkPlayerOwnership.LocalPlayer;
-            if (player != null) player.GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.Delivery(id, reward);
+            if (player != null) player.GetComponent<CouchGuys.Gameplay.Weapons.PlayerWeaponHud>()?.NotifyDeliveryCompleted(id, reward);
         }
 
         private bool CanReceiveCouch(DeliveryInstance job, CouchCarryController couch,

@@ -1,0 +1,125 @@
+{
+  "status": "PASS",
+  "tool": "Blender 5.3.0",
+  "checks": "FBX reimport; three descending LODs; finite vertices and UVs; valid mesh indices; one atlas material; metre-scale bounds; floor pivot; no missing linked textures",
+  "models": [
+    {
+      "file": "medium_couch_01_chesterfield.fbx",
+      "lods": [
+        {
+          "name": "MC01_LOD0",
+          "triangles": 36000,
+          "dimensions_m": [
+            2.759999990463257,
+            1.1457093358039856,
+            1.2900000029993848
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "MC01_LOD1",
+          "triangles": 17280,
+          "dimensions_m": [
+            2.759239912033081,
+            1.1457513570785522,
+            1.2892181092692212
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "MC01_LOD2",
+          "triangles": 7200,
+          "dimensions_m": [
+            2.754995107650757,
+            1.1458560824394226,
+            1.2892181092043309
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        }
+      ],
+      "missing_texture_files": []
+    },
+    {
+      "file": "medium_couch_02_harbour_chaise.fbx",
+      "lods": [
+        {
+          "name": "MC02_LOD0",
+          "triangles": 36000,
+          "dimensions_m": [
+            2.760000228881836,
+            1.645000159740448,
+            1.2900317111604487
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "MC02_LOD1",
+          "triangles": 17280,
+          "dimensions_m": [
+            2.759521722793579,
+            1.645000159740448,
+            1.289885792793939
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "MC02_LOD2",
+          "triangles": 7200,
+          "dimensions_m": [
+            2.7578341960906982,
+            1.641407310962677,
+            1.2905342619633302
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        }
+      ],
+      "missing_texture_files": []
+    },
+    {
+      "file": "medium_couch_03_sunset_club.fbx",
+      "lods": [
+        {
+          "name": "MC03_LOD0",
+          "triangles": 36000,
+          "dimensions_m": [
+            2.695624589920044,
+            1.0800021886825562,
+            1.3402371795370946
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "MC03_LOD1",
+          "triangles": 17280,
+          "dimensions_m": [
+            2.6954989433288574,
+            1.080350935459137,
+            1.340179582584824
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "MC03_LOD2",
+          "triangles": 7200,
+          "dimensions_m": [
+            2.6978564262390137,
+            1.0808221697807312,
+            1.340933584375307
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        }
+      ],
+      "missing_texture_files": []
+    }
+  ],
+  "unity_validation": "Not run: model-only delivery; no Unity Editor or prefab integration."
+}

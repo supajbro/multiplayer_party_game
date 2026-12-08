@@ -17,6 +17,7 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private ExplosionVfxSet m_explosionPrefab;
         [SerializeField] private AudioSource m_flightAudio;
         private PlayerHealth m_shooter;
+        private ThiefHealth m_enemyShooter;
         private Transform m_ignoredShooterRoot;
         private PlayerWeaponController m_weaponOwner;
         private WeaponDefinition m_weapon;
@@ -63,6 +64,7 @@ namespace CouchGuys.Gameplay.Weapons
         public void InitializeEnemyServer(ThiefHealth shooter, WeaponDefinition weapon, LayerMask mask)
         {
             InitializeServer(null, null, weapon, mask);
+            m_enemyShooter=shooter;
             m_isEnemyProjectile = true;
             m_ignoredShooterRoot = shooter.transform;
             m_launchOrigin = shooter.transform.position + Vector3.up * .9f;
@@ -142,6 +144,8 @@ namespace CouchGuys.Gameplay.Weapons
             // Match the existing hitscan target priority, deduplicating compound hurtboxes by behaviour.
             if (collider == null) return null;
             Component target = collider.GetComponentInParent<DeliveryNPC>();
+            if (target == null) target = collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>();
+            if (target == null) target = collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.AngryGnome>();
             if (target == null) target = collider.GetComponentInParent<PedestrianController>();
             if (target == null) target = collider.GetComponentInParent<PlayerHealth>();
             if (target == null) target = collider.GetComponentInParent<CouchGuys.Gameplay.Balloon.BalloonBuddy>();
@@ -185,6 +189,8 @@ namespace CouchGuys.Gameplay.Weapons
                 float lift = m_weapon.ExplosionUpwardForce * strength;
                 switch (entry.Key)
                 {
+                    case CouchGuys.Gameplay.Gnomes.GardenGnome gnome: gnome.ApplyDamageServer(damage, direction, (Component)m_shooter??m_enemyShooter); break;
+                    case CouchGuys.Gameplay.Gnomes.AngryGnome angryGnome: angryGnome.ApplyDamageServer(damage,direction); break;
                     case DeliveryNPC dispatcher: dispatcher.ReactToAttackServer(direction, force, strength); break;
                     case PlayerHealth player: player.ApplyExplosionDamageServer(damage, direction, force, lift); break;
                     case ThiefHealth thief:

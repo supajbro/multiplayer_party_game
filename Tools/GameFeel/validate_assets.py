@@ -36,6 +36,18 @@ for p in (ROOT/'Assets/_Project/Audio/GameFeel').glob('*.wav'):
   frames=w.readframes(w.getnframes()); samples=struct.unpack('<'+'h'*(len(frames)//2),frames)
   check(w.getnchannels()==1 and w.getframerate()==44100 and max(abs(x) for x in samples)<32767,p.stem+' is valid unclipped mono PCM')
   if p.stem=='DrivingWind':check(abs(samples[0]-samples[-1])<10,'Wind loop has a quiet continuous seam')
+hud=read(ROOT/'Assets/_Project/Prefabs/UI/PlayerWeaponHud.prefab')
+_, hb = None, None
+parts=re.split(r'(?=^--- !u!)',hud,flags=re.M)
+hb={int(re.match(r'--- !u!\d+ &(-?\d+)',b)[1]):b for b in parts if b.startswith('--- !u!')}
+check(len(hb)==len(parts)-1,'PlayerWeaponHud has unique saved file IDs')
+widget=next(b for b in hb.values() if 'CouchGuys.Feedback.DeliveryRewardView' in b)
+widget_id=int(re.match(r'--- !u!\d+ &(\d+)',widget)[1])
+check(f'm_deliveryReward: {{fileID: {widget_id}}}' in hud,'PlayerWeaponHudView references its saved delivery widget')
+check(settings_guid in widget,'HUD delivery widget retains serialized settings')
+overlay=read(ROOT/'Assets/_Project/Prefabs/Feedback/GameFeelOverlay.prefab')
+check('Delivered Stamp' not in overlay and 'm_cashAudio:' not in overlay,'Standalone game-feel overlay has no duplicate delivery UI or cash source')
 out=ROOT/'Artifacts/GameFeel';out.mkdir(parents=True,exist_ok=True)
 (out/'SerializationValidation.txt').write_text('\n'.join(checks)+'\n')
 print(f'{len(checks)} serialization/audio checks passed.')
+

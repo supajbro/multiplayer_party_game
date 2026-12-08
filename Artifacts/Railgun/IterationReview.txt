@@ -1,0 +1,53 @@
+GNOME RAILGUN / VARIANT 1 - VISUAL REVIEW RECORD
+Reference: supplied 1000015824.png, large three-quarter drawing and side inset.
+Each pass has front, side, rear and three-quarter rendered views in its numbered folder.
+
+1. Blockout review: the red hat, blue stock, beard, brass buckle and muzzle established
+   the design. Against the reference, the receiver blocked half the glowing channel;
+   the hat ended in a narrow spike and the beard was too straight.
+   Correction in pass 2: shortened receiver, broader hooked hat, revised beard ends.
+
+2. Proportion review: full core length now readable. The comparison showed washed-out
+   glaze, pale salmon energy, and an overly sharp hat silhouette. The clean white
+   plating was missing the reference's signature ceramic fractures.
+   Correction in pass 3: red/gold/blue colour presentation, orange core and yellow rings,
+   rounder hat tip, painted crack networks and tangent-space surface relief.
+
+3. Material review: the hat cracks read correctly, but smart UV packing stretched
+   cracks vertically on the white side panels. The hat was still tall; weathering,
+   moss and the rear grip details were absent.
+   Correction in pass 4: isotropic planar ceramic UVs, hat height adjustment, moss
+   islands, recessed grip ribs and brass fasteners.
+
+4. Detail review: ceramic cracks now branched naturally across panels. Moss was dark
+   and pebble-like, the buckle border was thin, and the lower jaw was oversized.
+   The energy cylinder needed a brightness gradient to show its round section.
+   Correction in pass 5: brighter fine moss rosettes, thicker buckle, trimmed jaw,
+   an ivory hat collar and a view-dependent orange energy gradient.
+
+5. Direct comparison board: the hat occupied too much of the weapon length compared
+   with the concept. Beard grooves lacked the prominent curved side scrolls, and
+   the metallic nose did not match the warm ceramic reference ornament.
+   Correction in pass 6: shortened, fuller hat; extra beard volutes; ceramic nose.
+
+6. Multi-angle and export review: proportions closer to reference; the small moss
+   pieces consumed too many triangles. Beard scroll curves had angular segments,
+   and white highlights obscured their sculpted form.
+   Correction in pass 7: reduced moss topology and bevel segments, Catmull-Rom beard
+   curves, toned porcelain and warm nose glaze. Welded seams and recalculated normals.
+
+7. Visual review: checked all four views. Topology inspection found the rolled hat
+   brim seam still had open boundary edges; the eight opaque material groups could
+   share one atlas renderer in Unity.
+   Correction in pass 8: welded the brim closure and consolidated static surfaces.
+
+8. Final review: re-rendered all four views from the cleaned saved deliverable and
+   rebuilt the reference comparison. Four renderers, 24,912 triangles. Topology has
+   zero open/non-manifold edges, loose vertices or degenerate faces.
+   Retained the compact profile, hooked red hat, white cracked plating, blue panels,
+   chunky brass buckle, white curled beard, visible orange channel and five rings.
+   Export validation is recorded separately in GeometryReport.json, TopologyReport.json
+   and UnityValidation.txt. No weapon behaviours, VFX or reward systems were added.
+
+The reference is illustrated concept art. Cracks are carried by texture/normal maps,
+with bevelled panel geometry, rather than fully separated fracture shards.

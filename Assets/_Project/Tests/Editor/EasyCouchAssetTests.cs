@@ -27,7 +27,7 @@ namespace CouchGuys.Tests.Editor
             Assert.That(data.FindProperty("m_easyDeliveryVisuals").objectReferenceValue, Is.SameAs(tier));
             Assert.That(tier.CouchVisualCount, Is.EqualTo(10));
             Assert.That(Enumerable.Range(0,10).Select(tier.GetCouchVisual).Distinct().Count(), Is.EqualTo(10));
-            foreach (string name in new[] { "Medium", "Hard" })
+            foreach (string name in new[] { "Hard" })
             {
                 var other = AssetDatabase.LoadAssetAtPath<DeliveryTierConfig>($"Assets/_Project/Settings/Delivery/{name}Delivery.asset");
                 Assert.That(other.CouchVisualCount, Is.Zero);

@@ -121,6 +121,12 @@ namespace CouchGuys.Gameplay.Weapons
             Vector3 direction = transform.forward;
             switch (nearest)
             {
+                case CouchGuys.Gameplay.Gnomes.GardenGnome gnome:
+                    gnome.ApplyDamageServer(damage, direction, m_health);
+                    break;
+                case CouchGuys.Gameplay.Gnomes.AngryGnome angryGnome:
+                    angryGnome.ApplyDamageServer(damage,direction);
+                    break;
                 case DeliveryNPC dispatcher:
                     dispatcher.ReactToAttackServer(direction, force);
                     break;

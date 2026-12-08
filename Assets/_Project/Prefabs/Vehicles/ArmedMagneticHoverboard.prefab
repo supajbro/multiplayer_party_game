@@ -2892,6 +2892,7 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 5620931697148140820}
   _networkObjectCache: {fileID: 5620931697148140820}
   m_settings: {fileID: 11400000, guid: 8cd95a8413bb4804d8a7434286ef8af1, type: 2}
+  m_weaponMuzzle: {fileID: 6834431334412872367}
   m_body: {fileID: 2993538732292091657}
   m_engineAudio: {fileID: 1213643011681338295}
   m_visual: {fileID: 8551146107387650831}

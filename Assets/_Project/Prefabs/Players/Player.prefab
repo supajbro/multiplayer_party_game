@@ -1031,6 +1031,7 @@ MonoBehaviour:
   m_crossDamageMultiplier: 1.5
   m_crossKnockbackMultiplier: 3
   m_crossThiefLift: 2.5
+  m_railgunSettings: {fileID: 11400000, guid: f458ec1a1582da84bac9535eacbf2392, type: 2}
 --- !u!114 &2114314630447923985
 MonoBehaviour:
   m_ObjectHideFlags: 0

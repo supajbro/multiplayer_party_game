@@ -1,0 +1,35 @@
+Gnome shatter outcome: authoritative railgun pickup or existing angry swarm
+PASS Serialized default railgun chance is 5%
+PASS Existing saved railgun pickup resolves
+PASS Chance clamps below zero
+PASS Chance clamps above one
+PASS Loopback host started
+PASS Remote client connected
+PASS Navigable terrain baked for existing swarm path
+PASS Zero drop chance preserves one existing angry swarm, without a pickup or duplicate wave
+PASS Existing angry gnome targets the player who shattered it
+PASS Client-side damage cannot roll a reward
+PASS Guaranteed reward produces exactly one railgun instead of a swarm
+PASS Railgun spawns at the shattered position with ground clearance
+PASS Pickup is spawned in the shattered gnome's additive scene
+PASS Remote client sees one authoritative pickup
+PASS Late joiner receives the existing railgun without replaying the destroyed gnome or reward
+PASS Reward uses the normal weapon pickup and inventory path
+PASS Dropped reward equips a full-energy Gnome Railgun
+PASS A roll below the configured 5% selects only a railgun
+PASS A roll above the configured 5% selects only the existing swarm
+PASS Railgun rewards also work for a normal gnome without a generator reference
+Angry gnome ceramic shatter on lethal damage
+PASS Angry gnome settings reference the regular saved fracture effect
+PASS Living angry gnome is present on host and both clients
+PASS Client damage and invalid server damage cannot shatter an angry gnome
+PASS Nonlethal damage retains hit reaction without shattering
+PASS Lethal damage despawns immediately instead of playing the falling death clip
+PASS Intact body and colliders are hidden immediately
+PASS Repeated lethal hits produce exactly one shatter per observing client
+PASS All clients use the authoritative death position, rotation and scale
+PASS Each shatter uses its observing gnome's scene, matching regular gnome debris
+PASS Saved ceramic pieces stay cosmetic with no gameplay colliders
+PASS Angry gnome deaths do not roll railgun rewards or summon more gnomes
+PASS Joining after death receives neither a corpse nor a replayed shatter
+PASS Angry gnome shards clean themselves up using regular gnome debris lifetime

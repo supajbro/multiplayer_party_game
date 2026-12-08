@@ -1,0 +1,48 @@
+GNOME RAILGUN
+
+Debug menu: F2 -> Spawnables -> Gnome Railgun.
+Pick it up through the normal interaction system and select its hotbar slot.
+Hold fire for 2.5 seconds. Releasing before completion cancels without spending
+energy. Once fully charged, continued hold fires repeated pulses at the configured
+Fire Interval without charging between pulses. Release, overheating or depleted
+energy stops sustained fire. A new firing run requires a fresh full charge.
+Holding through overheat still allows a fresh charge after sufficient cooling.
+
+Configuration: Assets/_Project/Resources/Weapons/GnomeRailgun.asset
+Expand Weapon for the existing WeaponDefinition fields:
+  Charge Time: 2.5 s
+  Energy Capacity: 100 units
+  Energy Per Shot: 20 units
+  Damage Per Pellet: 180 (one rail pulse hit per unique actor)
+  Knockback: 24
+  Range: 120 m
+  Bullet Speed: 700 m/s cosmetic pulse; damage uses authoritative hitscan
+  Heat Per Shot: 36
+  Maximum Heat: 100
+  Cooling Rate: 18 units/s when not charging/firing
+  Overheat Recovery Fraction: 0.35
+  Fire Interval: 0.18 s between pulses during sustained fire
+
+Energy never reloads from a reserve. Depleted weapons remain depleted through
+drop/pickup. Heat and overheat state also survive drop/pickup, and holstered
+inventory copies cool independently. Normal debug resource refill still works.
+
+Saved assets under Assets/_Project/Prefabs/Weapons/Railgun/:
+  GnomeRailgun.prefab - original model-only asset
+  GnomeRailgunEquipped.prefab - original model plus saved charging components
+  GnomeRailgunPickup.prefab - existing physical/network pickup architecture
+  RailgunPulse.prefab - saved line layers, expanding rings, arcs and sparks
+
+RailgunVisual exposes emission, ring radius, vibration, renderer and particle refs.
+RailgunPulse exposes beam/arc/ring refs, speed, lifetime and shockwave spacing.
+The new railgun panel is editable in the existing PlayerWeaponHud prefab.
+The reticle remains a standard ReticleSettings asset. The HUD icon is a saved
+transparent Sprite rendered from the Variant 1 model.
+
+Security: ownership-required intent RPC, server-side charge timer and energy/heat
+commit, input heartbeat timeout, validated aim payloads, no client damage request,
+and deduplication of all colliders belonging to the same penetrated actor.
+World geometry stops the pulse; near-wall muzzle clipping cannot bypass a wall.
+
+Validation: MultiplayerValidation.txt and ImplementationReview.txt alongside this
+file. Final state screenshots are in Pass04. All checks used headless Unity.

@@ -1,0 +1,18 @@
+Unity 6000.3.11f1, isolated headless batch project (Temp/MediumCouchesAuthoring).
+Actual project runtime sources compiled and passed FishNet IL postprocessing.
+AssetValidation.txt: all three saved prefabs, imported FBX meshes, three LODs,
+Couch Guys Toon material/atlas and editable collision profiles.
+RuntimeValidation.txt: serialized tier pools, prefab resolution, server random
+selection, three concurrent identities, 90 Medium rolls, matching collision bounds,
+independent late client and live replication when changing Easy/Medium/Hard variants.
+
+The shared Couch network prefab remains the spawned gameplay object. Only its
+saved visual is selected; no new network prefab registration is necessary.
+Prefab files and metadata were authored by Unity in batch mode, then copied
+with their GUIDs into Assets/_Project/Prefabs/Couches/Medium.
+
+Scope excludes the full map purchase UI, Steam transport, and vehicle cargo cycles.
+The isolated test project omitted unrelated Steam/UI bootstrap resources and
+logged their startup messages plus a Unity Search index startup exception.
+The prefab and network assertions completed successfully.
+No interactive Unity Editor or live Editor integration was used.

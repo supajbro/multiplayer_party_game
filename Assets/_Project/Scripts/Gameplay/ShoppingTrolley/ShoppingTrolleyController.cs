@@ -133,6 +133,7 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
             int n=Physics.BoxCastNonAlloc(from+rotation*Settings.CollisionCentre,Settings.CollisionHalfSize,
                 delta/distance,m_hits,rotation,distance+Settings.CollisionSkin,Settings.ObstacleLayers,QueryTriggerInteraction.Ignore);
             if(n==m_hits.Length)return false;
+            System.Array.Sort(m_hits,0,n,GnomeSweepOrder);
             for(int i=0;i<n;i++)if(!Ignore(m_hits[i].collider))return false;
             return true;
         }
@@ -191,12 +192,22 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
             return true;
         }
         bool IgnoreGround(Collider c)=>c==null || c.transform.IsChildOf(transform) ||
+            c.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>()!=null ||
             c.GetComponentInParent<PlayerHealth>()!=null || c.GetComponentInParent<CouchCarryController>()!=null ||
             c.GetComponentInParent<PedestrianController>()!=null ||
             c.GetComponentInParent<ShoppingTrolleyController>()!=null;
         bool Ignore(Collider c)
         {
             if(c==null || c.transform.IsChildOf(transform))return true;
+            var gnome=c.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>();
+            if(gnome!=null)
+            {
+                if(gnome.IsBroken)return true;
+                if(m_velocity.magnitude<gnome.MinimumImpactSpeed)return false;
+                // Predict passage locally; only the authoritative sweep can break the ornament.
+                if(IsServerInitialized)gnome.ApplyImpactServer(m_velocity.magnitude,m_velocity,CouchGuys.Gameplay.Gnomes.GardenGnome.ResolveInstigator(Driver));
+                return true;
+            }
             if(c.GetComponentInParent<PedestrianController>()!=null)return true;
             var player=c.GetComponentInParent<PlayerShoppingTrolleyInteractor>();
             if(player!=null && (player.NetworkObject==Driver || player.RidingTrolley==this))return true;
@@ -205,5 +216,7 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
         }
         internal void IgnoreCharacter(CharacterController character,bool ignore)
         {if(character!=null && m_colliders!=null)foreach(var c in m_colliders)if(c!=null)Physics.IgnoreCollision(character,c,ignore);}
+        static readonly System.Collections.Generic.IComparer<RaycastHit> GnomeSweepOrder =
+            System.Collections.Generic.Comparer<RaycastHit>.Create((a,b)=>a.distance.CompareTo(b.distance));
     }
 }

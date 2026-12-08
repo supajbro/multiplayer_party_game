@@ -1,0 +1,651 @@
+PASS Only HUD view references and existing ammo-panel child links changed
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 3047555395684239460
+PASS New HUD local reference resolves 2337427076431957379
+PASS New HUD local reference resolves 4726910899409566356
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 418723055244450947
+PASS New HUD local reference resolves 468724368750325264
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 418723055244450947
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 418723055244450947
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 8745485572349568086
+PASS New HUD local reference resolves 8849889186896348497
+PASS New HUD local reference resolves 3384328879465237811
+PASS New HUD local reference resolves 2686022331158339424
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1117666061441083335
+PASS New HUD local reference resolves 1634402620010894252
+PASS New HUD local reference resolves 468724368750325264
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1117666061441083335
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1117666061441083335
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1117666061441083335
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 3384328879465237811
+PASS New HUD local reference resolves 1634402620010894252
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 7585787419300696704
+PASS New HUD local reference resolves 4959681270780909986
+PASS New HUD local reference resolves 4618474737850256220
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1289174456722972665
+PASS New HUD local reference resolves 468724368750325264
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1289174456722972665
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1289174456722972665
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 468724368750325264
+PASS New HUD local reference resolves 7251082095637898208
+PASS New HUD local reference resolves 922637987569631227
+PASS New HUD local reference resolves 7905532119899867110
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1360604151546340375
+PASS New HUD local reference resolves 3047555395684239460
+PASS New HUD local reference resolves 8586205487016951309
+PASS New HUD local reference resolves 8695540630454005479
+PASS New HUD local reference resolves 7585787419300696704
+PASS New HUD local reference resolves 8745485572349568086
+PASS New HUD local reference resolves 5396338762604054895
+PASS New HUD local reference resolves 8287195703728923882
+PASS New HUD local reference resolves 4824263330305925247
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1360604151546340375
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1360604151546340375
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1360604151546340375
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 8586205487016951309
+PASS New HUD local reference resolves 4315066164781970955
+PASS New HUD local reference resolves 4259289024430083701
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1533200782266545538
+PASS New HUD local reference resolves 468724368750325264
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1533200782266545538
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1533200782266545538
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 1634402620010894252
+PASS New HUD local reference resolves 7437174841855069387
+PASS New HUD local reference resolves 573868422692144107
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 2988687919698445661
+PASS New HUD local reference resolves 8745485572349568086
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 2988687919698445661
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 2988687919698445661
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 471865643853765272
+PASS New HUD local reference resolves 2359279223921379786
+PASS New HUD local reference resolves 2745147319705431856
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 3401224953807962086
+PASS New HUD local reference resolves 8695540630454005479
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 3401224953807962086
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 3401224953807962086
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 8695540630454005479
+PASS New HUD local reference resolves 7209643407826454689
+PASS New HUD local reference resolves 3938622565910009023
+PASS New HUD local reference resolves 3099368234123088317
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 4190266336194984681
+PASS New HUD local reference resolves 471865643853765272
+PASS New HUD local reference resolves 468724368750325264
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 4190266336194984681
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 4190266336194984681
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 4190266336194984681
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 3938622565910009023
+PASS New HUD local reference resolves 471865643853765272
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 5284223872775043038
+PASS New HUD local reference resolves 6394492464371095386
+PASS New HUD local reference resolves 3628240223628559120
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 5963074314371171756
+PASS New HUD local reference resolves 8287195703728923882
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 5963074314371171756
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 5963074314371171756
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 8287195703728923882
+PASS New HUD local reference resolves 9175470336862951069
+PASS New HUD local reference resolves 4070264310734723202
+PASS New HUD local reference resolves 2216431078132435049
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 7424766691657975983
+PASS New HUD local reference resolves 5284223872775043038
+PASS New HUD local reference resolves 468724368750325264
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 7424766691657975983
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 7424766691657975983
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 7424766691657975983
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 4070264310734723202
+PASS New HUD local reference resolves 5284223872775043038
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 5396338762604054895
+PASS New HUD local reference resolves 6494042652005620064
+PASS New HUD local reference resolves 4800760231703327795
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 7834510135160902717
+PASS New HUD local reference resolves 468724368750325264
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 7834510135160902717
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 0
+PASS New HUD local reference resolves 7834510135160902717
+PASS New HUD local reference resolves 0
+PASS Saved HUD field m_railgunPanel
+PASS Saved HUD field m_railgunCharge
+PASS Saved HUD field m_railgunEnergy
+PASS Saved HUD field m_railgunHeat
+PASS Saved HUD field m_railgunStatus
+PASS Saved HUD field m_railgunEnergyText
+PASS Saved HUD field m_railgunHeatText
+PASS Existing network registry entries preserved verbatim
+PASS One registered railgun pickup
+PASS New asset reference resolves GnomeRailgunEquipped.prefab / 3582013b08bb56a0b6aec761071a4f5b
+PASS New asset reference resolves GnomeRailgunEquipped.prefab / a93dab442847a514aa6876004734e434
+PASS New asset reference resolves GnomeRailgunEquipped.prefab / 042b2efc17347904e9b2dc8b7d9a8d6e
+PASS New asset reference resolves GnomeRailgunEquipped.prefab / d510d81720a63f14caff2ecf67e5884d
+PASS New asset reference resolves GnomeRailgunEquipped.prefab / b8d64bf80d3ccf7489ce3994f7d25bc5
+PASS New asset reference resolves GnomeRailgunPickup.prefab / bbef28d4e64414e49b67244db45ccbba
+PASS New asset reference resolves GnomeRailgunPickup.prefab / 26b716c41e9b56b4baafaf13a523ba2e
+PASS New asset reference resolves GnomeRailgunPickup.prefab / b8d64bf80d3ccf7489ce3994f7d25bc5
+PASS New asset reference resolves GnomeRailgunPickup.prefab / a2836e36774ca1c4bbbee976e17b649c
+PASS New asset reference resolves RailgunPulse.prefab / 1576a62896ca509d9c269c73982b2e1a
+PASS New asset reference resolves RailgunPulse.prefab / dc1f1ac27536b2e4e8074af41661964f
+PASS New asset reference resolves RailgunPulse.prefab / 042b2efc17347904e9b2dc8b7d9a8d6e
+PASS New asset reference resolves RailgunPulse.prefab / 7727b598050c1fc4c941be277240f2de
+PASS New asset reference resolves RailgunPulse.prefab / d510d81720a63f14caff2ecf67e5884d
+PASS New asset reference resolves RailgunPulse.prefab / e24be4c5813f16546b8cdc8695d8aaf3
+PASS New asset reference resolves RailgunPulse.prefab / 08eaede03aa336d4c8574934dcbd4399
+PASS New asset reference resolves RailgunBeam0.mat / 9a78d9af78c05ff8ba5faef56bb0cb64
+PASS New asset reference resolves RailgunBeam0.mat / 8958d15982032f1499892967a3848f01
+PASS New asset reference resolves RailgunBeam1.mat / 9a78d9af78c05ff8ba5faef56bb0cb64
+PASS New asset reference resolves RailgunBeam1.mat / 8958d15982032f1499892967a3848f01
+PASS New asset reference resolves RailgunBeam2.mat / 9a78d9af78c05ff8ba5faef56bb0cb64
+PASS New asset reference resolves RailgunBeam2.mat / 8958d15982032f1499892967a3848f01
+PASS New asset reference resolves RailgunGold.mat / 9a78d9af78c05ff8ba5faef56bb0cb64
+PASS New asset reference resolves RailgunOrange.mat / 9a78d9af78c05ff8ba5faef56bb0cb64
+PASS New asset reference resolves RailgunSmoke.mat / d7dd865b57cb66d42b02d106a2b117dd
+PASS New asset reference resolves RailgunSmoke.mat / 9a78d9af78c05ff8ba5faef56bb0cb64
+PASS New asset reference resolves RailgunSpark.mat / d7dd865b57cb66d42b02d106a2b117dd
+PASS New asset reference resolves RailgunSpark.mat / 9a78d9af78c05ff8ba5faef56bb0cb64
+PASS New asset reference resolves RailgunWhiteHot.mat / 9a78d9af78c05ff8ba5faef56bb0cb64
+PASS New asset reference resolves GnomeRailgun.asset / 9655051d54f533a4bb9be92dc34e9680
+PASS New asset reference resolves GnomeRailgun.asset / 1b9f1e5f6f092ca47bbd0f27754ea274
+PASS New asset reference resolves GnomeRailgun.asset / bc56dd5b69c355eaab4f439bd4b9e463
+PASS New asset reference resolves GnomeRailgun.asset / 8e8514a013a4fa843ab5b879a4cdc4a7
+PASS New asset reference resolves GnomeRailgun.asset / f862209e435733443a90beecc2dceb8b
+PASS New asset reference resolves GnomeRailgun.asset / 26697fa3f549a8e4db359793b3c9954d
+PASS New asset reference resolves GnomeRailgunReticle.asset / fa00865ae51cdb846bf45cdcb4f258a9
+PASS Player hierarchy preserved Assets/_Project/Prefabs/Player.prefab
+PASS Existing player component preserved 120439859336026752
+PASS Existing player component preserved 4343137579028656248
+PASS Existing player component preserved 6830038336381188973
+PASS Existing player component preserved 1837125214335602689
+PASS Existing player component preserved 588979680674715036
+PASS Existing player component preserved 3092041441408306003
+PASS Existing player component preserved 779188244434034707
+PASS Existing player component preserved 290053801218809082
+PASS Existing player component preserved 3522250976617039022
+PASS Existing player component preserved 5254183957769013331
+PASS Existing player component preserved 797544516223522039
+PASS Existing player component preserved 1663183718414868240
+PASS Existing player component preserved 1039723513193080754
+PASS Existing player component preserved 6042844955355428538
+PASS Existing player component preserved 1444963664996596936
+PASS Existing player component preserved 2116799171881863633
+PASS Existing player component preserved 1734727426562498368
+PASS Existing player component preserved 2444562454195209329
+PASS Existing player component preserved 2802978264490979042
+PASS Existing player component preserved 4589015615896116587
+PASS Existing player component preserved 2599840017452120262
+PASS Existing player component preserved 7856356365058232458
+PASS Existing player component preserved 5141586352311130030
+PASS Existing player component preserved 1820246624749550475
+PASS Existing player component preserved 3285221603833882640
+PASS Existing player component preserved 545097223219129941
+PASS Existing player component preserved 4619423704698808537
+PASS Existing player component preserved 8799105931381463209
+PASS Existing player component preserved 3511763676314927726
+PASS Existing player component preserved 4558507291900438239
+PASS Existing player component preserved 1008226534211997459
+PASS Existing player component preserved 5701912206469215188
+PASS Existing player component preserved 3867883934835444925
+PASS Existing player component preserved 1324346737979364809
+PASS Existing player component preserved 3646087512707221708
+PASS Existing player component preserved 3990431131716209130
+PASS Existing player component preserved 3834365279604677463
+PASS Existing player component preserved 4387418673321240038
+PASS Existing player component preserved 3944401410961655436
+PASS Existing player component preserved 3998525989419447857
+PASS Existing player component preserved 2469967467043694959
+PASS Existing player component preserved 8952777447911154927
+PASS Existing player component preserved 3832575144987782993
+PASS Existing player component preserved 4685397572135574142
+PASS Existing player component preserved 7821314862522154539
+PASS Existing player component preserved 5184888422970786726
+PASS Existing player component preserved 8117667004834360312
+PASS Existing player component preserved 5799266299426418915
+PASS Existing player component preserved 8838137879562451796
+PASS Existing player component preserved 4234474516272835632
+PASS Existing player component preserved 7528177411060226040
+PASS Existing player component preserved 953188795145426643
+PASS Existing player component preserved 1258728944465051663
+PASS Existing player component preserved 969075899997939222
+PASS Existing player component preserved 2713187565759862516
+PASS Existing player component preserved 5854071638079139652
+PASS Existing player component preserved 7004011983769812270
+PASS Existing player component preserved 7536488271939871038
+PASS Only settings reference added to player weapon controller
+PASS Existing player component preserved 2539107834338552343
+PASS Existing player component preserved 8536408539157278339
+PASS Existing player component preserved 7828961081614071950
+PASS Existing player component preserved 584939894043953290
+PASS Existing player component preserved 6593247922911923556
+PASS Existing player component preserved 5846872986658333494
+PASS Existing player component preserved 2227969494105059325
+PASS Existing player component preserved 181854210758931305
+PASS Existing player component preserved 6124804698806196871
+PASS Existing player component preserved 6381484742567628497
+PASS Existing player component preserved 4462176603210143842
+PASS Existing player component preserved 4285568705565708464
+PASS Existing player component preserved 6379732448386312726
+PASS Existing player component preserved 3330808120164082301
+PASS Existing player component preserved 1378138002138505374
+PASS Existing player component preserved 8174035031452310484
+PASS Existing player component preserved 7702670221872836596
+PASS Existing player component preserved 9161751516426399634
+PASS Existing player component preserved 5897322035569012964
+PASS Existing player component preserved 8034072980445577561
+PASS Existing player component preserved 7835797890618553921
+PASS Existing player component preserved 8240788035699701750
+PASS Existing player component preserved 5614675713366533575
+PASS Existing player component preserved 6572970222266464704
+PASS Existing player component preserved 449018455667089781
+PASS Existing player component preserved 8314534925691855178
+PASS Existing player component preserved 8112213445845786507
+PASS Existing player component preserved 7461250573541026071
+PASS Existing player component preserved 5920187716529083349
+PASS Existing player component preserved 8472882739097623683
+PASS Existing player component preserved 8827116112429431489
+PASS Existing player component preserved 5222472606402193762
+PASS Existing player component preserved 1337034223628715176
+PASS Existing player component preserved 8709418760401252358
+PASS Existing player component preserved 2733550363981185615
+PASS Existing player component preserved 4358060869671608332
+PASS Existing player component preserved 528255151159867549
+PASS Existing player component preserved 8981131675239204145
+PASS Existing player component preserved 6688708021088803198
+PASS Existing player component preserved 9176385381338925011
+PASS Existing player component preserved 6655769319197733734
+PASS Existing player component preserved 3375649898878179429
+PASS Existing player component preserved 912340001
+PASS Existing player component preserved 912731809
+PASS Existing player component preserved 5942051202175501995
+PASS Existing player component preserved 507947719481239966
+PASS Existing player component preserved 1147444624416407814
+PASS Existing player component preserved 1728391252385689643
+PASS Existing player component preserved 1835360696572487512
+PASS Existing player component preserved 1854529051345432418
+PASS Existing player component preserved 2129238378294993790
+PASS Existing player component preserved 2637396813248659517
+PASS Existing player component preserved 3433088999998870643
+PASS Existing player component preserved 3830273782857917852
+PASS Existing player component preserved 5047595178395021591
+PASS Existing player component preserved 5222402098852669718
+PASS Existing player component preserved 6196057446866739520
+PASS Existing player component preserved 6824925718319184890
+PASS Existing player component preserved 6065033961252081381
+PASS Existing player component preserved 6932057016851074526
+PASS Existing player component preserved 7156393206578609511
+PASS Existing player component preserved 7593764103181015978
+PASS Existing player component preserved 8891246700000000001
+PASS Existing player component preserved 8891246700000000002
+PASS Existing player component preserved 8891246700000000003
+PASS Player hierarchy preserved Assets/_Project/Prefabs/Players/Player.prefab
+PASS Existing player component preserved 100000
+PASS Existing player component preserved 100001
+PASS Existing player component preserved 8886201800000000001
+PASS Existing player component preserved 8886201400000000001
+PASS Existing player component preserved 100002
+PASS Existing player component preserved 9000000000000000001
+PASS Existing player component preserved 100003
+PASS Existing player component preserved 100004
+PASS Existing player component preserved 4753475039817145927
+PASS Existing player component preserved 6842772898105403012
+PASS Existing player component preserved 7262616249922094815
+PASS Existing player component preserved 8111111111111111111
+PASS Existing player component preserved 8315246159304729164
+PASS Existing player component preserved 2770509040782231261
+PASS Existing player component preserved 5385180417060675768
+PASS Existing player component preserved 3016622510690859693
+PASS Existing player component preserved 7188027003381171713
+PASS Only settings reference added to player weapon controller
+PASS Existing player component preserved 2114314630447923985
+PASS Existing player component preserved 1254133024385034755
+PASS Existing player component preserved 2068327201966101243
+PASS Existing player component preserved 7619104973454978121
+PASS Existing player component preserved 7168290924105605430
+PASS Existing player component preserved 1378019884586452510
+PASS Existing player component preserved 6387925064444778072
+PASS Existing player component preserved 8461372058193047521
+PASS Existing player component preserved 2733646546476411137
+PASS Existing player component preserved 8122471884558885471
+PASS Existing player component preserved 8886201300000000002
+PASS Existing player component preserved 8886201600000000001
+PASS Existing player component preserved 9117754773116508317
+PASS Existing player component preserved 1731224028715452306
+PASS Existing player component preserved 707825525789189106
+PASS Existing player component preserved 8891246700000000003
+PASS Existing player component preserved 200000
+PASS Existing player component preserved 200001
+PASS Existing player component preserved 210000
+PASS Existing player component preserved 210001
+PASS Existing player component preserved 210002
+PASS Existing player component preserved 210003
+PASS Existing player component preserved 300000
+PASS Existing player component preserved 300001
+PASS Existing player component preserved 400000
+PASS Existing player component preserved 400001
+PASS Existing player component preserved 400002
+PASS Existing player component preserved 410000
+PASS Existing player component preserved 410001
+PASS Existing player component preserved 410002
+PASS Existing player component preserved 410003
+PASS Existing player component preserved 3608742609559970013
+PASS Existing player component preserved 395488754247662289
+PASS Existing player component preserved 3009954588027844345
+PASS Existing player component preserved 8364197557648794749
+PASS Existing player component preserved 923326897905718117
+PASS Existing player component preserved 8584612688523323708
+PASS Existing player component preserved 5181162573691120778
+PASS Existing player component preserved 790011084030071054
+PASS Existing player component preserved 1668673122076604470
+PASS Existing player component preserved 7107327489835700334
+PASS Existing player component preserved 8886201300000000001
+PASS Existing player component preserved 1722835904459769678
+PASS Existing player component preserved 4570793278189468158
+PASS Existing player component preserved 3058579010959606800
+PASS Existing player component preserved 238877674486974055
+PASS Existing player component preserved 2935309050808608668
+PASS Existing player component preserved 6966261671379079995
+PASS Existing player component preserved 328303775653518017
+PASS Existing player component preserved 8001605233931509377
+PASS Existing player component preserved 3286164000141513065
+PASS Existing player component preserved 8654608412985091385
+PASS Existing player component preserved 2671097954716942178
+PASS Existing player component preserved 4031721170822012235
+PASS Existing player component preserved 6068385900857399312
+PASS Existing player component preserved 5472304876682761866
+PASS Existing player component preserved 5001066303659193964
+PASS Existing player component preserved 8886201500000000001
+PASS Existing player component preserved 8886201500000000002
+PASS Existing player component preserved 8886201500000000003
+PASS Existing player component preserved 8886201500000000004
+PASS Existing player component preserved 8891246700000000001
+PASS Existing player component preserved 8891246700000000002
+PASS Existing player component preserved 912340001
+PASS Existing player component preserved 912731809
+PASS Existing player component preserved 1786972587931074227
+PASS Existing player component preserved 8499466985445968672
+PASS Existing player component preserved 1884959408463409528
+PASS Existing player component preserved 11086943953182405
+PASS Existing player component preserved 420400379792782252
+PASS Existing player component preserved 1032020975972173508
+PASS Existing player component preserved 1651080852847774761
+PASS Existing player component preserved 6824877225348336044
+PASS Existing player component preserved 1975780560064906330
+PASS Existing player component preserved 2135271257120216723
+PASS Existing player component preserved 2394974617422851193
+PASS Existing player component preserved 2913069949193746957
+PASS Existing player component preserved 3102502108373813940
+PASS Existing player component preserved 4832402772468938403
+PASS Existing player component preserved 5166290954115806933
+PASS Existing player component preserved 5715709269559565901
+PASS Existing player component preserved 5847451712726356107
+PASS Existing player component preserved 5900362947585202353
+PASS Existing player component preserved 6109377740694811176
+PASS Existing player component preserved 6184079491065812141
+PASS Existing player component preserved 6891257441039681528
+PASS Existing player component preserved 6924471873505242518
+PASS Existing player component preserved 7492328210720138144
+PASS Existing player component preserved 7838298426495760366
+PASS Existing player component preserved 8546124438837802261
+PASS Existing player component preserved 9041272262838948431
+PASS Existing player component preserved 4777750948178861488
+PASS Existing player component preserved 3071162490348441032
+PASS Existing player component preserved 5180690798390771860
+PASS Existing player component preserved 924640990931243169
+PASS Existing player component preserved 5186110051281158742
+PASS Existing player component preserved 7059000419163038097
+PASS Existing player component preserved 1778989594772537638
+PASS Existing player component preserved 3039668353106358657
+PASS Existing player component preserved 7797146592283042482
+PASS Existing player component preserved 4499122481938437602
+PASS Existing player component preserved 8385542164326235895
+PASS Existing player component preserved 8385542164326236006
+PASS Existing player component preserved 8385542164326236007
+PASS Player hierarchy preserved Assets/_Project/Prefabs/Players/HoverDeliveryPlayer.prefab
+PASS Existing player component preserved 200953787403888041
+PASS Existing player component preserved 22140698539036288
+PASS Existing player component preserved 6523711304931643659
+PASS Existing player component preserved 6222846338023514627
+PASS Existing player component preserved 1146503243038449009
+PASS Existing player component preserved 583553270513535082
+PASS Existing player component preserved 5926829983112745755
+PASS Existing player component preserved 782972230142315889
+PASS Existing player component preserved 1250414864299729935
+PASS Existing player component preserved 5569630957090822750
+PASS Existing player component preserved 7214393694481000455
+PASS Existing player component preserved 7091215553349587136
+PASS Existing player component preserved 2203328113551596284
+PASS Existing player component preserved 4363172143111770199
+PASS Existing player component preserved 8413972957237957517
+PASS Existing player component preserved 432225489918309899
+PASS Existing player component preserved 5854743155439752814
+PASS Existing player component preserved 5106603075643879862
+PASS Existing player component preserved 3203203874953114293
+PASS Existing player component preserved 4698764858478453295
+PASS Existing player component preserved 5953331552651853668
+PASS Existing player component preserved 3485950330401664562
+PASS Existing player component preserved 998702110774075271
+PASS Existing player component preserved 8169969744069951122
+PASS Existing player component preserved 6009323715785231013
+PASS Existing player component preserved 3968433367810635485
+PASS Existing player component preserved 3131428237848237581
+PASS Existing player component preserved 1011802267117954511
+PASS Existing player component preserved 6254244954055252977
+PASS Existing player component preserved 1769651544008659096
+PASS Existing player component preserved 202580204007610276
+PASS Existing player component preserved 3030048355847237221
+PASS Existing player component preserved 7803917104535612388
+PASS Existing player component preserved 1424212778324028084
+PASS Existing player component preserved 7237448295702998016
+PASS Existing player component preserved 1505181753291994166
+PASS Existing player component preserved 8234310535014454185
+PASS Existing player component preserved 5628711687795540877
+PASS Existing player component preserved 8435137415540679578
+PASS Existing player component preserved 7154433006762158566
+PASS Existing player component preserved 8746719364383182382
+PASS Existing player component preserved 6253126222503607884
+PASS Existing player component preserved 5852958681395617950
+PASS Existing player component preserved 8879802483639785466
+PASS Existing player component preserved 8648344716076661267
+PASS Existing player component preserved 395220050010417244
+PASS Existing player component preserved 1052990565489446662
+PASS Existing player component preserved 2305578563991804339
+PASS Existing player component preserved 2964289845875042968
+PASS Existing player component preserved 3019482560906486434
+PASS Existing player component preserved 3987745050726589534
+PASS Existing player component preserved 5793980003619094558
+PASS Existing player component preserved 8527405566810848471
+PASS Existing player component preserved 8656609211236050134
+PASS 49 authoritative loopback checks passed

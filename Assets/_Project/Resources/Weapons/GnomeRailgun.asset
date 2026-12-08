@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc56dd5b69c355eaab4f439bd4b9e463, type: 3}
+  m_Name: GnomeRailgun
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Weapons.GnomeRailgunSettings
+  m_weapon:
+    m_type: 10
+    m_displayName: Gnome Railgun
+    m_automatic: 1
+    m_fireInterval: 0.18
+    m_range: 120
+    m_pellets: 1
+    m_spreadDegrees: 0
+    m_damagePerPellet: 180
+    m_minimumDamageMultiplier: 1
+    m_falloffStart: 1
+    m_recoil: 12
+    m_magazineCapacity: 100
+    m_startingReserve: 0
+    m_reloadDuration: 1
+    m_knockback: 24
+    m_reticleSettings: {fileID: 11400000, guid: 1b9f1e5f6f092ca47bbd0f27754ea274, type: 2}
+    m_pullForce: 45
+    m_pullSpeed: 12
+    m_chargeTime: 2.5
+    m_energyCapacity: 100
+    m_energyPerShot: 20
+    m_heatPerShot: 36
+    m_maximumHeat: 100
+    m_coolingRate: 18
+    m_overheatRecoveryFraction: 0.35
+    m_explosionDamage: 80
+    m_explosionRadius: 5
+    m_projectileCollisionRadius: 0.09
+    m_explosionUpwardForce: 10
+    m_bulletPrefab: {fileID: 0}
+    m_bulletSpeed: 700
+    m_bulletLifetime: 1
+    m_bulletSize: {x: 0.1, y: 0.1, z: 0.8}
+    m_bulletColour: {r: 1, g: 0.72, b: 0.12, a: 1}
+    m_trailWidth: 0.025
+    m_trailColour: {r: 1, g: 0.55, b: 0.08, a: 0.85}
+    m_muzzleFlashPrefab: {fileID: 0}
+    m_shellEjectionPrefab: {fileID: 0}
+    m_recoilDistance: 0.065
+    m_cameraShake: 0.075
+    m_impactScale: 1.4
+  m_equippedPrefab: {fileID: 4565481296996532171, guid: 26697fa3f549a8e4db359793b3c9954d, type: 3}
+  m_pickupPrefab: {fileID: 6882334440607980678, guid: f862209e435733443a90beecc2dceb8b, type: 3}
+  m_pulsePrefab: {fileID: 5909603953502535278, guid: 9655051d54f533a4bb9be92dc34e9680, type: 3}
+  m_slotIcon: {fileID: 21300000, guid: 8e8514a013a4fa843ab5b879a4cdc4a7, type: 3}

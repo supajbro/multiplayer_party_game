@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Gameplay.Sled;
 using CouchGuys.Gameplay.Weapons;
+using CouchGuys.Gameplay.Delivery;
 
 namespace CouchGuys.Gameplay.Couch
 {
@@ -45,6 +46,8 @@ namespace CouchGuys.Gameplay.Couch
         [SerializeField] private GameObject[] m_modelPrefabs;
         [Tooltip("Shared Easy delivery visual list. Legacy indices remain reserved for the original models.")]
         [SerializeField] private CouchGuys.Gameplay.Delivery.DeliveryTierConfig m_easyDeliveryVisuals;
+        [Tooltip("Shared Medium delivery visual list. Uses the same server-selected variant index on every client.")]
+        [SerializeField] private DeliveryTierConfig m_mediumDeliveryVisuals;
         [SerializeField] private CouchCarrySettings m_settings;
         [SerializeField] private SledSettings m_sledSettings;
 
@@ -350,16 +353,37 @@ namespace CouchGuys.Gameplay.Couch
         [Server]
         public void SelectRandomModelVariantServer(bool easyDelivery = false)
         {
-            if (!IsServerInitialized || m_modelPrefabs == null || m_modelPrefabs.Length == 0)
-            {
-                return;
-            }
+            SelectDeliveryModelVariantServer(easyDelivery ? DeliveryTier.Easy : DeliveryTier.Hard);
+        }
 
-            int easyCount = easyDelivery && m_easyDeliveryVisuals != null ? m_easyDeliveryVisuals.CouchVisualCount : 0;
-            m_modelVariantIndex.Value = easyCount > 0
-                ? m_modelPrefabs.Length + Random.Range(0, easyCount)
-                : Random.Range(0, m_modelPrefabs.Length);
+        [Server]
+        public void SelectDeliveryModelVariantServer(DeliveryTier tier)
+        {
+            if (!IsServerInitialized) return;
+
+            GetModelVariantRange(tier, out int first, out int count);
+            if (count == 0) return;
+            m_modelVariantIndex.Value = first + Random.Range(0, count);
             ApplyModelVariant(m_modelVariantIndex.Value);
+        }
+
+        private void GetModelVariantRange(DeliveryTier tier, out int first, out int count)
+        {
+            int legacyCount = m_modelPrefabs != null ? m_modelPrefabs.Length : 0;
+            int easyCount = m_easyDeliveryVisuals != null ? m_easyDeliveryVisuals.CouchVisualCount : 0;
+            int mediumCount = m_mediumDeliveryVisuals != null ? m_mediumDeliveryVisuals.CouchVisualCount : 0;
+            first = 0;
+            count = legacyCount;
+            if (tier == DeliveryTier.Easy && easyCount > 0)
+            {
+                first = legacyCount;
+                count = easyCount;
+            }
+            else if (tier == DeliveryTier.Medium && mediumCount > 0)
+            {
+                first = legacyCount + easyCount;
+                count = mediumCount;
+            }
         }
 
         private void OnModelVariantChanged(int previousIndex, int nextIndex, bool asServer)
@@ -400,7 +424,10 @@ namespace CouchGuys.Gameplay.Couch
             int legacyCount = m_modelPrefabs != null ? m_modelPrefabs.Length : 0;
             if (index < 0) return null;
             if (index < legacyCount) return m_modelPrefabs[index];
-            return m_easyDeliveryVisuals != null ? m_easyDeliveryVisuals.GetCouchVisual(index - legacyCount) : null;
+            index -= legacyCount;
+            int easyCount = m_easyDeliveryVisuals != null ? m_easyDeliveryVisuals.CouchVisualCount : 0;
+            if (index < easyCount) return m_easyDeliveryVisuals.GetCouchVisual(index);
+            return m_mediumDeliveryVisuals != null ? m_mediumDeliveryVisuals.GetCouchVisual(index - easyCount) : null;
         }
 
         private void FixedUpdate()

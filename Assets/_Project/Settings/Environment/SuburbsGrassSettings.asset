@@ -34,3 +34,4 @@ MonoBehaviour:
   m_maximumClusters: 4000
   m_edgeClusterSpacing: 1.4
   m_clusterScale: {x: 0.52, y: 0.92}
+  m_woodlandVerge: {fileID: 11400000, guid: 84050ef4176d45cd825f269ce3cd029e, type: 2}

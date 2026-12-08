@@ -6,6 +6,10 @@ namespace CouchGuys.Gameplay.Weapons
 {
     public sealed class PlayerWeaponHudView : MonoBehaviour
     {
+        [Header("Delivery completion")]
+        [SerializeField] private CouchGuys.Feedback.DeliveryRewardView m_deliveryReward;
+        public void PresentDeliverySuccess(int id, int reward) => m_deliveryReward?.Delivery(id, reward);
+
         [Header("Vehicle visibility")]
         [Tooltip("Panels hidden while driving or riding. Deliveries and vehicle telemetry stay visible.")]
         [SerializeField] private CanvasGroup[] m_hideInVehicle;
@@ -242,9 +246,34 @@ namespace CouchGuys.Gameplay.Weapons
         private bool m_jetpackVisible;
         private bool m_wasCharge;
         private int m_presentedSlot = -1;
+        [Header("Gnome Railgun")]
+        [SerializeField] private GameObject m_railgunPanel;
+        [SerializeField] private Slider m_railgunCharge, m_railgunEnergy, m_railgunHeat;
+        [SerializeField] private Text m_railgunStatus;
+        [SerializeField] private Text m_railgunEnergyText, m_railgunHeatText;
+        public void PresentRailgun(bool visible, float charge, float energy, float heat, bool overheated, bool firing = false)
+        {
+            if(m_railgunPanel==null)return;
+            m_railgunPanel.SetActive(visible);if(!visible)return;
+            m_railgunCharge?.SetValueWithoutNotify(Mathf.Clamp01(charge));
+            m_railgunEnergy?.SetValueWithoutNotify(Mathf.Clamp01(energy));
+            m_railgunHeat?.SetValueWithoutNotify(Mathf.Clamp01(heat));
+            if(m_railgunEnergyText!=null)m_railgunEnergyText.text=$"ENERGY {energy*100f:0}%";
+            if(m_railgunHeatText!=null)m_railgunHeatText.text=$"HEAT {heat*100f:0}%";
+            if(m_railgunStatus!=null)
+            {
+                m_railgunStatus.text=overheated?"OVERHEATED  /  COOLING":energy<=0f?"ENERGY DEPLETED":firing?"GNOME RAILGUN  /  FIRING":charge>0f?$"GNOME RAILGUN  /  CHARGING {charge*100f:0}%":"GNOME RAILGUN  /  HOLD TO CHARGE";
+                m_railgunStatus.color=overheated?new Color(1f,.19f,.12f):new Color(1f,.78f,.28f);
+            }
+        }
 
         public void PresentWeapon(PlayerWeaponController weapons)
         {
+            bool railgun = weapons.RailgunEquipped;
+            var definition = weapons.RailgunDefinition?.Weapon;
+            PresentRailgun(railgun, weapons.RailgunChargeFraction,
+                definition!=null?weapons.RailgunEnergy/(float)definition.EnergyCapacity:0f,
+                weapons.RailgunHeatFraction,weapons.RailgunOverheated,weapons.RailgunFiring);
             PresentJetpack(weapons);
             if (m_healingQuantities != null)
                 for (int slot = 0; slot < m_healingQuantities.Length; slot++)
@@ -266,7 +295,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_presentedSlot = weapons.SelectedHotbarSlot;
             m_wasCharge = charge;
             m_ammoPanel.SetActive(weapons.HasJetpack || jetpack || healing || (equipped && !melee));
-            m_ammoText.gameObject.SetActive(healing || (equipped && !charge));
+            m_ammoText.gameObject.SetActive(!railgun && (healing || (equipped && !charge)));
             m_ammoText.color = m_weaponColour;
             string ammo = jetpack ? (weapons.JetpackFuelSeconds <= 0f ? "Jetpack | Empty" :
                 weapons.JetpackActive ? $"Jetpack | Flying | {weapons.JetpackFuelSeconds:0.0}s fuel" :

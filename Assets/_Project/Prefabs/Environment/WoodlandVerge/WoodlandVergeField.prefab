@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7651416739530076288
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3611826487608633371}
+  - component: {fileID: 8082455300638500400}
+  m_Layer: 0
+  m_Name: WoodlandVergeField
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3611826487608633371
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7651416739530076288}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8082455300638500400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7651416739530076288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae0624375b7e48b88361e54a0ca9ea44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.ProceduralGeneration.GeneratedWoodlandVerge
+  m_grassPrefabs:
+  - {fileID: 3783580385046213768, guid: 757596cdf75680b4f8a24d02a33eca77, type: 3}
+  - {fileID: 8727621799648724743, guid: 4f8a594b51ee82c428abf02eab68cf21, type: 3}
+  - {fileID: 1815765903534676912, guid: 6bc04b6f456ba3f49a124f694197e40a, type: 3}
+  m_rockPrefabs:
+  - {fileID: 3867632774006707279, guid: 9b68824d1e0482c43825b82ae633d27d, type: 3}
+  - {fileID: 8702704756767404662, guid: a8dac7523bf726847ae5c9e4ac0039a1, type: 3}
+  m_shrubPrefab: {fileID: 7674781485554449515, guid: 5341c1bcd581e5f4a89f0bfa2d89dd3b, type: 3}

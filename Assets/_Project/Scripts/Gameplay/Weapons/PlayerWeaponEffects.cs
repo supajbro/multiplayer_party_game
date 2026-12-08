@@ -57,6 +57,15 @@ namespace CouchGuys.Gameplay.Weapons
             Vector3[] normals, byte[] surfaces, bool applyCameraShake)
         {
             if (weapon == null || ends == null) return;
+            if (weapon.Type == PlayerWeaponType.GnomeRailgun)
+            {
+                var settings = Resources.Load<GnomeRailgunSettings>(GnomeRailgunSettings.ResourcesPath);
+                if (settings?.PulsePrefab != null && ends.Length > 0)
+                    Instantiate(settings.PulsePrefab).Launch(muzzle, ends[ends.Length-1], weapon.BulletSpeed);
+                for (int i=0;i<ends.Length;i++) PlayImpact(weapon, ends, normals, surfaces, i);
+                if (applyCameraShake) m_shakeAmplitude = Mathf.Max(m_shakeAmplitude,weapon.CameraShake);
+                return;
+            }
             SpawnTimedEffect(weapon.MuzzleFlashPrefab, muzzle,
                 ends.Length > 0 ? ends[0] - muzzle : transform.forward, Vector3.one);
             SpawnTimedEffect(weapon.ShellEjectionPrefab, muzzle, transform.right, Vector3.one);

@@ -27,6 +27,8 @@ namespace CouchGuys.Player
         private bool m_magnet, m_applied, m_exitPending;
         private string m_feedback;
         private float m_feedbackUntil;
+        private float m_nextWeaponRequest;
+        public event System.Action LocalBoardShotFired;
         public MagneticHoverboardController CurrentBoard => m_board.Value != null ? m_board.Value.GetComponent<MagneticHoverboardController>() : null;
         public bool IsMounted => m_board.Value != null;
         public bool CanUseMagnet => !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.IsPushing) && IsSpawned && !GameplaySessionController.IsServerGameOver &&
@@ -87,6 +89,13 @@ namespace CouchGuys.Player
             if (!IsOwner || m_input == null) return;
             if (TryGetComponent(out PlayerHealth h) && (!h.IsAlive || h.IsKnockedDown)) return;
             MagneticHoverboardController current = CurrentBoard;
+            if (current != null && current.CanShoot && m_input.isActiveAndEnabled &&
+                m_input.VehicleShootHeld && Time.timeScale > 0f && Time.time >= m_nextWeaponRequest)
+            {
+                // Retry held fire at a low fixed rate; server cooldown remains authoritative under network jitter.
+                m_nextWeaponRequest = Time.time + Mathf.Clamp(current.Settings.BlastCooldown, .05f, .1f);
+                RequestBoardShotServerRpc();
+            }
             if (current != null && Time.unscaledTime >= m_nextInput)
             {
                 m_nextInput = Time.unscaledTime + .05f;
@@ -109,6 +118,13 @@ namespace CouchGuys.Player
         {
             if (TryGetComponent(out PlayerHealth h) && h.IsAlive && !h.IsKnockedDown) CurrentBoard?.SetInputServer(NetworkObject,input);
         }
+        [ServerRpc] private void RequestBoardShotServerRpc()
+        {
+            if (GameplaySessionController.IsServerGameOver ||
+                !TryGetComponent(out PlayerHealth health) || !health.IsAlive || health.IsKnockedDown || health.HasReviveInteraction) return;
+            if (CurrentBoard != null && CurrentBoard.TryShootServer(NetworkObject)) BoardShotTargetRpc(Owner);
+        }
+        [TargetRpc] private void BoardShotTargetRpc(NetworkConnection owner) => LocalBoardShotFired?.Invoke();
         [ServerRpc] private void RequestInteractionServerRpc(NetworkObject boardObject, bool magnet)
         {
             if (Time.time < m_nextServerInteraction || (magnet ? !CanUseMagnet : !CanMount) || boardObject == null || !boardObject.TryGetComponent(out MagneticHoverboardController board)) return;

@@ -31,6 +31,8 @@ namespace CouchGuys.Networking
         [SerializeField, Range(0, 3)] private int m_aiTeammateCount = 3;
         [SerializeField, Min(1f)] private float m_aiSpawnRadius = 3f;
         [SerializeField, Min(0.5f)] private float m_aiNavMeshSampleRadius = 4f;
+        [Tooltip("Saved role prefabs available from the AI teammates debug tab. Matched by their role settings.")]
+        [SerializeField] private NetworkObject[] m_debugTeammatePrefabs;
 
         private NetworkManager m_networkManager;
         [SerializeField] private NetworkObject m_trolleyTeammatePrefab;
@@ -297,6 +299,59 @@ namespace CouchGuys.Networking
                 controller.Initialise(leaderCarrier.DebugBotSettings, index, leaderHealth);
                 m_networkManager.ServerManager.Spawn(bot);
             }
+        }
+
+        public NetworkObject GetDebugTeammatePrefab(AITeammateRole role)
+        {
+            if (m_debugTeammatePrefabs == null) return null;
+            foreach (var prefab in m_debugTeammatePrefabs)
+                if (prefab != null && prefab.TryGetComponent(out DebugCouchBotController controller) &&
+                    controller.RoleSettings != null && controller.RoleSettings.Role == role)
+                    return prefab;
+            return null;
+        }
+
+        public bool TrySpawnDebugTeammateServer(NetworkPlayerOwnership requester, AITeammateRole role)
+        {
+            if (m_networkManager == null || !m_networkManager.IsServerStarted || requester == null ||
+                requester.NetworkManager != m_networkManager || !requester.IsSpawned ||
+                !requester.Owner.IsValid || !requester.CanUseDebugFeatures || GameplaySessionController.IsServerGameOver ||
+                !requester.TryGetComponent(out PlayerHealth leader) || !leader.IsAlive) return false;
+            var prefab = GetDebugTeammatePrefab(role);
+            if (prefab == null || !prefab.TryGetComponent(out CharacterController capsule)) return false;
+
+            // Sample grounded, unoccupied positions rather than overlapping the player or another bot.
+            Vector3 position = default;
+            bool found = false;
+            for (int attempt = 0; attempt < 24; attempt++)
+            {
+                Vector3 candidate = requester.transform.position +
+                    Quaternion.Euler(0f, attempt * 45f, 0f) * requester.transform.forward *
+                    (m_aiSpawnRadius + attempt / 8 * capsule.radius * 3f);
+                if (!NavMesh.SamplePosition(candidate, out var hit, m_aiNavMeshSampleRadius, NavMesh.AllAreas) ||
+                    Mathf.Abs(hit.position.y - requester.transform.position.y) > 2f) continue;
+                Vector3 centre = hit.position + prefab.transform.rotation * capsule.center;
+                float radius = capsule.radius;
+                float halfSegment = Mathf.Max(0f, capsule.height * 0.5f - radius);
+                if (Physics.CheckCapsule(centre - Vector3.up * halfSegment + Vector3.up * 0.1f,
+                        centre + Vector3.up * halfSegment, radius * 0.9f,
+                        Physics.AllLayers, QueryTriggerInteraction.Ignore)) continue;
+                position = hit.position;
+                found = true;
+                break;
+            }
+            if (!found) return false;
+
+            int botIndex = 0;
+            foreach (var health in PlayerHealth.Instances)
+                if (health != null && health.IsSpawned && health.IsAiTeammate)
+                    botIndex = Mathf.Max(botIndex, health.AiTeammateIndex + 1);
+            var bot = Instantiate(prefab, position, requester.transform.rotation);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(bot.gameObject, requester.gameObject.scene);
+            var controller = bot.GetComponent<DebugCouchBotController>();
+            controller.Initialise(bot.GetComponent<PlayerCouchCarrier>().DebugBotSettings, botIndex, leader);
+            m_networkManager.ServerManager.Spawn(bot);
+            return true;
         }
 
         private bool TryFindAiSpawnPosition(

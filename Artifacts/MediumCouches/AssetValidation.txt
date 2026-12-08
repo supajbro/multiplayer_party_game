@@ -1,0 +1,3 @@
+PASS: MediumCouch_01: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.65, 0.03), Extents: (1.38, 0.65, 0.57), matching editable collision profile.
+PASS: MediumCouch_02: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.65, 0.30), Extents: (1.38, 0.65, 0.82), matching editable collision profile.
+PASS: MediumCouch_03: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.67, 0.02), Extents: (1.35, 0.67, 0.54), matching editable collision profile.

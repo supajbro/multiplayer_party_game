@@ -24,10 +24,16 @@ PASS: Rear-right damage splits across the corresponding edges
 PASS: Repeated hits cap flash intensity
 PASS: High-speed streaks obey the configured opacity cap
 PASS: Driving feedback clears at rest
+PASS: HUD delivery stamp starts hidden
+PASS: Delivery celebration is a saved child of PlayerWeaponHud
+PASS: HUD reward widget retains serialized tuning and sound references
+PASS: HUD delivery stamp retains its authored visual scale
 PASS: First delivery starts its own stamp
 PASS: Reward count reaches the exact award and finishes its cash cue once
 PASS: Simultaneous deliveries queue without losing the second award
 PASS: Celebrations leave movement, steering and UI input available
+PASS: Hiding the HUD also hides the delivery widget and stops its cash audio
+PASS: HUD hide/show preserves the queued celebration state
 PASS: Speed FOV restores the existing camera baseline
 PASS: External dispatcher/vehicle FOV changes are preserved
 PASS: Disabling presentation restores the cosmetic pivot

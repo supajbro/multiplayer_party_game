@@ -1,0 +1,4 @@
+PASS: Character03_Thief; saved T-pose; matching materials, meshes and bones; five states sampled at five times; walk deformation=0.5017
+PASS: Character03_Thief_Pistol; saved T-pose; matching materials, meshes and bones; five states sampled at five times; walk deformation=0.3715
+PASS: Character03_Thief_AssaultRifle; saved T-pose; matching materials, meshes and bones; five states sampled at five times; walk deformation=0.3807
+PASS: Character03_Thief_Shotgun; saved T-pose; matching materials, meshes and bones; five states sampled at five times; walk deformation=0.3852

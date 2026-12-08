@@ -1,0 +1,21 @@
+Garden gnome shatter outcomes
+
+Default: 5% chance of dropping one Gnome Railgun instead of summoning angry gnomes.
+Other rolls use the existing swarm path, including its normal placement/cap rules
+and attribution to the player or thief responsible for shattering the gnome.
+
+Inspector configuration: Assets/_Project/Resources/GardenGnomeSettings.asset
+  Railgun Drop Chance: 0.05 (0 disables drops; 1 guarantees them)
+  Railgun Drop Height: 0.15 m clearance above the shattered position
+
+Only the authoritative server rolls. The existing broken flag commits before
+reward selection, so repeated pellets/contacts cannot duplicate rewards. The
+pickup uses the existing railgun configuration and network registration, starts
+with normal full energy and belongs to the shattered gnome's scene.
+
+Headless Unity probe: Tools/run-gnome-rewards.ps1
+Results: Validation.txt. Tested host, remote client and late joiner; both outcomes,
+chance limits/default, deterministic rolls on either side of 5%, duplicate hits,
+client authority rejection, exact drop position, additive scene and pickup equip.
+The separate destruction/swarm regression fixtures force 0% rewards so their
+existing assertions are deterministic; production settings stay at 5%.

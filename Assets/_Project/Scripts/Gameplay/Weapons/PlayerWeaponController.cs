@@ -23,7 +23,7 @@ namespace CouchGuys.Gameplay.Weapons
     [DisallowMultipleComponent]
     public sealed partial class PlayerWeaponController : NetworkBehaviour
     {
-        private const int WeaponCount = 10; // 6-8 remain reserved for healing inventory IDs.
+        private const int WeaponCount = 11; // 6-8 remain reserved for healing inventory IDs.
         public const int InventorySlotCount = 5;
         private const int RaycastBufferSize = 16;
 
@@ -121,7 +121,7 @@ namespace CouchGuys.Gameplay.Weapons
             }
         }
         public bool HasEquippedWeapon => ValidIndex(m_equippedIndex.Value);
-        public bool EmoteIncompatibleAction => IsReloading || m_grappleAttached.Value || m_punchStage != 0 ||
+        public bool EmoteIncompatibleAction => IsReloading || RailgunChargeFraction > 0f || m_grappleAttached.Value || m_punchStage != 0 ||
             m_batSwinging || Time.time < m_switchCompleteAt;
         public bool CanHandleWeaponServer => m_wheelieSettings == null && IsServerInitialized && m_health != null && m_health.IsAlive &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
@@ -193,6 +193,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void Update()
         {
+            UpdateRailgunServer();
             UpdateJetpack();
             UpdatePunchServer();
             UpdateBatSwingServer();
@@ -265,6 +266,8 @@ namespace CouchGuys.Gameplay.Weapons
             UpdateCarryModelVisibility();
             UpdateGrappleInput();
             UpdateGrappleVisual();
+            UpdateRailgunInput();
+            m_animationDriver?.PresentWeaponCharge(RailgunEquipped && (m_railgunState.Value.Charging || m_railgunState.Value.Firing));
             TryRequestFireFromCurrentCamera();
 
             int index = m_equippedIndex.Value;
@@ -299,6 +302,7 @@ namespace CouchGuys.Gameplay.Weapons
                 return;
             }
             WeaponDefinition weapon = GetWeapon(m_equippedIndex.Value);
+            if (weapon?.Type == PlayerWeaponType.GnomeRailgun) return;
             if (weapon?.Type == PlayerWeaponType.GrappleGun) return;
             bool wantsFire = weapon != null &&
                 (weapon.Automatic ? m_input.ShootHeld : m_input.ShootPressedThisFrame);
@@ -341,7 +345,8 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         [Server]
-        public bool AcquireWeaponServer(PlayerWeaponType type, int magazine = -1, int reserve = -1)
+        public bool AcquireWeaponServer(PlayerWeaponType type, int magazine = -1, int reserve = -1,
+            float railgunHeat = 0f, bool railgunOverheated = false)
         {
             if (type == PlayerWeaponType.Jetpack) return AcquireJetpackServer();
             int index = (int)type;
@@ -353,6 +358,8 @@ namespace CouchGuys.Gameplay.Weapons
             WeaponDefinition weapon = GetWeapon(index);
             m_inventory[slot] = index;
             m_healingQuantities[slot] = 0;
+            m_storedRailgunHeat[slot] = type == PlayerWeaponType.GnomeRailgun ? Mathf.Clamp(railgunHeat, 0f, weapon.MaximumHeat) : 0f;
+            m_storedRailgunOverheated[slot] = type == PlayerWeaponType.GnomeRailgun && railgunOverheated;
             int capacity = GetMagazineCapacity(index);
             m_storedMagazines[slot] = magazine < 0 ? capacity : Mathf.Clamp(magazine, 0, capacity);
             if (type == PlayerWeaponType.GrappleGun) m_grappleDrainRemainders[slot] = 0f;
@@ -380,6 +387,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void EquipInventorySlotServer(int slot)
         {
+            CancelRailgunChargeServer();
             ClearItemReleaseServer();
             GetComponent<HealingItem>()?.CancelUseServer();
             m_batSwinging = false;
@@ -421,6 +429,7 @@ namespace CouchGuys.Gameplay.Weapons
         [Server]
         public void CancelActionsForDownedServer()
         {
+            CancelRailgunChargeServer();
             ClearItemReleaseServer();
             StopJetpackServer();
             GetComponent<HealingItem>()?.CancelUseServer();
@@ -460,7 +469,8 @@ namespace CouchGuys.Gameplay.Weapons
                 if (!ValidIndex(index)) continue;
                 WeaponPickup pickup = WeaponPickup.SpawnServer((PlayerWeaponType)index,
                     deathPosition + Vector3.up * (0.6f + slot * 0.15f), Quaternion.identity,
-                    Vector3.zero, m_storedMagazines[slot], m_storedReserves[slot]);
+                    Vector3.zero, m_storedMagazines[slot], m_storedReserves[slot],
+                    railgunHeat: m_storedRailgunHeat[slot], railgunOverheated: m_storedRailgunOverheated[slot]);
                 if (pickup == null) return false;
                 m_inventory[slot] = -1;
                 m_storedMagazines[slot] = 0;
@@ -508,7 +518,8 @@ namespace CouchGuys.Gameplay.Weapons
             if (!ValidIndex(index)) return true;
             WeaponPickup pickup = WeaponPickup.SpawnServer((PlayerWeaponType)index,
                 origin + direction * distance, Quaternion.LookRotation(direction), velocity,
-                m_magazine[index], m_reserve[index]);
+                m_magazine[index], m_reserve[index], railgunHeat: m_storedRailgunHeat[SelectedHotbarSlot],
+                railgunOverheated: m_storedRailgunOverheated[SelectedHotbarSlot]);
             if (pickup == null) return false;
             if (sled != null && !sled.TryStoreWeaponServer(pickup))
             {
@@ -516,6 +527,7 @@ namespace CouchGuys.Gameplay.Weapons
                 return false;
             }
             StopGrappleServer();
+            CancelRailgunChargeServer();
             IgnoreReleasedItemCollisions(pickup);
             if (thrown) RecyclingBin.FindThrowTarget(this, pickup.transform.position)?.GuideThrowServer(pickup);
             EndRifleBurstServer();
@@ -553,7 +565,7 @@ namespace CouchGuys.Gameplay.Weapons
             WeaponDefinition weapon = GetWeapon(index);
             if (m_wheelieSettings != null && m_wheelieSettings.UnlimitedReserveAmmo && weapon != null && m_reserve[index] <= 0)
                 m_reserve[index] = weapon.MagazineCapacity;
-            if (weapon == null || weapon.Type == PlayerWeaponType.GrappleGun || weapon.Type == PlayerWeaponType.BaseballBat || m_reloadingIndex >= 0 || Time.time < m_switchCompleteAt ||
+            if (weapon == null || weapon.Type == PlayerWeaponType.GnomeRailgun || weapon.Type == PlayerWeaponType.GrappleGun || weapon.Type == PlayerWeaponType.BaseballBat || m_reloadingIndex >= 0 || Time.time < m_switchCompleteAt ||
                 m_magazine[index] >= weapon.MagazineCapacity || m_reserve[index] <= 0 ||
                 !m_health.IsAlive || (m_couchCarrier != null && m_couchCarrier.IsCarrying)) return;
 
@@ -689,7 +701,7 @@ namespace CouchGuys.Gameplay.Weapons
 
             int index = m_equippedIndex.Value;
             WeaponDefinition weapon = GetWeapon(index);
-            if (weapon == null || weapon.Type == PlayerWeaponType.GrappleGun || weapon.Type == PlayerWeaponType.BaseballBat || index != GetInventoryWeaponIndex(SelectedHotbarSlot) || m_reloadingIndex >= 0 || Time.time < m_switchCompleteAt ||
+            if (weapon == null || weapon.Type == PlayerWeaponType.GnomeRailgun || weapon.Type == PlayerWeaponType.GrappleGun || weapon.Type == PlayerWeaponType.BaseballBat || index != GetInventoryWeaponIndex(SelectedHotbarSlot) || m_reloadingIndex >= 0 || Time.time < m_switchCompleteAt ||
                 Time.time < m_nextServerFireTime[index] || !m_health.IsAlive || m_health.IsKnockedDown ||
                 (m_couchCarrier != null && m_couchCarrier.IsCarrying) ||
                 (aimOrigin - m_health.AimPoint).sqrMagnitude >
@@ -777,6 +789,10 @@ namespace CouchGuys.Gameplay.Weapons
         [Server]
         private Vector3[] ResolveHitsServer(Vector3 origin, Vector3 forward, WeaponDefinition weapon,
             out Vector3[] normals, out byte[] surfaces, TruckController ignoredTruck = null)
+            => ResolveWeaponHitsServer(origin, forward, weapon, out normals, out surfaces, ignoredTruck, null);
+
+        private Vector3[] ResolveWeaponHitsServer(Vector3 origin, Vector3 forward, WeaponDefinition weapon,
+            out Vector3[] normals, out byte[] surfaces, TruckController ignoredTruck, RaycastHit? forcedHit)
         {
             m_bloodHits.Clear();
             m_playerDamage.Clear();
@@ -789,10 +805,11 @@ namespace CouchGuys.Gameplay.Weapons
             m_trafficVehicleDamage.Clear();
             bool jetpackFlyerHit = false;
             bool jetpackFlyerDowned = false;
-            Vector3[] ends = new Vector3[weapon.Pellets];
-            normals = new Vector3[weapon.Pellets];
-            surfaces = new byte[weapon.Pellets];
-            for (int pellet = 0; pellet < weapon.Pellets; pellet++)
+            int pelletCount = forcedHit.HasValue ? 1 : weapon.Pellets;
+            Vector3[] ends = new Vector3[pelletCount];
+            normals = new Vector3[pelletCount];
+            surfaces = new byte[pelletCount];
+            for (int pellet = 0; pellet < pelletCount; pellet++)
             {
                 // The camera-centre ray is the gameplay promise made by the reticle.
                 // Single-projectile weapons therefore travel exactly through it. A
@@ -802,7 +819,9 @@ namespace CouchGuys.Gameplay.Weapons
                     ? forward
                     : ApplySpread(forward, weapon.SpreadDegrees);
                 ends[pellet] = origin + direction * weapon.Range;
-                if (!TryGetNearestNonSelfHit(origin, direction, weapon.Range, out RaycastHit nearest, ignoredTruck)) continue;
+                RaycastHit nearest;
+                if (forcedHit.HasValue) nearest = forcedHit.Value;
+                else if (!TryGetNearestNonSelfHit(origin, direction, weapon.Range, out nearest, ignoredTruck)) continue;
                 ends[pellet] = nearest.point;
                 normals[pellet] = nearest.normal;
                 surfaces[pellet] = (byte)ClassifySurface(nearest.collider);
@@ -810,6 +829,14 @@ namespace CouchGuys.Gameplay.Weapons
                 // This is per-instance; normal players and existing teammates keep their existing rules.
                 if (m_wheelieSettings != null && nearest.collider.GetComponentInParent<ThiefHealth>() == null) continue;
                 float damage = weapon.DamageAtDistance(nearest.distance) * (m_wheelieSettings != null ? m_wheelieSettings.DamageMultiplier : 1f);
+                var gnome = nearest.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>();
+                if (gnome != null)
+                {
+                    gnome.ApplyDamageServer(damage, forward, m_health);
+                    continue;
+                }
+                var angryGnome = nearest.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.AngryGnome>();
+                if(angryGnome!=null){angryGnome.ApplyDamageServer(damage,forward);continue;}
                 var jetpackFlyer = nearest.collider.GetComponentInParent<JetpackFlyerController>();
                 if (jetpackFlyer != null)
                 {
@@ -884,7 +911,7 @@ namespace CouchGuys.Gameplay.Weapons
                 }
             }
 
-            float maximumShotDamage = weapon.DamagePerPellet * weapon.Pellets;
+            float maximumShotDamage = weapon.DamagePerPellet * pelletCount;
             foreach (var hit in m_dispatcherHits)
             {
                 float force = weapon.Knockback * Mathf.Lerp(.25f, 1f,
@@ -1083,10 +1110,12 @@ namespace CouchGuys.Gameplay.Weapons
             Vector3 visualMuzzle = ValidIndex(weaponIndex) && m_muzzles[weaponIndex] != null
                 ? m_muzzles[weaponIndex].position
                 : muzzle;
-            if (!IsOwner && weapon != null)
+            if (weapon?.Type == PlayerWeaponType.GnomeRailgun)
+                m_audio?.PlayShot(PlayerWeaponType.RocketLauncher, visualMuzzle, m_muzzles[weaponIndex]);
+            else if (!IsOwner && weapon != null)
                 m_audio?.PlayShot(weapon.Type == PlayerWeaponType.BalloonGun ? m_balloonSettings.ShotAudioProfile : weapon.Type, visualMuzzle, m_muzzles[weaponIndex]);
             m_effects?.PlayShot(weapon, visualMuzzle, ends, normals, surfaces, IsOwner);
-            m_animationDriver?.PlayWeaponShot(weaponIndex == (int)PlayerWeaponType.BalloonGun ? PlayerWeaponType.Pistol : (PlayerWeaponType)weaponIndex);
+            m_animationDriver?.PlayWeaponShot(weaponIndex == (int)PlayerWeaponType.GnomeRailgun ? PlayerWeaponType.Shotgun : weaponIndex == (int)PlayerWeaponType.BalloonGun ? PlayerWeaponType.Pistol : (PlayerWeaponType)weaponIndex);
             m_faceExpression ??= GetComponent<RobotFaceExpressionController>();
             m_faceExpression?.NotifyShot((PlayerWeaponType)weaponIndex);
             if (IsOwner) LocalShotFired?.Invoke((PlayerWeaponType)weaponIndex);
@@ -1157,8 +1186,10 @@ namespace CouchGuys.Gameplay.Weapons
             System.Array.Clear(m_pendingLocalShots, 0, m_pendingLocalShots.Length);
             SetModelVisibility(index);
             m_animationDriver?.SetEquippedWeapon(ValidIndex(index) ?
-                (index == (int)PlayerWeaponType.BaseballBat ? 0 : index == (int)PlayerWeaponType.GrappleGun || index == (int)PlayerWeaponType.BalloonGun ? 1 : index == (int)PlayerWeaponType.RocketLauncher ? 3 : index + 1) : 0);
+                (index == (int)PlayerWeaponType.BaseballBat ? 0 : index == (int)PlayerWeaponType.GrappleGun || index == (int)PlayerWeaponType.BalloonGun ? 1 : index == (int)PlayerWeaponType.RocketLauncher || index == (int)PlayerWeaponType.GnomeRailgun ? 3 : index + 1) : 0);
             m_animationDriver?.SetBaseballBatEquipped(index == (int)PlayerWeaponType.BaseballBat);
+            m_animationDriver?.SetWeaponSupportGrip(index == (int)PlayerWeaponType.GnomeRailgun && m_weaponModels[index] != null
+                ? FindDescendant(m_weaponModels[index], "LeftHandSocket") : null);
             LocalReticleChanged?.Invoke(GetWeaponReticle(index));
         }
 
@@ -1188,11 +1219,12 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_muzzles == null || m_muzzles.Length != WeaponCount)
                 System.Array.Resize(ref m_muzzles, WeaponCount);
 
-            string[] names = { "Weapon_Pistol", "Weapon_AssaultRifle", "Weapon_Shotgun", "Weapon_GrappleGun", "Weapon_RocketLauncher", "Weapon_BaseballBat", null, null, null, "Weapon_BalloonGun" };
+            string[] names = { "Weapon_Pistol", "Weapon_AssaultRifle", "Weapon_Shotgun", "Weapon_GrappleGun", "Weapon_RocketLauncher", "Weapon_BaseballBat", null, null, null, "Weapon_BalloonGun", "Weapon_GnomeRailgun" };
             EnsureGrappleModel();
             // Resolve the existing grip before instantiating the saved balloon-gun asset.
             m_weaponModels[(int)PlayerWeaponType.GrappleGun] ??= FindDescendant(transform, "Weapon_GrappleGun");
             EnsureBalloonModel();
+            EnsureRailgunModel();
             for (int i = 0; i < WeaponCount; i++)
             {
                 if (!ValidIndex(i)) continue;
@@ -1219,11 +1251,12 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         private WeaponDefinition GetWeapon(int index) => m_wheelieSettings != null ? m_wheelieSettings.GetWeapon(index) :
+            index == (int)PlayerWeaponType.GnomeRailgun ? m_railgunSettings?.Weapon :
             index == (int)PlayerWeaponType.BalloonGun ? m_balloonSettings?.Weapon :
             ValidIndex(index) && m_weapons != null && index < m_weapons.Length ? m_weapons[index] : null;
 
         private ReticleSettings GetWeaponReticle(int index) => GetWeapon(index)?.ReticleSettings ??
-            (index == (int)PlayerWeaponType.GrappleGun || index == (int)PlayerWeaponType.BalloonGun ? GetWeapon((int)PlayerWeaponType.Pistol)?.ReticleSettings : null);
+            (index == (int)PlayerWeaponType.GrappleGun || index == (int)PlayerWeaponType.BalloonGun || index == (int)PlayerWeaponType.GnomeRailgun ? GetWeapon((int)PlayerWeaponType.Pistol)?.ReticleSettings : null);
 
         private void EnsureWeaponDefinitions()
         {
@@ -1234,7 +1267,7 @@ namespace CouchGuys.Gameplay.Weapons
             for (int i = 0; i < defaults.Length; i++) m_weapons[i] ??= defaults[i];
         }
 
-        private static bool ValidIndex(int index) => index >= 0 && (index < 6 || index == (int)PlayerWeaponType.BalloonGun);
+        private static bool ValidIndex(int index) => index >= 0 && (index < 6 || index == (int)PlayerWeaponType.BalloonGun || index == (int)PlayerWeaponType.GnomeRailgun);
 
         private static Transform FindDescendant(Transform root, string name)
         {

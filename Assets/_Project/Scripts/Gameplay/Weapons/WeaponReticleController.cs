@@ -22,6 +22,7 @@ namespace CouchGuys.Gameplay.Weapons
         private float m_expansion;
         private float m_expansionTarget;
         private bool m_bound;
+        private Camera m_camera;
 
         private void Awake()
         {
@@ -30,21 +31,24 @@ namespace CouchGuys.Gameplay.Weapons
             m_truck = GetComponent<PlayerTruckInteractor>();
             m_hoverboard = GetComponent<PlayerHoverboardInteractor>();
             m_targetDetector = GetComponent<ReticleTargetDetector>();
+            m_camera = GetComponentInChildren<Camera>(true);
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             if (m_networkObject == null || !m_networkObject.IsOwner) return;
             if (!m_bound) Bind();
             ReticleSettings settings = m_weapons.CurrentReticleSettings;
-            if (m_hoverboard != null && m_hoverboard.IsMounted)
-                settings = null;
+            var board = m_hoverboard != null ? m_hoverboard.CurrentBoard : null;
+            if (board != null)
+                settings = board.CanShoot ? board.Settings.WeaponReticle : null;
             else if (m_truck != null && m_truck.CurrentTruck != null)
                 settings = m_truck.IsDriver ? null : m_weapons.AssaultRifleReticleSettings;
             if (settings != m_settings) SetSettings(settings);
             if (m_view == null || m_settings == null) return;
 
-            ReticleTargetType target = m_targetDetector != null
+            m_view.SetAimScreenPoint(board != null && m_camera != null ? m_camera.WorldToScreenPoint(board.WeaponAimPoint) : (Vector3?)null);
+            ReticleTargetType target = board == null && m_targetDetector != null
                 ? m_targetDetector.Detect(m_weapons.CurrentWeaponRange)
                 : ReticleTargetType.Neutral;
             Color targetColour = target switch
@@ -72,6 +76,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_bound = true;
             m_weapons.LocalShotFired += OnShotFired;
             m_weapons.LocalHitConfirmed += OnHitConfirmed;
+            if (m_hoverboard != null) m_hoverboard.LocalBoardShotFired += OnBoardShotFired;
             if (m_reticlePrefab != null)
             {
                 m_view = Instantiate(m_reticlePrefab);
@@ -104,10 +109,13 @@ namespace CouchGuys.Gameplay.Weapons
             }
         }
 
+        private void OnBoardShotFired() => OnShotFired(PlayerWeaponType.Shotgun);
+
         private void OnHitConfirmed(bool elimination) => m_view?.PlayHitMarker(elimination);
 
         private void OnDestroy()
         {
+            if (m_hoverboard != null) m_hoverboard.LocalBoardShotFired -= OnBoardShotFired;
             if (m_weapons != null)
             {
                 m_weapons.LocalShotFired -= OnShotFired;

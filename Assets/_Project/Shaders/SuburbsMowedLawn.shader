@@ -14,6 +14,8 @@ Shader "Couch Guys/Suburbs Mowed Lawn"
         _LawnMask("Generated Contact Mask", 2D) = "black" {}
         _LawnMaskBounds("Mask bounds", Vector) = (0,0,0,0)
         _ContactStrength("Contact Strength", Range(0,1)) = 0.38
+        _VergeGreen("Woodland Ground Green", Color) = (0.28,0.36,0.11,1)
+        _VergeDry("Woodland Dry Patches", Color) = (0.43,0.40,0.17,1)
     }
     SubShader
     {
@@ -38,6 +40,7 @@ Shader "Couch Guys/Suburbs Mowed Lawn"
             TEXTURE2D(_LawnMask); SAMPLER(sampler_LawnMask);
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor, _LightStripeColor, _DarkStripeColor;
+                half4 _VergeGreen, _VergeDry;
                 float4 _LawnMaskBounds;
                 float _StripeWidth, _DetailTileSize;
                 half _StripeContrast, _DetailStrength, _NormalStrength, _ContactStrength;
@@ -64,7 +67,11 @@ Shader "Couch Guys/Suburbs Mowed Lawn"
                 half4 mask=SAMPLE_TEXTURE2D(_LawnMask,sampler_LawnMask,(world-_LawnMaskBounds.xy)*_LawnMaskBounds.zw);
                 float stripeCoordinate=lerp(world.x,world.y,mask.g)/max(0.5,_StripeWidth);
                 half stripeWave=sin(stripeCoordinate*3.14159265)*0.5h+0.5h;
-                half3 albedo=lerp(_BaseColor.rgb,lerp(_DarkStripeColor.rgb,_LightStripeColor.rgb,stripeWave),_StripeContrast);
+                half woodland=mask.b;
+                half3 albedo=lerp(_BaseColor.rgb,lerp(_DarkStripeColor.rgb,_LightStripeColor.rgb,stripeWave),_StripeContrast*(1-woodland));
+                half dry=smoothstep(.3h,.72h,Noise(world*.17+61));
+                half3 rough=lerp(_VergeGreen.rgb,_VergeDry.rgb,dry*.7h);
+                albedo=lerp(albedo,rough,woodland*.88h);
                 half broad=Noise(world*0.065)-0.5h;
                 half patches=Noise(world*0.63)-0.5h;
                 albedo*=1+broad*0.38h+patches*0.12h;

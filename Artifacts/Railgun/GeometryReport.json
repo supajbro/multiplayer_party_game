@@ -1,0 +1,48 @@
+{
+  "pass": 8,
+  "triangles": 24912,
+  "mesh_objects": 4,
+  "materials": [
+    "GR_SurfaceAtlas",
+    "GR_NoseCeramic",
+    "GR_EnergyCore",
+    "GR_EnergyRings"
+  ],
+  "sockets_blender_m": {
+    "GripSocket": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "LeftHandSocket": [
+      0.0,
+      -0.29520002007484436,
+      -0.003600007388740778
+    ],
+    "MuzzleSocket": [
+      0.0,
+      -0.5166000127792358,
+      0.12239999324083328
+    ],
+    "RightHandSocket": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "uv_missing": [],
+  "bounds_m": {
+    "x": [
+      -0.13769999146461487,
+      0.13770000636577606
+    ],
+    "y": [
+      -0.5134499669075012,
+      0.17100000381469727
+    ],
+    "z": [
+      -0.08514001965522766,
+      0.3614580035209656
+    ]
+  }
+}

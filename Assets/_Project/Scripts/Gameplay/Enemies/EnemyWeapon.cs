@@ -391,6 +391,14 @@ namespace CouchGuys.Gameplay.Enemies
                         hit.collider.transform.root == transform.root) continue;
                     end = hit.point;
                     if (DepotSafeZone.Intersects(origin, hit.point)) break;
+                    var gnome = hit.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>();
+                    if (gnome != null)
+                    {
+                        gnome.ApplyDamageServer(m_damagePerPellet, shotDirection, GetComponent<ThiefHealth>());
+                        break;
+                    }
+                    var angryGnome=hit.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.AngryGnome>();
+                    if(angryGnome!=null){angryGnome.ApplyDamageServer(m_damagePerPellet,shotDirection);break;}
                     var dispatcher = hit.collider.GetComponentInParent<DeliveryNPC>();
                     if (dispatcher != null)
                     {

@@ -5,6 +5,21 @@ namespace CouchGuys.Gameplay.Vehicles
     [CreateAssetMenu(menuName = "Couch Guys/Vehicles/Magnetic Hoverboard Settings")]
     public sealed class MagneticHoverboardSettings : ScriptableObject
     {
+        [Header("Forward AOE weapon")]
+        public bool WeaponEnabled;
+        public GameObject BlastSpherePrefab;
+        public CouchGuys.Gameplay.Weapons.ReticleSettings WeaponReticle;
+        [Min(0f)] public float BlastDamage = 100f;
+        [Min(.1f)] public float BlastRadius = 4f;
+        [Min(.05f)] public float BlastCooldown = .9f;
+        [Min(1f)] public float BlastSpeed = 32f;
+        [Min(1f)] public float BlastRange = 35f;
+        [Min(.01f)] public float BlastProjectileRadius = .25f;
+        [Min(.05f)] public float BlastVisualDuration = .25f;
+        [Min(0f)] public float BlastKnockback = 8f;
+        [Min(0f)] public float BlastUpwardForce = 3f;
+        public LayerMask BlastHitMask = ~0;
+
         [Header("Destruction")]
         public CouchGuys.Gameplay.Vehicles.VehicleDestructionSettings Destruction = new(24f, 14f, 15f);
 

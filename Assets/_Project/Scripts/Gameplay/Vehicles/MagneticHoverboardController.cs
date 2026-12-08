@@ -13,7 +13,7 @@ namespace CouchGuys.Gameplay.Vehicles
     /// <summary>Single server Rigidbody motor. Input is independent of player input devices.</summary>
     [RequireComponent(typeof(NetworkObject), typeof(Rigidbody))]
     [RequireComponent(typeof(VehicleDestruction))]
-    public sealed class MagneticHoverboardController : NetworkBehaviour
+    public sealed partial class MagneticHoverboardController : NetworkBehaviour
     {
         public static readonly HashSet<MagneticHoverboardController> ActiveBoards = new();
         [SerializeField] private MagneticHoverboardSettings m_settings;
@@ -110,6 +110,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private void OnDisable() => ActiveBoards.Remove(this);
         private void OnDestroy()
         {
+            ClearBlastVisuals();
             m_couch.OnChange -= OnCargoChanged;
             m_destroyed.OnChange -= OnDestroyedChanged;
             if (m_contactMaterial != null) Destroy(m_contactMaterial);
@@ -166,6 +167,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         public override void OnStopClient()
         {
+            ClearBlastVisuals();
             if (m_engineAudio != null) m_engineAudio.StopLocal();
             base.OnStopClient();
         }

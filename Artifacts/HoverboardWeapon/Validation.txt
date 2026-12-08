@@ -1,0 +1,27 @@
+START hoverboard weapon validation
+PASS: Armed prefab has enabled weapon and serialized muzzle
+PASS: Saved blast prefab uses a sphere mesh
+PASS: Visual sphere cannot intercept projectiles
+PASS: Shotgun circle reticle is referenced from hoverboard settings
+PASS: Original cargo hoverboard does not acquire a weapon
+PASS: FishNet host connected
+PASS: Driver mounts through the interaction RPC
+PASS: Non-driver cannot fire
+PASS: Blast damages player exactly once despite compound colliders
+PASS: Blast damages thief exactly once
+PASS: Blast damages cars through their vehicle damage rules
+PASS: Launching board and driver are protected from their own blast
+PASS: Targets outside configured AOE radius take no damage
+PASS: Driver can fire forward
+PASS: Server enforces fire cooldown
+PASS: Swept sphere projectile hits and damages a car ahead
+PASS: Projectile and detonation sphere visuals clean up
+PASS: Driver fire RPC delivers confirmed reticle shot feedback
+PASS: Wall blocks the forward projectile and blast damage behind it
+PASS: Weapon fires again after cooldown
+PASS: Maximum range detonates and cleans up without hitting distant targets
+PASS: Disabling weapon in the settings blocks firing
+PASS: Former driver cannot fire after dismounting
+COMPLETE
+
+Unity 6000.3.11f1; isolated -batchmode -nographics host. Runtime/FishNet compilation succeeded. 23 checks passed. Visual rendering and a separate remote client were not tested. Unity's SearchDatabase emitted an unrelated editor startup index exception; weapon checks completed.

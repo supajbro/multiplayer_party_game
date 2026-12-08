@@ -25,6 +25,11 @@ namespace CouchGuys.ProceduralGeneration
             material.SetFloat("_DetailTileSize", m_grassSettings.DetailTileSize);
             material.SetFloat("_NormalStrength", m_grassSettings.NormalStrength);
             material.SetFloat("_ContactStrength", m_grassSettings.ContactStrength);
+            if (m_grassSettings.WoodlandVerge != null)
+            {
+                material.SetColor("_VergeGreen", m_grassSettings.WoodlandVerge.GroundGreen);
+                material.SetColor("_VergeDry", m_grassSettings.WoodlandVerge.GroundDry);
+            }
             return material;
         }
 
@@ -46,7 +51,33 @@ namespace CouchGuys.ProceduralGeneration
                 contacts.Add(new OrientedFootprint(new Vector2(bounds.center.x, bounds.center.z),
                     Vector2.right, Vector2.up, new Vector2(bounds.extents.x, bounds.extents.z)));
             }
-            BakeLawnMask(contacts);
+            WoodlandVergeMask woodland = null;
+            Matrix4x4 mapToWorld = Matrix4x4.TRS(MapLocalToWorld(Vector3.zero),
+                Quaternion.LookRotation(MapLocalToWorld(Vector3.forward) - MapLocalToWorld(Vector3.zero)), Vector3.one);
+            var vergeSettings = m_grassSettings.WoodlandVerge;
+            if (vergeSettings != null && m_borderSettings.Enabled && m_borderSettings.ClusterTrees)
+                woodland = new WoodlandVergeMask(mapToWorld.inverse, CalculatePlayableLocalBounds(),
+                    m_borderSettings, vergeSettings, m_terrainSettings.MapBorder, HasSummitExit,
+                    HasSummitExit ? WorldToMapLocal(SummitExitPortal.WorldPosition).z : 0f, CurrentSeed);
+            BakeLawnMask(contacts, woodland);
+            if (woodland != null)
+            {
+                if (vergeSettings.FieldPrefab == null)
+                    Debug.LogError("Assign the saved woodland verge field prefab in WoodlandVergeSettings.", this);
+                else
+                {
+                    var verge = Instantiate(vergeSettings.FieldPrefab, m_residentialGroundRoot);
+                    verge.name = "GeneratedWoodlandVerge";
+                    verge.Initialise(this, vergeSettings, woodland, mapToWorld, (world, clearance) =>
+                    {
+                        if (!IsValidGrassTuftPosition(world, clearance) || !IsHillTreePositionClear(world)) return false;
+                        var point = new Vector2(world.x, world.z);
+                        foreach (var contact in contacts)
+                            if (IsPointInsideFootprint(point, contact, clearance)) return false;
+                        return true;
+                    });
+                }
+            }
             if (!m_grassSettings.EnableGrassTufts || m_grassSettings.MaximumClusters <= 0) return;
             if (m_grassSettings.GrassFieldPrefab == null)
             {
@@ -113,14 +144,20 @@ namespace CouchGuys.ProceduralGeneration
             }
         }
 
-        private void BakeLawnMask(List<OrientedFootprint> contacts)
+        private void BakeLawnMask(List<OrientedFootprint> contacts, WoodlandVergeMask woodland)
         {
             var renderer = GeneratedTerrain.GetComponent<MeshRenderer>();
             Bounds bounds = renderer.bounds;
             int resolution = m_grassSettings.ContactResolution;
             float stepX = bounds.size.x / resolution, stepZ = bounds.size.z / resolution;
             var pixels = new Color32[resolution * resolution];
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(0, 0, 128, 255);
+            for (int z = 0; z < resolution; z++)
+                for (int x = 0; x < resolution; x++)
+                {
+                    float density = woodland != null ? woodland.Sample(new Vector3(bounds.min.x + (x + 0.5f) * stepX,
+                        0f, bounds.min.z + (z + 0.5f) * stepZ)) : 0f;
+                    pixels[z * resolution + x] = new Color32(0, 0, (byte)Mathf.RoundToInt(density * 255f), 255);
+                }
             float width = Mathf.Max(0.1f, m_grassSettings.ContactWidth);
             foreach (var footprint in contacts)
             {

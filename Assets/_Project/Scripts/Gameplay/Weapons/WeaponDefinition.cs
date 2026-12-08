@@ -31,6 +31,22 @@ namespace CouchGuys.Gameplay.Weapons
         public float PullForce => m_pullForce;
         public float PullSpeed => m_pullSpeed;
 
+        [Header("Gnome Railgun - energy and heat (no reload)")]
+        [SerializeField, Min(.05f)] private float m_chargeTime = 2.5f;
+        [SerializeField, Min(1)] private int m_energyCapacity = 100;
+        [SerializeField, Min(1)] private int m_energyPerShot = 20;
+        [SerializeField, Min(.01f)] private float m_heatPerShot = 36f;
+        [SerializeField, Min(.01f)] private float m_maximumHeat = 100f;
+        [SerializeField, Min(0f)] private float m_coolingRate = 18f;
+        [SerializeField, Range(0f, .95f)] private float m_overheatRecoveryFraction = .35f;
+        public float ChargeTime => Mathf.Max(.05f, m_chargeTime);
+        public int EnergyCapacity => Mathf.Max(1, m_energyCapacity);
+        public int EnergyPerShot => Mathf.Clamp(m_energyPerShot, 1, EnergyCapacity);
+        public float HeatPerShot => Mathf.Max(.01f, m_heatPerShot);
+        public float MaximumHeat => Mathf.Max(.01f, m_maximumHeat);
+        public float CoolingRate => Mathf.Max(0f, m_coolingRate);
+        public float OverheatRecoveryFraction => Mathf.Clamp(m_overheatRecoveryFraction, 0f, .95f);
+
         [Header("Rocket Launcher")]
         [SerializeField, Min(0f)] private float m_explosionDamage = 80f;
         [SerializeField, Min(0.1f), Tooltip("Blast damage radius in world metres. Rocket explosion visuals scale automatically to this radius.")]
@@ -107,6 +123,10 @@ namespace CouchGuys.Gameplay.Weapons
         public static WeaponDefinition CreateBalloonGun() =>
             Create(PlayerWeaponType.BalloonGun, "Balloon Gun", false, .65f, 45f, 1, 0f, 0f,
                 1f, 1f, 3f, 6, 30, 1.5f, 0f, 45f, new Vector3(.06f,.06f,.12f), .025f, .025f, .5f);
+
+        public static WeaponDefinition CreateGnomeRailgun() =>
+            Create(PlayerWeaponType.GnomeRailgun, "Gnome Railgun", true, .18f, 120f, 1, 0f, 180f,
+                1f, 1f, 12f, 100, 0, 1f, 24f, 700f, new Vector3(.1f,.1f,.8f), .065f, .075f, 1.4f);
 
         private static WeaponDefinition Create(PlayerWeaponType type, string name, bool automatic,
             float interval, float range, int pellets, float spread, float damage,

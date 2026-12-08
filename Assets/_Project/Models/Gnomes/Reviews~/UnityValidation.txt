@@ -1,0 +1,123 @@
+PASS NormalGnome imports
+PASS NormalGnome has renderers
+PASS NormalGnome metre scale, idle height=1.086813
+PASS NormalGnome idle ground contact, min=0.0009999275
+PASS NormalGnome URP material Gnome_PaintedCeramic
+PASS NormalGnome all meshes have UV0
+NormalGnome meshes=1 triangles=28136
+PASS Normal is batched into one renderer
+PASS AngryGnome imports
+PASS AngryGnome has renderers
+Skin scale=(100.00, 100.00, 100.00) mesh bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.01) bone0=(0.00, 0.00, 0.00)
+PASS AngryGnome metre scale, idle height=1.086813
+PASS AngryGnome idle ground contact, min=0.0009999275
+PASS AngryGnome URP material Gnome_PaintedCeramic
+PASS AngryGnome URP material Gnome_EyeGlow
+PASS AngryGnome all meshes have UV0
+AngryGnome meshes=1 triangles=29400
+PASS Angry skeleton and skin
+PASS Rigid ceramic weights cover every vertex
+PASS Animation Idle
+PASS Animation AngryCharge_Run
+PASS Animation MeleeAttack
+PASS Animation HitReaction
+PASS Animation Death
+AngryGnome_Rig|AngryCharge_Run 0.8000001s
+AngryGnome_Rig|Death 1.466667s
+AngryGnome_Rig|HitReaction 0.7s
+AngryGnome_Rig|Idle 1s
+AngryGnome_Rig|MeleeAttack 1.066667s
+PASS Finite skin pose AngryGnome_Rig|AngryCharge_Run
+PASS Finite skin pose AngryGnome_Rig|Death
+PASS Finite skin pose AngryGnome_Rig|HitReaction
+PASS Finite skin pose AngryGnome_Rig|Idle
+PASS Finite skin pose AngryGnome_Rig|MeleeAttack
+PASS NormalGnome_Fractured imports
+PASS NormalGnome_Fractured has renderers
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_UnglazedInterior
+PASS NormalGnome_Fractured URP material Gnome_PaintedCeramic
+PASS NormalGnome_Fractured all meshes have UV0
+NormalGnome_Fractured meshes=42 triangles=42932
+PASS Separate fracture shards

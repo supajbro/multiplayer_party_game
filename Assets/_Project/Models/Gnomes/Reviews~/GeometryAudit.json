@@ -1,0 +1,26 @@
+{
+  "Normal": {
+    "triangles": 28136,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "boundary_edges": 0,
+    "uv_meshes": 107,
+    "mesh_count": 107
+  },
+  "Angry": {
+    "triangles": 29400,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "boundary_edges": 0,
+    "uv_meshes": 114,
+    "mesh_count": 114
+  },
+  "Fractured": {
+    "triangles": 42932,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "boundary_edges": 0,
+    "uv_meshes": 42,
+    "mesh_count": 42
+  }
+}

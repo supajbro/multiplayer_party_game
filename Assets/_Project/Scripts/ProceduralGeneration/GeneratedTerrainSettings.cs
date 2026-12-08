@@ -39,6 +39,17 @@ namespace CouchGuys.ProceduralGeneration
         [Range(0f, 45f)] public float MaximumTreeSlope;
         public Vector2 TreeScaleRange;
         public GameObject[] TreePrefabs;
+        [Header("Woodland Clusters")]
+        public bool ClusterTrees;
+        public Vector2 ClusterLengthRange;
+        public Vector2 ClearingLengthRange;
+        [Range(0f, 1f)] public float EdgeVariation;
+        [Min(0f)] public float TreeBarrierClearance;
+        [Range(0f, 0.4f)] public float TreeWidthVariation;
+        public GameObject UnderstoryPrefab;
+        [Range(0f, 1f)] public float UnderstoryDensity;
+        [Range(0f, 2f)] public float WindSwayDegrees;
+        [Min(0.1f)] public float WindSpeed;
 
         [Header("Road Tunnels")]
         public GameObject StandardTunnelPrefab;
@@ -54,6 +65,7 @@ namespace CouchGuys.ProceduralGeneration
         public GameObject[] RoadClosurePrefabs;
 
         [Header("Containment")]
+        public GameObject BarrierPrefab;
         [Min(2f)] public float ColliderHeightAboveTerrain;
         [Min(1f)] public float ColliderDepthBelowTerrain;
         [Min(0.2f)] public float ColliderThickness;
@@ -116,6 +128,16 @@ namespace CouchGuys.ProceduralGeneration
             if (TreeScaleRange.x <= 0f) TreeScaleRange.x = 0.8f;
             if (TreeScaleRange.y <= 0f) TreeScaleRange.y = 1.35f;
             TreeScaleRange.y = Mathf.Max(TreeScaleRange.x, TreeScaleRange.y);
+            ClusterLengthRange.x = Mathf.Max(10f, ClusterLengthRange.x);
+            ClusterLengthRange.y = Mathf.Max(ClusterLengthRange.x, ClusterLengthRange.y);
+            ClearingLengthRange.x = Mathf.Max(3f, ClearingLengthRange.x);
+            ClearingLengthRange.y = Mathf.Max(ClearingLengthRange.x, ClearingLengthRange.y);
+            EdgeVariation = Mathf.Clamp01(EdgeVariation);
+            TreeBarrierClearance = Mathf.Max(0f, TreeBarrierClearance);
+            TreeWidthVariation = Mathf.Clamp(TreeWidthVariation, 0f, 0.4f);
+            UnderstoryDensity = Mathf.Clamp01(UnderstoryDensity);
+            WindSwayDegrees = Mathf.Clamp(WindSwayDegrees, 0f, 2f);
+            WindSpeed = Mathf.Max(0.1f, WindSpeed);
             TunnelWidth = Mathf.Max(3f, TunnelWidth);
             TunnelHeight = Mathf.Max(3f, TunnelHeight);
             TunnelDepth = Mathf.Max(2f, TunnelDepth);

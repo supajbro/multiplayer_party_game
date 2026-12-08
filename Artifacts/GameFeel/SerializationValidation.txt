@@ -9,6 +9,7 @@ PASS: Flamecouch references saved feedback settings
 PASS: ThiefGetawayTruck references saved feedback settings
 PASS: MagneticHoverboard references saved feedback settings
 PASS: ArmedMagneticHoverboard references saved feedback settings
+PASS: Assets\_Project\Scripts\Feedback\DeliveryRewardView.cs preserves a GUID
 PASS: Assets\_Project\Scripts\Feedback\GameFeelSettings.cs preserves a GUID
 PASS: Assets\_Project\Scripts\Feedback\GameFeelView.cs preserves a GUID
 PASS: Assets\_Project\Scripts\Feedback\GameFeelWorldEffect.cs preserves a GUID
@@ -37,3 +38,7 @@ PASS: DrivingWind is valid unclipped mono PCM
 PASS: Wind loop has a quiet continuous seam
 PASS: Landing is valid unclipped mono PCM
 PASS: MetalCrash is valid unclipped mono PCM
+PASS: PlayerWeaponHud has unique saved file IDs
+PASS: PlayerWeaponHudView references its saved delivery widget
+PASS: HUD delivery widget retains serialized settings
+PASS: Standalone game-feel overlay has no duplicate delivery UI or cash source

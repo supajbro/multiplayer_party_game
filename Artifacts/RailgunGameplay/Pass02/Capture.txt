@@ -1,0 +1,1 @@
+PASS actual saved Variant 1 equipped prefab, material blocks, travelling charge rings/arcs, saved pulse/shockwaves, smoke and existing HUD panel rendered with URP.

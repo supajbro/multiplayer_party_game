@@ -1,0 +1,22 @@
+{
+  "existing_thief_assets_unchanged": true,
+  "installed": [
+    "Assets\\_Project\\Prefabs\\Enemies\\Character03\\Character03_Thief.prefab",
+    "Assets\\_Project\\Prefabs\\Enemies\\Character03\\Character03_Thief.prefab.meta",
+    "Assets\\_Project\\Prefabs\\Enemies\\Character03\\Character03_Thief_AssaultRifle.prefab",
+    "Assets\\_Project\\Prefabs\\Enemies\\Character03\\Character03_Thief_AssaultRifle.prefab.meta",
+    "Assets\\_Project\\Prefabs\\Enemies\\Character03\\Character03_Thief_Pistol.prefab",
+    "Assets\\_Project\\Prefabs\\Enemies\\Character03\\Character03_Thief_Pistol.prefab.meta",
+    "Assets\\_Project\\Prefabs\\Enemies\\Character03\\Character03_Thief_Shotgun.prefab",
+    "Assets\\_Project\\Prefabs\\Enemies\\Character03\\Character03_Thief_Shotgun.prefab.meta",
+    "Assets\\_Project\\Animations\\Thieves\\Character03\\Character03_Thief.overrideController",
+    "Assets\\_Project\\Animations\\Thieves\\Character03\\Character03_Thief.overrideController.meta",
+    "Assets\\_Project\\Animations\\Thieves\\Character03\\Character03_Thief_AssaultRifle.overrideController",
+    "Assets\\_Project\\Animations\\Thieves\\Character03\\Character03_Thief_AssaultRifle.overrideController.meta",
+    "Assets\\_Project\\Animations\\Thieves\\Character03\\Character03_Thief_Pistol.overrideController",
+    "Assets\\_Project\\Animations\\Thieves\\Character03\\Character03_Thief_Pistol.overrideController.meta",
+    "Assets\\_Project\\Animations\\Thieves\\Character03\\Character03_Thief_Shotgun.overrideController",
+    "Assets\\_Project\\Animations\\Thieves\\Character03\\Character03_Thief_Shotgun.overrideController.meta"
+  ],
+  "unity_validation": "PASS: Character03_Thief; saved T-pose; matching materials, meshes and bones; five states sampled at five times; walk deformation=0.5017\nPASS: Character03_Thief_Pistol; saved T-pose; matching materials, meshes and bones; five states sampled at five times; walk deformation=0.3715\nPASS: Character03_Thief_AssaultRifle; saved T-pose; matching materials, meshes and bones; five states sampled at five times; walk deformation=0.3807\nPASS: Character03_Thief_Shotgun; saved T-pose; matching materials, meshes and bones; five states sampled at five times; walk deformation=0.3852\n"
+}

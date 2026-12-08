@@ -1,0 +1,47 @@
+Headless Medium couch validation
+PASS: Shared network couch references the saved Medium config
+PASS: Medium tier references all three distinct saved prefabs
+PASS: Easy retains ten visuals; Hard retains legacy models
+PASS: Original models, four grab points and shared physics root are retained
+PASS: Easy uses its own non-overlapping synchronized index range
+PASS: Easy resolves variant 3 to its serialized prefab
+PASS: Easy resolves variant 4 to its serialized prefab
+PASS: Easy resolves variant 5 to its serialized prefab
+PASS: Easy resolves variant 6 to its serialized prefab
+PASS: Easy resolves variant 7 to its serialized prefab
+PASS: Easy resolves variant 8 to its serialized prefab
+PASS: Easy resolves variant 9 to its serialized prefab
+PASS: Easy resolves variant 10 to its serialized prefab
+PASS: Easy resolves variant 11 to its serialized prefab
+PASS: Easy resolves variant 12 to its serialized prefab
+PASS: Medium uses its own non-overlapping synchronized index range
+PASS: Medium resolves variant 13 to its serialized prefab
+PASS: Medium resolves variant 14 to its serialized prefab
+PASS: Medium resolves variant 15 to its serialized prefab
+PASS: Hard uses its own non-overlapping synchronized index range
+PASS: Hard resolves variant 0 to its serialized prefab
+PASS: Hard resolves variant 1 to its serialized prefab
+PASS: Hard resolves variant 2 to its serialized prefab
+PASS: Invalid variant indices are rejected
+PASS: FishNet loopback host started
+PASS: Server random selection reaches Medium couch 1
+PASS: Medium couch 1 applies its saved collision envelope and retains delivery identity and grab points
+PASS: Server random selection reaches Medium couch 2
+PASS: Medium couch 2 applies its saved collision envelope and retains delivery identity and grab points
+PASS: Server random selection reaches Medium couch 3
+PASS: Medium couch 3 applies its saved collision envelope and retains delivery identity and grab points
+PASS: 90 independent Medium rolls stay in the pool and reach every model: 25/23/42
+PASS: Independent late client connected
+PASS: Late client received couch 0
+PASS: Late join reproduces Medium visual and collision bounds for couch 0
+PASS: Late client received couch 1
+PASS: Late join reproduces Medium visual and collision bounds for couch 1
+PASS: Late client received couch 2
+PASS: Late join reproduces Medium visual and collision bounds for couch 2
+PASS: Hard variant changes replicate live (host=0/couch_01, client=0/couch_01)
+PASS: Hard selection stays isolated after switching between tiers
+PASS: Easy variant changes replicate live (host=9/EasyCouch_07, client=9/EasyCouch_07)
+PASS: Easy selection stays isolated after switching between tiers
+PASS: Medium variant changes replicate live (host=14/MediumCouch_02, client=14/MediumCouch_02)
+PASS: Medium selection stays isolated after switching between tiers
+COMPLETE: prefab assets, tier pools, server random selection, bounds, concurrent identities, independent late join and live variant replication.

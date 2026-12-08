@@ -1,0 +1,8 @@
+{
+  "prefab": "Assets/_Project/Prefabs/Enemies/Thief_Shotgun.prefab",
+  "prefab_guid_preserved": true,
+  "root_gameplay_components_preserved": 8,
+  "other_prefabs_unchanged": true,
+  "grip_validation": "Imported animation grip samples=96; maximum wrist/weapon distance error=4.738569E-05; relative rotation quaternion error=5.096197E-05; minimum muzzle/barrel direction dot=0.9999998",
+  "prefab_sha256": "8ad6485361b2eec3909240e549346c48b0ebdb03e6ba191fb643163ab7c028ea"
+}

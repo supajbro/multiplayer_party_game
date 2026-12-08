@@ -1,0 +1,6 @@
+Charging before render panelSelf=True hierarchy=True
+Charging core emission=RGBA(10.232, 2.251, 0.082, 10.232) panel=True rect=(x:-165.00, y:-58.00, width:330.00, height:116.00) pos=(0.03, 0.52, 3.62) canvas=True
+Firing before render panelSelf=True hierarchy=True
+Firing core emission=RGBA(1.200, 0.264, 0.010, 1.200) panel=True rect=(x:-165.00, y:-58.00, width:330.00, height:116.00) pos=(0.03, 0.52, 3.62) canvas=True
+Overheated before render panelSelf=True hierarchy=True
+Overheated core emission=RGBA(9.000, 0.135, 0.018, 9.000) panel=True rect=(x:-165.00, y:-58.00, width:330.00, height:116.00) pos=(0.03, 0.52, 3.62) canvas=True

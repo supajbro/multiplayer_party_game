@@ -8,6 +8,7 @@ Shader "Couch Guys/Suburbs Grass Tuft"
         _WindStrength("Wind Strength", Range(0, 1)) = 0.22
         _WindSpeed("Wind Speed", Float) = 0.65
         _DrawDistance("Draw Distance", Float) = 42
+        _FadeHeight("Distance Fade Sink Height", Float) = 0.5
     }
     SubShader
     {
@@ -35,6 +36,7 @@ Shader "Couch Guys/Suburbs Grass Tuft"
                 half _WindStrength;
                 float _WindSpeed;
                 float _DrawDistance;
+                float _FadeHeight;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float2 phase : TEXCOORD1; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half3 normalWS : TEXCOORD1; half height : TEXCOORD2; half fogFactor : TEXCOORD3; half3 tint : COLOR; };
@@ -52,7 +54,7 @@ Shader "Couch Guys/Suburbs Grass Tuft"
                 positionWS.xz += displacement;
                 output.positionWS = positionWS;
                 float distanceFade=saturate((_DrawDistance-distance(_WorldSpaceCameraPos,positionWS))/8.0);
-                positionWS.y -= (1-distanceFade)*input.uv.y*0.5;
+                positionWS.y -= (1-distanceFade)*input.uv.y*_FadeHeight;
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.height = input.uv.y;

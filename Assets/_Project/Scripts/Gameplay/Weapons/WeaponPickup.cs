@@ -57,9 +57,11 @@ namespace CouchGuys.Gameplay.Weapons
         private int m_magazine = -1;
         private int m_reserve = -1;
         private bool m_claimed;
+        private float m_railgunHeat;
+        private bool m_railgunOverheated;
         public bool CanBePickedUp => !m_claimed && (m_jetpackRecoverySource == null || m_jetpackRecoverySource.CanRecover);
         public Vector3 InteractionPosition => m_jetpackRecoverySource != null ? m_jetpackRecoverySource.InteractionPosition : transform.position;
-        public string DisplayName => m_healingItem != null ? m_healingItem.DisplayName : m_weaponType == PlayerWeaponType.BalloonGun ? "Balloon Gun" : m_weaponType == PlayerWeaponType.BaseballBat ? "Baseball Bat" : m_weaponType == PlayerWeaponType.RocketLauncher ? "Rocket Launcher" :
+        public string DisplayName => m_healingItem != null ? m_healingItem.DisplayName : m_weaponType == PlayerWeaponType.GnomeRailgun ? "Gnome Railgun" : m_weaponType == PlayerWeaponType.BalloonGun ? "Balloon Gun" : m_weaponType == PlayerWeaponType.BaseballBat ? "Baseball Bat" : m_weaponType == PlayerWeaponType.RocketLauncher ? "Rocket Launcher" :
             m_weaponType == PlayerWeaponType.GrappleGun ? "Grapple Gun" :
             m_weaponType == PlayerWeaponType.AssaultRifle ? "Assault Rifle" : m_weaponType.ToString();
 
@@ -104,6 +106,15 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void LateUpdate()
         {
+            if (IsServerInitialized && m_weaponType == PlayerWeaponType.GnomeRailgun && m_railgunHeat > 0f)
+            {
+                var weapon = Resources.Load<GnomeRailgunSettings>(GnomeRailgunSettings.ResourcesPath)?.Weapon;
+                if (weapon != null)
+                {
+                    m_railgunHeat = Mathf.MoveTowards(m_railgunHeat, 0f, weapon.CoolingRate * Time.deltaTime);
+                    if (m_railgunHeat <= weapon.MaximumHeat * weapon.OverheatRecoveryFraction) m_railgunOverheated = false;
+                }
+            }
             // Also retries attachment if the sled spawns after this pickup on a late joiner.
             if (MountedSled != null) ApplySledAttachment(false);
         }
@@ -172,7 +183,9 @@ namespace CouchGuys.Gameplay.Weapons
 
         internal static GameObject ResolvePickupPrefab(PlayerWeaponType type)
         {
-            return type == PlayerWeaponType.BalloonGun
+            return type == PlayerWeaponType.GnomeRailgun
+                ? Resources.Load<GnomeRailgunSettings>(GnomeRailgunSettings.ResourcesPath)?.PickupPrefab
+                : type == PlayerWeaponType.BalloonGun
                 ? Resources.Load<BalloonGunSettings>(BalloonGunSettings.ResourcesPath)?.PickupPrefab
                 : type == PlayerWeaponType.Jetpack
                 ? Resources.Load<JetpackSettings>(JetpackSettings.ResourcesPath)?.PickupPrefab
@@ -192,7 +205,8 @@ namespace CouchGuys.Gameplay.Weapons
 
         public static WeaponPickup SpawnServer(PlayerWeaponType type, Vector3 position, Quaternion rotation,
             Vector3 velocity, int magazine = -1, int reserve = -1,
-            float jetpackFuel = -1f, float jetpackReadyAt = 0f)
+            float jetpackFuel = -1f, float jetpackReadyAt = 0f, float railgunHeat = 0f, bool railgunOverheated = false,
+            Scene scene = default)
         {
             if (!InstanceFinder.IsServerStarted) return null;
             WeaponPickup pickup = InstantiateWeapon(type, position, rotation);
@@ -201,6 +215,8 @@ namespace CouchGuys.Gameplay.Weapons
             pickup.m_jetpackReadyAt = jetpackReadyAt;
             pickup.m_magazine = magazine;
             pickup.m_reserve = reserve;
+            pickup.m_railgunHeat = railgunHeat; pickup.m_railgunOverheated = railgunOverheated;
+            if (scene.IsValid() && scene.isLoaded) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(pickup.gameObject, scene);
             InstanceFinder.ServerManager.Spawn(pickup.NetworkObject);
             pickup.GetComponent<Rigidbody>().linearVelocity = velocity;
             return pickup;
@@ -312,7 +328,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (!(m_healingItem != null ? player.AcquireHealingItemServer(m_healingItem) :
                 m_weaponType == PlayerWeaponType.Jetpack ? player.AcquireJetpackServer(
                     m_jetpackRecoverySource != null ? m_jetpackRecoverySource.Settings.RecoveredFuelSeconds : m_jetpackFuel, m_jetpackReadyAt) :
-                player.AcquireWeaponServer(m_weaponType, m_magazine, m_reserve)))
+                player.AcquireWeaponServer(m_weaponType, m_magazine, m_reserve, m_railgunHeat, m_railgunOverheated)))
             {
                 m_claimed = false;
                 return false;

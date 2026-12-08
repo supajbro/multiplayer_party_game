@@ -1,0 +1,44 @@
+COUCH GUYS / GARDEN GNOMES
+
+GardenGnomes.blend in Sources~ contains named, editable Normal, Angry,
+Fractured and ReviewStudio collections. Normal is visible on opening.
+Toggle Angry/Fractured render visibility to inspect those variants.
+The ~ folders keep authoring/review files out of Unity's asset importer.
+
+NormalGnome.fbx: stationary ceramic ornament, one mesh and one material.
+AngryGnome.fbx: one skinned mesh, ceramic and emissive-eye materials,
+11-bone Generic skeleton. Limb sections are rigidly weighted, appropriate
+for an animated ceramic ornament. Root is at ground centre.
+NormalGnome_Fractured.fbx: 42 plane-cut pieces with individual centre pivots,
+assembled in place, and contrasting unglazed cut interiors. Solid ceramic
+chunks rather than a thin hollow shell. No colliders or physics attached.
+
+Scale: approximately 1.09 m tall; Blender metres, Z up, -Y front.
+FBX converts to Unity Y up. Both variants have the same silhouette and scale.
+Shared 1536px UV atlas: red cap, blue tunic, ivory beard, skin, brown leather,
+gold buckle, dark mouth, tan patch and moss. MetallicSmoothness is linear:
+metallic in red, smoothness in alpha. BaseColor is sRGB. Unity material
+assets use Universal Render Pipeline/Lit and FBX material remaps.
+Yellow-eye emission is material-based; scene bloom is optional.
+
+Animation takes, at 30 fps:
+Idle: 1-31, loop
+AngryCharge_Run: 1-25, loop, in place
+MeleeAttack: 1-33
+HitReaction: 1-22
+Death: 1-45, holds fallen pose
+
+Five visual refinement reviews are preserved in Reviews~:
+1. Initial silhouette/material review exposed multi-object UV edits.
+2. Corrected UV selection; softened beard, brow and cap curves.
+3. Enlarged beard, reduced shoulders, resolved belt/body intersections,
+   improved skin/gold colours and added restrained chipped paint/moss.
+4. Corrected surface placement; batched exports; reviewed charge/fracture.
+5. Preserved packed-map alpha, fixed moss limb weights, shortened the
+   hidden tunic body to remove its protrusion beneath the hem, extended
+   the belt coverage and corrected the studio floor/profile presentation.
+
+Final screenshots: Front, Side, Back, ThreeQuarter, Angry_Charging,
+Normal_Fractured. Validation reports accompany the screenshots.
+No spawning, AI, combat, destruction gameplay, prefab builder or runtime
+code was added. Authoring and validation scripts live under Tools/.

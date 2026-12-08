@@ -182,12 +182,12 @@ namespace CouchGuys.Editor
                     throw new Exception(prefab.name + " collision envelope does not match LOD0.");
                 lines.Add($"PASS: {prefab.name}: bounds {bounds.size}, triangles {string.Join("/", tris)}, 3 LODs, valid Toon materials.");
             }
-            foreach (string name in new[] { "Medium", "Hard" })
+            foreach (string name in new[] { "Hard" })
             {
                 var other = AssetDatabase.LoadAssetAtPath<DeliveryTierConfig>($"Assets/_Project/Settings/Delivery/{name}Delivery.asset");
                 if (other.CouchVisualCount != 0) throw new Exception(name + " must use legacy models.");
             }
-            lines.Add("PASS: Medium and Hard retain legacy visual selection.");
+            lines.Add("PASS: Hard retains legacy visual selection.");
             File.WriteAllLines(Report, lines); Debug.Log(string.Join("\n", lines));
         }
     }

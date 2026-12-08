@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8486881425384864988
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9196028393239193138}
+  - component: {fileID: 1533794643442280051}
+  - component: {fileID: 1804097787967768644}
+  m_Layer: 0
+  m_Name: MediumCouch_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9196028393239193138
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8486881425384864988}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4151508223632597986}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &1533794643442280051
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8486881425384864988}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: 0, y: 0.645, z: 0.028357685}
+  m_Size: 2.76
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.55
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 2238270274021232526}
+  - screenRelativeHeight: 0.25
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 8621812735918316811}
+  - screenRelativeHeight: 0.065
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 7065653206996826207}
+  m_Enabled: 1
+--- !u!114 &1804097787967768644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8486881425384864988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6233e22f5cc7a314fb5abf4ae42d9331, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Couch.CouchVisualBounds
+  m_collisionBounds:
+    m_Center: {x: 0, y: 0.645, z: 0.027854592}
+    m_Extent: {x: 1.38, y: 0.645, z: 0.57285464}
+--- !u!1001 &4474229226497016841
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 9196028393239193138}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_Name
+      value: medium_couch_01_chesterfield
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 4742473837712756890, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+--- !u!23 &2238270274021232526 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2384736482785790855, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+  m_PrefabInstance: {fileID: 4474229226497016841}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4151508223632597986 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+  m_PrefabInstance: {fileID: 4474229226497016841}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &7065653206996826207 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -2586867260578349994, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+  m_PrefabInstance: {fileID: 4474229226497016841}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8621812735918316811 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -3913220404644210430, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+  m_PrefabInstance: {fileID: 4474229226497016841}
+  m_PrefabAsset: {fileID: 0}

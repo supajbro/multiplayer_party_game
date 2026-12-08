@@ -140,21 +140,9 @@ public static class AuthorGameFeel
             streaks[i].transform.localRotation = Quaternion.Euler(0, 0, (right ? 1f : -1f) * y * 55f);
         }
         Array(view, "m_speedStreaks", streaks);
-        var stamp = UI("Delivered Stamp", go.transform);
-        Rect(stamp, new Vector2(.5f, .78f), new Vector2(.5f, .78f), new Vector2(480, 115), Vector2.zero);
-        var group = stamp.AddComponent<CanvasGroup>(); group.alpha = 0f; group.blocksRaycasts = group.interactable = false;
-        var plate = Image("Stamp Backplate", stamp.transform, null, new Color(.025f, .065f, .08f, .9f));
-        Rect(plate.gameObject, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        var stripe = Image("Gold Accent", stamp.transform, null, new Color(1f, .7f, .1f, 1f));
-        Rect(stripe.gameObject, Vector2.zero, new Vector2(.012f, 1), Vector2.zero, Vector2.zero);
-        var title = Label("Delivered", stamp.transform, "DELIVERED", 32, new Color(.5f, 1f, .78f));
-        Rect(title.gameObject, new Vector2(0, .48f), Vector2.one, Vector2.zero, Vector2.zero);
-        var reward = Label("Reward Count", stamp.transform, "+$ 0", 29, new Color(1f, .8f, .2f));
-        Rect(reward.gameObject, Vector2.zero, new Vector2(1, .5f), Vector2.zero, Vector2.zero);
-        Set(view, "m_stamp", group); Set(view, "m_stampTitle", title); Set(view, "m_rewardText", reward);
         Set(view, "m_impactAudio", Voice("Local Impacts", go.transform));
         var wind = Voice("Driving Wind", go.transform); wind.loop = true; wind.volume = 0f;
-        Set(view, "m_windAudio", wind); Set(view, "m_cashAudio", Voice("Reward Count Audio", go.transform));
+        Set(view, "m_windAudio", wind);
         var prefab = PrefabUtility.SaveAsPrefabAsset(go, Prefabs + "GameFeelOverlay.prefab").GetComponent<GameFeelView>();
         Object.DestroyImmediate(go);
         return prefab;
@@ -221,13 +209,12 @@ public static class AuthorGameFeel
         {
             if (root.GetComponent<GraphicRaycaster>() != null || root.GetComponentsInChildren<Graphic>(true).Any(g => g.raycastTarget))
                 throw new Exception("Feedback overlay must not intercept input.");
-            if (root.GetComponentsInChildren<Image>(true).Length < 12 || root.GetComponentsInChildren<AudioSource>().Length != 3)
+            if (root.GetComponentsInChildren<Image>(true).Length < 12 || root.GetComponentsInChildren<AudioSource>().Length != 2)
                 throw new Exception("Saved overlay hierarchy incomplete.");
-            var group = root.GetComponentInChildren<CanvasGroup>();
-            if (group.alpha != 0f || group.blocksRaycasts || group.interactable) throw new Exception("Stamp startup must be hidden.");
+
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
-        File.WriteAllText("GameFeelAssetValidation.txt", "PASS: settings references, saved overlay hierarchy, nonblocking UI, hidden stamp, authored world bursts and audio.\n");
+        File.WriteAllText("GameFeelAssetValidation.txt", "PASS: settings references, saved overlay hierarchy, nonblocking UI, authored world bursts and audio.\n");
         Debug.Log("GAME_FEEL_ASSETS_PASS");
     }
 }

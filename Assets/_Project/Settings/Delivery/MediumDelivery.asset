@@ -17,7 +17,10 @@ MonoBehaviour:
   m_description: A longer route through the middle streets and rolling hills.
   m_icon: {fileID: 0}
   m_colour: {r: 0.96, g: 0.62, b: 0.16, a: 1}
-  m_couchVisualPrefabs: []
+  m_couchVisualPrefabs:
+  - {fileID: 8486881425384864988, guid: b26be161727a765498b50486ad3829a4, type: 3}
+  - {fileID: 7591711272201449105, guid: 44777139666492f4dae072799f863b64, type: 3}
+  - {fileID: 6900203632285504436, guid: 50e33bc52310e114fa5ca45b0affa5e5, type: 3}
   m_purchasePrice: 500
   m_reward: 5500
   m_baseDeliveryTime: 55

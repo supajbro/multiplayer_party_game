@@ -1,1 +1,1 @@
-PASS: settings references, saved overlay hierarchy, nonblocking UI, hidden stamp, authored world bursts and audio.
+PASS: settings references, saved overlay hierarchy, nonblocking UI, authored world bursts and audio.

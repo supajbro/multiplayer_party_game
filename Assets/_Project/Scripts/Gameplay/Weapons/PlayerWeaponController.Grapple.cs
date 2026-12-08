@@ -21,7 +21,7 @@ namespace CouchGuys.Gameplay.Weapons
         public float GrappleChargeFraction => Mathf.Clamp01(
             m_magazine[(int)PlayerWeaponType.GrappleGun] / (float)GrappleChargeCapacity);
 
-        private int GetMagazineCapacity(int index) => index == (int)PlayerWeaponType.GrappleGun
+        private int GetMagazineCapacity(int index) => index == (int)PlayerWeaponType.GnomeRailgun ? m_railgunSettings.Weapon.EnergyCapacity : index == (int)PlayerWeaponType.GrappleGun
             ? GrappleChargeCapacity : GetWeapon(index).MagazineCapacity;
 
         private bool DepleteGrappleCharge()

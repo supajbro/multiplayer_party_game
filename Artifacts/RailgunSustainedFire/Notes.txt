@@ -1,0 +1,16 @@
+Railgun now charges once, then fires repeated pulses while shoot remains held.
+The initial charge duration and existing damage/energy/heat settings are preserved.
+Sustained pulse cadence uses the existing WeaponDefinition.FireInterval (0.18 s).
+
+Release, invalid input, switching, knockdown, input timeout, overheat or insufficient
+energy clears sustained fire. Releasing also discards the completed charge. Holding
+through overheat can begin a new full charge once the weapon has cooled enough,
+preserving the previous cooling/restart behaviour.
+
+Each pulse still spends energy and adds heat exclusively on the server. Heat does
+not dissipate between pulses in an active burst. Replicated firing state keeps the
+core charged, preserves the aiming pose and shows FIRING on the existing HUD.
+
+Headless loopback verification is recorded in Validation.txt, including the
+unchanged initial charge, repeated pulse cadence, release/recharge, overheat,
+energy depletion, authoritative damage and observer presentation counts.

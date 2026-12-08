@@ -90,7 +90,6 @@ namespace CouchGuys.Feedback
             m_airTime = m_fallSpeed = 0f;
         }
 
-        public void Delivery(int id, int reward) { if (IsLocal) View()?.Delivery(id, reward); }
 
         public static void VehicleCrash(GameObject vehicle, Vector3 normal, float strength)
         {

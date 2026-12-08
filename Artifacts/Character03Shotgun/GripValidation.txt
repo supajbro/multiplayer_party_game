@@ -1,0 +1,1 @@
+Imported animation grip samples=96; maximum wrist/weapon distance error=4.738569E-05; relative rotation quaternion error=5.096197E-05; minimum muzzle/barrel direction dot=0.9999998

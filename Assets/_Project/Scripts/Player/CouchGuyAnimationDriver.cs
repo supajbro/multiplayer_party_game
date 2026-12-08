@@ -87,6 +87,10 @@ namespace CouchGuys.Player
         public void SetTrolleyGrips(Transform left, Transform right) { m_trolleyLeftGrip=left; m_trolleyRightGrip=right; }
         public void SetHoverboardGrips(Transform left, Transform right)
         { m_hoverLeftGrip=left; m_hoverRightGrip=right; }
+        private Transform m_weaponSupportGrip;
+        public void SetWeaponSupportGrip(Transform grip) => m_weaponSupportGrip = grip;
+        public void PresentWeaponCharge(bool charging)
+        { if (charging) m_weaponAimUntil = Mathf.Max(m_weaponAimUntil, Time.time + .15f); }
 
         public Animator Animator => m_animator;
         public float NormalizedMovementSpeed { get; private set; }
@@ -177,7 +181,13 @@ namespace CouchGuys.Player
                     ReachGrip(m_upperArmRight, m_lowerArmRight, m_handRight, m_turretLeftGrip);
                 }
             }
-            else ApplyProceduralRecoil();
+            else
+            {
+                ApplyProceduralRecoil();
+                if (m_weaponSupportGrip != null && m_equippedWeapon > 0 &&
+                    !(m_couchCarrier != null && m_couchCarrier.IsCarrying))
+                    ReachGrip(m_upperArmRight, m_lowerArmRight, m_handRight, m_weaponSupportGrip);
+            }
         }
 
         public void SetVehicleSeated(bool seated, bool driver)

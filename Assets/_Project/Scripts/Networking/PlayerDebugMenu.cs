@@ -20,9 +20,11 @@ namespace CouchGuys.Networking
         private int m_tab;
         private string m_currencyAmount = "1000";
         private Vector2 m_scroll;
-        private static readonly string[] Tabs = { "Player", "Spawnables" };
+        private static readonly string[] Tabs = { "Player", "Spawnables", "AI teammates" };
+        private static readonly string[] TeammateNames =
+            { "Human Support", "Combat", "Carrier", "Support", "Trolley" };
         private static readonly string[] SpawnNames =
-            { "Pistol", "Assault Rifle", "Shotgun", "Truck", "Grapple Gun", "Rocket Launcher", "Baseball Bat", "Magnetic Hoverboard", "Spawn Wheelie Squad", "Jetpack", "Balloon Gun" };
+            { "Pistol", "Assault Rifle", "Shotgun", "Truck", "Grapple Gun", "Rocket Launcher", "Baseball Bat", "Magnetic Hoverboard", "Spawn Wheelie Squad", "Jetpack", "Balloon Gun", "Gnome Railgun" };
 
         private void Awake()
         {
@@ -80,11 +82,18 @@ namespace CouchGuys.Networking
             m_tab = GUILayout.Toolbar(m_tab, Tabs, GUILayout.Height(32f));
             m_scroll = GUILayout.BeginScrollView(m_scroll);
             if (m_tab == 0) DrawPlayer();
-            else
+            else if (m_tab == 1)
             {
                 GUILayout.Label("Spawn in front of your player (synced to everyone)");
                 for (int index = 0; index < SpawnNames.Length; index++)
                     if (GUILayout.Button(SpawnNames[index], GUILayout.Height(38f))) m_owner.DebugSpawnServerRpc(index);
+            }
+            else
+            {
+                GUILayout.Label("Spawn a teammate near your player (synced to everyone)");
+                for (int index = 0; index < TeammateNames.Length; index++)
+                    if (GUILayout.Button($"Spawn {TeammateNames[index]}", GUILayout.Height(38f)))
+                        m_owner.DebugSpawnTeammateServerRpc((AITeammateRole)index);
             }
             GUILayout.EndScrollView();
             GUILayout.EndArea();

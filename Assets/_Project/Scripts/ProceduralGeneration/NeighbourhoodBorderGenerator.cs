@@ -16,6 +16,16 @@ namespace CouchGuys.ProceduralGeneration
         private Material m_trunkMaterial;
         private Material m_leafMaterial;
         private Material m_rockMaterial;
+        private struct TreeSway
+        {
+            public Transform Visual;
+            public Quaternion RestRotation;
+            public float Phase;
+            public float Strength;
+        }
+        private readonly List<TreeSway> m_treeSway = new List<TreeSway>();
+        private float m_windSwayDegrees;
+        private float m_windSpeed;
 
         public int PerimeterColliderCount { get; private set; }
         public int ProtectedPerimeterEdgeCount { get; private set; }
@@ -39,19 +49,27 @@ namespace CouchGuys.ProceduralGeneration
             System.Random random)
         {
             settings.Validate();
+            m_windSwayDegrees = settings.WindSwayDegrees;
+            m_windSpeed = settings.WindSpeed;
             // Keep containment and hill scenery beyond the playable terrain. HillDepth is
             // the outward transition distance, never an inward playable-area influence.
             float outerOffset = Mathf.Max(
                 clearWidth + settings.BorderWidth,
                 settings.HillDepth);
             Edge[] edges = CreateEdges(playableBounds, outerOffset);
-            CreateCollisionPerimeter(generator, edges, settings);
+            // Trees occupy the outer band. Stop bodies on the playable side of that
+            // band, with canopy clearance; recovery is a safety net BEHIND the wall.
+            float barrierOffset = settings.ClusterTrees
+                ? Mathf.Max(clearWidth, outerOffset - settings.BorderWidth - settings.TreeBarrierClearance)
+                : outerOffset - settings.BorderWidth - 4f;
+            CreateCollisionPerimeter(generator, CreateEdges(playableBounds, barrierOffset), settings);
             CreateUphillCorridorContainment(generator, playableBounds, settings);
             CreateTunnels(generator, settings);
             CreateScenery(generator, edges, settings, random);
             CreateRearHillForest(generator, playableBounds, outerOffset, settings, random);
 
-            float recoveryMaximumZ = playableBounds.yMax + outerOffset - settings.ColliderThickness;
+            float recoveryOffset = Mathf.Max(outerOffset, barrierOffset + settings.ColliderThickness + 8f);
+            float recoveryMaximumZ = playableBounds.yMax + recoveryOffset;
             if (generator.HasSummitExit)
             {
                 Vector3 summitLocal = transform.InverseTransformPoint(
@@ -60,9 +78,9 @@ namespace CouchGuys.ProceduralGeneration
                     summitLocal.z + generator.TileSize);
             }
             Rect recoveryBounds = Rect.MinMaxRect(
-                playableBounds.xMin - outerOffset + settings.ColliderThickness,
-                playableBounds.yMin - outerOffset + settings.ColliderThickness,
-                playableBounds.xMax + outerOffset - settings.ColliderThickness,
+                playableBounds.xMin - recoveryOffset,
+                playableBounds.yMin - recoveryOffset,
+                playableBounds.xMax + recoveryOffset,
                 recoveryMaximumZ);
             NeighbourhoodOutOfBoundsRecovery recovery =
                 gameObject.AddComponent<NeighbourhoodOutOfBoundsRecovery>();
@@ -155,14 +173,19 @@ namespace CouchGuys.ProceduralGeneration
                 return;
             }
 
-            GameObject wall = new GameObject($"BoundaryWall_{edgeIndex + 1:00}_{segmentIndex + 1:00}");
-            wall.transform.SetParent(colliderRoot, false);
+            if (settings.BarrierPrefab == null)
+            {
+                Debug.LogError("Assign a saved Barrier Prefab in region Containment settings.", this);
+                return;
+            }
+            GameObject wall = Instantiate(settings.BarrierPrefab, colliderRoot);
+            wall.name = $"BoundaryWall_{edgeIndex + 1:00}_{segmentIndex + 1:00}";
             wall.transform.localPosition = edge.Start + edge.Tangent * (start + length * 0.5f);
             Vector3 wallWorld = wall.transform.position;
             wallWorld.y = worldMidpointY;
             wall.transform.position = wallWorld;
             wall.transform.localRotation = Quaternion.LookRotation(edge.Outward, Vector3.up);
-            BoxCollider collider = wall.AddComponent<BoxCollider>();
+            BoxCollider collider = wall.GetComponent<BoxCollider>();
             collider.size = new Vector3(
                 length,
                 height / Mathf.Max(0.001f, wall.transform.lossyScale.y),
@@ -200,13 +223,13 @@ namespace CouchGuys.ProceduralGeneration
                                     settings.ColliderDepthBelowTerrain;
                     float height = settings.ColliderHeightAboveTerrain +
                                    settings.ColliderDepthBelowTerrain + settings.HillHeight;
-                    GameObject wall = new GameObject(
-                        $"UphillHillCollider_{side}_{Mathf.RoundToInt(cursor):000}");
-                    wall.transform.SetParent(root, true);
+                    if (settings.BarrierPrefab == null) return;
+                    GameObject wall = Instantiate(settings.BarrierPrefab, root);
+                    wall.name = $"UphillHillCollider_{side}_{Mathf.RoundToInt(cursor):000}";
                     wall.transform.SetPositionAndRotation(
                         worldBottom + Vector3.up * (height * 0.5f),
                         transform.rotation);
-                    BoxCollider collider = wall.AddComponent<BoxCollider>();
+                    BoxCollider collider = wall.GetComponent<BoxCollider>();
                     collider.size = new Vector3(settings.ColliderThickness, height,
                         segmentEnd - cursor + 0.1f);
                     PerimeterColliderCount++;
@@ -261,6 +284,11 @@ namespace CouchGuys.ProceduralGeneration
         {
             Transform sceneryRoot = new GameObject("Scenery").transform;
             sceneryRoot.SetParent(transform, false);
+            if (settings.ClusterTrees)
+            {
+                CreateClusteredScenery(generator, edges, settings, random, sceneryRoot);
+                return;
+            }
             float spacing = Mathf.Lerp(
                 settings.MaximumTreeSpacing,
                 settings.MinimumTreeSpacing,
@@ -312,6 +340,69 @@ namespace CouchGuys.ProceduralGeneration
             }
         }
 
+        private void CreateClusteredScenery(NeighbourhoodGenerator generator, Edge[] edges,
+            NeighbourhoodBorderSettings settings, System.Random random, Transform root)
+        {
+            float spacing = Mathf.Lerp(settings.MaximumTreeSpacing,
+                settings.MinimumTreeSpacing, settings.TreeDensity);
+            for (int edgeIndex = 0; edgeIndex < edges.Length; edgeIndex++)
+            {
+                if (generator.HasSummitExit && edgeIndex == 2) continue;
+                Edge edge = edges[edgeIndex];
+                var portals = GetPortalDistances(generator, edge);
+                var placed = new List<Vector2>();
+                float cursor = RandomRange(random, 1f, 8f);
+                while (cursor < edge.Length)
+                {
+                    float length = RandomRange(random, settings.ClusterLengthRange.x, settings.ClusterLengthRange.y);
+                    float depth = settings.BorderWidth * RandomRange(random, 0.5f, 1f);
+                    GameObject patchTree = SelectPrefab(settings.TreePrefabs, random);
+                    // Each patch has a different inward reach. Random disk sampling avoids rows.
+                    float inward = RandomRange(random, 0f, settings.BorderWidth - depth);
+                    int attempts = Mathf.CeilToInt(length * depth / (spacing * spacing) * 2.5f);
+                    for (int i = 0; i < attempts; i++)
+                    {
+                        float along = cursor + RandomRange(random, 0f, length);
+                        if (along > edge.Length - 2f) continue;
+                        float u = (along - cursor) / length;
+                        float taper = Mathf.Pow(Mathf.Sin(u * Mathf.PI), 0.55f);
+                        float reach = depth * Mathf.Lerp(1f, 0.3f + 0.7f * taper, settings.EdgeVariation);
+                        float across = inward + RandomRange(random, 0f, reach);
+                        var candidate = new Vector2(along, across);
+                        float separation = spacing * RandomRange(random, 0.62f, 0.95f);
+                        bool blocked = placed.Exists(p => (p - candidate).sqrMagnitude < separation * separation);
+                        foreach (float portal in portals)
+                            blocked |= Mathf.Abs(along - portal) < Mathf.Max(settings.TunnelClearance,
+                                settings.TunnelWidth * 0.5f + 4f);
+                        Vector3 local = edge.Start + edge.Tangent * along - edge.Outward * across;
+                        if (blocked || (generator.HasSummitExit && local.z >
+                            edges[2].Start.z - Mathf.Max(settings.HillDepth, settings.BorderWidth))) continue;
+                        if (!generator.IsHillTreePositionClear(transform.TransformPoint(local))) continue;
+                        if (!PlaceScenery(generator, root, NeighbourhoodBorderType.Forest, local,
+                            Quaternion.Euler(0f, RandomRange(random, 0f, 360f), 0f), settings, random,
+                            random.NextDouble() < 0.8 ? patchTree : null)) continue;
+                        root.GetChild(root.childCount - 1).name = $"Forest_Edge{edgeIndex}_" +
+                            root.GetChild(root.childCount - 1).name.Substring("Forest_".Length);
+                        placed.Add(candidate);
+                        SceneryItemCount++;
+                        if (settings.UnderstoryPrefab != null && random.NextDouble() < settings.UnderstoryDensity)
+                        {
+                            Vector3 shrubLocal = local + edge.Tangent * RandomRange(random, -2f, 2f)
+                                + edge.Outward * RandomRange(random, -1f, 1f);
+                            Vector3 world = transform.TransformPoint(shrubLocal);
+                            world.y = generator.SampleTerrainHeight(world);
+                            var shrub = Instantiate(settings.UnderstoryPrefab, world,
+                                transform.rotation * Quaternion.Euler(0f, RandomRange(random, 0f, 360f), 0f), root);
+                            shrub.name = "WoodlandUnderstory";
+                            shrub.transform.localScale *= RandomRange(random, 0.45f, 0.95f);
+                            ConfigureInstancedTree(shrub);
+                        }
+                    }
+                    cursor += length + RandomRange(random, settings.ClearingLengthRange.x, settings.ClearingLengthRange.y);
+                }
+            }
+        }
+
         private void CreateRearHillForest(
             NeighbourhoodGenerator generator,
             Rect bounds,
@@ -333,9 +424,13 @@ namespace CouchGuys.ProceduralGeneration
                 for (float x = minimumX + spacing * 0.5f; x < maximumX - spacing * 0.5f; x += spacing)
                 {
                     Vector3 local = new Vector3(
-                        x + RandomRange(random, -spacing * 0.3f, spacing * 0.3f), 0f,
-                        z + RandomRange(random, -spacing * 0.3f, spacing * 0.3f));
-                    if (random.NextDouble() > settings.TreeDensity ||
+                        x + RandomRange(random, -spacing * 0.49f, spacing * 0.49f), 0f,
+                        z + RandomRange(random, -spacing * 0.49f, spacing * 0.49f));
+                    float patchDensity = settings.ClusterTrees
+                        ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.32f, 0.65f,
+                            Mathf.PerlinNoise((local.x + generator.CurrentSeed % 1000) * 0.025f, local.z * 0.025f)))
+                        : 1f;
+                    if (random.NextDouble() > settings.TreeDensity * patchDensity ||
                         !generator.IsHillTreePositionClear(transform.TransformPoint(local))) continue;
                     if (PlaceScenery(generator, root, NeighbourhoodBorderType.Forest, local,
                             Quaternion.Euler(0f, RandomRange(random, 0f, 360f), 0f), settings, random))
@@ -351,7 +446,8 @@ namespace CouchGuys.ProceduralGeneration
             Vector3 localPosition,
             Quaternion rotation,
             NeighbourhoodBorderSettings settings,
-            System.Random random)
+            System.Random random,
+            GameObject preferredTree = null)
         {
             Vector3 world = transform.TransformPoint(localPosition);
             world.y = generator.SampleTerrainHeight(world);
@@ -368,18 +464,41 @@ namespace CouchGuys.ProceduralGeneration
                 NeighbourhoodBorderType.Mountain => settings.MountainPrefabs,
                 _ => settings.ConstructionPrefabs
             };
-            GameObject prefab = SelectPrefab(prefabs, random);
+            GameObject prefab = preferredTree != null ? preferredTree : SelectPrefab(prefabs, random);
             if (prefab != null)
             {
                 GameObject instance = Instantiate(prefab, parent);
                 instance.name = $"{type}_{prefab.name}";
                 instance.transform.localPosition = localPosition;
-                Quaternion slopeRotation = Quaternion.FromToRotation(Vector3.up, normal);
+                // Trees grow upward even on hills; only a small lean follows the slope.
+                Quaternion slopeRotation = Quaternion.Slerp(Quaternion.identity,
+                    Quaternion.FromToRotation(Vector3.up, normal), 0.12f);
                 instance.transform.rotation = slopeRotation * transform.rotation * rotation;
                 float scale = RandomRange(random, settings.TreeScaleRange.x,
                     settings.TreeScaleRange.y);
                 instance.transform.localScale *= scale;
+                if (settings.ClusterTrees)
+                {
+                    // Occasional saplings, independent crown width, and a few mature trees.
+                    float age = (float)random.NextDouble();
+                    float ageScale = age < 0.2f ? RandomRange(random, 0.48f, 0.7f)
+                        : age > 0.9f ? RandomRange(random, 1.1f, 1.25f) : 1f;
+                    float width = RandomRange(random, 1f - settings.TreeWidthVariation, 1f + settings.TreeWidthVariation);
+                    instance.transform.localScale = Vector3.Scale(instance.transform.localScale,
+                        new Vector3(width, RandomRange(random, 0.92f, 1.12f), width)) * ageScale;
+                }
                 ConfigureInstancedTree(instance);
+                if (settings.WindSwayDegrees > 0f && instance.transform.childCount > 0)
+                {
+                    Transform visual = instance.transform.GetChild(0);
+                    m_treeSway.Add(new TreeSway
+                    {
+                        Visual = visual,
+                        RestRotation = visual.localRotation,
+                        Phase = world.x * 0.17f + world.z * 0.11f,
+                        Strength = 0.65f + Mathf.PerlinNoise(world.x * 0.1f, world.z * 0.1f) * 0.35f
+                    });
+                }
                 return true;
             }
 
@@ -632,6 +751,29 @@ namespace CouchGuys.ProceduralGeneration
 
         private static float RandomRange(System.Random random, float minimum, float maximum) =>
             minimum + (float)random.NextDouble() * (maximum - minimum);
+
+        private void LateUpdate()
+        {
+            if (!Application.isPlaying || m_windSwayDegrees <= 0f) return;
+            ApplyWind(Time.time * m_windSpeed);
+        }
+
+        private void ApplyWind(float time)
+        {
+            // Animate the saved model child only. Roots, planting poses and colliders stay fixed.
+            foreach (TreeSway tree in m_treeSway)
+            {
+                if (tree.Visual == null) continue;
+                float angle = Mathf.Sin(time + tree.Phase) * m_windSwayDegrees * tree.Strength;
+                tree.Visual.localRotation = tree.RestRotation * Quaternion.Euler(angle * 0.35f, 0f, angle);
+            }
+        }
+
+        private void OnDisable()
+        {
+            foreach (TreeSway tree in m_treeSway)
+                if (tree.Visual != null) tree.Visual.localRotation = tree.RestRotation;
+        }
 
         private void OnDestroy()
         {

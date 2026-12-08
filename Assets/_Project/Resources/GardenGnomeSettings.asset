@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58bdc8a2fbe65d429f5d422a9a81b500, type: 3}
+  m_Name: GardenGnomeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Gnomes.GardenGnomeSettings
+  m_prefab: {fileID: 4356853908845168391, guid: 46ba7f7d6aafae74093ccc88383d4d99, type: 3}
+  m_fracturedPrefab: {fileID: 7001826522995982800, guid: ccf275acdae90dc429c6b1e86becb6ff, type: 3}
+  m_houseSpawnChance: 0.4
+  m_maximumCount: 60
+  m_maximumPerHouse: 1
+  m_houseDistance: {x: 1, y: 3}
+  m_scaleRange: {x: 0.6, y: 0.85}
+  m_spacing: 1.5
+  m_placementAttempts: 24
+  m_maximumSlope: 12
+  m_maximumGroundVariation: 0.08
+  m_minimumImpactSpeed: 0.6
+  m_railgunDropChance: 0.05
+  m_railgunDropHeight: 0.15
+  m_debrisLifetime: 4.5
+  m_burstSpeed: 2.5
+  m_upwardSpeed: 1.5

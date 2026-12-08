@@ -1,0 +1,41 @@
+{
+  "protected_assets_unchanged": true,
+  "files": {
+    "Character03_Thief_Base": {
+      "mask_vertices_changed": 924,
+      "all_other_vertices_preserved": true
+    },
+    "Character03_Thief": {
+      "mask_vertices_changed": 924,
+      "all_other_vertices_preserved": true
+    },
+    "Character03_Thief_Pistol": {
+      "mask_vertices_changed": 924,
+      "all_other_vertices_preserved": true
+    },
+    "Character03_Thief_AssaultRifle": {
+      "mask_vertices_changed": 924,
+      "all_other_vertices_preserved": true
+    },
+    "Character03_Thief_Shotgun": {
+      "mask_vertices_changed": 924,
+      "all_other_vertices_preserved": true
+    },
+    "Character03_Thief.fbx": {
+      "mask_vertices_changed": 924,
+      "rig_weights_clips_ids_uvs_preserved": true
+    },
+    "Character03_Thief_AssaultRifle.fbx": {
+      "mask_vertices_changed": 924,
+      "rig_weights_clips_ids_uvs_preserved": true
+    },
+    "Character03_Thief_Pistol.fbx": {
+      "mask_vertices_changed": 924,
+      "rig_weights_clips_ids_uvs_preserved": true
+    },
+    "Character03_Thief_Shotgun.fbx": {
+      "mask_vertices_changed": 924,
+      "rig_weights_clips_ids_uvs_preserved": true
+    }
+  }
+}

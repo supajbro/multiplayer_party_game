@@ -138,7 +138,7 @@ namespace CouchGuys.Networking
             }
             bool hoverboard = spawnIndex == 7;
             bool vehicle = spawnIndex == 3 || hoverboard;
-            if (spawnIndex < 0 || spawnIndex > 10) return;
+            if (spawnIndex < 0 || spawnIndex > 11) return;
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             Vector3 position = transform.position + forward * (vehicle ? 8f : 2f);
             // Ground the spawn rather than inheriting the player's altitude while jumping.
@@ -148,6 +148,7 @@ namespace CouchGuys.Networking
             if (!vehicle)
             {
                 CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
+                    spawnIndex == 11 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.GnomeRailgun :
                     spawnIndex == 10 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.BalloonGun :
                     spawnIndex == 9 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.Jetpack :
                     spawnIndex == 6 ? CouchGuys.Gameplay.Weapons.PlayerWeaponType.BaseballBat :
@@ -175,6 +176,17 @@ namespace CouchGuys.Networking
                 return;
             }
             Debug.LogWarning($"Debug spawn: {prefabName} is missing from the network spawnable prefabs.");
+        }
+
+        [ServerRpc]
+        public void DebugSpawnTeammateServerRpc(AITeammateRole role)
+        {
+            if (!CanUseDebugFeatures || GameplaySessionController.IsServerGameOver ||
+                Time.unscaledTime < m_nextDebugActionTime) return;
+            m_nextDebugActionTime = Time.unscaledTime + 0.25f;
+            var spawner = NetworkManager.GetComponentInChildren<NeighbourhoodPlayerSpawner>(true);
+            if (spawner == null || !spawner.TrySpawnDebugTeammateServer(this, role))
+                Debug.LogWarning($"Debug spawn: could not spawn {role} teammate near the player.", this);
         }
 
         [ServerRpc]

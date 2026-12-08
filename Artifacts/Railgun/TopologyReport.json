@@ -1,0 +1,38 @@
+{
+  "EnergyCore": {
+    "triangles": 696,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "degenerate_faces": 0,
+    "uv_finite": true,
+    "vertices_finite": true
+  },
+  "EnergyRings": {
+    "triangles": 4608,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "degenerate_faces": 0,
+    "uv_finite": true,
+    "vertices_finite": true
+  },
+  "GR_NoseCeramic": {
+    "triangles": 1056,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "degenerate_faces": 0,
+    "uv_finite": true,
+    "vertices_finite": true
+  },
+  "StaticSurfaceAtlas": {
+    "triangles": 18552,
+    "boundary_edges": 0,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "degenerate_faces": 0,
+    "uv_finite": true,
+    "vertices_finite": true
+  }
+}

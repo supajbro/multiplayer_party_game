@@ -118,6 +118,12 @@ namespace CouchGuys.Gameplay.Weapons
             BaseballBatAssets settings = m_baseballBatAssets;
             switch (target)
             {
+                case CouchGuys.Gameplay.Gnomes.GardenGnome gnome:
+                    gnome.ApplyDamageServer(settings.Damage, away, m_health);
+                    break;
+                case CouchGuys.Gameplay.Gnomes.AngryGnome angryGnome:
+                    angryGnome.ApplyDamageServer(settings.Damage,away);
+                    break;
                 case DeliveryNPC dispatcher:
                     dispatcher.ReactToAttackServer(away, settings.NpcKnockback);
                     break;

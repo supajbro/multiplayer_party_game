@@ -1,0 +1,65 @@
+[
+  {
+    "model": "medium_couch_01_chesterfield",
+    "triangles": [
+      36000,
+      17280,
+      7200
+    ],
+    "dimensions_blender_xyz_m": [
+      2.759999990463257,
+      1.145709216594696,
+      1.2899999618530273
+    ],
+    "parts": 138,
+    "material_slots_per_lod": 1,
+    "floor_z": 0.0,
+    "lod_names": [
+      "MC01_LOD0",
+      "MC01_LOD1",
+      "MC01_LOD2"
+    ]
+  },
+  {
+    "model": "medium_couch_02_harbour_chaise",
+    "triangles": [
+      36000,
+      17280,
+      7200
+    ],
+    "dimensions_blender_xyz_m": [
+      2.760000228881836,
+      1.6450000405311584,
+      1.2900315523147583
+    ],
+    "parts": 115,
+    "material_slots_per_lod": 1,
+    "floor_z": 0.0,
+    "lod_names": [
+      "MC02_LOD0",
+      "MC02_LOD1",
+      "MC02_LOD2"
+    ]
+  },
+  {
+    "model": "medium_couch_03_sunset_club",
+    "triangles": [
+      36000,
+      17280,
+      7200
+    ],
+    "dimensions_blender_xyz_m": [
+      2.695624589920044,
+      1.0800020694732666,
+      1.3402371406555176
+    ],
+    "parts": 59,
+    "material_slots_per_lod": 1,
+    "floor_z": 0.0,
+    "lod_names": [
+      "MC03_LOD0",
+      "MC03_LOD1",
+      "MC03_LOD2"
+    ]
+  }
+]

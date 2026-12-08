@@ -1,0 +1,44 @@
+Normal garden gnome: isolated headless runtime and loopback checks
+PASS: Saved config resolves both editable prefabs
+PASS: Stationary ornament has saved collision geometry
+PASS: Only the stationary normal gnome is used
+PASS: 42 saved cosmetic shards cannot block gameplay
+PASS: Configured cap limits suburbs placement across randomly selected houses
+PASS: Gnome stays close to a rendered house boundary
+PASS: Visible gnome and collider are grounded
+PASS: Gnome stays close to a rendered house boundary
+PASS: Visible gnome and collider are grounded
+PASS: Gnome stays close to a rendered house boundary
+PASS: Visible gnome and collider are grounded
+PASS: Gnome stays close to a rendered house boundary
+PASS: Visible gnome and collider are grounded
+PASS: Gnome stays close to a rendered house boundary
+PASS: Visible gnome and collider are grounded
+PASS: Gnome stays close to a rendered house boundary
+PASS: Visible gnome and collider are grounded
+PASS: Gnome stays close to a rendered house boundary
+PASS: Visible gnome and collider are grounded
+PASS: Gnome stays close to a rendered house boundary
+PASS: Visible gnome and collider are grounded
+PASS: Completion hook cannot duplicate the batch
+PASS: Same seed reproduces placement without changing world-generation random streams
+PASS: Zero density disables spawning
+PASS: Non-suburbs regions spawn no gnomes
+PASS: Steep terrain is rejected
+PASS: Occupied sites are rejected rather than forced inside props
+PASS: Loopback server and host client started
+PASS: Second client connected
+PASS: Server position and random scale replicate once to clients
+PASS: Client cannot destroy an authoritative gnome
+PASS: Invalid and non-damaging hits do not break ornaments
+PASS: Destroyed ornament despawns on server and remote client
+PASS: One break effect per observing client despite duplicate damage
+PASS: Existing punch target selection and impact destroy a gnome
+PASS: Existing hitscan firearm destroys a gnome
+PASS: Below-threshold vehicle/trolley contact leaves the ornament intact
+PASS: Configured impact threshold breaks an ornament
+PASS: Authoritative kinematic trolley sweep shatters gnome without relying on collision callbacks
+PASS: Dynamic vehicle contact shatters the ornament
+PASS: Late joiner receives surviving gnome only; broken ornaments stay destroyed
+PASS: Cosmetic fracture instances clean themselves up
+PASS: normal-only spawning and destruction complete; no angry AI or swarm behavior.
