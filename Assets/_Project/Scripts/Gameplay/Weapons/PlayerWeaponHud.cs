@@ -182,6 +182,8 @@ namespace CouchGuys.Gameplay.Weapons
         {
             int completed = m_chapter != null ? m_chapter.CompletedDeliveryCount : 0;
             DeliveryDestination destination = m_delivery != null ? m_delivery.GetDestinationForCouch(m_carrier != null ? m_carrier.CarriedCouch : null) : null;
+            bool active = m_delivery != null && m_delivery.HasActiveDelivery;
+            m_view.m_deliveryDetail.gameObject.SetActive(m_delivery != null && !active && destination == null);
             if (destination != null)
             {
                 int number = m_carrier.CarriedCouch.DeliveryId;
@@ -193,7 +195,6 @@ namespace CouchGuys.Gameplay.Weapons
             }
             else
             {
-                bool active = m_delivery != null && m_delivery.HasActiveDelivery;
                 m_view.m_deliveryTitle.text = "OBJECTIVE";
                 m_view.m_deliveryDetail.text = active ? "Collect a Couch" : "Visit the dispatcher for a couch";
                 m_view.m_deliveryDistance.text = string.Empty;
@@ -222,6 +223,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void SyncDeliveryTimers()
         {
+            if (m_view != null) RefreshDeliveryAndCurrency();
             if (m_view == null || m_delivery == null || m_view.m_deliveryTimerTemplate == null) return;
             var template = m_view.m_deliveryTimerTemplate;
             template.gameObject.SetActive(false);

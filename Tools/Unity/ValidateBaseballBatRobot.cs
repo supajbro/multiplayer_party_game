@@ -71,13 +71,16 @@ public static class ValidateBaseballBatRobot
     static void Changed(PlayModeStateChange s)
     {
         if(!SessionState.GetBool(Pending,false))return;
-        if(s==PlayModeStateChange.EnteredPlayMode){probe=Probe();deadline=Time.realtimeSinceStartup+120;waitUntil=0;EditorApplication.update+=Tick;}
-        if(s==PlayModeStateChange.EnteredEditMode){SessionState.SetBool(Pending,false);EditorApplication.Exit(SessionState.GetInt(Exit,1));}
+        if(s==PlayModeStateChange.EnteredPlayMode){EditorApplication.LockReloadAssemblies();probe=Probe();deadline=Time.realtimeSinceStartup+120;waitUntil=0;EditorApplication.update+=Tick;}
+        if(s==PlayModeStateChange.EnteredEditMode){EditorApplication.UnlockReloadAssemblies();SessionState.SetBool(Pending,false);EditorApplication.Exit(SessionState.GetInt(Exit,1));}
     }
     static void Tick()
     {
         try
         {
+            // Fixture players are positioned explicitly; their input movement is unnecessary.
+            foreach(var controller in Object.FindObjectsByType<ThirdPersonPlayerController>(FindObjectsSortMode.None))
+                controller.enabled=false;
             // Each simulated peer lives in the same process; keep its duplicate colliders out of server physics.
             if(host)foreach(var obj in Object.FindObjectsByType<NetworkObject>(FindObjectsSortMode.None))
                 if(obj.IsSpawned&&obj.NetworkManager!=host)
@@ -104,13 +107,15 @@ public static class ValidateBaseballBatRobot
     static void Scenes(){foreach(var c in host.ServerManager.Clients.Values)host.SceneManager.AddConnectionToScene(c,SceneManager.GetActiveScene());}
     static NetworkObject Spawn(NetworkObject p,Vector3 pos){var o=Object.Instantiate(p,pos,Quaternion.identity);host.ServerManager.Spawn(o);return o;}
     static BaseballBatRobot[] Robots(NetworkManager m)=>Object.FindObjectsByType<BaseballBatRobot>(FindObjectsSortMode.None).Where(r=>r.IsSpawned&&r.NetworkManager==m).ToArray();
+    static WeaponPickup[] Bats(NetworkManager m)=>Object.FindObjectsByType<WeaponPickup>(FindObjectsSortMode.None).Where(p=>p.IsSpawned&&p.NetworkManager==m&&(PlayerWeaponType)Get(p,"m_weaponType")==PlayerWeaponType.BaseballBat).ToArray();
     static IEnumerator Probe()
     {
         Application.runInBackground=true;
         var production=AssetDatabase.LoadAssetAtPath<BaseballBatRobotSettings>(AuthorBaseballBatRobotGameplay.Settings);float savedChance=production.SpawnChancePercent;float savedInterval=production.RollInterval;
         settings=Object.Instantiate(production);Set(settings,"m_spawnChancePercent",100f);Set(settings,"m_rollInterval",30f);
         var playerPrefab=AssetDatabase.LoadAssetAtPath<NetworkObject>(QA+"Player.prefab");var truckPrefab=AssetDatabase.LoadAssetAtPath<NetworkObject>(QA+"Truck.prefab");
-        list=ScriptableObject.CreateInstance<SinglePrefabObjects>();foreach(var p in new[]{settings.Prefab.NetworkObject,playerPrefab,truckPrefab})list.AddObject(p,false,false);
+        var batPickup=Resources.Load<BaseballBatAssets>(BaseballBatAssets.ResourcesPath).PickupPrefab.GetComponent<NetworkObject>();
+        list=ScriptableObject.CreateInstance<SinglePrefabObjects>();foreach(var p in new[]{settings.Prefab.NetworkObject,playerPrefab,truckPrefab,batPickup})list.AddObject(p,false,false);
         host=Manager("Bat robot host");yield return null;host.ServerManager.StartConnection();host.ClientManager.StartConnection();float until=Time.realtimeSinceStartup+15;
         while((!host.IsClientStarted||host.ServerManager.Clients.Count<1)&&Time.realtimeSinceStartup<until)yield return null;
         Check(host.IsServerStarted&&host.IsClientStarted,"Loopback authoritative host connected");Scenes();
@@ -189,9 +194,32 @@ public static class ValidateBaseballBatRobot
         Check(vehicleRobot.Target==target,"Vehicle impact never retargets to a bystander");
         ((SyncVar<NetworkObject>)Get(target.GetComponent<PlayerTruckInteractor>(),"m_currentTruckObject")).Value=null;
         Check(vehicleRobot.TargetBody==target,"Exiting the truck resumes attacks against the same player");
+        vehicleRobot.enabled=false; // Keep the original combat fixture from interrupting the drop checks.
+        var dropRobot=Object.Instantiate(settings.Prefab,new Vector3(25,0,70),Quaternion.identity);dropRobot.ConfigureServer(settings,target);host.ServerManager.Spawn(dropRobot.NetworkObject);dropRobot.enabled=false;
+        var dropHealth=dropRobot.GetComponent<ThiefHealth>();
+        int batsBeforeDeath=Bats(host).Length;
+        dropHealth.ApplyDamageServer(1,Vector3.back,0);
+        Check(Bats(host).Length==batsBeforeDeath,"Nonlethal damage never drops the robot's bat");
+        var shotgun=WeaponDefinition.CreateDefaults().First(w=>w.Type==PlayerWeaponType.Shotgun);
+        Vector3 batDeathPosition=dropRobot.transform.position;
+        dropHealth.ApplyBulletDamageServer(200,Vector3.back,shotgun.Knockback,dropRobot.transform.position+Vector3.up,target);
+        var droppedBat=Bats(host).OrderBy(p=>(p.transform.position-(batDeathPosition+Vector3.up)).sqrMagnitude).First();
+        Check(Bats(host).Length==batsBeforeDeath+1&&Vector3.Distance(droppedBat.transform.position,batDeathPosition+Vector3.up)<.01f&&droppedBat.CanBePickedUp&&droppedBat.gameObject.scene==dropRobot.gameObject.scene,"Death guarantees one collectible baseball bat at the death location in the enemy's scene");
+        dropHealth.ApplyDamageServer(200,Vector3.back,0);
+        Check(Bats(host).Length==batsBeforeDeath+1,"Further damage to the corpse cannot create duplicate bat drops");
+        yield return new WaitForSeconds(.3f);
+        Check(Bats(remote).Any(p=>p.NetworkObject.ObjectId==droppedBat.NetworkObject.ObjectId),"Remote observer receives the single networked bat drop" );
         late=Manager("Bat robot late observer");yield return null;late.ClientManager.StartConnection();until=Time.realtimeSinceStartup+12;while((!late.IsClientStarted||host.ServerManager.Clients.Count<3)&&Time.realtimeSinceStartup<until)yield return null;Scenes();yield return new WaitForSeconds(.3f);
         Check(late.IsClientStarted&&Robots(late).Any(r=>r.Target&&r.Target.NetworkObject.ObjectId==target.NetworkObject.ObjectId),"Late observer receives the live robot and fixed target");
-        target.ApplyDamageServer(500,Vector3.back,0);yield return new WaitForSeconds(settings.LostTargetLifetime+.3f);Check(!vehicleRobot||!vehicleRobot.IsSpawned,"Dead target cleans up its pursuer instead of switching players");
+        Check(Bats(late).Any(p=>p.NetworkObject.ObjectId==droppedBat.NetworkObject.ObjectId),"Late joiner receives the existing collectible bat drop");
+        yield return new WaitForSeconds(3f);
+        Check(!dropRobot||!dropRobot.IsSpawned,"Dead enemy still despawns using existing enemy death cleanup");
+        Check(droppedBat&&droppedBat.IsSpawned&&droppedBat.CanBePickedUp,"Bat pickup remains collectible after the corpse despawns");
+        vehicleRobot.enabled=true;
+        // Isolate target invalidation from the full game's game-over scene transition.
+        ((SyncVar<float>)Get(target,"m_currentHealth")).Value=0;
+        yield return new WaitForSeconds(settings.LostTargetLifetime+.3f);Check(!vehicleRobot||!vehicleRobot.IsSpawned,"Dead target cleans up its pursuer instead of switching players");
         Check(production.SpawnChancePercent==savedChance&&production.RollInterval==savedInterval,"Validation overrides preserve production Inspector settings");
+        File.AppendAllText(Report,"PASS Completed gameplay and guaranteed-drop checks\n");
     }
 }

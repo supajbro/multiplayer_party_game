@@ -419,7 +419,12 @@ namespace CouchGuys.Gameplay.Enemies
                 m_dead.Value = true;
                 PlayDeathAudioObserversRpc(transform.position);
                 float chance = m_settings != null ? m_settings.Health.WeaponDropChance : 35f;
-                if (TryGetComponent(out EnemyWeapon weapon) && UnityEngine.Random.value * 100f < chance)
+                if (TryGetComponent(out BaseballBatRobot _))
+                    CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
+                        CouchGuys.Gameplay.Weapons.PlayerWeaponType.BaseballBat,
+                        transform.position + Vector3.up, transform.rotation, Vector3.zero,
+                        scene: gameObject.scene);
+                else if (TryGetComponent(out EnemyWeapon weapon) && UnityEngine.Random.value * 100f < chance)
                     CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
                         (CouchGuys.Gameplay.Weapons.PlayerWeaponType)weapon.WeaponType,
                         transform.position + Vector3.up, transform.rotation, Vector3.up * 1.5f);
