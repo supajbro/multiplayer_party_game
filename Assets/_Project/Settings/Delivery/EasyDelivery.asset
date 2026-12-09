@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EasyDelivery
   m_EditorClassIdentifier: 
   m_tier: 0
-  m_displayName: Easy Delivery
+  m_displayName: Doorstep Dash
   m_description: A nearby, mostly flat run in the early neighbourhood.
   m_icon: {fileID: 0}
   m_colour: {r: 0.24, g: 0.76, b: 0.34, a: 1}

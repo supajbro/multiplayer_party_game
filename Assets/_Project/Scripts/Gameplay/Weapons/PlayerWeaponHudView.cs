@@ -336,8 +336,7 @@ namespace CouchGuys.Gameplay.Weapons
             bool empty = weapons.JetpackFuelSeconds <= 0f;
             bool cooling = weapons.JetpackCooldownSeconds > 0f;
             Color colour = empty ? m_jetpackEmptyColour : cooling ? m_jetpackCooldownColour : m_weaponColour;
-            float flight = empty ? 0f : weapons.JetpackActive ? weapons.JetpackFlightFraction :
-                cooling ? weapons.JetpackCooldownProgress : 1f;
+            float flight = empty ? 0f : cooling ? weapons.JetpackCooldownProgress : weapons.JetpackFlightFraction;
             PresentJetpackBar(m_jetpackFlightSlider, visible, flight, colour);
             PresentJetpackBar(m_jetpackFuelSlider, visible, weapons.JetpackFuelFraction, empty ? m_jetpackEmptyColour : m_weaponColour);
             if (m_jetpackFlightText != null)

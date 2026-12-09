@@ -50,8 +50,9 @@ public static class ValidateBaseballBatRobot
         Directory.CreateDirectory("Logs");File.WriteAllText(Report,"BaseballBat_Robot headless gameplay / host, observer, late join\n");
         var config=AssetDatabase.LoadAssetAtPath<BaseballBatRobotSettings>(AuthorBaseballBatRobotGameplay.Settings);
         Check(config&&config.Prefab&&config.Bat,"Serialized configuration resolves the saved enemy and existing bat assets");
-        Check(config.RollInterval==30&&config.SpawnChancePercent==2,"Production default: one 2 percent roll every 30 seconds");
-        Check(config.ShouldSpawn(.01999f)&&!config.ShouldSpawn(.02001f),"Probability uses the configured percent threshold");
+        Check(config.RollInterval>0&&config.SpawnChancePercent>=0&&config.SpawnChancePercent<=100,"Serialized spawn timing/chance are valid and Inspector tuning is preserved");
+        float threshold=config.SpawnChancePercent/100f;
+        Check(config.ShouldSpawn(Mathf.Max(0,threshold-.00001f))== (config.SpawnChancePercent>0)&&!config.ShouldSpawn(threshold+.00001f),"Probability uses the configured percent threshold");
         var clone=Object.Instantiate(config);Set(clone,"m_spawnChancePercent",0f);Check(!clone.ShouldSpawn(0),"Zero percent disables spawning");Set(clone,"m_spawnChancePercent",100f);Check(clone.ShouldSpawn(.99999f),"100 percent succeeds for every valid unit roll");Object.DestroyImmediate(clone);
         Check(config.Prefab.GetComponent<ThiefHealth>()&&config.Prefab.GetComponent<NavMeshAgent>(),"Enemy has existing damageable health and navigation");
         var animator=config.Prefab.GetComponentInChildren<Animator>();
@@ -62,7 +63,7 @@ public static class ValidateBaseballBatRobot
         var capsule=player.AddComponent<CapsuleCollider>();capsule.center=Vector3.up*.9f;capsule.height=1.8f;capsule.radius=.3f;
         AuthorBaseballBatRobotGameplay.SerializeNetwork(player);PrefabUtility.SaveAsPrefabAsset(player,QA+"Player.prefab");Object.DestroyImmediate(player);
         var truck=new GameObject("BatRobotQATruck");truck.AddComponent<NetworkObject>();truck.AddComponent<Rigidbody>();var box=truck.AddComponent<BoxCollider>();box.center=Vector3.up;box.size=new Vector3(2,1.8f,4);
-        var motor=truck.AddComponent<TruckController>();Set(motor,"m_rigidbody",truck.GetComponent<Rigidbody>());Set(motor,"m_settings",AssetDatabase.LoadAssetAtPath<TruckSettings>("Assets/_Project/Settings/Vehicles/Truck.asset"));motor.enabled=false;
+        var motor=truck.AddComponent<TruckController>();Set(motor,"m_rigidbody",truck.GetComponent<Rigidbody>());Set(motor,"m_settings",Get(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Vehicles/Truck.prefab").GetComponent<TruckController>(),"m_settings"));motor.enabled=false;
         AuthorBaseballBatRobotGameplay.SerializeNetwork(truck);PrefabUtility.SaveAsPrefabAsset(truck,QA+"Truck.prefab");Object.DestroyImmediate(truck);
         AssetDatabase.SaveAssets();EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         SessionState.SetBool(Pending,true);EditorApplication.EnterPlaymode();
@@ -106,7 +107,8 @@ public static class ValidateBaseballBatRobot
     static IEnumerator Probe()
     {
         Application.runInBackground=true;
-        settings=Object.Instantiate(AssetDatabase.LoadAssetAtPath<BaseballBatRobotSettings>(AuthorBaseballBatRobotGameplay.Settings));Set(settings,"m_spawnChancePercent",100f);
+        var production=AssetDatabase.LoadAssetAtPath<BaseballBatRobotSettings>(AuthorBaseballBatRobotGameplay.Settings);float savedChance=production.SpawnChancePercent;float savedInterval=production.RollInterval;
+        settings=Object.Instantiate(production);Set(settings,"m_spawnChancePercent",100f);Set(settings,"m_rollInterval",30f);
         var playerPrefab=AssetDatabase.LoadAssetAtPath<NetworkObject>(QA+"Player.prefab");var truckPrefab=AssetDatabase.LoadAssetAtPath<NetworkObject>(QA+"Truck.prefab");
         list=ScriptableObject.CreateInstance<SinglePrefabObjects>();foreach(var p in new[]{settings.Prefab.NetworkObject,playerPrefab,truckPrefab})list.AddObject(p,false,false);
         host=Manager("Bat robot host");yield return null;host.ServerManager.StartConnection();host.ClientManager.StartConnection();float until=Time.realtimeSinceStartup+15;
@@ -129,13 +131,43 @@ public static class ValidateBaseballBatRobot
         var random=generator.SpawnedBaseballBatRobots[0];Check(random.Target==target||random.Target==innocent,"Spawn locks one eligible player");
         Check(Vector3.Distance(random.transform.position,BaseballBatRobot.ResolveTargetBody(random.Target).transform.position)>=settings.SpawnDistance.x-.5f,"Spawn is at the configured distance on clear terrain");
         Call(generator,"TickBaseballBatRobots",130f);Check(generator.SpawnedBaseballBatRobots.Count==1,"Same-frame tick cannot spawn a second enemy");
+        Call(generator,"TickBaseballBatRobots",160f);Call(generator,"TickBaseballBatRobots",190f);
+        Check(generator.SpawnedBaseballBatRobots.Count==1,"Later guaranteed rolls cannot exceed one spawned robot");
+        random.GetComponent<ThiefHealth>().ApplyDamageServer(200,Vector3.back,0);
+        Call(generator,"TickBaseballBatRobots",220f);
+        Check(generator.SpawnedBaseballBatRobots.Count==1,"A dead robot still occupies the slot until it despawns");
         Call(generator,"ClearBaseballBatRobots");yield return null;
+        Set(generator,"m_generatedTerrainCollider",null);
+        Call(generator,"TickBaseballBatRobots",300f);Call(generator,"TickBaseballBatRobots",330f);
+        var pending=(PlayerHealth)Get(generator,"m_pendingBatRobotTarget");
+        Check(pending&&generator.SpawnedBaseballBatRobots.Count==0,"Blocked terrain leaves a successful roll pending");
+        Set(settings,"m_spawnChancePercent",0f);
+        for(int i=0;i<50;i++)Call(generator,"TickBaseballBatRobots",330.01f+i*.01f);
+        Check((PlayerHealth)Get(generator,"m_pendingBatRobotTarget")==pending,"Failed position samples keep retrying beyond the former attempt limit without rerolling or changing target");
+        Set(generator,"m_generatedTerrainCollider",ground);
+        Call(generator,"TickBaseballBatRobots",331f);
+        Check(generator.SpawnedBaseballBatRobots.Count==1&&generator.SpawnedBaseballBatRobots[0].Target==pending,"Pending spawn succeeds as soon as terrain becomes available, even with new rolls disabled");
+        Call(generator,"ClearBaseballBatRobots");yield return null;
+        Check(Get(generator,"m_pendingBatRobotTarget")==null,"Region clearing cancels any pending spawn");
         Set(settings,"m_spawnChancePercent",0f);Call(generator,"TickBaseballBatRobots",200f);Call(generator,"TickBaseballBatRobots",230f);Check(generator.SpawnedBaseballBatRobots.Count==0,"Zero percent blocks actual scheduled spawning");
         Prop(generator,"IsNavMeshReady",false);Set(generator,"m_nextBatRobotRoll",0f);Call(generator,"TickBaseballBatRobots",300f);Check(float.IsPositiveInfinity((float)Get(generator,"m_nextBatRobotRoll")),"Unready navigation suspends and resets the schedule");Prop(generator,"IsNavMeshReady",true);
         var nonSuburbs=ScriptableObject.CreateInstance<RegionDefinition>();Set(nonSuburbs,"m_regionId","warehouse");Set(generator,"m_selectedRegion",nonSuburbs);Set(generator,"m_nextBatRobotRoll",0f);Call(generator,"TickBaseballBatRobots",330f);Check(generator.SpawnedBaseballBatRobots.Count==0&&float.IsPositiveInfinity((float)Get(generator,"m_nextBatRobotRoll")),"Other regions do not roll or spawn");Set(generator,"m_selectedRegion",null);
+        var arcAttacker=new GameObject("Shared bat window probe");arcAttacker.transform.position=new Vector3(30,0,40);
+        target.transform.position=new Vector3(30,0,41.5f);Physics.SyncTransforms();
+        var arcVictims=new HashSet<Component>();int arcHits=0;
+        foreach(float t in new[]{0f,.32f,.58f,BaseballBatAssets.ActiveStart-.001f,BaseballBatAssets.ActiveEnd+.001f,BaseballBatAssets.SwingDuration})
+            BaseballBatCombat.Sweep(arcAttacker.transform.position+Vector3.up*1.05f,arcAttacker.transform,Vector3.forward,t,settings.Bat,~0,arcVictims,(victim,direction,point)=>arcHits++,target);
+        Check(arcHits==0,"Shared player/enemy bat physics cannot hit during warning, wind-up, follow-through or recovery");
+        for(int i=0;i<3;i++)BaseballBatCombat.Sweep(arcAttacker.transform.position+Vector3.up*1.05f,arcAttacker.transform,Vector3.forward,BaseballBatAssets.ImpactTime,settings.Bat,~0,arcVictims,(victim,direction,point)=>arcHits++,target);
+        Check(arcHits==1,"Authored strike arc hits at contact and deduplicates repeated samples/compound colliders");
+        Object.Destroy(arcAttacker);target.transform.position=new Vector3(0,0,55);Physics.SyncTransforms();
         var robot=Object.Instantiate(settings.Prefab,new Vector3(0,0,40),Quaternion.identity);robot.ConfigureServer(settings,target);host.ServerManager.Spawn(robot.NetworkObject);
         float initial=Vector3.Distance(robot.transform.position,target.transform.position);yield return new WaitForSeconds(1);
         Check(robot.Target==target&&Vector3.Distance(robot.transform.position,target.transform.position)<initial-1,"Robot pursues its chosen player despite a much closer bystander");
+        until=Time.realtimeSinceStartup+8;while(robot.SwingSequence==0&&Time.realtimeSinceStartup<until)yield return null;
+        float attackStarted=(float)Get(robot,"m_attackStarted");
+        while(Time.time<attackStarted+BaseballBatAssets.ActiveStart-.02f){if(target.CurrentHealth!=target.MaximumHealth)throw new Exception("Enemy damaged its target during the warning hold");yield return null;}
+        Check(target.CurrentHealth==target.MaximumHealth,"Network enemy's visible anticipation is a damage-free escape warning");
         until=Time.realtimeSinceStartup+8;while(target.CurrentHealth==target.MaximumHealth&&Time.realtimeSinceStartup<until)yield return null;
         Check(Mathf.Approximately(target.CurrentHealth,target.MaximumHealth-settings.Bat.Damage),"Existing active sweep hits the locked player once for the bat's configured damage");
         Check(innocent.CurrentHealth==innocent.MaximumHealth,"Nearby unselected player takes no bat damage");
@@ -160,6 +192,6 @@ public static class ValidateBaseballBatRobot
         late=Manager("Bat robot late observer");yield return null;late.ClientManager.StartConnection();until=Time.realtimeSinceStartup+12;while((!late.IsClientStarted||host.ServerManager.Clients.Count<3)&&Time.realtimeSinceStartup<until)yield return null;Scenes();yield return new WaitForSeconds(.3f);
         Check(late.IsClientStarted&&Robots(late).Any(r=>r.Target&&r.Target.NetworkObject.ObjectId==target.NetworkObject.ObjectId),"Late observer receives the live robot and fixed target");
         target.ApplyDamageServer(500,Vector3.back,0);yield return new WaitForSeconds(settings.LostTargetLifetime+.3f);Check(!vehicleRobot||!vehicleRobot.IsSpawned,"Dead target cleans up its pursuer instead of switching players");
-        Check(AssetDatabase.LoadAssetAtPath<BaseballBatRobotSettings>(AuthorBaseballBatRobotGameplay.Settings).SpawnChancePercent==2,"Validation overrides leave production settings at 2 percent");
+        Check(production.SpawnChancePercent==savedChance&&production.RollInterval==savedInterval,"Validation overrides preserve production Inspector settings");
     }
 }

@@ -13,8 +13,9 @@ namespace CouchGuys.Gameplay.Weapons
         [Tooltip("Saved world-space exhaust effect, reused between thrust activations.")]
         [SerializeField] private JetpackSmoke m_smokePrefab;
         public JetpackSmoke SmokePrefab => m_smokePrefab;
-        [Tooltip("Maximum flight time per activation, followed by cooldown.")]
+        [Tooltip("Powered flight time before overheating. Remaining flight time recovers while thrust is off.")]
         [SerializeField, Min(.1f)] private float m_flightSeconds = 3f;
+        [Tooltip("Full overheat lockout and time to recover a full flight allowance while thrust is off.")]
         [SerializeField, Min(0f)] private float m_cooldownSeconds = 4f;
         [Tooltip("Lifetime powered flight time. Cooldown never replenishes this fuel.")]
         [SerializeField, Min(.1f)] private float m_totalUsageSeconds = 30f;

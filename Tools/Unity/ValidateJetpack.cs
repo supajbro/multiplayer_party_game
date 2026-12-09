@@ -153,28 +153,41 @@ public static class JetpackValidation
         until = Time.time + .4f;
         while (!inventory.JetpackActive && Time.time < until) yield return null;
         Check(inventory.JetpackActive, "Airborne jump activation works from a non-selected inventory slot");
+        until = Time.time + .2f;
+        while (Time.time < until) yield return null;
         Call(motor, "UpdateVerticalMovement");
         Check((float)typeof(ThirdPersonPlayerController).GetField("m_verticalVelocity", Private).GetValue(motor) == tuning.RiseSpeed,
             "Active pack overrides gravity with configured upward speed");
         inventory.TryToggleJetpackInAir();
         until = Time.time + .4f;
         while (inventory.JetpackActive && Time.time < until) yield return null;
-        Check(!inventory.JetpackActive && inventory.HasJetpack && inventory.JetpackCooldownSeconds > 0,
-            "Second airborne press stops thrust, keeps the pack and starts cooldown");
+        Check(!inventory.JetpackActive && inventory.HasJetpack && inventory.JetpackCooldownSeconds == 0,
+            "Manual stop retains the pack without starting cooldown");
         float cancelledFuel = inventory.JetpackFuelSeconds;
+        float remaining = inventory.JetpackFlightFraction;
         Call(motor, "UpdateVerticalMovement");
         Check((float)typeof(ThirdPersonPlayerController).GetField("m_verticalVelocity", Private).GetValue(motor) < 0,
             "Manual cancellation restores falling immediately");
         inventory.TryToggleJetpackInAir();
-        Check(!inventory.JetpackActive, "Manual cancellation cooldown prevents immediate reactivation");
-        until = Time.time + 2;
-        while (inventory.JetpackCooldownSeconds > 0 && Time.time < until) yield return null;
-        Check(Mathf.Abs(inventory.JetpackFuelSeconds - cancelledFuel) < .001f,
-            "Manual cancellation preserves unused fuel throughout cooldown");
+        until = Time.time + .4f;
+        while (!inventory.JetpackActive && Time.time < until) yield return null;
+        Check(inventory.JetpackActive && inventory.JetpackFlightFraction < 1f,
+            "Manual stop allows immediate restart without resetting heat");
+        inventory.TryToggleJetpackInAir();
+        until = Time.time + .4f;
+        while (inventory.JetpackActive && Time.time < until) yield return null;
+        cancelledFuel = inventory.JetpackFuelSeconds;
+        remaining = inventory.JetpackFlightFraction;
+        until = Time.time + .15f;
+        while (Time.time < until) yield return null;
+        Check(!inventory.JetpackActive && inventory.JetpackCooldownSeconds == 0 &&
+            inventory.JetpackFlightFraction > remaining &&
+            Mathf.Abs(inventory.JetpackFuelSeconds - cancelledFuel) < .001f,
+            "Idle time cools a manually stopped pack without replenishing lifetime fuel");
         inventory.TryToggleJetpackInAir();
         until = Time.time + .4f;
         while (!inventory.JetpackActive && Time.time < until) yield return null;
-        Check(inventory.JetpackActive, "Airborne press reactivates after cancellation cooldown");
+        Check(inventory.JetpackActive, "Partially cooled jetpack restarts immediately");
         Call(inventory, "EquipInventorySlotServer", 1);
         Check(inventory.JetpackActive && model.gameObject.activeSelf, "Changing selected slot preserves flight and mounted cube");
         until = Time.time + 2;

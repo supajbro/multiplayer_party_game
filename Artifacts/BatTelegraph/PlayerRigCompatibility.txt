@@ -1,0 +1,5 @@
+PASS: actual game runtime scripts and FishNet-generated RPCs compile.
+PASS Player: gameplay driver enters the saved telegraphed swing with a network age offset.
+PASS WheeliePlayer: gameplay driver enters the saved telegraphed swing with a network age offset.
+PASS HoverDeliveryPlayer: gameplay driver enters the saved telegraphed swing with a network age offset.
+PASS: damage-free warning precedes the 100ms strike window and contact.

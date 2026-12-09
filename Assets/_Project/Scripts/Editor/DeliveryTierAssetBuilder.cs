@@ -14,16 +14,16 @@ namespace CouchGuys.Editor
             EnsureFolder("Assets/_Project/Settings", "Delivery");
             return new[]
             {
-                Ensure("EasyDelivery", DeliveryTier.Easy, "Easy Delivery",
+                Ensure("EasyDelivery", DeliveryTier.Easy, "Doorstep Dash",
                     "A nearby, mostly flat run in the early neighbourhood.", 0, 100,
                     45f, 0.55f, 60f, 180f, DeliveryDestinationCategories.Standard,
                     new Color(0.24f, 0.76f, 0.34f)),
-                Ensure("MediumDelivery", DeliveryTier.Medium, "Medium Delivery",
+                Ensure("MediumDelivery", DeliveryTier.Medium, "Hill Hustle",
                     "A longer route through the middle streets and rolling hills.", 100, 250,
                     55f, 0.58f, 90f, 300f, DeliveryDestinationCategories.Standard |
                     DeliveryDestinationCategories.Commercial | DeliveryDestinationCategories.Landmark,
                     new Color(0.96f, 0.62f, 0.16f)),
-                Ensure("HardDelivery", DeliveryTier.Hard, "Hard Delivery",
+                Ensure("HardDelivery", DeliveryTier.Hard, "Mansion Marathon",
                     "Haul the couch to a mansion at the far end of the neighbourhood.", 250, 500,
                     75f, 0.65f, 150f, 600f, DeliveryDestinationCategories.Mansion,
                     new Color(0.82f, 0.23f, 0.27f))

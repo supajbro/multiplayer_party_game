@@ -1,0 +1,48 @@
+Blender-authored bat telegraph
+
+Editable source: ArtSource/Animations/BaseballBatTelegraph/BaseballBat_Telegraph.blend
+Animation: Assets/_Project/Animations/BaseballBat/Bat_Swing.anim (existing GUID)
+Ready pose: Assets/_Project/Animations/BaseballBat/Bat_Ready.anim (existing GUID)
+Server strike samples: Assets/_Project/Animations/BaseballBat/Bat_SweepProfile.asset
+Preview: Artifacts/BatTelegraph/BatTelegraph.gif
+Unity renders: Artifacts/BatTelegraph/UnityPoseReview.png
+
+0.00-0.32: draw the bat back, coil the torso, and lift it behind the shoulder.
+0.32-0.60: readable raised-bat warning hold; free hand guards the chest.
+0.60-0.76: fast strike. Damage is allowed only from 0.66 to 0.76 seconds,
+with the forward contact pose at 0.70 seconds.
+0.76-1.15: follow-through and recovery. Cooldown remains two seconds.
+
+The exact existing Unity skeleton, mesh snapshot and bat hand attachment were
+used to author an editable Blender action. Calibrated local rotations are
+imported onto the existing clip, shared by the default robot player and enemy.
+The bat remains fixed to the original hand socket. Models, prefab hierarchies,
+materials and private enemy palette are unchanged. The other existing player
+rig's legacy swing is retimed to remain compatible with shared combat timing.
+
+The ready pose now holds both hands outside the torso. The swing begins and ends
+in that same corrected pose, and the always-armed enemy's saved prefab bone pose
+is updated accordingly. Recovery follows the outside of the chest rather than
+cutting through it. HandClearance.json records no hand intersections/containment
+against the actual torso, head or chest-plate meshes across all 70 sampled frames.
+UnityHandClearanceReview.png shows both prefabs at ready, early transition,
+warning and recovery. Strike timing remains 0.66-0.76 seconds.
+
+The server samples the authored grip/direction without depending on an Animator.
+Both player and enemy use the same narrow strike window, collision sweep and
+single-victim-per-swing deduplication. Player aim changes during the longer
+wind-up stay aligned with the character. Existing damage, range, launch forces
+and Inspector settings are preserved; the bat configuration gains only a
+serialized reference to the new sweep profile.
+
+AnimationValidation.txt: saved clip, grip attachment, duration and Blender/Unity
+round-trip agreement checked for both player and enemy across all 70 samples.
+PlayerRigCompatibility.txt: player, Wheelie and HoverDelivery drivers accept the
+new duration and network age offsets.
+GameplayValidation.txt: headless host/observer/late-join tests; no damage in the
+warning or recovery; contact at the authored strike; deduplicated hits; pursuit,
+player damage, vehicle launch, target lock and cleanup.
+
+Authoring and captures used background Blender and headless Unity only. No
+interactive Unity Editor was opened or controlled. No automatic asset builder
+or runtime hierarchy reconstruction was added.

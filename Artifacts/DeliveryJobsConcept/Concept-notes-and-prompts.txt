@@ -1,0 +1,67 @@
+Delivery Jobs concept review
+
+Concept images only, made with the built-in image generation tool. No Unity UI
+asset, gameplay name, price or behavior was changed for this request.
+
+01 - Job identity: replaced houses with couch-transport symbols. Used Local Drop,
+Uphill Haul and Mansion Run. Diagnosed repeated imagery wasting space and monetary
+columns drifting when lock status was added.
+02 - Clear comparison: one header symbol, no row pictures, fixed shared price
+columns, one useful route fact and a secondary difficulty tag. Clearer comparison.
+03 - Personality and purchase: explored Neighbourhood Hop, Hill Hustle and Mansion
+Marathon. Selected the middle paid job with $500 team funds; hard-job shortfall
+correctly becomes $1,500. Explicit charge in Accept Job button. First title was
+too long for quick scanning.
+04 - Recommended: Doorstep Dash / Hill Hustle / Mansion Marathon. Shorter first
+title, quiet difficulty badges, fixed Upfront Fee / Completion Payout columns and
+Accept Job with its fee. No Select/Back footer prompts. House artwork removed.
+
+Recommended naming: use memorable names as primary labels and retain Easy,
+Medium and Hard as secondary difficulty information. Route facts explain the
+challenge without requiring prose. Do not invent numerical distances, hazards,
+time estimates or rewards that gameplay does not provide.
+
+Prompt set (shared brief plus successive refinement instructions)
+Shared: high fidelity raster game UI concept; straight-on smooth blue rounded
+toy-like physical terminal with navy inset screen, small amber beacon, two square
+amber buttons, workshop backdrop. Cream #FFF3D8 Barlow Semi Condensed-inspired
+lettering, navy #142936, raised surface #254151, cyan #59DCFF focus, amber #FFBF47
+primary action. Three stacked jobs, existing FREE/$1,500, $500/$5,500 and
+$2,000/$14,000 economics. No Select/Back labels. No fabricated gameplay stats.
+01: heading Delivery Jobs; one couch/arrow per row; Local Drop / Uphill Haul /
+Mansion Run, supporting Easy / Medium / Hard plus short route descriptions.
+02: remove repeated row icons, put one couch/arrow in header; fixed shared Job
+Fee and Payout on Success columns; keep lock reasons under the row name; quiet
+flat panels and smooth shell.
+03: use Neighbourhood Hop / Hill Hustle / Mansion Marathon, selected middle row,
+Team Cash $500, upfront fee and on-completion amounts, Accept Job - $500; no
+shortfall on medium, hard shortfall $1,500.
+
+Final generation prompt:
+Use case ui-mockup. Final iteration 04 / RECOMMENDED of preceding Couch Guys
+delivery-job UI concept. Retain its smooth blue friendly rounded physical terminal
+with two square amber physical buttons and small amber beacon, workshop shelving
+background; opaque navy #142936 screen, raised #254151 row panels, warm cream
+#FFF3D8 Barlow Semi Condensed-style legible type, deliberate cyan #59DCFF focus,
+flat amber #FFBF47 primary action. Screen fills nearly all terminal glass with
+comfortable margins. Targeted final corrections: replace the overlong first job
+name with a shorter playful one, forming a memorable alliterative set:
+'DOORSTEP DASH', 'HILL HUSTLE', 'MANSION MARATHON'. All three names same font size.
+Under each name, compact difficulty tag and one actionable route fact:
+'EASY - Mostly flat', 'MEDIUM - Rolling hills', 'HARD - Long route'. No prose
+descriptions, no house or item images in rows, no separate route illustrations.
+Single modest couch-and-arrow symbol in header beside 'DELIVERY JOBS'. Wallet
+exact 'TEAM CASH $0'. Shared column headings only once, precisely aligned above
+the same numerical columns: 'UPFRONT FEE' and 'COMPLETION PAYOUT'. Exact rows:
+Doorstep Dash FREE / $1,500; Hill Hustle $500 / $5,500 and small padlock
+'Need $500 more'; Mansion Marathon $2,000 / $14,000 and small padlock
+'Need $2,000 more'. Focus cyan outline and triangle on first row ONLY; no cyan
+pills behind difficulty tags, use quiet navy inset with cream label so cyan means
+focus rather than difficulty. Maintain full legibility of unavailable options.
+Dominant centered amber action, dark circular A controller keycap, exact label
+'ACCEPT JOB - FREE'. Do not add Select, Back or other navigation prompts anywhere.
+No timers, invented distance numbers, stars, ratings, net-profit promises or extra
+gameplay features. Restrained outline brightness, no haze/glow, no shiny bevels on
+screen UI. Small exterior caption '04 / RECOMMENDED'. One complete high quality
+game UI concept image, not multiple panels. (Separator bullets normalized to
+hyphens in this text record.)

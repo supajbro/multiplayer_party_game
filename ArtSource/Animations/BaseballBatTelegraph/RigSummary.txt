@@ -1,0 +1,9 @@
+Torso: (0.00, 0.94, 0.00) parent Root
+Head: (0.00, 1.49, -0.02) parent Torso
+UpperArm_R: (-0.29, 1.40, -0.01) parent Torso
+LowerArm_R: (-0.11, 1.36, 0.02) parent UpperArm_R
+Hand_R: (0.04, 1.37, 0.04) parent LowerArm_R
+UpperArm_L: (0.29, 1.40, 0.00) parent Torso
+LowerArm_L: (0.12, 1.34, 0.02) parent UpperArm_L
+Hand_L: (-0.04, 1.32, 0.03) parent LowerArm_L
+Grip (-0.04, 1.32, 0.03) forward (0.86, 0.50, 0.10)

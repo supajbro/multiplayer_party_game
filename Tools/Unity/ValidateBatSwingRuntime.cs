@@ -32,13 +32,13 @@ public static class ValidateBatSwingRuntime
                 var clip=animator.runtimeAnimatorController.animationClips.First(c=>c.name=="Bat_Swing");
                 if(Mathf.Abs(clip.length-BaseballBatAssets.SwingDuration)>.001f)throw new Exception(name+": runtime duration mismatch.");
                 driver.SetBaseballBatEquipped(false);
-                report+="PASS "+name+": gameplay driver enters the saved 12-frame swing with a network age offset.\n";
+                report+="PASS "+name+": gameplay driver enters the saved telegraphed swing with a network age offset.\n";
             }
             finally {PrefabUtility.UnloadPrefabContents(root);}
         }
-        if(BaseballBatAssets.ActiveEnd-BaseballBatAssets.ActiveStart>4f/60f || BaseballBatAssets.ActiveStart>=BaseballBatAssets.ImpactTime || BaseballBatAssets.ImpactTime>=BaseballBatAssets.ActiveEnd)
-            throw new Exception("Hit window does not enclose impact within 2–4 frames.");
-        report+="PASS: authoritative hit window encloses impact and lasts three frames.\n";
+        if(BaseballBatAssets.WindupEnd<.5f||BaseballBatAssets.ActiveEnd-BaseballBatAssets.ActiveStart>.12f || BaseballBatAssets.ActiveStart>=BaseballBatAssets.ImpactTime || BaseballBatAssets.ImpactTime>=BaseballBatAssets.ActiveEnd)
+            throw new Exception("Telegraph or strike window does not match the authored motion.");
+        report+="PASS: damage-free warning precedes the 100ms strike window and contact.\n";
         File.WriteAllText("runtime-validation.txt",report);
     }
 }

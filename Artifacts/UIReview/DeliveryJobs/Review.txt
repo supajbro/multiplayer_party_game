@@ -1,0 +1,61 @@
+Delivery Jobs implementation review
+
+Approved reference: Artifacts/DeliveryJobsConcept/04-Recommended.png.
+Saved implementation: Assets/_Project/Prefabs/UI/DispatcherMenuUI.prefab.
+Names: Doorstep Dash / Hill Hustle / Mansion Marathon, set in the three existing
+delivery tier assets and their missing-asset authoring defaults. Tier enum values,
+GUIDs, fees, rewards and gameplay eligibility rules remain unchanged.
+
+House thumbnails and their old divider are inactive saved overrides; their
+original references remain available for Inspector customization. Three saved
+difficulty badges and compact route facts replace the illustrations/prose. One
+existing couch glyph plus saved arrow identifies delivery work in the header.
+The action uses an optional serialized include-fee setting and its existing
+purchase callback. No UI hierarchy is created or rebuilt at runtime.
+Select and Back footer prompts remain absent; closing controls are preserved.
+
+Visual comparison: the approved navy/cream/cyan/amber hierarchy and information
+structure govern this surface. Actual Barlow SDF fonts, original physical terminal
+housing/materials and world-space screen proportions are retained rather than
+replacing them with the generated concept's wider machine or warehouse artwork.
+
+Pass01 - Author and diagnose
+Actual Unity Play-mode batch renders verified names from real tier assets, inactive
+artwork after binding, difficulty labels, route facts and free/paid fees. Found
+Completion Payout clipped in its narrow heading bounds, including at 720p. All
+20 focused behavior checks passed, but the heading needed visual correction.
+
+Pass02 - Correct and inspect edge states
+Widened Completion Payout around its existing column centre and increased both
+money headings. Verified the complete label and four-resolution layout. Added
+all-affordable/high-funds and empty-list fixtures. The high balance ($1,500,000)
+was truncated by the original wallet bounds. Empty-state return now requests
+initial focus so the controller is not left without a selected job. All 24
+behavior checks passed; the wallet issue required another correction.
+
+Pass03 - Refine and verify
+Widened the wallet leftward, preserving its right alignment, and bounded the
+adjacent Delivery Jobs title. Confirmed the full $1,500,000 amount without overlap.
+Inspected 1920x1080, 1280x720, 1440x1080 and 2560x1080 captures, plus controller,
+paid/focused action, unavailable reason, all-affordable and confirmation transition
+and restored images. No significant clipping or overlap remains for these states.
+All 25 focused checks passed, including free/paid action charges, option callback
+count, navigation, hover/submit consistency, funds loss, device prompt switching,
+empty state/focus return and paused/repeated/canceled purchase confirmation.
+
+Final captures: Pass03/*.png. Assertions: Pass03/Validation.txt.
+The delivered prefab hash was checked against the staged prefab used for these
+renders and matched exactly.
+
+Validation used Unity 6000.3.11f1 -batchmode with a graphics-capable Direct3D11
+renderer in .utmp/delivery-purchase-unity, through Tools/run-delivery-jobs.ps1.
+This task did not open or control the interactive Unity Editor. The saved UI
+runtime components were exercised with deterministic callbacks and tier-derived
+data; the NPC's gameplay components were removed only from the capture fixture.
+
+Limits: no live network/host/guest session, hardware-controller playthrough,
+warehouse gameplay/camera-blend traversal, 200-percent text-scale test or GPU
+profiling was run. No new shader or animation behavior was introduced. Existing
+purchase authority, owner checks and camera blend code were not rewritten.
+Confirmation stills are sampled editor/player frames rather than frame-accurate
+video; timing coverage is limited to the completion/pause/cancellation assertions.

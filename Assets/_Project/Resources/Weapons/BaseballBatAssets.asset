@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Weapons.BaseballBatAssets
   m_equippedPrefab: {fileID: 8403570940597637459, guid: b506abbfbd6ccaa4dbba9a8250755091, type: 3}
   m_pickupPrefab: {fileID: 7994549104660689471, guid: b65f85c486ba992498162b1171f9e7dd, type: 3}
+  m_sweepProfile: {fileID: 11400000, guid: 9a906d083fa613e42a95994997ff55f1, type: 2}
   m_damage: 5
   m_range: 1.8
   m_sweepRadius: 0.18

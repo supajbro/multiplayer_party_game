@@ -1,5 +1,9 @@
 Delivery purchase UI
 
+Superseded by the Delivery Jobs design. See Tools/DeliveryJobsUI.txt for the
+current saved asset, names and capture commands. This record documents the
+earlier purchase concept; do not run its historical Author mode on the new UI.
+
 Edit Assets/_Project/Prefabs/UI/DispatcherMenuUI.prefab directly. Its three nested
 delivery cards expose house placeholders, route summaries, text/price references,
 focus ring, pointer and unavailable icon. The DispatcherMenuUI component exposes

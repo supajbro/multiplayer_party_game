@@ -1,0 +1,25 @@
+PASS No house thumbnails are active after runtime binding
+PASS Job names bind from renamed gameplay tier assets
+PASS Free action states the charge
+PASS First delivery receives initial focus
+PASS No missing saved components
+PASS Every saved graphic has a CanvasRenderer
+PASS Excluded footer labels absent
+PASS Navigation reaches Medium
+PASS Navigation reaches Hard
+PASS Hover and keyboard submit refer to the same delivery
+PASS Insufficient funds disables accept
+PASS Unavailable option cannot purchase
+PASS Funds update enables selected option
+PASS Paid action states the current upfront fee
+PASS Accept invokes exactly one existing purchase callback
+PASS Funds loss moves focus off the disabled accept button
+INFO Gamepad north=False; UI enabled=True; prompt=A
+PASS Controller activity changes the accept prompt to A
+PASS Keyboard activity restores the Enter prompt
+PASS All jobs unlock with sufficient funds
+PASS Hard job charge remains explicit
+PASS Empty list has a disabled action and no stale job rows
+PASS Returning jobs restore initial focus after the empty state
+PASS Confirmation finishes at paused time scale
+PASS Repeated confirmation can be canceled by closing the UI

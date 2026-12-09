@@ -58,6 +58,8 @@ namespace CouchGuys.Gameplay.Weapons
                 return;
             }
             float elapsed = Time.time - m_batStartedAt;
+            // The longer wind-up allows aiming; keep server contact aligned with the visible character.
+            m_batForward = Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
             if (elapsed >= BaseballBatAssets.ActiveStart && m_batSampleTime <= BaseballBatAssets.ActiveEnd)
             {
                 float until = Mathf.Min(elapsed, BaseballBatAssets.ActiveEnd);

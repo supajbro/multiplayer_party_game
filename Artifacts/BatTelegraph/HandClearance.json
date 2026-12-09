@@ -1,0 +1,14 @@
+{
+  "bodyMeshes": [
+    "ChestPanel_0",
+    "Head_0",
+    "Torso_0"
+  ],
+  "handMeshes": [
+    "Hand_L_0",
+    "Hand_L_1",
+    "Hand_R_0",
+    "Hand_R_1"
+  ],
+  "violations": []
+}

@@ -15,15 +15,26 @@ namespace CouchGuys.Gameplay.Weapons
             BaseballBatAssets settings, LayerMask mask, HashSet<Component> victims,
             Action<Component, Vector3, Vector3> hit, Component onlyTarget = null)
         {
+            // Defence in depth: no caller may apply a hit during anticipation or recovery.
+            if(time<BaseballBatAssets.ActiveStart || time>BaseballBatAssets.ActiveEnd)return;
             float progress = Mathf.SmoothStep(0, 1, time <= BaseballBatAssets.ImpactTime ?
                 Mathf.InverseLerp(BaseballBatAssets.WindupEnd, BaseballBatAssets.ImpactTime, time) :
                 Mathf.InverseLerp(BaseballBatAssets.ImpactTime, BaseballBatAssets.ActiveEnd, time));
             Vector3 localDirection = time <= BaseballBatAssets.ImpactTime ?
                 Vector3.Slerp(new Vector3(.42f,.84f,-.35f), new Vector3(0,.06f,1), progress) :
                 Vector3.Slerp(new Vector3(0,.06f,1), new Vector3(-.96f,.1f,.25f), progress);
-            Vector3 direction = Quaternion.LookRotation(forward, Vector3.up) * localDirection.normalized;
+            Quaternion orientation=Quaternion.LookRotation(forward,Vector3.up);
+            Vector3 direction = orientation * localDirection.normalized;
+            float reach=Mathf.Max(.25f,settings.Range-settings.SweepRadius);
+            if(settings.SweepProfile!=null && settings.SweepProfile.TrySample(time,out var grip,out var authoredDirection))
+            {
+                origin+=orientation*(grip-Vector3.up*1.05f);
+                direction=orientation*authoredDirection;
+                // Range remains measured from the actor, preserving the existing reach tuning.
+                reach=Mathf.Max(.25f,reach-Mathf.Max(0,Vector3.Dot(Vector3.ProjectOnPlane(grip,Vector3.up),authoredDirection)));
+            }
             Vector3 start = origin + direction * .25f;
-            Vector3 end = origin + direction * Mathf.Max(.25f, settings.Range - settings.SweepRadius);
+            Vector3 end = origin + direction * reach;
             foreach (var collider in Physics.OverlapCapsule(start, end, settings.SweepRadius, mask, QueryTriggerInteraction.Collide))
             {
                 Component target = RocketProjectile.FindDamageTarget(collider);

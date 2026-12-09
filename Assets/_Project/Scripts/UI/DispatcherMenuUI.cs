@@ -32,6 +32,8 @@ namespace CouchGuys.UI
         [SerializeField] private Color m_actionTextColor = new Color32(20, 41, 54, 255);
         [SerializeField] private Color m_disabledTextColor = new Color32(255, 243, 216, 255);
         [SerializeField] private string m_freeActionText = "ACCEPT FREE DELIVERY", m_paidActionText = "ACCEPT DELIVERY";
+        [SerializeField, Tooltip("Show the selected job's upfront charge on the accept action.")]
+        private bool m_includeActionFee;
         private DispatcherDeliveryButton m_focusedDelivery;
         private bool m_needsInitialFocus;
         private bool m_usingGamepad;
@@ -75,6 +77,7 @@ namespace CouchGuys.UI
             m_purchaseLabel.color = available ? m_actionTextColor : m_disabledTextColor;
             m_purchaseLabel.text = m_focusedDelivery == null ? "NO DELIVERIES AVAILABLE" : !available ?
                 m_focusedDelivery.UnavailableReason : m_focusedDelivery.Price == "FREE" ? m_freeActionText : m_paidActionText;
+            if (available && m_includeActionFee) m_purchaseLabel.text += $" · {m_focusedDelivery.Price}";
             m_purchasePrompt.gameObject.SetActive(available);
             float left = m_actionPadding + (available ? m_actionPromptWidth : 0f);
             var labelRect = m_purchaseLabel.rectTransform;
@@ -186,7 +189,10 @@ namespace CouchGuys.UI
             if (m_purchaseAction != null)
             {
                 if (m_focusedDelivery == null || !m_focusedDelivery.gameObject.activeSelf)
+                {
                     m_focusedDelivery = System.Array.Find(m_deliveries, card => card.gameObject.activeSelf);
+                    m_needsInitialFocus = m_focusedDelivery != null;
+                }
                 if (m_focusedDelivery != null) FocusDelivery(m_focusedDelivery); else RefreshPurchaseAction();
             }
             options = categories.Count > 1 ? categories[1].Options : null;

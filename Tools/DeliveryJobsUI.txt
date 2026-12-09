@@ -1,0 +1,27 @@
+Current Delivery Jobs UI
+
+Edit Assets/_Project/Prefabs/UI/DispatcherMenuUI.prefab directly. Its three saved
+nested delivery cards expose route summaries and text/value/focus references.
+DifficultyBadge/Difficulty contains the editable secondary difficulty label.
+The hidden house-image objects retain their original Inspector references.
+
+Job display names are in Assets/_Project/Settings/Delivery/EasyDelivery.asset,
+MediumDelivery.asset and HardDelivery.asset. Prices and rewards stay in these
+existing gameplay settings. The menu does not override their economics.
+DispatcherMenuUI exposes the accept action text and optional Include Action Fee
+setting. All saved labels, keycaps, colors and bounds can be edited in Inspector.
+
+Current explicit authoring helper: Tools/Unity/AuthorDeliveryJobs.cs. It is not
+installed as an automatic import/reload/Play-mode builder. The older purchase
+authoring tool is historical and should not be used to restyle the current menu.
+No authoring tool is required to use or edit the delivered prefab.
+
+Non-interactive capture of current saved assets, without authoring:
+  powershell -NoProfile -ExecutionPolicy Bypass -File Tools/run-delivery-jobs.ps1 -Mode Capture -Pass 3
+
+The wrapper stages current dependencies and runtime scripts into the existing
+.utmp/delivery-purchase-unity cache, then renders with local Unity licensing and
+graphics access. AuthorCapture is the explicit saved-prefab edit mode; Capture
+does not author or copy assets back. Review evidence is under
+Artifacts/UIReview/DeliveryJobs/Pass03. Review.txt there describes corrections,
+coverage and remaining validation limits.

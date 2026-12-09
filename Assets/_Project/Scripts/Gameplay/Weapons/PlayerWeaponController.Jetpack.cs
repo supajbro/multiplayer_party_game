@@ -59,6 +59,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_jetpackFuel.Value = fuel < 0f ? m_jetpackSettings.TotalUsageSeconds :
                 Mathf.Clamp(fuel, 0f, m_jetpackSettings.TotalUsageSeconds);
             m_jetpackCooldown.Value = Mathf.Max(0f, readyAt - Time.time);
+            m_jetpackFlightRemaining.Value = Mathf.Min(m_jetpackSettings.FlightSeconds, m_jetpackFuel.Value);
             m_jetpackActive.Value = false;
             m_inventory[slot] = (int)PlayerWeaponType.Jetpack;
             m_healingQuantities[slot] = 0;
@@ -68,7 +69,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         // Called by the owner motor before its ordinary grounded jump, so a ground
         // jump cannot also activate the pack on its takeoff frame. A second press
-        // during flight stops thrust and starts the normal cooldown.
+        // during flight stops thrust without triggering the overheat cooldown.
         public void TryToggleJetpackInAir()
         {
             if (!IsOwner || !IsClientInitialized || !CanFlyWithJetpack || m_jetpackMotor.IsGrounded) return;
@@ -81,14 +82,14 @@ namespace CouchGuys.Gameplay.Weapons
         {
             if (m_jetpackActive.Value)
             {
-                StopJetpackServer();
+                // Keep the remaining flight allowance; toggling must not reset heat.
+                m_jetpackActive.Value = false;
                 return;
             }
             if (!CanFlyWithJetpack || m_jetpackFuel.Value <= 0f ||
                 m_jetpackCooldown.Value > 0f || IsJetpackGroundedServer()) return;
             StopGrappleServer();
             GetComponent<PlayerEmoteController>()?.InterruptServer();
-            m_jetpackFlightRemaining.Value = Mathf.Min(m_jetpackSettings.FlightSeconds, m_jetpackFuel.Value);
             m_jetpackActive.Value = true;
         }
 
@@ -115,7 +116,18 @@ namespace CouchGuys.Gameplay.Weapons
             UpdateJetpackAudio();
             if (!IsServerInitialized) return;
             m_jetpackCooldown.Value = Mathf.Max(0f, m_jetpackCooldown.Value - Time.deltaTime);
-            if (!m_jetpackActive.Value) return;
+            if (!m_jetpackActive.Value)
+            {
+                if (HasJetpack && m_jetpackSettings != null)
+                {
+                    float recovered = m_jetpackSettings.CooldownSeconds > 0f ?
+                        Time.deltaTime * m_jetpackSettings.FlightSeconds / m_jetpackSettings.CooldownSeconds :
+                        m_jetpackSettings.FlightSeconds;
+                    m_jetpackFlightRemaining.Value = Mathf.Min(m_jetpackSettings.FlightSeconds,
+                        m_jetpackFuel.Value, m_jetpackFlightRemaining.Value + recovered);
+                }
+                return;
+            }
             if (!CanFlyWithJetpack)
             {
                 StopJetpackServer();

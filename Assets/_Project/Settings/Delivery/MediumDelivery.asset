@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MediumDelivery
   m_EditorClassIdentifier: 
   m_tier: 1
-  m_displayName: Medium Delivery
+  m_displayName: Hill Hustle
   m_description: A longer route through the middle streets and rolling hills.
   m_icon: {fileID: 0}
   m_colour: {r: 0.96, g: 0.62, b: 0.16, a: 1}

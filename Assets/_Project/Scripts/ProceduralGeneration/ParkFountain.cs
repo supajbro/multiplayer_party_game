@@ -11,6 +11,23 @@ namespace CouchGuys.ProceduralGeneration
     {
         public enum Phase { Idle, Building, Erupting }
 
+        public enum RewardKind { Healing, Weapon }
+
+        [System.Serializable]
+        public sealed class RewardEntry
+        {
+            public RewardKind Kind;
+            public HealingItemSettings HealingItem;
+            public PlayerWeaponType Weapon;
+            [Tooltip("Relative drop chance: this weight / total valid weights. With a total of 100, weights are percentages. Zero disables this entry.")]
+            [Min(0f)] public float DropWeight = 1f;
+
+            internal float Weight => DropWeight > 0f && !float.IsInfinity(DropWeight) &&
+                (Kind == RewardKind.Healing ? HealingItem != null && HealingItem.PickupPrefab != null :
+                    Kind == RewardKind.Weapon && System.Enum.IsDefined(typeof(PlayerWeaponType), Weapon))
+                ? DropWeight : 0f;
+        }
+
         [Header("Pressure Cycle")]
         [UnityEngine.Serialization.FormerlySerializedAs("m_idleSeconds")]
         [SerializeField, Min(.1f)] private float m_idleMinSeconds = 5f;
@@ -26,7 +43,8 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField, Min(.1f)] private float m_playerCooldown = 4f;
 
         [Header("Floating Rewards")]
-        [SerializeField] private HealingItemSettings[] m_healingRewards;
+        [Tooltip("All possible fountain drops. One reward is chosen per launch, weighted by Drop Weight. Empty or disabled lists spawn nothing.")]
+        [SerializeField] private RewardEntry[] m_rewards;
         [Tooltip("Minimum clearance above the basin water, in fountain-local units.")]
         [SerializeField, Min(.01f)] private float m_rewardFloatHeight = .06f;
         [SerializeField, Min(0f)] private float m_rewardBobHeight = .025f;
@@ -70,10 +88,6 @@ namespace CouchGuys.ProceduralGeneration
         private static readonly int FlowTail = Shader.PropertyToID("_FlowTail");
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         private readonly Collider[] m_offlineHits = new Collider[32];
-        private static readonly PlayerWeaponType[] LaunchRewards =
-        {
-            PlayerWeaponType.RocketLauncher, PlayerWeaponType.GrappleGun, PlayerWeaponType.BaseballBat, PlayerWeaponType.Jetpack
-        };
         private ParticleSystem.Particle[] m_dropBuffer;
         private ParticleSystem.Particle[] m_ringBuffer;
         private MaterialPropertyBlock m_properties;
@@ -205,17 +219,39 @@ namespace CouchGuys.ProceduralGeneration
 
         private void DropLaunchReward()
         {
+            RewardEntry reward = SelectReward(Random.value);
+            if (reward == null) return;
+
             float angle = Random.Range(0f, 2f * Mathf.PI);
             float radius = Random.Range(1.18f, 1.68f);
             Vector3 surface = transform.TransformPoint(new Vector3(
                 Mathf.Cos(angle) * radius, WaterY + m_rewardFloatHeight + m_rewardBobHeight,
                 Mathf.Sin(angle) * radius));
-            int reward = Random.Range(0, LaunchRewards.Length + (m_healingRewards?.Length ?? 0));
-            HealingItemSettings healing = reward >= LaunchRewards.Length
-                ? m_healingRewards[reward - LaunchRewards.Length] : null;
-            PlayerWeaponType type = reward < LaunchRewards.Length ? LaunchRewards[reward] : default;
+            HealingItemSettings healing = reward.Kind == RewardKind.Healing ? reward.HealingItem : null;
+            PlayerWeaponType type = reward.Kind == RewardKind.Weapon ? reward.Weapon : default;
             WeaponPickup.DropIntoFountainServer(type, healing, surface, gameObject.scene, transform.position,
                 transform.TransformVector(Vector3.up * m_rewardBobHeight).magnitude, m_rewardOrbitDegreesPerSecond);
+        }
+
+        private RewardEntry SelectReward(float roll)
+        {
+            if (m_rewards == null) return null;
+            double total = 0d;
+            foreach (RewardEntry entry in m_rewards) total += entry?.Weight ?? 0f;
+            if (total <= 0d) return null;
+
+            double target = Mathf.Clamp01(roll) * total;
+            RewardEntry last = null;
+            foreach (RewardEntry entry in m_rewards)
+            {
+                float weight = entry?.Weight ?? 0f;
+                if (weight <= 0f) continue;
+                last = entry;
+                if (target < weight) return entry;
+                target -= weight;
+            }
+            // Random.value can include 1: keep that endpoint on the final valid entry.
+            return last;
         }
 
         private bool InColumn(Vector3 position, float top)

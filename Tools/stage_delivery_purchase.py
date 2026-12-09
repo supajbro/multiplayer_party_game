@@ -42,6 +42,12 @@ for source in (root / 'Assets/_Project/Scripts').rglob('*.cs'):
     if meta.exists():
         shutil.copy2(meta, str(dest) + '.meta')
 shutil.copytree(root / 'Assets/TextMesh Pro', stage / 'Assets/TextMesh Pro', dirs_exist_ok=True)
-for name in ('AuthorDeliveryPurchase', 'ReviewDeliveryPurchase'):
+for tier in ('EasyDelivery', 'MediumDelivery', 'HardDelivery'):
+    source = root / f'Assets/_Project/Settings/Delivery/{tier}.asset'
+    dest = stage / source.relative_to(root)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, dest)
+    shutil.copy2(str(source) + '.meta', str(dest) + '.meta')
+for name in ('AuthorDeliveryPurchase', 'ReviewDeliveryPurchase', 'AuthorDeliveryJobs'):
     shutil.copy2(root / f'Tools/Unity/{name}.cs', stage / f'Assets/Editor/{name}.cs')
 print(f'Staged {len(seen)} delivery asset dependencies')
