@@ -1,0 +1,10 @@
+PASS: Saved Host presentation references resolve in the scene.
+PASS: Host prefab has no missing scripts.
+PASS: Host opens from Home.
+PASS: Public receives initial focus.
+PASS: Create Lobby remains unavailable while Steam is offline.
+PASS: HostGame-offline saved player stays inside screen bounds.
+RENDER: HostGame-offline 1920x1080 player=Wheelie canvasScale=1
+PASS: HostGame-ready-preview saved player stays inside screen bounds.
+RENDER: HostGame-ready-preview 1920x1080 player=Wheelie canvasScale=1
+NOTE: Offline batch run. Ready/creating/error preview images override only presentation in memory; no lobby creation or Steam API call was performed. HostGame-offline.png is the actual service-unavailable state.

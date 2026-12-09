@@ -10,6 +10,9 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private Sprite m_slotIcon;
         [Tooltip("Saved looping 3D voice used while powered flight is active.")]
         [SerializeField] private AudioSource m_flightAudioPrefab;
+        [Tooltip("Saved world-space exhaust effect, reused between thrust activations.")]
+        [SerializeField] private JetpackSmoke m_smokePrefab;
+        public JetpackSmoke SmokePrefab => m_smokePrefab;
         [Tooltip("Maximum flight time per activation, followed by cooldown.")]
         [SerializeField, Min(.1f)] private float m_flightSeconds = 3f;
         [SerializeField, Min(0f)] private float m_cooldownSeconds = 4f;

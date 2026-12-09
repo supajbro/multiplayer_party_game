@@ -11,6 +11,12 @@ namespace CouchGuys.ProceduralGeneration
     public sealed class GoldenCouchCatapult : MonoBehaviour
     {
         [SerializeField] private GoldenCouchCatapultSettings m_settings;
+        [Header("Spawn sections")]
+        [Tooltip("Allow spawning in Easy delivery blocks. Disable every section to prevent spawning.")]
+        [SerializeField] private bool m_spawnInEasy = true;
+        [SerializeField] private bool m_spawnInMedium;
+        [SerializeField] private bool m_spawnInHilly;
+        [SerializeField] private bool m_spawnInOuter;
         [SerializeField] private GameObject m_model;
         [SerializeField] private Transform m_yaw;
         [SerializeField] private float m_headingOffset = 180f;
@@ -37,6 +43,15 @@ namespace CouchGuys.ProceduralGeneration
         private double m_cycleStart;
         private float m_heading;
         public GoldenCouchCatapultSettings Settings => m_settings;
+        public bool HasEnabledSpawnSection => m_spawnInEasy || m_spawnInMedium || m_spawnInHilly || m_spawnInOuter;
+        public bool CanSpawnInZone(SuburbZone zone) => zone switch
+        {
+            SuburbZone.Easy => m_spawnInEasy,
+            SuburbZone.Medium => m_spawnInMedium,
+            SuburbZone.Hilly => m_spawnInHilly,
+            SuburbZone.Outer => m_spawnInOuter,
+            _ => false
+        };
         public BoxCollider LaunchZone => m_launchZone;
         public uint Cycle => m_cycle;
         public float Heading => m_heading;

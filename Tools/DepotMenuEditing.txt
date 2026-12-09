@@ -33,6 +33,55 @@ Tools/DepotMenuPreviews/. Runtime checks isolate UI navigation from Steam;
 two-account Steam hosting, joining and invitations need a live multiplayer
 smoke test.
 
+PARTY ROBOT LOBBY
+
+CrewLobbyScreen now contains four editable teammate cards and the compact
+Change Robot / Invite Friends / Start Game controls. PartyLobbyView exposes
+the cards, labels, local-player border and readiness colors in the Inspector.
+Guests use Ready Up / Unready; the host can start once the crew is ready.
+Changing a robot clears the guest's menu ready flag.
+
+PartyLobbyStage.prefab is the saved presentation asset containing four player
+rings and each of the three existing robot variants per slot, plus the saved
+solo previews. Runtime switches these saved visuals; it does not rebuild them.
+The scene instance is assigned to DepotMenuController.CrewStage. Ring depth,
+screen height and responsive reference height are serialized stage settings.
+
+The Main Menu Depot scene instance is disabled. Entrance markers and the solo
+preview are independent of the depot. The gameplay depot prefab is unchanged.
+
+Steam member data keys menu_character and menu_ready synchronize robot choices
+and menu readiness. These are separate from the existing gameplay loading
+barrier's ready key. Player slots sort by host first and then Steam ID, so all
+clients see the same lineup.
+
+Tools/run-party-lobby.ps1 Validate runs non-interactive Play-mode checks in
+the isolated .utmp/depot-menu-unity project. Runtime captures and the check
+report are saved under Artifacts/PartyLobby/. Screenshots use a deterministic
+three-member roster fixture; two-account Steam delivery remains a manual
+integration smoke test. The explicit Author operation is a task authoring tool,
+not an asset refresh operation; edit the saved prefabs to preserve customizations.
+
+MOVING-DAY ANIMATED BACKDROP
+
+MenuBackdrop.prefab is a saved camera-child surface, positioned behind the
+robots. It uses the Delivery Backdrop unlit shader and a 512x512 icon pattern.
+The navy/teal gradient, sweeping curves, floating delivery icons and soft ring
+glow are rendered in one pass. There is no solid ground, depot geometry,
+particle system, reflection pass, or background lighting/shadow requirement.
+
+Edit Art/UI/MenuBackdrop/MovingDayBackdrop.mat to change colors, pattern size,
+icon opacity, drift direction/speed, curve contrast, and glow pulse settings.
+The MenuBackdrop component exposes the animation toggle and overall speed.
+Its scene instance references the menu controller to honor Reduced Motion.
+Animation uses unscaled time and one cached MaterialPropertyBlock per surface;
+the shared material and saved prefab are not modified at runtime.
+
+Tools/run-party-lobby.ps1 BackdropAuthor is the explicit first-time installer
+in the isolated task project; it refuses to overwrite an existing backdrop.
+Validate checks the backdrop and captures animation at two different times,
+as well as the existing host/guest and multiple-aspect lobby previews.
+
 Non-interactive authoring and verification use the isolated task project at
 .utmp/depot-menu-unity. Tools/prepare_depot_menu_validation.py prepares that
 copy. Do not run the installer to refresh customized assets: edit their saved

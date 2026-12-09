@@ -14,6 +14,10 @@ namespace CouchGuys.UI
         public Graphic FocusBorder;
         public GameObject FocusPointer;
         public GameObject ChosenMark;
+        [Header("Optional saved-selection styling")]
+        public Graphic ChosenSurface;
+        public Color ChosenColor = new Color32(53, 84, 102, 255);
+        public Color UnchosenColor = new Color32(37, 65, 81, 255);
         [TextArea] public string Hint;
         [SerializeField, Range(1f, 1.1f)] private float m_focusScale = 1.025f;
         [SerializeField, Range(.9f, 1f)] private float m_pressScale = .975f;
@@ -22,7 +26,11 @@ namespace CouchGuys.UI
         private DepotMenuController m_menu;
         private bool m_hover, m_selected, m_pressed;
 
-        public void SetChosen(bool chosen) { if (ChosenMark != null) ChosenMark.SetActive(chosen); }
+        public void SetChosen(bool chosen)
+        {
+            if (ChosenMark != null) ChosenMark.SetActive(chosen);
+            if (ChosenSurface != null) ChosenSurface.color = chosen ? ChosenColor : UnchosenColor;
+        }
         private void Awake() { m_button = GetComponent<Button>(); m_menu = GetComponentInParent<DepotMenuController>(); }
         private void OnDisable() { m_hover = m_selected = m_pressed = false; transform.localScale = Vector3.one; }
         private void Update()

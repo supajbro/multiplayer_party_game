@@ -1,0 +1,5 @@
+Saved JetpackFlyer prefab material validation
+PASS Jetpack_Body: original FBX mesh and materials: Props_DarkJoints_73579fa6_6917627726341764577, Props_WhiteBody_73579fa6_8237118932930581458, Wheelie_Cyan
+PASS Thruster_L: original FBX mesh and materials: Props_DarkJoints_73579fa6_6917627726341764577, Wheelie_Cyan
+PASS Thruster_R: original FBX mesh and materials: Props_DarkJoints_73579fa6_6917627726341764577, Wheelie_Cyan
+PASS headless URP render of saved flyer prefab

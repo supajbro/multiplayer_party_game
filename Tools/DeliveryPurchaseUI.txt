@@ -1,0 +1,28 @@
+Delivery purchase UI
+
+Edit Assets/_Project/Prefabs/UI/DispatcherMenuUI.prefab directly. Its three nested
+delivery cards expose house placeholders, route summaries, text/price references,
+focus ring, pointer and unavailable icon. The DispatcherMenuUI component exposes
+the accept action, labels, device keycaps, action colors and label padding.
+Clear a card's route summary to use its original gameplay description instead.
+Prices, rewards, funds and availability continue to come from existing gameplay
+data and purchase callbacks. Select/Back footer elements were intentionally omitted.
+Keyboard Enter/gamepad submit still work on rows and on the accept action;
+existing E/Escape closing is preserved and gamepad B closes the terminal.
+
+No authoring tool runs automatically. Tools/Unity/AuthorDeliveryPurchase.cs is an
+explicit non-interactive author/refinement helper; the saved prefab remains fully
+editable without running it. Do not run an author mode just to inspect the UI.
+
+Batch capture against current saved assets:
+  powershell -NoProfile -ExecutionPolicy Bypass -File Tools/run-delivery-purchase.ps1 -Mode Capture -Pass 5
+
+The wrapper uses .utmp/delivery-purchase-unity, an isolated cached Unity project
+with the same package resolution as the existing depot batch project. It stages
+current runtime scripts, saved prefab dependencies, fonts and capture tools. It
+requires graphics and local Unity licensing access. Author/AuthorCapture modes
+explicitly edit only the delivery menu and copy that saved asset back after a
+successful batch run. Capture never authors or copies prefab assets back.
+
+Evidence and limitations: Artifacts/UIReview/DeliveryPurchase/Review.txt
+Final screenshot: Artifacts/UIReview/DeliveryPurchase/Pass05/Controller-1920x1080.png

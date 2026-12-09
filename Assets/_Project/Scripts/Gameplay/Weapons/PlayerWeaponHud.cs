@@ -194,7 +194,7 @@ namespace CouchGuys.Gameplay.Weapons
             else
             {
                 bool active = m_delivery != null && m_delivery.HasActiveDelivery;
-                m_view.m_deliveryTitle.text = active ? $"{m_delivery.Deliveries.Count} Active Deliveries" : "Deliveries";
+                m_view.m_deliveryTitle.text = "OBJECTIVE";
                 m_view.m_deliveryDetail.text = active ? "Collect a Couch" : "Visit the dispatcher for a couch";
                 m_view.m_deliveryDistance.text = string.Empty;
             }
@@ -245,6 +245,8 @@ namespace CouchGuys.Gameplay.Weapons
                 }
             foreach (int id in m_removedTimers) m_deliveryTimers.Remove(id);
             m_sortedDeliveries.Sort((a, b) => a.TierIndex != b.TierIndex ? a.TierIndex.CompareTo(b.TierIndex) : a.Id.CompareTo(b.Id));
+            if (m_view.m_deliveryTimerFrame != null)
+                m_view.m_deliveryTimerFrame.gameObject.SetActive(m_sortedDeliveries.Count > 0);
             if (m_view.m_deliveryCount != null)
                 m_view.m_deliveryCount.text = m_sortedDeliveries.Count.ToString();
             if (m_view.m_deliveryEmptyState != null)

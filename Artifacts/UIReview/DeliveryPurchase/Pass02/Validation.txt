@@ -1,0 +1,14 @@
+PASS First delivery receives initial focus
+PASS No missing saved components
+PASS Every saved graphic has a CanvasRenderer
+PASS Excluded footer labels absent
+PASS Navigation reaches Medium
+PASS Navigation reaches Hard
+PASS Insufficient funds disables accept
+PASS Unavailable option cannot purchase
+PASS Funds update enables selected option
+PASS Accept invokes exactly one existing purchase callback
+FAIL Controller activity changes the accept prompt to A
+System.Exception: Controller activity changes the accept prompt to A
+  at ReviewDeliveryPurchase.Check (System.Boolean ok, System.String message) [0x00029] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\delivery-purchase-unity\Assets\Editor\ReviewDeliveryPurchase.cs:60 
+  at ReviewDeliveryPurchase.Tick () [0x0045d] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\delivery-purchase-unity\Assets\Editor\ReviewDeliveryPurchase.cs:94 

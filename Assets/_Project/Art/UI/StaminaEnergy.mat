@@ -29,11 +29,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Fill: 1
-    - _Glow: 1.4
     - _Aspect: 8.28
-    - _Segment: 0
     - _ColorMask: 15
+    - _CrestWidth: 1.2
+    - _Fill: 1
+    - _FillFeather: 1
+    - _Glow: 0.3
+    - _Segment: 0
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
@@ -41,7 +43,7 @@ Material:
     - _StencilWriteMask: 255
     - _UseUIAlphaClip: 0
     m_Colors:
-    - _Wave: {r: 0.35, g: 2, b: 0.24, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Wave: {r: 0.2, g: 2, b: 0.12, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

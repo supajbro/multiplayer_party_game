@@ -1,0 +1,123 @@
+{
+  "capture": {
+    "path": "00-current-main-menu.png",
+    "resolution": "1920x1080",
+    "method": "Fresh graphics-enabled Unity batch capture of the current saved MainMenu scene in an isolated synchronized copy; runtime Home page; no source assets saved or changed.",
+    "state": "Wheelie selected; Host Game focused; offline capture with Connecting to Steam status. Not a live multiplayer session.",
+    "log": "current-capture.log",
+    "notes": "Unity exited 0 and wrote the capture; its log also contains licensing refresh and SearchDatabase index warnings unrelated to the visible menu."
+  },
+  "analysis": [
+    {
+      "area": "Hierarchy",
+      "finding": "The focused Host button is clear, but the large enclosing panel and broad buttons dominate the screen; the showcased robot has much less visual importance.",
+      "direction": "Keep an unmistakable Host focus while reducing button mass and giving the character comparable presence."
+    },
+    {
+      "area": "Composition",
+      "finding": "Logo, large left panel, small right-side robot and top-right Settings occupy disconnected islands. A large empty middle/top-right region weakens the intended showcase.",
+      "direction": "Use a deliberate left interface/right hero composition grounded by depot floor perspective and lighting."
+    },
+    {
+      "area": "Typography",
+      "finding": "The existing Barlow condensed italic action face fits the game. The large all-caps introductory line competes with actions, while footer copy is spread across a long baseline.",
+      "direction": "Retain the established type personality; emphasize actions and robot name, reduce introductory copy, group footer keycaps."
+    },
+    {
+      "area": "Spacing",
+      "finding": "The gap before Customise is larger than between Host and Join; the character name sits well above a small robot, weakening their association.",
+      "direction": "Use a consistent action rhythm and place the identity close to the character showcase."
+    },
+    {
+      "area": "Colour",
+      "finding": "Navy, cream, amber and cyan are cohesive. The focused Host fill appears very bright lemon-yellow; oversized background line art competes with otherwise quiet areas.",
+      "direction": "Use richer golden amber, controlled cyan focus and quieter contrast immediately behind controls."
+    },
+    {
+      "area": "Presentation",
+      "finding": "The current animated graphic backdrop supplies delivery motifs, but the depot environment and moving-day story are absent from the Home screen.",
+      "direction": "Restore a welcoming physical depot with purposeful couches/boxes, warm lighting and clear character silhouette; avoid clutter and generic web panels."
+    }
+  ],
+  "functionalInvariants": [
+    "Host Game",
+    "Join Game",
+    "Customise",
+    "Settings",
+    "Selected robot showcase and name",
+    "Keyboard/gamepad navigation affordances",
+    "Honest Steam connection status"
+  ],
+  "scope": "Concept artwork only. Generated images are not screenshots of implemented Unity changes. No additional gameplay modes or controls are proposed.",
+  "passes": [
+    {
+      "pass": 1,
+      "title": "Warm Depot",
+      "image": "01-warm-depot.png",
+      "improvements": [
+        "Restores a recognizable delivery depot and warm moving-day story",
+        "Larger full-body Wheelie with label close to the showcase",
+        "Amber primary action and consistent secondary buttons"
+      ],
+      "flaws": [
+        "Control stack remains too wide and visually heavy",
+        "Conveyor and bright loading door compete with the foreground",
+        "Glossy floor and cyan selection glow are stronger than needed"
+      ],
+      "next": "Test a compact physical terminal treatment, quieter scenery, restrained focus accents and clearer silhouette separation."
+    },
+    {
+      "pass": 2,
+      "title": "Dispatch Terminal",
+      "image": "02-dispatch-terminal.png",
+      "improvements": [
+        "Smaller uniform buttons and more restrained cyan focus",
+        "Quieter background with clearer Wheelie silhouette",
+        "More expressive character pose and better grounding"
+      ],
+      "flaws": [
+        "Large terminal shell and structural pillar divide the screen into two disconnected zones",
+        "Literal kiosk framing adds more material weight than the menu needs",
+        "Tall left structure limits the inviting open depot atmosphere"
+      ],
+      "next": "Remove the physical shell; use an open loading-bay composition, smaller logo and calm scene-backed controls."
+    },
+    {
+      "pass": 3,
+      "title": "Open Loading Bay",
+      "image": "03-open-loading-bay.png",
+      "improvements": [
+        "Continuous depot scene replaces the heavy kiosk",
+        "Airier composition and clear full-body character silhouette",
+        "Compact coherent control stack leaves more of the world visible"
+      ],
+      "flaws": [
+        "Logo has become too small relative to the action buttons",
+        "Introductory line is overly prominent and visually detached",
+        "Boxes still crowd the left control silhouette and the floor/ring remain slightly shiny"
+      ],
+      "next": "Rebalance logo against actions, reduce intro to a small label, clear the control backdrop and calm highlights."
+    },
+    {
+      "pass": 4,
+      "title": "Balanced Showcase — Recommended",
+      "image": "04-balanced-showcase-recommended.png",
+      "improvements": [
+        "Confident logo scale now balances the control stack",
+        "Smaller introductory caption restores action hierarchy",
+        "Quiet wall behind the controls removes prop-edge clutter",
+        "Softened floor and ring preserve character-face emphasis",
+        "Open depot composition keeps the world cohesive without a kiosk divider"
+      ],
+      "remainingNotes": [
+        "Generated lettering and modeled details are concept approximations; any approved implementation should reuse the exact source logo, fonts and character assets.",
+        "Static concepts do not validate navigation, animation, responsive layout or actual material contrast; those checks belong to an approved implementation."
+      ]
+    }
+  ],
+  "recommendation": {
+    "pass": 4,
+    "reason": "Best balance of brand, primary action clarity, character personality and depot storytelling. Keeps the successful open composition of pass 3 while correcting its weak logo hierarchy and busy control backdrop.",
+    "scope": "Recommended art direction for review and approval only; no implementation performed."
+  }
+}

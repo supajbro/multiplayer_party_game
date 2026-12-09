@@ -1,0 +1,6 @@
+HealthPanel inside viewport
+StaminaPanel inside viewport
+Hotbar inside viewport
+WeaponPanel inside viewport
+DeliveryPanel inside viewport
+CurrencyPanel inside viewport

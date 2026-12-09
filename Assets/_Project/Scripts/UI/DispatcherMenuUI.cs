@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 
 namespace CouchGuys.UI
 {
@@ -18,6 +21,79 @@ namespace CouchGuys.UI
         [SerializeField] private ScrollRect m_shopScroll;
         [SerializeField] private TMP_Text m_funds, m_feedback;
         [SerializeField] private CouchDispatchUIStyle m_artwork;
+        [Header("Delivery Purchase Action (optional)")]
+        [SerializeField] private Button m_purchaseAction;
+        [SerializeField] private TMP_Text m_purchaseLabel, m_purchasePrompt;
+        [SerializeField] private Graphic m_purchaseSurface;
+        [SerializeField] private GameObject m_keyboardKeycap, m_gamepadKeycap;
+        [SerializeField, Min(0)] private float m_actionPadding = 16f, m_actionPromptWidth = 140f;
+        [SerializeField] private Color m_actionColor = new Color32(255, 191, 71, 255);
+        [SerializeField] private Color m_disabledActionColor = new Color32(65, 87, 104, 255);
+        [SerializeField] private Color m_actionTextColor = new Color32(20, 41, 54, 255);
+        [SerializeField] private Color m_disabledTextColor = new Color32(255, 243, 216, 255);
+        [SerializeField] private string m_freeActionText = "ACCEPT FREE DELIVERY", m_paidActionText = "ACCEPT DELIVERY";
+        private DispatcherDeliveryButton m_focusedDelivery;
+        private bool m_needsInitialFocus;
+        private bool m_usingGamepad;
+        private System.IDisposable m_inputSubscription;
+        private void Awake()
+        {
+            if (m_purchaseAction == null) return;
+            foreach (var card in m_deliveries) card.Focused += FocusDelivery;
+            m_purchaseAction.onClick.AddListener(AcceptDelivery);
+        }
+        private void OnEnable() { m_inputSubscription = InputSystem.onAnyButtonPress.Call(InputChanged); }
+        private void OnDestroy()
+        {
+            foreach (var card in m_deliveries) if (card != null) card.Focused -= FocusDelivery;
+        }
+        private void InputChanged(InputControl control)
+        {
+            m_usingGamepad = control.device is Gamepad;
+            if (m_purchasePrompt != null) m_purchasePrompt.text = m_usingGamepad ? "A" : "ENTER";
+            RefreshKeycaps();
+        }
+        private void FocusDelivery(DispatcherDeliveryButton card)
+        {
+            if (m_purchaseAction == null) return;
+            m_focusedDelivery = card;
+            foreach (var delivery in m_deliveries) delivery.SetPurchaseFocus(delivery == card);
+            RefreshPurchaseAction();
+        }
+        private void AcceptDelivery()
+        {
+            if (m_interactiveRequested && !IsConfirmingPurchase && SelectedCategory == 0) m_focusedDelivery?.Purchase();
+        }
+        private void RefreshPurchaseAction()
+        {
+            if (m_purchaseAction == null) return;
+            bool available = m_focusedDelivery != null && m_focusedDelivery.Available;
+            bool restoreDeliveryFocus = EventSystem.current != null &&
+                EventSystem.current.currentSelectedGameObject == m_purchaseAction.gameObject;
+            m_purchaseAction.interactable = available;
+            m_purchaseSurface.color = available ? m_actionColor : m_disabledActionColor;
+            m_purchaseLabel.color = available ? m_actionTextColor : m_disabledTextColor;
+            m_purchaseLabel.text = m_focusedDelivery == null ? "NO DELIVERIES AVAILABLE" : !available ?
+                m_focusedDelivery.UnavailableReason : m_focusedDelivery.Price == "FREE" ? m_freeActionText : m_paidActionText;
+            m_purchasePrompt.gameObject.SetActive(available);
+            float left = m_actionPadding + (available ? m_actionPromptWidth : 0f);
+            var labelRect = m_purchaseLabel.rectTransform;
+            labelRect.anchoredPosition = new Vector2(left, labelRect.anchoredPosition.y);
+            labelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                ((RectTransform)m_purchaseAction.transform).rect.width - left - m_actionPadding);
+            RefreshKeycaps();
+            var nav = m_purchaseAction.navigation;
+            nav.selectOnLeft = nav.selectOnUp = m_focusedDelivery != null ? m_focusedDelivery.Button : null;
+            m_purchaseAction.navigation = nav;
+            if (!available && restoreDeliveryFocus && m_focusedDelivery != null && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(m_focusedDelivery.gameObject);
+        }
+        private void RefreshKeycaps()
+        {
+            bool available = m_focusedDelivery != null && m_focusedDelivery.Available;
+            if (m_keyboardKeycap != null) m_keyboardKeycap.SetActive(available && !m_usingGamepad);
+            if (m_gamepadKeycap != null) m_gamepadKeycap.SetActive(available && m_usingGamepad);
+        }
         [Header("Purchase Confirmation")]
         [SerializeField] private RectTransform m_menuContent;
         [SerializeField] private CanvasGroup m_contentGroup;
@@ -36,6 +112,11 @@ namespace CouchGuys.UI
         {
             m_interactiveRequested = interactive;
             if (m_group != null) m_group.interactable = m_group.blocksRaycasts = interactive && !IsConfirmingPurchase;
+            if (interactive && !IsConfirmingPurchase && m_needsInitialFocus && SelectedCategory == 0 && m_focusedDelivery != null)
+            {
+                m_needsInitialFocus = false;
+                EventSystem.current?.SetSelectedGameObject(m_focusedDelivery.gameObject);
+            }
         }
 
         public void ShowPurchaseConfirmation(string message)
@@ -81,6 +162,7 @@ namespace CouchGuys.UI
 
         private void OnDisable()
         {
+            m_inputSubscription?.Dispose();m_inputSubscription = null;
             StopAllCoroutines();
             m_confirmation = null;
             IsConfirmingPurchase = false;
@@ -92,7 +174,7 @@ namespace CouchGuys.UI
 
         public void Bind(IReadOnlyList<DialogueShopCategory> categories, int funds, string feedback)
         {
-            m_funds.text = $"TEAM ${funds:N0}";
+            m_funds.text = m_purchaseAction != null ? $"TEAM CASH  <b>${funds:N0}</b>" : $"TEAM ${funds:N0}";
             if (!string.IsNullOrWhiteSpace(feedback)) m_feedback.text = feedback;
             var options = categories.Count > 0 ? categories[0].Options : null;
             for (int i = 0; i < m_deliveries.Length; i++)
@@ -100,6 +182,12 @@ namespace CouchGuys.UI
                 bool visible = options != null && i < options.Count;
                 m_deliveries[i].gameObject.SetActive(visible);
                 if (visible) m_deliveries[i].Bind(options[i], ShowNotice);
+            }
+            if (m_purchaseAction != null)
+            {
+                if (m_focusedDelivery == null || !m_focusedDelivery.gameObject.activeSelf)
+                    m_focusedDelivery = System.Array.Find(m_deliveries, card => card.gameObject.activeSelf);
+                if (m_focusedDelivery != null) FocusDelivery(m_focusedDelivery); else RefreshPurchaseAction();
             }
             options = categories.Count > 1 ? categories[1].Options : null;
             int count = options != null ? options.Count : 0;
@@ -122,6 +210,11 @@ namespace CouchGuys.UI
             m_deliveriesPanel.SetActive(SelectedCategory == 0);
             m_shopPanel.SetActive(SelectedCategory == 1);
             if (SelectedCategory == 1) m_shopScroll.verticalNormalizedPosition = 1f;
+            if (m_purchaseAction != null)
+            {
+                m_needsInitialFocus = SelectedCategory == 0;
+                if (SelectedCategory == 0 && m_focusedDelivery != null) FocusDelivery(m_focusedDelivery);
+            }
         }
     }
 }

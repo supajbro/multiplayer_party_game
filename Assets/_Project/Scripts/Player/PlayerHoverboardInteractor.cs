@@ -180,7 +180,7 @@ namespace CouchGuys.Player
             m_controller.SetExternalControlPaused(true); m_capsule.enabled=false;
             SetDriverHitbox(board);
             m_networkTransform.SetSynchronizePosition(false); m_networkTransform.SetSynchronizeRotation(false);
-            GetComponent<CouchGuyAnimationDriver>()?.SetVehicleSeated(!board.Settings.StandingDriver,true);
+            GetComponent<CouchGuyAnimationDriver>()?.SetVehicleSeated(!board.Settings.StandingDriver,true,board.Settings.StandingDriver);
             GetComponent<CouchGuyAnimationDriver>()?.SetHoverboardGrips(board.LeftGrip,board.RightGrip);
             if (TryGetComponent(out RobotHoverVFX vfx)) vfx.enabled=false;
             if (!IsOwner) return;

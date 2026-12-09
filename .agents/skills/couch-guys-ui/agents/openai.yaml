@@ -1,0 +1,4 @@
+interface:
+  display_name: "Couch Guys UI"
+  short_description: "Unity UI with Couch Guys robot identity and polish"
+  default_prompt: "Use $couch-guys-ui to implement or review this project's Unity UI with its established robot identity and rendered visual validation."

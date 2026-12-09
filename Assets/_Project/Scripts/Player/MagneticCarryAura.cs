@@ -16,6 +16,7 @@ namespace CouchGuys.Player
         [SerializeField, Range(0f, 10f)] private float m_movementLean = 4f;
         private MagneticCarryEffect m_effect;
         private PlayerTruckInteractor m_truckInteractor;
+        private PlayerHoverboardInteractor m_hoverboardInteractor;
         private Transform m_target, m_torso;
         private readonly Transform[] m_upper = new Transform[2], m_lower = new Transform[2], m_hands = new Transform[2];
         private Collider[] m_couchColliders;
@@ -28,6 +29,7 @@ namespace CouchGuys.Player
             m_animation ??= GetComponent<CouchGuyAnimationDriver>();
             m_thief ??= GetComponent<ThiefNavigator>();
             m_truckInteractor = GetComponent<PlayerTruckInteractor>();
+            m_hoverboardInteractor = GetComponent<PlayerHoverboardInteractor>();
             m_previousPosition = transform.position;
             var animator = m_animation != null ? m_animation.Animator : GetComponentInChildren<Animator>(true);
             if (animator == null) return;
@@ -54,6 +56,13 @@ namespace CouchGuys.Player
             var truck = m_truckInteractor != null ? m_truckInteractor.CurrentTruck : null;
             bool usingTurret = truck != null && !m_truckInteractor.IsDriver;
             if (usingTurret) target = truck.GetTurretAuraTarget(m_truckInteractor.CurrentSeatIndex);
+            // CurrentBoard is replicated, so riders and observers use the same saved gun anchor.
+            var board = m_hoverboardInteractor != null ? m_hoverboardInteractor.CurrentBoard : null;
+            if (board != null && board.WeaponAuraTarget != null)
+            {
+                target = board.WeaponAuraTarget;
+                usingTurret = true;
+            }
             var trolley = TryGetComponent(out PlayerShoppingTrolleyInteractor trolleyPlayer) ? trolleyPlayer.PushingTrolley : null;
             if(trolley!=null) target=trolley.AuraTarget;
             if (target != m_target || usingTurret != m_usingTurret)

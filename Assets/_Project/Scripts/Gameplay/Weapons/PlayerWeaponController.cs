@@ -262,11 +262,14 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void LateUpdate()
         {
+            // Present after gameplay so fuel expiry and forced stops end emission this frame.
+            UpdateJetpackSmoke();
             // Runs for owners and observers, using the replicated carry attachment.
             UpdateCarryModelVisibility();
             UpdateGrappleInput();
             UpdateGrappleVisual();
             UpdateRailgunInput();
+            UpdateRailgunBeamVisual();
             m_animationDriver?.PresentWeaponCharge(RailgunEquipped && (m_railgunState.Value.Charging || m_railgunState.Value.Firing));
             TryRequestFireFromCurrentCamera();
 
@@ -358,6 +361,7 @@ namespace CouchGuys.Gameplay.Weapons
             WeaponDefinition weapon = GetWeapon(index);
             m_inventory[slot] = index;
             m_healingQuantities[slot] = 0;
+            m_railgunEnergyRemainder[slot] = 0f;
             m_storedRailgunHeat[slot] = type == PlayerWeaponType.GnomeRailgun ? Mathf.Clamp(railgunHeat, 0f, weapon.MaximumHeat) : 0f;
             m_storedRailgunOverheated[slot] = type == PlayerWeaponType.GnomeRailgun && railgunOverheated;
             int capacity = GetMagazineCapacity(index);
@@ -792,7 +796,7 @@ namespace CouchGuys.Gameplay.Weapons
             => ResolveWeaponHitsServer(origin, forward, weapon, out normals, out surfaces, ignoredTruck, null);
 
         private Vector3[] ResolveWeaponHitsServer(Vector3 origin, Vector3 forward, WeaponDefinition weapon,
-            out Vector3[] normals, out byte[] surfaces, TruckController ignoredTruck, RaycastHit? forcedHit)
+            out Vector3[] normals, out byte[] surfaces, TruckController ignoredTruck, RaycastHit? forcedHit, float damageScale = 1f)
         {
             m_bloodHits.Clear();
             m_playerDamage.Clear();
@@ -828,7 +832,7 @@ namespace CouchGuys.Gameplay.Weapons
                 // Wheelie pellets stop on intervening friendlies/world geometry but only damage hostiles.
                 // This is per-instance; normal players and existing teammates keep their existing rules.
                 if (m_wheelieSettings != null && nearest.collider.GetComponentInParent<ThiefHealth>() == null) continue;
-                float damage = weapon.DamageAtDistance(nearest.distance) * (m_wheelieSettings != null ? m_wheelieSettings.DamageMultiplier : 1f);
+                float damage = weapon.DamageAtDistance(nearest.distance) * damageScale * (m_wheelieSettings != null ? m_wheelieSettings.DamageMultiplier : 1f);
                 var gnome = nearest.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>();
                 if (gnome != null)
                 {
@@ -842,7 +846,7 @@ namespace CouchGuys.Gameplay.Weapons
                 {
                     if (damage > 0f && jetpackFlyer.IsFlying)
                     {
-                        jetpackFlyer.ApplyDamageServer(damage, forward * weapon.Knockback);
+                        jetpackFlyer.ApplyDamageServer(damage, forward * weapon.Knockback * damageScale);
                         jetpackFlyerHit = true;
                         jetpackFlyerDowned |= !jetpackFlyer.IsFlying;
                     }
@@ -914,13 +918,13 @@ namespace CouchGuys.Gameplay.Weapons
             float maximumShotDamage = weapon.DamagePerPellet * pelletCount;
             foreach (var hit in m_dispatcherHits)
             {
-                float force = weapon.Knockback * Mathf.Lerp(.25f, 1f,
+                float force = weapon.Knockback * damageScale * Mathf.Lerp(.25f, 1f,
                     Mathf.Clamp01(hit.Value / Mathf.Max(.001f, maximumShotDamage)));
                 hit.Key.ReactToAttackServer(forward, force);
             }
             foreach (KeyValuePair<PlayerHealth, float> entry in m_playerDamage)
             {
-                float force = weapon.Knockback * Mathf.Lerp(0.25f, 1f,
+                float force = weapon.Knockback * damageScale * Mathf.Lerp(0.25f, 1f,
                     Mathf.Clamp01(entry.Value / maximumShotDamage));
                 entry.Key.ApplyDamageServer(entry.Value, forward, force);
             }
@@ -929,7 +933,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (jetpackFlyerHit && Owner.IsValid) ConfirmHostileHitTargetRpc(Owner, jetpackFlyerDowned);
             foreach (KeyValuePair<ThiefHealth, float> entry in m_thiefDamage)
             {
-                float force = weapon.Knockback * Mathf.Lerp(0.25f, 1f,
+                float force = weapon.Knockback * damageScale * Mathf.Lerp(0.25f, 1f,
                     Mathf.Clamp01(entry.Value / maximumShotDamage));
                 RaycastHit bloodHit = m_bloodHits[entry.Key];
                 entry.Key.ApplyBulletDamageServer(entry.Value, forward, force, bloodHit.point, m_health);

@@ -8,6 +8,11 @@ namespace CouchGuys.Gameplay.Weapons
     {
         [SerializeField] private Image m_fill;
         [SerializeField] private StaminaHudVisual m_staminaVisual;
+        [Header("Health capsule")]
+        [SerializeField] private Image m_healthIcon;
+        [SerializeField] private Color m_healthyColour = new(0.25f, 1f, 0.035f, 1f);
+        [SerializeField] private Color m_warningColour = new(1f, 0.42f, 0.015f, 1f);
+        [SerializeField] private Color m_criticalColour = new(1f, 0.035f, 0.015f, 1f);
         [SerializeField] private Image m_expression;
         [SerializeField] private Sprite[] m_happyFrames;
         [Tooltip("Optional; falls back to Happy when empty. Used below 60% health.")]
@@ -33,6 +38,8 @@ namespace CouchGuys.Gameplay.Weapons
 
         private static readonly int s_health = Shader.PropertyToID("_Health");
         private static readonly int s_barRect = Shader.PropertyToID("_BarRect");
+        private static readonly int s_fill = Shader.PropertyToID("_Fill");
+        private static readonly int s_aspect = Shader.PropertyToID("_Aspect");
         private Material m_fillMaterial;
         private Material m_originalMaterial;
 
@@ -150,7 +157,29 @@ namespace CouchGuys.Gameplay.Weapons
                 return;
             }
             m_fill.fillAmount = Mathf.Clamp01(value);
+            EnsureFillMaterial();
             if (m_fillMaterial == null) return;
+
+            if (m_fillMaterial.HasProperty(s_fill))
+            {
+                float health = m_fill.fillAmount;
+                Color colour = health >= .3f
+                    ? Color.Lerp(m_warningColour, m_healthyColour, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.3f, .6f, health)))
+                    : Color.Lerp(m_criticalColour, m_warningColour, Mathf.SmoothStep(0f, 1f, health / .3f));
+                m_fill.color = colour;
+                m_fill.enabled = health > 0f;
+                if (m_healthIcon != null) m_healthIcon.color = colour;
+                Rect track = m_fill.rectTransform.rect;
+                void Configure(Material material)
+                {
+                    material.SetFloat(s_fill, health);
+                    material.SetFloat(s_aspect, track.width / Mathf.Max(.001f, track.height));
+                }
+                Configure(m_fillMaterial);
+                Material renderedFill = m_fill.materialForRendering;
+                if (renderedFill != m_fillMaterial) Configure(renderedFill);
+                return;
+            }
 
             Rect rect = m_fill.rectTransform.rect;
             Vector4 bounds = new Vector4(rect.xMin, rect.yMin, rect.width, rect.height);
@@ -177,18 +206,26 @@ namespace CouchGuys.Gameplay.Weapons
             m_nextHappyAt = now + SampleRange(m_bigHappyInterval);
             m_nextFrameAt = System.Math.Min(m_nextBlinkAt, m_nextHappyAt);
             RefreshIcon();
-            if (m_fill == null || m_fillMaterial != null || !m_fill.material.HasProperty(s_health)) return;
+            EnsureFillMaterial();
+            if (m_fill == null) return;
+            SetValue(m_fill.fillAmount);
+        }
+
+        private void EnsureFillMaterial()
+        {
+            if (m_fill == null || m_fillMaterial != null ||
+                (!m_fill.material.HasProperty(s_health) && !m_fill.material.HasProperty(s_fill))) return;
             m_originalMaterial = m_fill.material;
             m_fillMaterial = new Material(m_originalMaterial) { name = m_originalMaterial.name + " (Instance)" };
             m_fill.material = m_fillMaterial;
-            SetValue(m_fill.fillAmount);
         }
 
         private void OnDestroy()
         {
             if (m_fillMaterial == null) return;
             if (m_fill != null) m_fill.material = m_originalMaterial;
-            Destroy(m_fillMaterial);
+            if (Application.isPlaying) Destroy(m_fillMaterial);
+            else DestroyImmediate(m_fillMaterial);
         }
 
         private void RefreshIcon()

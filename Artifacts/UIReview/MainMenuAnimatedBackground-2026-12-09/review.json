@@ -1,0 +1,107 @@
+{
+  "scope": "Concept only; direct evolution of existing menu. Animated background design retained. No implementation.",
+  "baseline": {
+    "image": "00-current-menu-reference.png",
+    "provenance": "Reused fresh actual Unity Home-menu capture from the preceding task; no new Unity capture required for this concept revision.",
+    "state": "Wheelie selected, Host focused, offline Steam status"
+  },
+  "skills": [
+    "couch-guys-ui: primary project identity",
+    "game-ui-ux: hierarchy, readable controls, focus and stable navigation",
+    "ui-ux-pro-max: supplementary typography, spacing and restraint",
+    "imagegen: built-in tool used for five sequential reference-guided image edits"
+  ],
+  "invariants": [
+    "Existing navy/teal animated couch/carton delivery pattern",
+    "Existing logo and typography personality",
+    "Host Game, Join Game, Customise, Settings",
+    "Existing Wheelie identity and single-wheel silhouette",
+    "Input hints, contextual help and honest Steam status"
+  ],
+  "passes": [
+    {
+      "pass": 1,
+      "title": "Proportion and Spacing",
+      "image": "01-proportion-and-spacing.png",
+      "improvements": [
+        "Keeps existing navy/teal animated-pattern backdrop",
+        "Enlarges Wheelie and puts the name close to the ring",
+        "Narrows original action panel and equalizes button gaps"
+      ],
+      "flaws": [
+        "Labels feel small inside broad controls",
+        "Character faces slightly away from the menu",
+        "Footer repeats the arrow-key description and ring is too prominent"
+      ],
+      "next": "Increase label emphasis, turn and shift Wheelie toward the controls, simplify footer and reduce ring emphasis."
+    },
+    {
+      "pass": 2,
+      "title": "Connected Showcase",
+      "image": "02-connected-showcase.png",
+      "improvements": [
+        "Stronger action labels",
+        "Wheelie shifted inward and oriented toward navigation",
+        "Quieter smaller ring and cleaner footer"
+      ],
+      "flaws": [
+        "Enclosing panel still feels heavy",
+        "Customise label is optically larger than the other action labels",
+        "Logo and buttons align to different left edges"
+      ],
+      "next": "Test controls without an enclosing panel, normalize lettering and align logo/control edges."
+    },
+    {
+      "pass": 3,
+      "title": "Lighter Navigation",
+      "image": "03-lighter-navigation.png",
+      "improvements": [
+        "Removes enclosing panel while keeping opaque button backing",
+        "Normalizes label scale and exposes more animated backdrop",
+        "Keeps the model identity and clearer footer"
+      ],
+      "flaws": [
+        "Rightmost space is underused by the player showcase",
+        "Logo is weaker than the large action stack",
+        "Loose caption could encounter changing pattern contrast during motion"
+      ],
+      "next": "Test a slightly larger logo and a larger showcase farther right; retain opaque control surfaces and review caption backing."
+    },
+    {
+      "pass": 4,
+      "title": "Character-first Balance",
+      "image": "04-character-first-balance.png",
+      "improvements": [
+        "Stronger original logo",
+        "Larger right-side showcase uses more screen area",
+        "Caption backing protects its contrast over motion"
+      ],
+      "flaws": [
+        "Wheelie is slightly oversized relative to controls",
+        "Name label competes with the action typography",
+        "Caption backing resembles an additional interactive chip"
+      ],
+      "next": "Moderate model size, reduce identity-label emphasis and remove the caption's button-like treatment."
+    },
+    {
+      "pass": 5,
+      "title": "Refined Existing Menu — Recommended",
+      "image": "05-refined-existing-menu-recommended.png",
+      "improvements": [
+        "Moderates showcase scale while retaining full-body presence",
+        "Smaller name label restores action hierarchy",
+        "Plain caption avoids a false button affordance",
+        "Preserves lighter controls, consistent spacing and established animated-pattern identity"
+      ],
+      "remainingNotes": [
+        "These static generated images approximate source fonts, model rendering and background pixels; they are not changed Unity screens or a replacement background texture.",
+        "Any approved implementation should retain the exact existing background shader, logo, font and player assets; apply layout/scale changes only, then validate in actual motion and at target resolutions."
+      ]
+    }
+  ],
+  "recommendation": {
+    "pass": 5,
+    "reason": "Strongest balance between recognizable original menu, confident brand, clear action hierarchy, full-body character presence and breathing room for the existing animated backdrop."
+  },
+  "validation": "Static concept review only. No runtime functionality, animation or responsive behavior was changed or revalidated."
+}

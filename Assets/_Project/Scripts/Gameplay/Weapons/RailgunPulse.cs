@@ -16,9 +16,16 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private float m_shockwaveTravel = .8f;
         private Vector3 m_start,m_end;
         private float m_age;
-        private bool m_launched;
+        private bool m_launched, m_sustained;
         private MaterialPropertyBlock m_block;
         private static readonly int BaseColor=Shader.PropertyToID("_BaseColor");
+        public void Sustain(Vector3 start, Vector3 end)
+        {
+            m_start = start; m_end = end; m_sustained = true; m_launched = false;
+            Vector3 delta = end - start;
+            transform.SetPositionAndRotation(start, delta.sqrMagnitude > .00001f ? Quaternion.LookRotation(delta) : Quaternion.identity);
+            Present(Time.time);
+        }
         public void Launch(Vector3 start,Vector3 end,float speed)
         {
             m_start=start;m_end=end;m_speed=Mathf.Max(1f,speed);m_age=0f;m_launched=true;
@@ -30,7 +37,8 @@ namespace CouchGuys.Gameplay.Weapons
         {
             m_block ??= new MaterialPropertyBlock();
             float length=Vector3.Distance(m_start,m_end),front=Mathf.Min(length,Mathf.Max(.05f,age)*m_speed);
-            float fade=Mathf.Pow(Mathf.Clamp01(1f-age/m_lifetime),1.5f);
+            if(m_sustained)front=length;
+            float fade=m_sustained?1f:Mathf.Pow(Mathf.Clamp01(1f-age/m_lifetime),1.5f);
             if(m_beamLayers!=null)for(int i=0;i<m_beamLayers.Length;i++)
             {
                 var line=m_beamLayers[i];if(line==null)continue;
@@ -41,7 +49,7 @@ namespace CouchGuys.Gameplay.Weapons
             if(m_shockwaves!=null)for(int i=0;i<m_shockwaves.Length;i++)
             {
                 var ring=m_shockwaves[i];if(ring==null)continue;
-                float t=Mathf.Clamp01(age/m_lifetime),radius=Mathf.Lerp(.08f,m_ringRadius,t)*(1f-i*.12f);
+                float t=m_sustained?Mathf.Repeat(age/m_lifetime,1f):Mathf.Clamp01(age/m_lifetime),radius=Mathf.Lerp(.08f,m_ringRadius,t)*(1f-i*.12f);
                 ring.localPosition=Vector3.forward*Mathf.Min(front,.12f+i*m_shockwaveSpacing+t*m_shockwaveTravel);ring.localScale=Vector3.one*radius;
                 var renderer=ring.GetComponent<Renderer>();renderer.GetPropertyBlock(m_block);m_block.SetColor(BaseColor,new Color(4f,1.7f,.015f,fade));renderer.SetPropertyBlock(m_block);
             }

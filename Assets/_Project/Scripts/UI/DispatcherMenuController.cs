@@ -157,7 +157,8 @@ namespace CouchGuys.UI
                 (Owner.TryGetComponent(out PlayerHealth health) && !health.IsAlive) || GameplaySessionController.BlocksLocalInput)
             { CloseLocal(true); return; }
             if (Time.frameCount > m_openFrame && ((Keyboard.current?.escapeKey.wasPressedThisFrame ?? false) ||
-                (Keyboard.current?.eKey.wasPressedThisFrame ?? false))) { CloseLocal(); return; }
+                (Keyboard.current?.eKey.wasPressedThisFrame ?? false) ||
+                (Gamepad.current?.buttonEast.wasPressedThisFrame ?? false))) { CloseLocal(); return; }
             if (m_ui.IsConfirmingPurchase)
             {
                 if (m_hovered != -1) { m_hovered = -1; UpdateButtonColors(); }

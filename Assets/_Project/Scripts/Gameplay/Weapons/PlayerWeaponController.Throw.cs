@@ -69,7 +69,10 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void OnDisable()
         {
+            if (m_sustainedRailgunBeam != null) Destroy(m_sustainedRailgunBeam.gameObject);
+            CancelRailgunChargeServer();
             StopJetpackAudio();
+            if (m_jetpackSmoke != null) m_jetpackSmoke.Present(false);
             CancelLocalItemRelease();
             ClearItemReleaseServer();
             if (IsServerInitialized) StopJetpackServer();

@@ -15,6 +15,7 @@ MonoBehaviour:
   m_pickupPrefab: {fileID: 7994549104660689471, guid: 6e491454a43546d0b9cc900e749f763b, type: 3}
   m_slotIcon: {fileID: 0}
   m_flightAudioPrefab: {fileID: 8200000, guid: 4e95cda637c347a7a562e318cd37a906, type: 3}
+  m_smokePrefab: {fileID: 3616435893044514107, guid: 3bb34fdc33a632a40b72ea3d7931977a, type: 3}
   m_flightSeconds: 3
   m_cooldownSeconds: 4
   m_totalUsageSeconds: 30

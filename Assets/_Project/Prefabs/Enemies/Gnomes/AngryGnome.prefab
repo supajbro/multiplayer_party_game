@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 1120895182742779919}
   - component: {fileID: 1192292491013976697}
   - component: {fileID: 7345747865347251826}
+  - component: {fileID: 8200000}
   m_Layer: 0
   m_Name: AngryGnome
   m_TagString: Untagged
@@ -37,6 +38,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7596558842532771142}
+  - {fileID: 4752722886189422695}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &699511260742621987
@@ -138,6 +140,9 @@ MonoBehaviour:
   m_animator: {fileID: 4579117179852123964}
   m_hurtbox: {fileID: 1120895182742779919}
   m_audio: {fileID: 7345747865347251826}
+  m_runSmoke: {fileID: 9039777068504964490}
+  m_gruntAudio: {fileID: 8200000}
+  m_gruntInterval: {x: 2, y: 5}
 --- !u!114 &8333865684198844323
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -246,6 +251,176 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c1e9b6d42f947718d614e5ba255c873, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Weapons.WeaponAudioEmitter
+--- !u!82 &8200000
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4565847006263302180}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 9e14578e1fdb4e444b35a39cbf6aee62, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 2
+  MaxDistance: 25
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!1001 &6502928141136097980
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5339129714048184319}
+    m_Modifications:
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6920812293419051812, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+      propertyPath: m_Name
+      value: GnomeRunSmoke
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+--- !u!4 &4752722886189422695 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2002442637033761499, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+  m_PrefabInstance: {fileID: 6502928141136097980}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9039777068504964490 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2831840480901934902, guid: 02931b199b78cf34c951d8d2a5789916, type: 3}
+  m_PrefabInstance: {fileID: 6502928141136097980}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c6b568f2ff14f62a457eb333ef39c98, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Gnomes.GnomeRunSmoke
 --- !u!1001 &7991320302321259181
 PrefabInstance:
   m_ObjectHideFlags: 0

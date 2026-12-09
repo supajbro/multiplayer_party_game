@@ -1,0 +1,94 @@
+COUCH GUYS HOST GAME — FIVE VISUAL CONCEPT PASSES
+Concept only | 2026-12-09
+
+CURRENT SCREEN
+Fresh Unity batch screenshot: 00-current-host-game.png (1920x1080).
+Captured offline with Public, four-player capacity and Wheelie. Create Lobby is disabled in the actual screenshot because Steam is unavailable in the isolated fixture.
+
+INITIAL FINDINGS
+- Tall enclosing setup panel dominates composition and approaches footer
+- Asterisks are weak saved-selection indicators
+- Back button is detached from the established top-right navigation position
+- Player preview is too small relative to setup form
+- Logo and Host Game title need clearer breathing room
+
+PRESERVED
+- Existing navy/teal animated delivery-pattern backdrop
+- Existing Public/Friends Only visibility choices
+- Existing 2/3/4 crew-capacity choices
+- Create Lobby and Back functionality
+- Existing player identity, branding, palette and footer navigation
+
+ITERATION REVIEW
+PASS 1 — Clear Setup Groups
+Image: 01-clear-setup-groups.png
+Improvements:
+- Recognizable animated backdrop and existing Host options retained
+- Larger full-body player and coherent Back placement
+- Asterisks replaced with explicit selection checks
+Specific flaws identified:
+- Logo too small relative to the new main menu
+- Large inline checks shift selected labels away from optical centre
+- Crew selection and keyboard focus share the same prominent border
+- Enclosing panel remains visually heavy
+Next pass: Restore brand scale, remove excess enclosing weight and distinguish selection from focus with small corner markers.
+
+PASS 2 — Lighter Setup
+Image: 02-lighter-setup.png
+Improvements:
+- Removes enclosing panel and follows the main menu's lighter treatment
+- Centres option labels and separates selected 4 from focused Public
+- Restores stronger logo and coherent Back placement
+Specific flaws identified:
+- Visibility and Crew Size headings use inconsistent upright/italic styles
+- Selected 4 underline is too bright and resembles focus emphasis
+- Option column can be slightly more compact
+Next pass: Unify section typography, quiet persistent selection marks and tighten setup-column proportions.
+
+PASS 3 — Compact Setup
+Image: 03-compact-setup.png
+Improvements:
+- More compact option column and confident logo
+- Quiet selected-capacity check no longer resembles active focus
+- Optically centred option labels and numerals
+Specific flaws identified:
+- Section headings still have inconsistent styling in generated result
+- Helper area has only been tested with the shorter Public text
+- Current view does not demonstrate focus on the primary action independently of saved choices
+Next pass: Use the longer Friends Only helper, reserve two lines of space, unify both headings and show Create Lobby as the focused action.
+
+PASS 4 — Friends Only and Focus
+Image: 04-friends-only-and-focus.png
+Improvements:
+- Consistent italic section headings
+- Longer existing Friends Only helper fits two lines
+- Friends Only and 3 remain selected while Create Lobby alone has keyboard focus
+Specific flaws identified:
+- Create Lobby focus chevron is oversized relative to implemented main-menu pointer
+Next pass: Reduce focus-pointer scale, retain fixed helper area, and show the final normal Public/4 configuration.
+
+PASS 5 — Refined Host Setup — Recommended
+Image: 05-refined-host-setup-recommended.png
+Improvements:
+- Quieter primary-action pointer matches main-menu style
+- Public/4 selections are explicit without competing focus borders
+- Two-line helper area is retained for stable group placement
+- Consistent section typography, clear action hierarchy and larger player showcase
+Concept-stage limitations:
+- Generated images approximate source logo/font/model pixels; they are not implementations.
+- Steam connected and the enabled Create Lobby action illustrate a ready-state concept. The actual captured baseline is offline and its Create button is disabled.
+- Actual Unity implementation would still need responsive, input, disabled/loading/error-state and runtime visual validation.
+
+RECOMMENDATION
+Best fit with the implemented main menu: clean unframed option groups, consistent hierarchy, clear saved selections distinct from current focus, stable helper-copy area and balanced player presence.
+
+STATE AND VALIDATION
+All generated concepts illustrate normal Steam-ready state. This does not imply an actual live Steam connection or successful lobby creation.
+Pass4 shows Friends Only / 3 to exercise the longer existing description; other passes use Public / 4.
+All concepts retain the same existing controls. No new lobby settings are proposed.
+These generated still images are not screenshots of implemented changes. Source menu/scene/script hashes are checked in SourceIntegrity.json.
+Actual Unity responsiveness, controller behavior, Steam-dependent states and animation are not validated by static concept art.
+
+GENERATION
+Built-in image_gen: five sequential reference-guided image edits; each was inspected before directing the next.
+Exact prompts are saved in prompts.json. All requested concept images were copied into this review folder.

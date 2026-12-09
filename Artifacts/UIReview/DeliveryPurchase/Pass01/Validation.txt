@@ -1,0 +1,8 @@
+PASS First delivery receives initial focus
+PASS No missing saved components
+PASS Excluded footer labels absent
+PASS Insufficient funds disables accept
+PASS Unavailable option cannot purchase
+PASS Funds update enables selected option
+PASS Accept invokes exactly one existing purchase callback
+PASS Confirmation finishes at paused time scale

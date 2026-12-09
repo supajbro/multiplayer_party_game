@@ -31,16 +31,19 @@ public static class ValidateHoverboardWeapon
     { if (!condition) throw new Exception(message); File.AppendAllText(Result, "PASS: " + message + "\n"); }
     static object Call(object target, string name, params object[] args) => target.GetType().GetMethod(name, Private).Invoke(target, args);
     static void Set(object target, string name, object value) => target.GetType().GetField(name, Private).SetValue(target, value);
+    static T Get<T>(object target, string name) => (T)target.GetType().GetField(name, Private).GetValue(target);
     public static void Run()
     {
         Directory.CreateDirectory("Logs"); File.WriteAllText(Result, "START hoverboard weapon validation\n");
         var prefab = AssetDatabase.LoadAssetAtPath<MagneticHoverboardController>("Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab");
         Check(prefab != null && prefab.CanShoot, "Armed prefab has enabled weapon and serialized muzzle");
+        Check(prefab.WeaponAuraTarget != null && prefab.WeaponAuraTarget.IsChildOf(prefab.transform), "Armed prefab has an editable saved weapon aura anchor");
         Check(prefab.Settings.BlastSpherePrefab.GetComponent<MeshFilter>().sharedMesh.name.Contains("Sphere"), "Saved blast prefab uses a sphere mesh");
         Check(prefab.Settings.BlastSpherePrefab.GetComponentInChildren<Collider>() == null, "Visual sphere cannot intercept projectiles");
         Check(prefab.Settings.WeaponReticle.Style == ReticleStyle.Circle, "Shotgun circle reticle is referenced from hoverboard settings");
         var old = AssetDatabase.LoadAssetAtPath<MagneticHoverboardController>("Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab");
         Check(!old.CanShoot, "Original cargo hoverboard does not acquire a weapon");
+        Check(old.WeaponAuraTarget == null, "Unarmed cargo board has no weapon aura");
         SessionState.SetBool(Pending, true);
         UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene);
         EditorApplication.EnterPlaymode();
@@ -101,6 +104,32 @@ public static class ValidateHoverboardWeapon
         until = Time.time + .2f; while (Time.time < until) yield return null;
         Check(board.Driver == driver, "Driver mounts through the interaction RPC");
         board.GetComponent<Rigidbody>().isKinematic = true;
+        var aura = driver.GetComponent<MagneticCarryAura>();
+        var effect = Get<MagneticCarryEffect>(aura, "m_effect");
+        Check(effect != null && Get<Transform>(aura, "m_target") == board.WeaponAuraTarget &&
+            Get<bool>(effect, "m_turret"), "Replicated mounted board activates the saved two-hand blue turret aura");
+        board.transform.position += Vector3.right * .3f;
+        until = Time.time + .1f; while (Time.time < until) yield return null;
+        var hands = Get<Transform[]>(aura, "m_hands");
+        var streams = Get<LineRenderer[]>(effect, "m_streams");
+        for (int i = 0; i < 2; i++)
+            Check(hands[i] != null && streams[i].enabled &&
+                Vector3.Distance(streams[i].GetPosition(0), hands[i].position) < .001f &&
+                Vector3.Distance(streams[i].GetPosition(streams[i].positionCount - 1),
+                    board.WeaponAuraTarget.TransformPoint(0, .04f, 0)) < .001f,
+                "Aura stream follows hand " + i + " and the moving weapon anchor");
+        Check(Get<MagneticCarryEffect>(aura, "m_effect") == effect, "Mounted aura instance persists between frames");
+        var animation = driver.GetComponent<CouchGuyAnimationDriver>();
+        until = Time.time + .4f;
+        while (Time.time < until)
+        {
+            board.transform.position += board.transform.forward * .03f;
+            yield return null;
+        }
+        Check(board.Settings.StandingDriver && animation.NormalizedMovementSpeed == 0f &&
+            animation.Animator.GetFloat("Speed") == 0f && animation.Animator.GetFloat("MoveX") == 0f &&
+            animation.Animator.GetFloat("MoveY") == 0f && animation.Animator.GetBool("Grounded"),
+            "Standing mounted driver stays stationary in the Animator while the board moves");
         Vector3 impact = board.WeaponOrigin + board.transform.forward * 9f;
         var victim = Spawn(Player, impact - Vector3.up, owner); FreezePlayer(victim);
         var thiefObj = Spawn("Assets/_Project/Prefabs/Enemies/Thief.prefab", impact + Vector3.left * 2f - Vector3.up);
@@ -159,6 +188,17 @@ public static class ValidateHoverboardWeapon
         Check(!board.TryShootServer(driver), "Disabling weapon in the settings blocks firing"); settings.WeaponEnabled = true;
         driver.GetComponent<PlayerHoverboardInteractor>().ReleaseServer(true);
         Check(!board.TryShootServer(driver), "Former driver cannot fire after dismounting");
+        until = Time.time + .5f; while (Time.time < until) yield return null;
+        Check(Get<MagneticCarryEffect>(aura, "m_effect") == null && effect == null,
+            "Dismount clears the hand link and destroys the faded aura");
+        until = Time.time + .3f;
+        while (Time.time < until)
+        {
+            driver.transform.position += Vector3.right * .02f;
+            yield return null;
+        }
+        Check(animation.NormalizedMovementSpeed > 0f && animation.Animator.GetFloat("Speed") > 0f,
+            "On-foot locomotion animation resumes after dismounting");
         File.AppendAllText(Result, "COMPLETE\n");
     }
 }

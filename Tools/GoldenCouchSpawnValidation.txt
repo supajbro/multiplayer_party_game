@@ -1,0 +1,38 @@
+Unity 6000.3.11f1 headless batch mode; exit code 0
+ValidateGoldenCouchSpawnSections.Run
+
+PASS saved default: Start
+PASS saved default: Easy
+PASS saved default: Medium
+PASS saved default: Hilly
+PASS saved default: Outer
+PASS valid generation Easy seed 72139
+PASS catapult spawned
+PASS exactly one catapult
+PASS spawned in Easy
+PASS valid generation Easy seed 38107
+PASS catapult spawned
+PASS exactly one catapult
+PASS spawned in Easy
+PASS valid generation Easy seed 95123
+PASS catapult spawned
+PASS exactly one catapult
+PASS spawned in Easy
+PASS valid generation Easy seed 72139
+PASS catapult spawned
+PASS exactly one catapult
+PASS spawned in Easy
+PASS valid generation Medium seed 72139
+PASS catapult spawned
+PASS exactly one catapult
+PASS spawned in Medium
+PASS valid generation Hilly seed 72139
+PASS catapult spawned
+PASS exactly one catapult
+PASS spawned in Hilly
+PASS valid generation Outer seed 72139
+PASS catapult spawned
+PASS exactly one catapult
+PASS spawned in Outer
+PASS all sections disabled: valid generation without catapult
+Golden couch spawn section validation passed.

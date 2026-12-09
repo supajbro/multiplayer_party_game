@@ -38,13 +38,17 @@ public static class ValidateAngryGnomeSwarm
     static void Folder(string p){if(AssetDatabase.IsValidFolder(p))return;Folder(Path.GetDirectoryName(p).Replace('\\','/'));AssetDatabase.CreateFolder(Path.GetDirectoryName(p).Replace('\\','/'),Path.GetFileName(p));}
     public static void Run()
     {
-        Directory.CreateDirectory("Logs");File.WriteAllText(Report,"Headless angry gnome forest spawning, attribution, navigation, melee and networking\n");
+        Directory.CreateDirectory("Logs");File.WriteAllText(Report,"Headless nearby gnome line spawning, attribution, navigation, melee and networking\n");
         try
         {
             settings=AssetDatabase.LoadAssetAtPath<AngryGnomeSettings>(AuthorAngryGnomes.Settings);
             Check(settings&&settings.Prefab&&settings.SpawnCount==new Vector2Int(5,10),"Serialized default wave count is inclusive 5-10");
             Check(AngryGnome.MeleeDamage==2f,"Melee damage is fixed at 2");
             var prefab=settings.Prefab;var s=new SerializedObject(prefab.GetComponent<NetworkTransform>());Check(!s.FindProperty("_clientAuthoritative").boolValue,"Saved movement is server authoritative");
+            var runSmoke=(GnomeRunSmoke)Get(prefab,"m_runSmoke");
+            Check(runSmoke&&runSmoke.transform.IsChildOf(prefab.transform),"Saved gnome prefab contains its configured running smoke");
+            var smokeParticles=runSmoke.GetComponent<ParticleSystem>();
+            Check(smokeParticles.main.simulationSpace==ParticleSystemSimulationSpace.World&&!smokeParticles.main.playOnAwake&&!smokeParticles.emission.enabled&&smokeParticles.main.maxParticles==24,"Running smoke uses world space, controlled emission and a 24-particle cap");
             var animator=prefab.GetComponentInChildren<Animator>();var controller=(AnimatorController)animator.runtimeAnimatorController;
             Check(controller.layers[0].stateMachine.states.Length==5&&controller.animationClips.All(c=>c),"Saved idle, charge, melee, hit and death clips resolve");
             var audio=AssetDatabase.LoadAssetAtPath<WeaponAudioSettings>("Assets/_Project/Resources/WeaponAudio/WeaponAudioSettings.asset");
@@ -116,18 +120,31 @@ public static class ValidateAngryGnomeSwarm
         remote=Manager("Swarm remote",list);yield return null;remote.ClientManager.StartConnection();until=Time.realtimeSinceStartup+15;while((!remote.IsClientStarted||host.ServerManager.Clients.Count<2)&&Time.realtimeSinceStartup<until)yield return null;
         Check(remote.IsClientStarted,"Second client connected");foreach(var c in host.ServerManager.Clients.Values)host.SceneManager.AddConnectionToScene(c,SceneManager.GetActiveScene());
         var root=new GameObject("Suburbs swarm fixture");generator=root.AddComponent<NeighbourhoodGenerator>();generator.enabled=false;Set(generator,"m_generateOnStart",false);Set(generator,"m_createDeliveryNpc",false);
-        Set(generator,"m_gridWidth",2);Set(generator,"m_gridHeight",2);Set(generator,"m_blockWidth",1);Set(generator,"m_blockHeight",1);Set(generator,"m_roadTileSize",10f);Set(generator,"m_minimumLocalX",-2);
+        Set(generator,"m_gridWidth",4);Set(generator,"m_gridHeight",4);Set(generator,"m_blockWidth",1);Set(generator,"m_blockHeight",1);Set(generator,"m_roadTileSize",10f);Set(generator,"m_minimumLocalX",-2);
         Prop(generator,"IsGenerationReady",true);Prop(generator,"CurrentSeed",27412);var config=Object.Instantiate(settings);Set(generator,"m_angryGnomeSettings",config);
         Rect playable=(Rect)Call(generator,"CalculatePlayableLocalBounds");
-        var mesh=new Mesh();mesh.vertices=new[]{new Vector3(-80,0,-80),new Vector3(80,0,-80),new Vector3(-80,0,80),new Vector3(80,0,80)};mesh.triangles=new[]{0,2,1,1,2,3};mesh.RecalculateNormals();mesh.RecalculateBounds();
+        var mesh=new Mesh();mesh.vertices=new[]{new Vector3(-200,0,-200),new Vector3(200,0,-200),new Vector3(-200,0,200),new Vector3(200,0,200)};mesh.triangles=new[]{0,2,1,1,2,3};mesh.RecalculateNormals();mesh.RecalculateBounds();
         var ground=new GameObject("Terrain");var collider=ground.AddComponent<MeshCollider>();collider.sharedMesh=mesh;ground.AddComponent<GeneratedTerrainMesh>().Initialise(mesh,null);Set(generator,"m_generatedTerrainCollider",collider);
         var source=new NavMeshBuildSource{shape=NavMeshBuildSourceShape.Mesh,sourceObject=mesh,transform=Matrix4x4.identity,area=0};
-        var data=NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0),new System.Collections.Generic.List<NavMeshBuildSource>{source},new Bounds(Vector3.zero,new Vector3(160,10,160)),Vector3.zero,Quaternion.identity);nav=NavMesh.AddNavMeshData(data);
+        // Match the reported failure: walkable woodland islands beyond an impassable perimeter.
+        var sources=new System.Collections.Generic.List<NavMeshBuildSource>{source};
+        foreach(float x in new[]{playable.xMin-1f,playable.xMax+1f})
+        {
+            var perimeterWall=GameObject.CreatePrimitive(PrimitiveType.Cube);perimeterWall.name="Woodland containment regression";perimeterWall.transform.position=new Vector3(x,2,0);perimeterWall.transform.localScale=new Vector3(.8f,4,400);
+            sources.Add(new NavMeshBuildSource{shape=NavMeshBuildSourceShape.Box,transform=Matrix4x4.TRS(perimeterWall.transform.position,Quaternion.identity,Vector3.one),size=perimeterWall.transform.localScale,area=1});
+        }
+        var data=NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0),sources,new Bounds(Vector3.zero,new Vector3(400,10,400)),Vector3.zero,Quaternion.identity);nav=NavMesh.AddNavMeshData(data);
         Check(nav.valid&&NavMesh.SamplePosition(Vector3.zero,out _,1f,NavMesh.AllAreas),"Real navigable terrain is baked headlessly");
+        foreach(float x in new[]{playable.xMin-30f,playable.xMax+30f})
+        {
+            Check(NavMesh.SamplePosition(new Vector3(x,0,0),out var outside,2f,NavMesh.AllAreas),"Forest side remains a walkable island behind the barrier");
+            var blockedPath=new NavMeshPath();
+            Check(!NavMesh.CalculatePath(outside.position,Vector3.zero,NavMesh.AllAreas,blockedPath)||blockedPath.status!=NavMeshPathStatus.PathComplete,"Containment prevents entry from the old forest spawn area");
+        }
         var border=new GameObject("SideForest").AddComponent<NeighbourhoodBorderGenerator>();border.transform.SetParent(root.transform);Prop(generator,"GeneratedBorder",border);
         for(int i=0;i<10;i++)
         {
-            var tree=GameObject.CreatePrimitive(PrimitiveType.Cylinder);tree.name=i%2==0?"Forest_Edge1_Test":"Forest_Edge3_Test";tree.transform.SetParent(border.transform);tree.transform.position=new Vector3(i%2==0?playable.xMax+4:playable.xMin-4,1,playable.yMin+(playable.height*(i+1)/11f));tree.transform.localScale=new Vector3(.4f,1,.4f);
+            var tree=GameObject.CreatePrimitive(PrimitiveType.Cylinder);tree.name=i%2==0?"Forest_Edge1_Test":"Forest_Edge3_Test";tree.transform.SetParent(border.transform);tree.transform.position=new Vector3(i%2==0?playable.xMax+30:playable.xMin-30,1,playable.yMin+(playable.height*(i+1)/11f));tree.transform.localScale=new Vector3(.4f,1,.4f);
         }
         Physics.SyncTransforms();var owner=Spawn(playerPrefab,Vector3.zero).GetComponent<PlayerHealth>();var innocent=Spawn(playerPrefab,new Vector3(3,0,0)).GetComponent<PlayerHealth>();yield return null;
         var ornament=Ornament(new Vector3(0,0,1));var weapon=owner.GetComponent<PlayerWeaponController>();Call(weapon,"ApplyPunchImpactServer",false);
@@ -135,14 +152,36 @@ public static class ValidateAngryGnomeSwarm
         int count=ServerGnomes().Length;Check(count>=5&&count<=10,"One shatter produces 5-10 angry gnomes");
         Check(ServerGnomes().All(g=>g.Target==owner.NetworkObject),"Every summoned gnome targets the responsible player, not a nearby innocent");
         var trees=border.GetComponentsInChildren<Transform>().Where(t=>t.name.StartsWith("Forest_")).ToArray();
-        Check(ServerGnomes().All(g=>trees.Min(t=>Vector3.Distance(t.position,g.transform.position))<=config.MaximumTreeDistance+1),"All spawns come from the side-tree canopy area");
+        Check(ServerGnomes().All(g=>
+        {
+            Vector3 point=generator.WorldToMapLocal(g.transform.position);
+            float edge=Mathf.Min(point.x-playable.xMin,playable.xMax-point.x);
+            return edge>=config.SuburbsEdgeInset-.01f&&
+                point.z>=playable.yMin+config.SuburbsEdgeInset-.01f&&point.z<=playable.yMax-config.SuburbsEdgeInset+.01f;
+        }),"Every line member spawns inside the playable boundary, in front of the barrier");
+        var wave=ServerGnomes();
+        var initialPositions=wave.Select(g=>g.transform.position).ToArray();
+        float leadDistance=Vector3.Distance(wave[0].transform.position,owner.transform.position);
+        Check(leadDistance>=config.ArrivalDistance.x-.1f&&leadDistance<=config.ArrivalDistance.y+.1f,"Leader spawns 10-15 metres from the player on open terrain");
+        Check(wave.All(g=>Mathf.Approximately(g.GetComponent<NavMeshAgent>().speed,4.2f)),"Every gnome retains the existing 4.2 m/s running speed");
+        for(int i=1;i<wave.Length;i++)
+        {
+            Check(Mathf.Abs(Vector3.Distance(wave[i-1].transform.position,wave[i].transform.position)-config.LineSpacing)<.1f,"Wave is placed in single file with configured spacing");
+            var args=new object[]{owner,Vector3.zero};
+            Check((bool)typeof(AngryGnome).GetMethod("TryLineDestination",Private).Invoke(wave[i],args),"Follower uses its predecessor's route");
+            Check(Vector3.Distance((Vector3)args[1],wave[i].transform.position)<.15f,"Seeded breadcrumbs preserve the initial queue spacing");
+        }
+        Check(ServerGnomes().All(g=>{var p=new NavMeshPath();return NavMesh.CalculatePath(g.transform.position,owner.transform.position,NavMesh.AllAreas,p)&&p.status==NavMeshPathStatus.PathComplete;}),"All gnomes have a complete path into the suburbs despite disconnected woodland islands");
         until=Time.realtimeSinceStartup+8;while(PeerGnomes(remote).Length<count&&Time.realtimeSinceStartup<until)yield return null;
         Check(PeerGnomes(remote).Length==count&&PeerGnomes(remote).All(g=>!g.GetComponent<NavMeshAgent>().enabled),"Swarm replicates once; clients do not run navigation");
         var first=ServerGnomes()[0];float before=Vector3.Distance(first.transform.position,owner.transform.position);until=Time.realtimeSinceStartup+1;while(Time.realtimeSinceStartup<until)yield return null;
         Check(first&&Vector3.Distance(first.transform.position,owner.transform.position)<before-.2f,"Angry gnome navigates toward the responsible player");
+        Check(ServerGnomes().Skip(1).All(g=>Vector3.Distance(g.transform.position,owner.transform.position)<Vector3.Distance(initialPositions[Array.IndexOf(wave,g)],owner.transform.position)-.2f),"All followers advance with the leader");
         var mirrored=PeerGnomes(remote).First(g=>g.NetworkObject.ObjectId==first.NetworkObject.ObjectId);
         Check(Vector3.Distance(mirrored.transform.position,first.transform.position)<2f,"Clients receive the server's moving gnome transform");
         Check(mirrored.GetComponentInChildren<Animator>().GetCurrentAnimatorStateInfo(0).IsName("AngryCharge_Run"),"Remote client plays the authored angry charge animation");
+        Check(first.GetComponentInChildren<GnomeRunSmoke>().GetComponent<ParticleSystem>().particleCount>0,"Running host gnomes produce smoke");
+        Check(mirrored.GetComponentInChildren<GnomeRunSmoke>().GetComponent<ParticleSystem>().particleCount>0,"Remote clients produce smoke from replicated running movement");
         foreach(var g in ServerGnomes().Skip(1))g.GetComponent<NavMeshAgent>().isStopped=true;
         // Freeze the rest during the exact-damage probe without changing production damage rules.
         foreach(var g in ServerGnomes().Skip(1))g.enabled=false;
@@ -152,6 +191,36 @@ public static class ValidateAngryGnomeSwarm
         first.enabled=false;
         until=Time.realtimeSinceStartup+2;while(!Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Any(a=>a.name.Contains("PunchVoice"))&&Time.realtimeSinceStartup<until)yield return null;
         Check(Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Any(a=>a.name.Contains("PunchVoice")),"Gnome melee emits the existing player's PunchVoice audio");
+        Call(generator,"ClearAngryGnomes");yield return null;
+
+        var smokeFixture=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/VFX/GnomeRunSmoke.prefab"));
+        var effect=smokeFixture.GetComponent<GnomeRunSmoke>();var particles=smokeFixture.GetComponent<ParticleSystem>();
+        effect.Present(true);int smokeFrame=Time.frameCount;while(Time.frameCount==smokeFrame)yield return null;
+        for(int i=0;i<8;i++){smokeFixture.transform.position+=Vector3.right*.15f;smokeFrame=Time.frameCount;while(Time.frameCount==smokeFrame)yield return null;}
+        Check(particles.particleCount>0,"Distance-based emission produces puffs while running");
+        particles.Pause(false);var puffBuffer=new ParticleSystem.Particle[24];particles.GetParticles(puffBuffer);var puffPosition=puffBuffer[0].position;
+        smokeFixture.transform.position+=Vector3.right;particles.GetParticles(puffBuffer);
+        Check(Vector3.Distance(puffPosition,puffBuffer[0].position)<.0001f,"Moving the emitter leaves existing puffs behind in world space");
+        particles.Play(false);effect.Present(false);smokeFrame=Time.frameCount;while(Time.frameCount==smokeFrame)yield return null;int stoppedCount=particles.particleCount;
+        for(int i=0;i<3;i++){smokeFixture.transform.position+=Vector3.right*.4f;smokeFrame=Time.frameCount;while(Time.frameCount==smokeFrame)yield return null;}
+        Check(particles.particleCount<=stoppedCount,"Idle or attacking gnomes stop producing new smoke");
+        particles.Simulate(1f,false,false);Check(particles.particleCount==0,"Existing smoke fades completely after stopping");
+        effect.Present(true);smokeFixture.transform.position+=Vector3.right*10f;smokeFrame=Time.frameCount;while(Time.frameCount==smokeFrame)yield return null;
+        Check(particles.particleCount==0,"Teleporting does not create a smoke streak");
+        effect.Present(true);smokeFixture.transform.position+=Vector3.right*.5f;smokeFrame=Time.frameCount;while(Time.frameCount==smokeFrame)yield return null;
+        smokeFixture.SetActive(false);Check(particles.particleCount==0,"Disabling or despawning clears smoke");Object.Destroy(smokeFixture);
+
+        generator.SummonGnomeSwarm(Vector3.zero,owner);
+        var replacementWave=ServerGnomes();
+        Check(replacementWave.Length>=5,"Replacement wave is available for formation recovery checks");
+        replacementWave[0].ApplyDamageServer(100,Vector3.forward);
+        var promotionArgs=new object[]{owner,Vector3.zero};
+        Check(!(bool)typeof(AngryGnome).GetMethod("TryLineDestination",Private).Invoke(replacementWave[1],promotionArgs),"First surviving follower takes the lead after leader destruction");
+        promotionArgs=new object[]{owner,Vector3.zero};
+        Check((bool)typeof(AngryGnome).GetMethod("TryLineDestination",Private).Invoke(replacementWave[2],promotionArgs),"Remaining followers reconnect to the surviving leader");
+        replacementWave[2].GetComponent<NavMeshAgent>().Warp(owner.transform.position+Vector3.forward*3f);
+        promotionArgs=new object[]{owner,Vector3.zero};
+        Check(!(bool)typeof(AngryGnome).GetMethod("TryLineDestination",Private).Invoke(replacementWave[2],promotionArgs),"Gnomes leave the line within four metres to attack freely");
         Call(generator,"ClearAngryGnomes");yield return null;
 
         var breaker=Spawn(thiefPrefab,new Vector3(0,0,8)).GetComponent<ThiefHealth>();var nearby=Spawn(thiefPrefab,new Vector3(0,0,6)).GetComponent<ThiefHealth>();yield return null;
@@ -179,8 +248,8 @@ public static class ValidateAngryGnomeSwarm
         Call(generator,"ClearAngryGnomes");yield return null;
         Set(config,"m_spawnCount",Vector2Int.zero);generator.SummonGnomeSwarm(Vector3.zero,owner);Check(ServerGnomes().Length==0,"Zero configured count disables summons");
         Set(config,"m_spawnCount",new Vector2Int(5,10));Call(generator,"ClearAngryGnomes");foreach(var t in trees)Object.Destroy(t.gameObject);yield return null;
-        generator.SummonGnomeSwarm(Vector3.zero,owner);Check(ServerGnomes().Length==0,"No trees means no arbitrary in-street replacement spawns");
+        generator.SummonGnomeSwarm(Vector3.zero,owner);Check(ServerGnomes().Length>=5,"Nearby line spawning works without distant woodland trees");
         Check(innocent.CurrentHealth==innocent.MaximumHealth,"Uninvolved nearby player is never selected or damaged");
-        File.AppendAllText(Report,"PASS: normal destruction, forest wave spawning, thief priority, exact damage, shared audio and networking verified.\n");
+        File.AppendAllText(Report,"PASS: nearby single-file arrivals, formation recovery, thief priority, exact damage, shared audio and networking verified.\n");
     }
 }

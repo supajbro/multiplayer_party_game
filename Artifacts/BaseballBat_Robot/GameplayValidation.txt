@@ -1,0 +1,35 @@
+BaseballBat_Robot headless gameplay / host, observer, late join
+PASS Serialized configuration resolves the saved enemy and existing bat assets
+PASS Production default: one 2 percent roll every 30 seconds
+PASS Probability uses the configured percent threshold
+PASS Zero percent disables spawning
+PASS 100 percent succeeds for every valid unit roll
+PASS Enemy has existing damageable health and navigation
+PASS Existing authored bat swing is saved in its independent controller
+PASS Saved original bat presenter supplies trail and sound
+PASS Loopback authoritative host connected
+PASS Remote observer connected
+PASS Real headless NavMesh baked for pursuit and clear spawn routes
+PASS First roll waits the full 30 seconds after region readiness
+PASS No early roll before the configured interval
+PASS Guaranteed roll spawns exactly one robot in the Suburbs
+PASS Spawn locks one eligible player
+PASS Spawn is at the configured distance on clear terrain
+PASS Same-frame tick cannot spawn a second enemy
+PASS Zero percent blocks actual scheduled spawning
+PASS Unready navigation suspends and resets the schedule
+PASS Other regions do not roll or spawn
+PASS Robot pursues its chosen player despite a much closer bystander
+PASS Existing active sweep hits the locked player once for the bat's configured damage
+PASS Nearby unselected player takes no bat damage
+PASS Only one swing before the shared two-second cooldown
+PASS Observer receives the locked target and leaves movement to the server
+PASS Observer receives the authoritative swing sequence
+PASS Player weapons can kill the robot through existing enemy health
+PASS Entering a truck preserves the target player and resolves its occupied vehicle
+PASS Robot's existing bat mechanic launches the occupied truck
+PASS Vehicle impact never retargets to a bystander
+PASS Exiting the truck resumes attacks against the same player
+PASS Late observer receives the live robot and fixed target
+PASS Dead target cleans up its pursuer instead of switching players
+PASS Validation overrides leave production settings at 2 percent

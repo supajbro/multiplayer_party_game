@@ -1,0 +1,33 @@
+PASS saved weapon-name reference
+PASS saved weapon capsule reference
+PASS special weapon gauge references preserved
+PASS five saved inventory slots
+PASS objective heading and description grouped
+PASS empty delivery frame hidden by default
+PASS equipped name: Pistol
+PASS Pistol ammunition updates
+PASS equipped name: Assault Rifle
+PASS Assault Rifle ammunition updates
+PASS equipped name: Shotgun
+PASS Shotgun ammunition updates
+PASS equipped name: Rocket Launcher
+PASS Rocket Launcher ammunition updates
+PASS equipped name: Pistol
+PASS reload keeps the weapon name and shows reload feedback
+PASS equipped name: Grapple Gun
+PASS grapple charge presentation
+PASS equipped name: Baseball Bat
+PASS melee has its own readout
+PASS equipped name: Gnome Railgun
+PASS railgun energy and heat presentation
+PASS equipped name: Health Drink
+PASS healing item name and use prompt
+PASS empty slot hides stale weapon and ammunition
+PASS passive jetpack fuel remains visible with an empty selected slot
+PASS equipped name: Jetpack
+PASS selected jetpack shows fuel time
+PASS equipped name: Rocket Launcher
+PASS weapon panel hides while mounted
+PASS weapon panel restores after dismounting
+PASS presentation uses the saved hierarchy without creating UI objects
+PASS equipped name: Pistol

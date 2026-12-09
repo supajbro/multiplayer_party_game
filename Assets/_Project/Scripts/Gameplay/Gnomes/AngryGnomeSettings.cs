@@ -14,9 +14,18 @@ namespace CouchGuys.Gameplay.Gnomes
         [SerializeField] private Vector2Int m_spawnCount = new Vector2Int(5, 10);
         [SerializeField, Range(0, 200)] private int m_maximumActive = 80;
         [SerializeField, Range(10, 1000)] private int m_spawnAttempts = 200;
-        [Tooltip("Use nearby side-forest trees, then find a clear, reachable point under their inner canopy.")]
-        [SerializeField, Range(1f, 40f)] private float m_forestInwardReach = 18f;
-        [SerializeField, Range(1f, 30f)] private float m_maximumTreeDistance = 24f;
+        [Tooltip("Walking distance from the target to the front of the arriving line, in metres.")]
+        [SerializeField] private Vector2 m_arrivalDistance = new Vector2(10f, 15f);
+        [Tooltip("Distance between gnomes following the same route. Never smaller than spawn clearance.")]
+        [SerializeField, Min(.5f)] private float m_lineSpacing = 1.2f;
+        [Tooltip("Followers leave the line and attack freely within this distance of their target.")]
+        [SerializeField, Min(1f)] private float m_breakFormationDistance = 4f;
+        [Tooltip("Minimum clearance inside the playable suburbs boundary for every member of the line.")]
+        [SerializeField, Range(.5f, 20f)] private float m_suburbsEdgeInset = 2f;
+        [SerializeField, HideInInspector] private float m_suburbsSpawnBandWidth = 4f;
+        // Retain older serialized tuning without using it to pull spawns behind containment.
+        [SerializeField, HideInInspector] private float m_forestInwardReach = 18f;
+        [SerializeField, HideInInspector] private float m_maximumTreeDistance = 24f;
         [SerializeField, Range(.1f, 12f)] private float m_navMeshSampleRadius = 4f;
         [SerializeField, Range(.1f, 10f)] private float m_spawnSpacing = 1.1f;
         [SerializeField] private Vector2 m_scaleRange = new Vector2(.65f, .8f);
@@ -34,6 +43,11 @@ namespace CouchGuys.Gameplay.Gnomes
         public Vector2Int SpawnCount => new Vector2Int(Mathf.Clamp(Mathf.Min(m_spawnCount.x,m_spawnCount.y),0,50),Mathf.Clamp(Mathf.Max(m_spawnCount.x,m_spawnCount.y),0,50));
         public int MaximumActive => Mathf.Clamp(m_maximumActive,0,200);
         public int SpawnAttempts => Mathf.Clamp(m_spawnAttempts,10,1000);
+        public Vector2 ArrivalDistance => new Vector2(Mathf.Max(5f, Mathf.Min(m_arrivalDistance.x, m_arrivalDistance.y)), Mathf.Max(5f, Mathf.Max(m_arrivalDistance.x, m_arrivalDistance.y)));
+        public float LineSpacing => Mathf.Max(SpawnSpacing, Mathf.Max(.5f, m_lineSpacing));
+        public float BreakFormationDistance => Mathf.Max(AttackRange + .5f, m_breakFormationDistance);
+        public float SuburbsEdgeInset => Mathf.Clamp(m_suburbsEdgeInset,.5f,20f);
+        public float SuburbsSpawnBandWidth => Mathf.Clamp(m_suburbsSpawnBandWidth,.5f,40f);
         public float ForestInwardReach => Mathf.Clamp(m_forestInwardReach,1f,40f);
         public float MaximumTreeDistance => Mathf.Clamp(m_maximumTreeDistance,1f,30f);
         public float NavMeshSampleRadius => Mathf.Clamp(m_navMeshSampleRadius,.1f,12f);

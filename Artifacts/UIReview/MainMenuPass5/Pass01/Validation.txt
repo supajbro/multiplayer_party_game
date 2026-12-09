@@ -1,0 +1,6 @@
+PASS: Saved showcase anchor resolves through scene/prefab references.
+PASS: Menu prefab has no missing components.
+PASS: Home opens after intro.
+PASS: Host is initially focused.
+RENDER: MainMenu-1920x1080 robot=Wheelie center=(0.78, 0.55, 15.55) bounds=(3.25, 5.30, 2.86) canvasScale=1
+NOTE: Offline batch fixtures. Live Steam invitation/host/client transport requires two signed-in accounts and was not exercised.

@@ -14,7 +14,7 @@ namespace CouchGuys.ProceduralGeneration
         [Tooltip("Defaults to Resources/AngryGnomeSettings. Spawned only after a normal gnome breaks.")]
         [SerializeField] private AngryGnomeSettings m_angryGnomeSettings;
         private readonly List<AngryGnome> m_angryGnomes=new List<AngryGnome>();
-        private readonly List<Vector3> m_gnomeForestTrees=new List<Vector3>();
+
         private int m_gnomeWaveIndex;
         public IReadOnlyList<AngryGnome> SpawnedAngryGnomes=>m_angryGnomes;
 
@@ -39,61 +39,96 @@ namespace CouchGuys.ProceduralGeneration
             int alive=0;foreach(var g in m_angryGnomes)if(g.IsAlive)alive++;
             int room=settings.MaximumActive-alive;
             if(room<=0)return;
-            CacheGnomeForestTrees();
-            if(m_gnomeForestTrees.Count==0){Debug.LogWarning("No side-forest trees found for the gnome swarm.",this);return;}
-            var trees=new List<Vector3>(m_gnomeForestTrees);
-            trees.Sort((a,b)=>(a-brokenPosition).sqrMagnitude.CompareTo((b-brokenPosition).sqrMagnitude));
             var random=new System.Random(DeriveSeed(CurrentSeed,0x21B9AC5D+m_gnomeWaveIndex++));
             int wanted=Mathf.Min(room,random.Next(settings.SpawnCount.x,settings.SpawnCount.y+1));
+            if(wanted==0)return;
             Vector3 goal=instigator!=null?instigator.transform.position:brokenPosition;
             if(!NavMesh.SamplePosition(goal,out var targetNav,8f,NavMesh.AllAreas))return;
-            var path=new NavMeshPath();int spawned=0;
             Physics.SyncTransforms();
-            for(int attempt=0;attempt<settings.SpawnAttempts&&spawned<wanted;attempt++)
+            Rect playable=CalculatePlayableLocalBounds();
+            var scales=new float[wanted];
+            for(int i=0;i<wanted;i++)scales[i]=Mathf.Lerp(settings.ScaleRange.x,settings.ScaleRange.y,(float)random.NextDouble());
+            Vector3[] bestCorners=null,bestPositions=null;
+            float bestFrontDistance=0f;
+            // Prefer concealed entrances; retain a clear visible route on open ground.
+            for(int attempt=0;attempt<settings.SpawnAttempts;attempt++)
             {
-                Vector3 tree=trees[random.Next(Mathf.Min(trees.Count,24))];
-                Vector3 local=WorldToMapLocal(tree);Rect playable=CalculatePlayableLocalBounds();
-                Vector3 inward=MapLocalToWorld(local+Vector3.right*(local.x<playable.center.x?1f:-1f))-tree;inward.y=0;inward.Normalize();
-                Vector3 tangent=Vector3.Cross(Vector3.up,inward);
-                Vector3 candidate=tree+inward*(float)random.NextDouble()*settings.ForestInwardReach+tangent*((float)random.NextDouble()-.5f)*8f;
+                float frontDistance=Mathf.Lerp(settings.ArrivalDistance.x,settings.ArrivalDistance.y,(float)random.NextDouble());
+                float required=frontDistance+(wanted-1)*settings.LineSpacing;
+                float angle=(float)random.NextDouble()*Mathf.PI*2f;
+                Vector3 candidate=targetNav.position+new Vector3(Mathf.Cos(angle),0f,Mathf.Sin(angle))*(required+4f);
                 if(!TrySampleGeneratedTerrain(candidate,out var ground))continue;
                 candidate.y=ground.point.y;
-                if(!NavMesh.SamplePosition(candidate,out var nav,settings.NavMeshSampleRadius,NavMesh.AllAreas) ||
-                    Vector3.ProjectOnPlane(nav.position-tree,Vector3.up).sqrMagnitude>settings.MaximumTreeDistance*settings.MaximumTreeDistance ||
-                    !NavMesh.CalculatePath(nav.position,targetNav.position,NavMesh.AllAreas,path)||path.status!=NavMeshPathStatus.PathComplete)continue;
-                float scale=Mathf.Lerp(settings.ScaleRange.x,settings.ScaleRange.y,(float)random.NextDouble());
-                float radius=.34f*scale,height=1.09f*scale;
-                if(Physics.CheckCapsule(nav.position+Vector3.up*(radius+.03f),nav.position+Vector3.up*(height-radius),radius,~0,QueryTriggerInteraction.Ignore))continue;
-                bool occupied=false;
-                foreach(var existing in m_angryGnomes)
-                    if(existing!=null&&(existing.transform.position-nav.position).sqrMagnitude<settings.SpawnSpacing*settings.SpawnSpacing){occupied=true;break;}
-                if(occupied)continue;
-                var gnome=Instantiate(settings.Prefab,nav.position,Quaternion.LookRotation(Vector3.ProjectOnPlane(goal-nav.position,Vector3.up).normalized));
-                gnome.transform.localScale*=scale;
+                if(!NavMesh.SamplePosition(candidate,out var nav,settings.NavMeshSampleRadius,NavMesh.AllAreas))continue;
+                var path=new NavMeshPath();
+                if(!NavMesh.CalculatePath(targetNav.position,nav.position,NavMesh.AllAreas,path)||path.status!=NavMeshPathStatus.PathComplete)continue;
+                var corners=path.corners;
+                float length=0f;
+                for(int i=1;i<corners.Length;i++)length+=Vector3.Distance(corners[i-1],corners[i]);
+                if(length<required)continue;
+                var positions=new Vector3[wanted];
+                bool valid=true;
+                for(int i=0;i<wanted&&valid;i++)
+                {
+                    Vector3 point=GnomeRoutePoint(corners,frontDistance+i*settings.LineSpacing);
+                    float radius=.34f*scales[i],height=1.09f*scales[i];
+                    Vector3 local=WorldToMapLocal(point);
+                    float inset=Mathf.Max(settings.SuburbsEdgeInset,radius+.1f);
+                    if(local.x<playable.xMin+inset||local.x>playable.xMax-inset||
+                        local.z<playable.yMin+inset||local.z>playable.yMax-inset ||
+                        Physics.CheckCapsule(point+Vector3.up*(radius+.03f),point+Vector3.up*(height-radius),radius,~0,QueryTriggerInteraction.Ignore))
+                    {valid=false;break;}
+                    foreach(var existing in m_angryGnomes)
+                        if(existing!=null&&(existing.transform.position-point).sqrMagnitude<settings.SpawnSpacing*settings.SpawnSpacing){valid=false;break;}
+                    for(int j=0;j<i&&valid;j++)
+                        if((positions[j]-point).sqrMagnitude<settings.SpawnSpacing*settings.SpawnSpacing)valid=false;
+                    positions[i]=point;
+                }
+                if(!valid)continue;
+                bestCorners=corners;bestPositions=positions;bestFrontDistance=frontDistance;
+                if(Physics.Linecast(goal+Vector3.up*1.5f,positions[0]+Vector3.up*.5f,~0,QueryTriggerInteraction.Ignore))break;
+            }
+            if(bestPositions==null)
+            {
+                Debug.LogWarning("No clear, reachable nearby route for the angry gnome line.",this);
+                return;
+            }
+            var wave=new List<AngryGnome>();
+            for(int i=0;i<wanted;i++)
+            {
+                Vector3 forward=(i==0?targetNav.position:bestPositions[i-1])-bestPositions[i];
+                var gnome=Instantiate(settings.Prefab,bestPositions[i],Quaternion.LookRotation(Vector3.ProjectOnPlane(forward,Vector3.up).normalized));
+                gnome.transform.localScale*=scales[i];
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(gnome.gameObject,gameObject.scene);
                 gnome.ConfigureServer(settings,instigator);
                 InstanceFinder.ServerManager.Spawn(gnome.gameObject);
-                m_angryGnomes.Add(gnome);spawned++;
+                m_angryGnomes.Add(gnome);wave.Add(gnome);
             }
-            if(spawned<wanted)Debug.LogWarning($"Placed {spawned}/{wanted} angry gnomes: remaining side-forest sites were blocked or unreachable.",this);
-        }
-        private void CacheGnomeForestTrees()
-        {
-            if(m_gnomeForestTrees.Count>0 || GeneratedBorder==null)return;
-            Rect playable=CalculatePlayableLocalBounds();
-            foreach(Transform tree in GeneratedBorder.GetComponentsInChildren<Transform>(true))
+            for(int i=0;i<wave.Count;i++)
             {
-                if(!tree.name.StartsWith("Forest_",System.StringComparison.Ordinal))continue;
-                Vector3 local=WorldToMapLocal(tree.position);
-                if(local.z<playable.yMin || local.z>playable.yMax || (local.x>=playable.xMin&&local.x<=playable.xMax))continue;
-                m_gnomeForestTrees.Add(tree.position);
+                // Seed breadcrumbs behind each gnome along the same route, including bends.
+                var trail=new List<Vector3>();
+                float end=bestFrontDistance+i*settings.LineSpacing;
+                for(float d=end+settings.LineSpacing*2f;d>end;d-=.2f)trail.Add(GnomeRoutePoint(bestCorners,d));
+                trail.Add(bestPositions[i]);
+                wave[i].ConfigureLineServer(wave,i,trail);
             }
+        }
+        private static Vector3 GnomeRoutePoint(Vector3[] corners,float distance)
+        {
+            for(int i=1;i<corners.Length;i++)
+            {
+                float segment=Vector3.Distance(corners[i-1],corners[i]);
+                if(segment>=distance)return Vector3.Lerp(corners[i-1],corners[i],segment>0f?distance/segment:0f);
+                distance-=segment;
+            }
+            return corners[corners.Length-1];
         }
         private void ClearAngryGnomes()
         {
             foreach(var gnome in m_angryGnomes)
                 if(gnome!=null && gnome.IsSpawned && gnome.IsServerInitialized)gnome.NetworkManager.ServerManager.Despawn(gnome.NetworkObject);
-            m_angryGnomes.Clear();m_gnomeForestTrees.Clear();m_gnomeWaveIndex=0;
+            m_angryGnomes.Clear();m_gnomeWaveIndex=0;
         }
     }
 }

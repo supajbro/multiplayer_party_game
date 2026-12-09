@@ -1,0 +1,23 @@
+Reticle ammo restoration - 2026-12-09
+Reference: user gameplay screenshot (reticle centre, corner ammo capsule to remove, minimap to move bottom-right) and original saved prefab/controller from HEAD.
+
+Investigation:
+The uncommitted layout authoring moved AmmoText, ReloadRing and GrappleChargeSlider under WeaponReadout inside a bottom-right WeaponPanel. ReloadRing was reduced from 154x154 at screen centre to 18x18 in the capsule. PlayerWeaponHudView was also changed to show a weapon name and RELOADING text. The original WeaponReloadRing graphic and PlayerWeaponController.ReloadProgress timing remained intact.
+
+Implementation:
+Restored saved centre panel, ammo offset (0,-92), 154x154 reload ring at (0,0), original ammo rich text, fade/scale and reload visibility. Removed capsule and its decoration, preserving file IDs and existing gameplay references. Restored dependent grapple/railgun/jetpack gauge positions. Minimap anchor and pivot are (1,0), position (-108,108), preserving its customized 0.8 scale; the decorative housing has about 40 units of visible edge clearance. Other existing HUD customizations retained. Explicit authoring helper updated to preserve requested placement.
+
+Pass01 - first render and diagnosis:
+1920x1080 implemented and midpoint reload captures. Compared composition with supplied screenshot. Confirmed capsule removed and minimap bottom-right, reticle ammo restored. No production layout defect identified. Fixture deficiencies: separate reticle absent, edit-mode presentation captured ammo mid-transition. These were corrected in the capture harness, without changing runtime transition behavior.
+
+Pass02 - corrected fixture and state audit:
+Added actual saved WeaponReticle prefab with ShotgunReticle settings; forced immediate transition only on the test instance for deterministic state assertions. Inspected bright-background ammo render and dark reload midpoint/completion. Verified ammo below reticle, ring concentric with it and hollow centre clear. State tests check real local reload deadline/duration -> ring progress 0.5 and ammo alpha zero. Captured reload 0/0.5/1. No further production correction warranted.
+
+Pass03 - targeted aspect audit:
+Corrected resolution fixture to explicitly enable minimap (it is normally enabled by generated-world binding); added viewport checks for decorative housing bounds rather than only its smaller layout root. Inspected 1280x720, 1440x1080, 2560x1080 with actual reticle plus minimap and ammo visible, and 1920x1080 final layout. No clipping or minimap/hotbar overlap. No artificial corrective iterations claimed.
+
+Validation:
+Unity 6000.3.11f1 graphics-capable batch validation in staged Temp/RailgunGameplay, refreshed from current assets/runtime scripts; exit 0. Functional checks cover standard ammunition, reload timing, special gauges, healing, empty selection, passive jetpack, vehicle hide/restore, five hotbar selections, and no runtime hierarchy growth. git diff --check passed for changed saved prefab. Initial sandbox attempt failed Unity licensing IPC; elevated batch retry succeeded. No interactive Editor controlled.
+
+Limitations:
+These are actual Unity prefab/controller renders on solid bright/dark backgrounds. Full generated gameplay background/map texture, multiplayer integration and continuous animation timing/performance were not captured in this focused harness. Therefore full gameplay visual approval remains incomplete. Three review passes were performed, with targeted audits when no production defect remained; they are not three separate corrective implementation iterations.

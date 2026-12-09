@@ -1,0 +1,23 @@
+PASS rendered health ratio 1
+PASS green health fill 1
+PASS numeric health readout retained
+PASS rendered health ratio 0.6
+PASS green health fill 0.6
+PASS dark unfilled health region 0.6
+PASS numeric health readout retained
+PASS rendered health ratio 0.15
+PASS dark unfilled health region 0.15
+PASS numeric health readout retained
+PASS rendered health ratio 0
+PASS dark unfilled health region 0
+PASS zero health has no residual fill
+PASS numeric health readout retained
+PASS health and stamina use the identical saved housing sprite
+PASS saved heart icon reference
+PASS heart silhouette retains transparent corners and top notch
+PASS over-capacity health clamps to full
+PASS negative health clamps to empty
+PASS health material state is isolated between players
+PASS existing vehicle visibility policy preserved
+PASS health restores after dismounting
+PASS runtime does not rebuild saved health hierarchy

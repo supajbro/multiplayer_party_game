@@ -1,0 +1,24 @@
+PASS owner stamina value 1
+PASS per-instance shader fill 1
+PASS full fill renders across the track
+PASS owner stamina value 0.6
+PASS per-instance shader fill 0.6
+PASS 60 percent fill has an actual dark empty right-hand region
+PASS owner stamina value 0.15
+PASS per-instance shader fill 0.15
+PASS low fill and bolt render amber
+PASS owner stamina value 0
+PASS per-instance shader fill 0
+PASS zero stamina renders a genuinely empty track
+PASS old eight-segment meter removed from saved prefab
+PASS one housing, one fill, one lightning icon
+PASS production artwork references saved
+PASS over-capacity stamina clamps to full
+PASS consumption is visible immediately
+PASS negative stamina clamps to empty immediately
+PASS recovery starts from the depleted level
+PASS recovery settles to the supplied stamina value
+PASS separate players do not share mutable fill materials
+PASS runtime presentation does not create or rebuild UI hierarchy
+PASS stamina hides with existing vehicle HUD policy
+PASS stamina restores after dismounting

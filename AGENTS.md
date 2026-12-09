@@ -8,3 +8,10 @@
 - Prefer serialized prefab references. If runtime lookup requires `Resources`, load a small configuration asset with a serialized reference to the prefab; keep the prefab itself in the prefab folder.
 - Preserve Inspector customizations. Do not automatically generate, rebuild, or overwrite prefab assets on import, script reload, or entering Play mode.
 - Keep reviews and optimizations focused on significant issues. Avoid broad refactors or unrelated asset migrations unless requested.
+
+# UI skill routing
+
+- For Couch Guys UI design, implementation, animation, or visual review, read `.agents/skills/couch-guys-ui/SKILL.md` first. It is the primary authority for project visual identity and art direction.
+- Load `.agents/skills/game-ui-ux/SKILL.md` when gameplay usability, screen flow, navigation, accessibility, or responsive layout is involved. Load `.agents/skills/ui-ux-pro-max/SKILL.md` only for relevant supplementary visual design or polish. Resolve design conflicts in that order; apply Unity implementations rather than web stacks. These skills do not override the project conventions above or the user's task scope.
+- Every significant UI implementation requires actual rendered Unity screenshots and 3–5 visual iteration passes, correcting specific flaws from the preceding pass and comparing against supplied references. Follow the custom skill's visual-validation reference; functional success alone is insufficient. Use non-interactive batch rendering only and report any blocked rendering or unfinished passes.
+- Keep context focused: use the custom skill's asset map, inspect only affected UI, and load supplementary instructions and references on demand. Do not load all three skills for unrelated tasks.

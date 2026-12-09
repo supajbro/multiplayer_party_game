@@ -219,6 +219,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.ProceduralGeneration.GoldenCouchCatapult
   m_settings: {fileID: 11400000, guid: 17271218241ea954280434aeaa58a014, type: 2}
+  m_spawnInEasy: 1
+  m_spawnInMedium: 0
+  m_spawnInHilly: 0
+  m_spawnInOuter: 0
   m_model: {fileID: 7486673580617078913}
   m_yaw: {fileID: 4569770212625883307}
   m_headingOffset: 180

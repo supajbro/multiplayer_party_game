@@ -334,7 +334,7 @@ namespace CouchGuys.Editor
             foreach (var field in typeof(DepotMenuController).GetFields())
             {
                 if (!typeof(Object).IsAssignableFrom(field.FieldType)) continue;
-                if (new[] { "MenuCamera", "CharacterAnchor", "CharacterStart", "CharacterEnd", "OriginalCharacter" }.Contains(field.Name)) continue;
+                if (new[] { "MenuCamera", "CharacterAnchor", "CharacterStart", "CharacterEnd", "OriginalCharacter", "CrewStage" }.Contains(field.Name)) continue;
                 if (field.GetValue(menu) as Object == null) throw new Exception("Missing prefab reference: " + field.Name);
             }
             if (menu.PlayerLimitButtons.Length != 3 || menu.CrewNames.Length != 4) throw new Exception("Capacity controls incomplete.");

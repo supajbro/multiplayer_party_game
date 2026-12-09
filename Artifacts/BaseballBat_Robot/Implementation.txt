@@ -1,0 +1,47 @@
+BaseballBat_Robot
+
+Saved prefab: Assets/_Project/Prefabs/Enemies/BaseballBat_Robot.prefab
+Front screenshot: Artifacts/BaseballBat_Robot/BaseballBat_Robot.png
+Rear screenshot: Artifacts/BaseballBat_Robot/BaseballBat_Robot_Back.png
+
+Uses the default player robot's original mesh and skeleton, with private materials
+under Assets/_Project/Materials/Enemies/BaseballBat_Robot. The magenta, purple,
+and yellow base colours are copied from the getaway truck materials. The screen
+uses a private material with fixed yellow focused eyes. A separate saved surface
+marking mesh adds the chest lightning without altering the original robot mesh.
+
+The existing BaseballBat weapon meshes, LODs, materials and hand attachment are
+preserved. The new private animation controller uses the existing Bat_Ready clip.
+The prefab has a body capsule collider, server-owned NavMesh movement, existing
+ThiefHealth, and the BaseballBatRobot pursuit/combat component. It contains no
+player control scripts. It is registered in both network prefab lists.
+
+Gameplay settings: Assets/_Project/Resources/BaseballBatRobotSettings.asset.
+The Suburbs generator makes one region-wide 2% roll every 30 seconds, beginning
+30 seconds after gameplay generation/navigation is ready. Both values are
+configurable. The menu and other regions never roll. Successful rolls select
+one eligible player and spawn 20-35 metres away on clear, reachable terrain
+inside the playable region. MaximumActive defaults to zero (unlimited).
+
+Each enemy stays locked to its selected player. It pursues and hits their truck
+or hoverboard while occupied, then resumes targeting that player on exit. The
+existing bat sweep, hit window, two-second cooldown, damage and player/vehicle
+launch rules are shared with the player weapon. Damage is server-only; swing
+presentation and target identity replicate to observers and late joiners.
+It does not attack downed players or attack inside the depot safe zone. A dead or
+disconnected target causes cleanup after three seconds rather than retargeting.
+Enemy lifetime defaults to 300 seconds; speed, lifetime and spawn distance are
+also configurable. Clearing/disabling the region removes its spawned robots.
+
+Materials, transforms, Animator and collider remain editable in the Inspector.
+There is no runtime hierarchy builder and no automatic asset regeneration.
+AuthorBaseballBatRobot.cs is an explicit tool for the isolated disposable project.
+Do not rerun the installer to overwrite subsequent Inspector customizations.
+
+Visual validation: isolated Unity 6000.3.11f1 batch mode; saved-prefab reload, active bat
+and hand attachment, private robot material paths, original bat materials,
+supported shaders, front/rear URP screenshots, unchanged source asset SHA256s.
+GameplayValidation.txt records the passing headless host/remote/late-observer
+checks: spawn cadence/chance, region gating, pursuit, player lock, single-hit
+damage/cooldown, truck launching, vehicle exit, death and replication.
+The main interactive Unity project was not opened or controlled.

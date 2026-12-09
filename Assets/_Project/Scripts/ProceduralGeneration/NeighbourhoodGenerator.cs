@@ -741,6 +741,7 @@ namespace CouchGuys.ProceduralGeneration
         [ContextMenu("Clear Generated Neighbourhood")]
         public void Clear()
         {
+            ClearBaseballBatRobots();
             ClearGardenGnomes();
             if(Application.isPlaying && FishNet.InstanceFinder.IsServerStarted)
                 foreach(var trolley in m_spawnedShoppingTrolleys)
@@ -4464,6 +4465,7 @@ namespace CouchGuys.ProceduralGeneration
 
         private void OnDestroy()
         {
+            ClearBaseballBatRobots();
             ClearGardenGnomes();
             ReleaseLoadingNavMesh();
         }
@@ -5410,7 +5412,7 @@ namespace CouchGuys.ProceduralGeneration
         {
             if (!ValidateCatapultPlacement())
             {
-                if (logErrors) Debug.LogError("Suburbs requires one Golden Couch Catapult on an easy/medium block.", this);
+                if (logErrors) Debug.LogError("Suburbs requires one Golden Couch Catapult in a spawn section enabled on its prefab.", this);
                 return false;
             }
             if (m_fountainSites.Count != m_fountainTargetCount)

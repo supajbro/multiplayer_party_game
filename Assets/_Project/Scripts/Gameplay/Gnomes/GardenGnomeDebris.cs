@@ -6,6 +6,7 @@ namespace CouchGuys.Gameplay.Gnomes
     public sealed class GardenGnomeDebris : MonoBehaviour
     {
         [SerializeField] private Transform[] m_pieces;
+        [SerializeField] private AudioSource m_shatterAudio;
         private Vector3[] m_velocity, m_spin, m_pieceScales;
         private float[] m_floorOffset;
         private float m_remaining, m_duration, m_ground;
@@ -35,7 +36,14 @@ namespace CouchGuys.Gameplay.Gnomes
                 var renderer = m_pieces[i].GetComponent<Renderer>();
                 m_floorOffset[i] = renderer != null ? Mathf.Clamp(renderer.bounds.extents.y, .015f, .15f) : .025f;
             }
-            Destroy(gameObject, m_duration);
+            // The debris outlives the network gnome, so despawning cannot cut off the sound.
+            float lifetime = m_duration;
+            if (m_shatterAudio != null && m_shatterAudio.clip != null)
+            {
+                m_shatterAudio.Play();
+                lifetime = Mathf.Max(lifetime, m_shatterAudio.clip.length / Mathf.Max(.01f, Mathf.Abs(m_shatterAudio.pitch)));
+            }
+            Destroy(gameObject, lifetime);
         }
 
         private void Update()

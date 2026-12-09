@@ -1,0 +1,88 @@
+PASS Material present on ElbowGlow_L
+PASS Material present on ElbowJoint_L
+PASS Material present on Forearm_L
+PASS Material present on ForearmLight_L
+PASS Material present on Hand_L
+PASS Material present on Hand_L
+PASS Material present on ShoulderArmour_L
+PASS Material present on ShoulderJoint_L
+PASS Material present on UpperArm_L
+PASS Material present on WristJoint_L
+PASS Material present on ElbowGlow_R
+PASS Material present on ElbowJoint_R
+PASS Material present on Forearm_R
+PASS Material present on ForearmLight_R
+PASS Material present on Hand_R
+PASS Material present on Hand_R
+PASS Material present on ShoulderArmour_R
+PASS Material present on ShoulderJoint_R
+PASS Material present on UpperArm_R
+PASS Material present on WristJoint_R
+PASS Material present on ChestIndicator
+PASS Material present on ChestPanel
+PASS Material present on EarHub_L
+PASS Material present on EarHub_R
+PASS Material present on EarLightRing_L
+PASS Material present on EarLightRing_R
+PASS Material present on EarMount_L
+PASS Material present on EarMount_R
+PASS Material present on EarShell_L
+PASS Material present on EarShell_R
+PASS Material present on FaceBezel
+PASS Material present on FaceDisplay
+PASS Material present on Head
+PASS Material present on Head_RearLight
+PASS Material present on Head_RearPanel
+PASS Material present on Head_TopLight
+PASS Material present on Head_TopPanel
+PASS Material present on HoverProjector_01
+PASS Material present on HoverProjector_02
+PASS Material present on HoverProjector_03
+PASS Material present on HoverProjector_04
+PASS Material present on HoverRing_InnerGlow
+PASS Material present on HoverRing
+PASS Material present on HoverSegment_01
+PASS Material present on HoverSegment_02
+PASS Material present on HoverSegment_03
+PASS Material present on HoverSegment_04
+PASS Material present on HoverSegment_05
+PASS Material present on HoverSegment_06
+PASS Material present on HoverSegment_07
+PASS Material present on HoverSegment_08
+PASS Material present on HoverSegment_09
+PASS Material present on HoverSegment_10
+PASS Material present on HoverSegment_11
+PASS Material present on HoverSegment_12
+PASS Material present on NeckJoint
+PASS Material present on Torso
+PASS Material present on TorsoLowerLight
+PASS Material present on TorsoVent_L_1
+PASS Material present on TorsoVent_L_2
+PASS Material present on TorsoVent_L_3
+PASS Material present on TorsoVent_R_1
+PASS Material present on TorsoVent_R_2
+PASS Material present on TorsoVent_R_3
+PASS Saved prefab holds the active existing bat
+PASS Bat remains attached to the hand rig
+PASS No player scripts or runtime material tinting
+PASS Robot materials belong exclusively to the new prefab
+PASS Original baseball bat materials preserved: BaseballBat_Blue_LOD0
+PASS Original baseball bat materials preserved: BaseballBat_Blue_LOD1
+PASS Original baseball bat materials preserved: BaseballBat_Blue_LOD2
+PASS Original baseball bat materials preserved: BaseballBat_Navy_LOD0
+PASS Original baseball bat materials preserved: BaseballBat_Navy_LOD1
+PASS Original baseball bat materials preserved: BaseballBat_Navy_LOD2
+PASS Original baseball bat materials preserved: BaseballBat_Red_LOD0
+PASS Original baseball bat materials preserved: BaseballBat_Red_LOD1
+PASS Original baseball bat materials preserved: BaseballBat_Red_LOD2
+PASS Original baseball bat materials preserved: BaseballBat_Rubber_LOD0
+PASS Original baseball bat materials preserved: BaseballBat_Rubber_LOD1
+PASS Original baseball bat materials preserved: BaseballBat_Rubber_LOD2
+PASS Original baseball bat materials preserved: BaseballBat_Steel_LOD0
+PASS Original baseball bat materials preserved: BaseballBat_Yellow_LOD0
+PASS Original baseball bat materials preserved: BaseballBat_Yellow_LOD1
+PASS Original baseball bat materials preserved: BaseballBat_Yellow_LOD2
+PASS All saved materials have supported shaders
+PASS Headless URP screenshot of saved prefab: BaseballBat_Robot.png
+PASS Headless URP screenshot of saved prefab: BaseballBat_Robot_Back.png
+PASS SHA256 unchanged for all 85 source assets, including player prefab, original robot model, original materials and bat

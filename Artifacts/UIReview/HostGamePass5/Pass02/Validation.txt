@@ -1,0 +1,56 @@
+PASS: Saved Host presentation references resolve in the scene.
+PASS: Host prefab has no missing scripts.
+PASS: Host opens from Home.
+PASS: Public receives initial focus.
+PASS: Create Lobby remains unavailable while Steam is offline.
+PASS: HostGame-offline saved player stays inside screen bounds.
+RENDER: HostGame-offline 1920x1080 player=Wheelie canvasScale=1
+PASS: HostGame-ready-preview saved player stays inside screen bounds.
+RENDER: HostGame-ready-preview 1920x1080 player=Wheelie canvasScale=1
+PASS: HostGame-1280x720 saved player stays inside screen bounds.
+RENDER: HostGame-1280x720 1280x720 player=Wheelie canvasScale=0.6666667
+PASS: HostGame-2560x1080 saved player stays inside screen bounds.
+RENDER: HostGame-2560x1080 2560x1080 player=Wheelie canvasScale=1
+PASS: HostGame-1440x1080 saved player stays inside screen bounds.
+RENDER: HostGame-1440x1080 1440x1080 player=Wheelie canvasScale=0.75
+PASS: Friends Only callback updates exclusive visibility checkmarks.
+PASS: Crew limit3 callback updates exclusive capacity checkmarks.
+PASS: Up from Create returns to the selected crew limit.
+PASS: HostGame-friends-3-preview saved player stays inside screen bounds.
+RENDER: HostGame-friends-3-preview 1920x1080 player=Wheelie canvasScale=1
+PASS: Long Friends Only help fits its reserved area.
+PASS: Visibility help does not overflow.
+PASS: Right moves Public to Friends Only.
+PASS: Down moves Friends Only to crew4.
+PASS: Left navigation reaches crew2.
+PASS: Down moves crew choice to Create Lobby.
+PASS: Up returns to the newly selected crew2.
+PASS: Back restores Home.
+PASS: Back restores the invoking Host Game selection.
+PASS: Host reopens with settings retained.
+PASS: Visibility and crew-size selections survive Back/reopen.
+PASS: HostGame-creating-preview saved player stays inside screen bounds.
+RENDER: HostGame-creating-preview 1920x1080 player=Wheelie canvasScale=1
+PASS: HostGame-error-preview saved player stays inside screen bounds.
+RENDER: HostGame-error-preview 1920x1080 player=Wheelie canvasScale=1
+PASS: Virtual gamepad updates navigation keycaps.
+PASS: Gamepad button legends fit compact keycaps.
+PASS: HostGame-gamepad-preview saved player stays inside screen bounds.
+RENDER: HostGame-gamepad-preview 1920x1080 player=Wheelie canvasScale=1
+PASS: HostGame-robot-wheelie saved player stays inside screen bounds.
+RENDER: HostGame-robot-wheelie 1920x1080 player=Wheelie canvasScale=1
+PASS: HostGame-robot-hover-delivery saved player stays inside screen bounds.
+RENDER: HostGame-robot-hover-delivery 1920x1080 player=Hover Delivery canvasScale=1
+PASS: HostGame-robot-couch-guy saved player stays inside screen bounds.
+RENDER: HostGame-robot-couch-guy 1920x1080 player=Couch Guy canvasScale=1
+PASS: Reduced Motion still stops the background.
+PASS: HostGame-background-0s saved player stays inside screen bounds.
+RENDER: HostGame-background-0s 1920x1080 player=Wheelie canvasScale=1
+PASS: HostGame-background-20s saved player stays inside screen bounds.
+RENDER: HostGame-background-20s 1920x1080 player=Wheelie canvasScale=1
+PASS: Saved delivery background visibly advances between animation phases.
+PASS: Back animation completes while paused.
+PASS: Host transition completes while paused.
+PASS: HostGame-final-ready-preview saved player stays inside screen bounds.
+RENDER: HostGame-final-ready-preview 1920x1080 player=Wheelie canvasScale=1
+NOTE: Offline batch run. Ready/creating/error preview images override only presentation in memory; no lobby creation or Steam API call was performed. HostGame-offline.png is the actual service-unavailable state.

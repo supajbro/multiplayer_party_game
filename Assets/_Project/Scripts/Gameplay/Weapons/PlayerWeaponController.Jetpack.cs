@@ -18,6 +18,7 @@ namespace CouchGuys.Gameplay.Weapons
         private readonly SyncVar<float> m_jetpackFlightRemaining = new();
         private ThirdPersonPlayerController m_jetpackMotor;
         private AudioSource m_jetpackAudio;
+        private JetpackSmoke m_jetpackSmoke;
         public JetpackSettings JetpackDefinition => m_jetpackSettings;
         public bool HasJetpack => FindJetpackSlot() >= 0;
         public bool JetpackSelected => GetInventoryWeaponIndex(SelectedHotbarSlot) == (int)PlayerWeaponType.Jetpack;
@@ -150,9 +151,23 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_jetpackAudio != null) m_jetpackAudio.Stop();
         }
 
+        private void UpdateJetpackSmoke()
+        {
+            bool thrusting = IsClientInitialized && HasJetpack && m_jetpackActive.Value;
+            if (thrusting && m_jetpackSmoke == null && m_jetpackModel != null &&
+                m_jetpackSettings != null && m_jetpackSettings.SmokePrefab != null)
+            {
+                // Keep smoke outside the model so dropping the pack doesn't hide its live trail.
+                m_jetpackSmoke = Instantiate(m_jetpackSettings.SmokePrefab, transform, false);
+                m_jetpackSmoke.Follow(m_jetpackModel);
+            }
+            if (m_jetpackSmoke != null) m_jetpackSmoke.Present(thrusting);
+        }
+
         public override void OnStopClient()
         {
             StopJetpackAudio();
+            if (m_jetpackSmoke != null) m_jetpackSmoke.Present(false);
             base.OnStopClient();
         }
 

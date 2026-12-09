@@ -1,0 +1,118 @@
+{
+  "scope": "Five concept-only iterations for the existing Host Game screen; no source UI implementation changes.",
+  "baseline": {
+    "image": "00-current-host-game.png",
+    "resolution": "1920x1080",
+    "method": "Fresh graphics-enabled Unity batch render in an isolated synchronized project copy; original UI assets not saved.",
+    "state": "Public/4 with Wheelie; offline Steam fixture; Create Lobby disabled",
+    "log": "current-capture.log"
+  },
+  "reference": "../MainMenuPass5/MainMenu-final.png",
+  "skills": [
+    "couch-guys-ui",
+    "game-ui-ux",
+    "ui-ux-pro-max",
+    "imagegen"
+  ],
+  "invariants": [
+    "Existing navy/teal animated delivery-pattern backdrop",
+    "Existing Public/Friends Only visibility choices",
+    "Existing 2/3/4 crew-capacity choices",
+    "Create Lobby and Back functionality",
+    "Existing player identity, branding, palette and footer navigation"
+  ],
+  "initialFindings": [
+    "Tall enclosing setup panel dominates composition and approaches footer",
+    "Asterisks are weak saved-selection indicators",
+    "Back button is detached from the established top-right navigation position",
+    "Player preview is too small relative to setup form",
+    "Logo and Host Game title need clearer breathing room"
+  ],
+  "passes": [
+    {
+      "pass": 1,
+      "title": "Clear Setup Groups",
+      "image": "01-clear-setup-groups.png",
+      "improvements": [
+        "Recognizable animated backdrop and existing Host options retained",
+        "Larger full-body player and coherent Back placement",
+        "Asterisks replaced with explicit selection checks"
+      ],
+      "flaws": [
+        "Logo too small relative to the new main menu",
+        "Large inline checks shift selected labels away from optical centre",
+        "Crew selection and keyboard focus share the same prominent border",
+        "Enclosing panel remains visually heavy"
+      ],
+      "next": "Restore brand scale, remove excess enclosing weight and distinguish selection from focus with small corner markers."
+    },
+    {
+      "pass": 2,
+      "title": "Lighter Setup",
+      "image": "02-lighter-setup.png",
+      "improvements": [
+        "Removes enclosing panel and follows the main menu's lighter treatment",
+        "Centres option labels and separates selected 4 from focused Public",
+        "Restores stronger logo and coherent Back placement"
+      ],
+      "flaws": [
+        "Visibility and Crew Size headings use inconsistent upright/italic styles",
+        "Selected 4 underline is too bright and resembles focus emphasis",
+        "Option column can be slightly more compact"
+      ],
+      "next": "Unify section typography, quiet persistent selection marks and tighten setup-column proportions."
+    },
+    {
+      "pass": 3,
+      "title": "Compact Setup",
+      "image": "03-compact-setup.png",
+      "improvements": [
+        "More compact option column and confident logo",
+        "Quiet selected-capacity check no longer resembles active focus",
+        "Optically centred option labels and numerals"
+      ],
+      "flaws": [
+        "Section headings still have inconsistent styling in generated result",
+        "Helper area has only been tested with the shorter Public text",
+        "Current view does not demonstrate focus on the primary action independently of saved choices"
+      ],
+      "next": "Use the longer Friends Only helper, reserve two lines of space, unify both headings and show Create Lobby as the focused action."
+    },
+    {
+      "pass": 4,
+      "title": "Friends Only and Focus",
+      "image": "04-friends-only-and-focus.png",
+      "improvements": [
+        "Consistent italic section headings",
+        "Longer existing Friends Only helper fits two lines",
+        "Friends Only and 3 remain selected while Create Lobby alone has keyboard focus"
+      ],
+      "flaws": [
+        "Create Lobby focus chevron is oversized relative to implemented main-menu pointer"
+      ],
+      "next": "Reduce focus-pointer scale, retain fixed helper area, and show the final normal Public/4 configuration."
+    },
+    {
+      "pass": 5,
+      "title": "Refined Host Setup — Recommended",
+      "image": "05-refined-host-setup-recommended.png",
+      "improvements": [
+        "Quieter primary-action pointer matches main-menu style",
+        "Public/4 selections are explicit without competing focus borders",
+        "Two-line helper area is retained for stable group placement",
+        "Consistent section typography, clear action hierarchy and larger player showcase"
+      ],
+      "remainingNotes": [
+        "Generated images approximate source logo/font/model pixels; they are not implementations.",
+        "Steam connected and the enabled Create Lobby action illustrate a ready-state concept. The actual captured baseline is offline and its Create button is disabled.",
+        "Actual Unity implementation would still need responsive, input, disabled/loading/error-state and runtime visual validation."
+      ]
+    }
+  ],
+  "recommendation": {
+    "pass": 5,
+    "reason": "Best fit with the implemented main menu: clean unframed option groups, consistent hierarchy, clear saved selections distinct from current focus, stable helper-copy area and balanced player presence."
+  },
+  "method": "Built-in image_gen: five sequential reference-guided image edits; each was inspected before directing the next.",
+  "stateCaveat": "All generated concepts illustrate normal Steam-ready state. This does not imply an actual live Steam connection or successful lobby creation."
+}

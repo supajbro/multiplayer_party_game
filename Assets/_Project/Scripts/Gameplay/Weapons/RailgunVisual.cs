@@ -12,6 +12,7 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField, Min(.001f)] private float m_travellingRingRadius = .042f;
         [SerializeField] private LineRenderer[] m_arcs;
         [SerializeField] private ParticleSystem m_smoke;
+        [SerializeField] private ParticleSystem m_firingEffect;
         [SerializeField] private float m_idleEmission = 1.2f;
         [SerializeField] private float m_chargedEmission = 14f;
         [SerializeField] private float m_vibrationDistance = .003f;
@@ -31,7 +32,21 @@ namespace CouchGuys.Gameplay.Weapons
         private void Update()
         {
             if (m_controller == null) m_controller = GetComponentInParent<PlayerWeaponController>();
-            if (m_controller != null) Present(m_controller.RailgunChargeFraction, m_controller.RailgunHeatFraction, m_controller.RailgunOverheated, Time.deltaTime);
+            if (m_controller != null)
+            {
+                Present(m_controller.RailgunChargeFraction, m_controller.RailgunHeatFraction, m_controller.RailgunOverheated, Time.deltaTime);
+                PresentFiring(m_controller.RailgunFiring);
+            }
+        }
+        public void PresentFiring(bool firing)
+        {
+            if (m_firingEffect == null) return;
+            if (firing)
+            {
+                if (!m_firingEffect.isPlaying) m_firingEffect.Play(true);
+            }
+            else if (m_firingEffect.IsAlive(true) || m_firingEffect.isPlaying)
+                m_firingEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
         public void Present(float charge, float heat, bool overheated, float deltaTime)
         {
@@ -78,6 +93,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_charge=0f;if(m_vibrationRoot!=null)m_vibrationRoot.localPosition=m_restPosition;
             SetEmission(m_core,m_energyColour*m_idleEmission);SetEmission(m_rings,m_energyColour*m_idleEmission);
             if(m_smoke!=null)m_smoke.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+            if(m_firingEffect!=null)m_firingEffect.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         }
     }
 }

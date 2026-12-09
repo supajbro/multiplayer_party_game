@@ -1,0 +1,46 @@
+PASS corner ammo capsule removed
+PASS ammo below reticle
+PASS minimap anchored bottom right
+PASS special weapon gauge references preserved
+PASS five saved inventory slots
+PASS objective heading and description grouped
+PASS empty delivery frame hidden by default
+PASS Pistol ammunition updates
+PASS Assault Rifle ammunition updates
+PASS Shotgun ammunition updates
+PASS Rocket Launcher ammunition updates
+PASS reload progress follows weapon timing and hides ammo numbers
+PASS reload ring centred around reticle
+PASS grapple charge presentation
+PASS melee hides ammunition
+PASS railgun energy and heat presentation
+PASS healing item name and use prompt
+PASS empty slot hides stale weapon and ammunition
+PASS passive jetpack fuel remains visible with an empty selected slot
+PASS selected jetpack uses its saved fuel gauge
+PASS weapon panel hides while mounted
+PASS weapon panel restores after dismounting
+PASS presentation uses the saved hierarchy without creating UI objects
+PASS corner ammo capsule removed
+PASS ammo below reticle
+PASS minimap anchored bottom right
+PASS special weapon gauge references preserved
+PASS five saved inventory slots
+PASS objective heading and description grouped
+PASS empty delivery frame hidden by default
+PASS Pistol ammunition updates
+PASS Assault Rifle ammunition updates
+PASS Shotgun ammunition updates
+PASS Rocket Launcher ammunition updates
+PASS reload progress follows weapon timing and hides ammo numbers
+PASS reload ring centred around reticle
+PASS grapple charge presentation
+PASS melee hides ammunition
+PASS railgun energy and heat presentation
+PASS healing item name and use prompt
+PASS empty slot hides stale weapon and ammunition
+PASS passive jetpack fuel remains visible with an empty selected slot
+PASS selected jetpack uses its saved fuel gauge
+PASS weapon panel hides while mounted
+PASS weapon panel restores after dismounting
+PASS presentation uses the saved hierarchy without creating UI objects

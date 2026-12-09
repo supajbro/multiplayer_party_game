@@ -1,0 +1,60 @@
+HOST GAME PASS 5 IMPLEMENTATION — 9 December 2026
+
+Reference: Artifacts/UIReview/HostGameConcepts-2026-12-09/05-refined-host-setup-recommended.png
+Implemented in saved HostScreen.prefab and DepotMenuUI.prefab. Layout, typography,
+button styling, presentation references and showcase framing remain Inspector-editable.
+Existing animated delivery backdrop, menu functionality and selected robot are retained.
+No interactive Unity Editor was controlled. Authoring and rendered review used an
+isolated batch project synchronized from the current source assets.
+
+PASS 01 — Actual 1920x1080 render, Pass01/HostGame-ready-preview.png
+Matched the concept's open left setup column, quiet choices, amber action and right
+showcase using real game fonts, logo, background and models.
+Flaws: font lacked the check glyph, producing boxes; name was too close to the ring.
+Correction: replace text checks with a small native UGUI graphic; lower name anchor.
+
+PASS 02 — Actual render and full state sweep, Pass02/
+Native checks and name clearance corrected. Selection fills remain independent of
+cyan focus, and the longer Friends Only help fits its reserved two-line area.
+Remaining findings: branding/title were weaker than the reference. Home-return
+capture showed a cropped robot after multiple capture-only resolution switches.
+Correction: enlarge Host logo to 396x210 and title to 64; refresh animation skinning
+after capture-only camera/canvas resize before rendering. Add a pixel edge check
+for the Home-return screenshot. This capture correction does not alter runtime assets.
+
+PASS 03 — Final render and full state sweep, Pass03/
+Stronger logo/title proportions; clear hierarchy and robot/name/ring separation.
+Home-regression.png now shows the complete avatar without top-edge clipping.
+Visually reviewed final 1080p, 720p, 2560x1080 ultrawide and 1440x1080 4:3 images,
+offline state and Couch Guy preview. All 41 assertions passed in Validation.txt.
+Checks include saved references/missing scripts, initial focus, offline Create gating,
+visibility/capacity callbacks, retained choices, explicit navigation, Back/focus
+restoration, text overflow, all three robot bounds, gamepad keycaps, reduced motion,
+background phase changes and transitions while paused.
+
+Intentional concept adaptations: real saved fonts/models and existing animated
+delivery-pattern backdrop are used. Steam-ready/creating/error images are isolated
+presentation fixtures. No Steam API or lobby creation call was performed.
+HostGame-offline.png shows the actual unavailable-service state of this batch run.
+Live Steam host/client transport and detailed performance profiling were not run.
+Compilation, prefab loading, authoring and rendered batch validation completed.
+
+Source changes owned by this implementation:
+Assets/_Project/Prefabs/UI/DepotMenu/HostScreen.prefab
+Assets/_Project/Prefabs/UI/DepotMenu/DepotMenuUI.prefab
+Assets/_Project/Scripts/UI/DepotMenuController.cs
+Assets/_Project/Scripts/UI/DepotMenuButton.cs
+Assets/_Project/Scripts/UI/SelectionCheckGraphic.cs and .meta
+Tools/Unity/RefineHostGamePass5.cs
+Tools/Unity/ReviewHostGamePass5.cs
+Tools/Unity/ReviewMainMenuPass5.cs (capture refresh only)
+Tools/run-host-game-pass5.ps1
+
+Integrity check against source-before.json: MainMenu scene, HomeScreen prefab and
+background assets are unchanged. Three Dispatcher UI scripts also changed during
+this work; those unrelated edits were preserved and were not made by this task.
+Scoped diff whitespace check passed (Unity YAML end-of-line whitespace excluded).
+
+Final screenshot: HostGame-final-ready-preview.png
+Actual offline screenshot: HostGame-offline.png
+Full evidence and repeatable validation: Pass03/Validation.txt and batch logs.

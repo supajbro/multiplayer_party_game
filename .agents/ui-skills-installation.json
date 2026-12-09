@@ -1,0 +1,53 @@
+{
+  "installedOn": "2026-12-09",
+  "scope": "project",
+  "discoveryRoot": ".agents/skills",
+  "skills": [
+    {
+      "name": "couch-guys-ui",
+      "path": ".agents/skills/couch-guys-ui/SKILL.md",
+      "source": "Project-specific skill created from existing Unity assets, code, concepts and rendered review captures",
+      "authority": "Primary visual identity and art direction"
+    },
+    {
+      "name": "game-ui-ux",
+      "path": ".agents/skills/game-ui-ux/SKILL.md",
+      "source": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/game-ui-ux",
+      "officialInstructions": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/docs/INSTALLATION.md",
+      "installation": "Codex skill-installer install-skill-from-github.py --repo gamedev-skills/awesome-gamedev-agent-skills --path skills/disciplines/game-ui-ux --dest .agents/skills; complete folder including references/layout-and-flow.md",
+      "sourceRef": "main at installation time; not commit-pinned",
+      "authority": "Gameplay usability, navigation and layout"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "path": ".agents/skills/ui-ux-pro-max/SKILL.md",
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "officialInstructions": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill#installation",
+      "installation": "npx.cmd --yes --package ui-ux-pro-max-cli uipro init --ai codex",
+      "installerVersion": "2.15.0",
+      "authority": "Supplementary visual design and polish"
+    }
+  ],
+  "configurationChanges": [
+    "Added the three skill folders under the native project discovery root",
+    "Appended UI skill routing and visual review requirements to AGENTS.md; preserved existing conventions",
+    "Added Couch Guys UI display metadata with default automatic discovery",
+    "No global skill configuration changed; no pre-existing skills replaced; no additional game-development router installed because couch-guys-ui provides the requested routing",
+    "Official Pro Max CLI also generated banner-design, brand, design, design-system, slides and ui-styling. These six new ancillary folders were moved to ignored Temp/uipro-bundled-extra-skills to keep project discovery limited to the three requested skills; Pro Max scripts and data remain intact"
+  ],
+  "verification": {
+    "officialQuickValidator": "PASS for all three SKILL.md files",
+    "codexDiscovery": "PASS: actual local Codex app-server skills/list with project cwd and forceReload=true returned all three with scope=repo and enabled=true; no model turn started",
+    "proMaxSearch": "PASS: scripts/search.py focus feedback reduced motion --domain ux --max-results 1 returned a result from bundled ux-guidelines.csv",
+    "validationPython": "C:/Users/Jaden/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "validatorDependency": "PyYAML 6.0.4 installed only into ignored Temp/skill-validation-deps",
+    "unity": "Not run: this task changes instructions and skills only; no game UI assets or runtime scripts modified"
+  },
+  "limitations": [
+    "New skills become available to this chat on the next turn; reload or restart the assistant if its skill picker remains cached",
+    "Game UI/UX is engine-neutral and Pro Max has web/mobile/desktop stack examples rather than Unity support; the custom skill supplies Unity architecture and conflict resolution",
+    "Existing Unity captures were inspected to inform the design system; they do not count as future implementation validation passes",
+    "Existing batch capture wrappers require correctly synchronized staged projects and a graphics-capable Unity environment; future render failures must be reported and the visual gate left incomplete",
+    "The system Python launcher was inaccessible; bundled Codex Python successfully ran validation and the Pro Max search tool"
+  ]
+}

@@ -45,7 +45,7 @@ public static class ValidateCatapultGameplay
                 var catapults=root.GetComponentsInChildren<GoldenCouchCatapult>();
                 Check(catapults.Length==1,"exactly one catapult for seed "+seed);
                 var cat=catapults[0];var zone=generator.GetProgressionZone(cat.transform.position);
-                Check(zone==SuburbZone.Easy || zone==SuburbZone.Medium,"easy/medium zone: "+zone);
+                Check(cat.CanSpawnInZone(zone),"prefab-enabled spawn zone: "+zone);
                 foreach(var lot in generator.GeneratedLots)
                     Check(!generator.IsInCatapultBlock(lot.transform.position),"lot outside reserved block");
                 var other=root.GetComponentsInChildren<Renderer>().Where(r=>!r.transform.IsChildOf(cat.transform) &&

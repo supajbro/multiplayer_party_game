@@ -18,8 +18,11 @@ namespace CouchGuys.ProceduralGeneration
         private bool ValidateCatapultPlacement()
         {
             var settings=m_catapultSettings!=null?m_catapultSettings:Resources.Load<GoldenCouchCatapultSettings>("GoldenCouchCatapultSettings");
-            return CurrentRegionId!="suburbs" || settings==null || settings.Prefab==null ||
-                (m_hasCatapultBlock && m_spawnedCatapult!=null);
+            if(CurrentRegionId!="suburbs" || settings==null || settings.Prefab==null)return true;
+            var prefab=settings.Prefab.GetComponent<GoldenCouchCatapult>();
+            return prefab!=null && (!prefab.HasEnabledSpawnSection ||
+                (m_hasCatapultBlock && m_spawnedCatapult!=null &&
+                 prefab.CanSpawnInZone(GetProgressionZone(m_catapultPosition))));
         }
 
         private void ReserveAndSpawnCatapult(int seed)
@@ -27,11 +30,13 @@ namespace CouchGuys.ProceduralGeneration
             if(CurrentRegionId!="suburbs")return;
             var settings=m_catapultSettings!=null?m_catapultSettings:Resources.Load<GoldenCouchCatapultSettings>("GoldenCouchCatapultSettings");
             if(settings==null || settings.Prefab==null)return;
+            var prefab=settings.Prefab.GetComponent<GoldenCouchCatapult>();
+            if(prefab==null || !prefab.HasEnabledSpawnSection)return;
             var candidates=new List<Vector2Int>();
             for(int y=0;y<m_gridHeight;y++)for(int x=0;x<m_gridWidth;x++)
             {
                 var zone=CalculateZone(y*(m_blockHeight+1)+1+m_blockHeight/2);
-                if(zone==SuburbZone.Easy || zone==SuburbZone.Medium)candidates.Add(new Vector2Int(x,y));
+                if(prefab.CanSpawnInZone(zone))candidates.Add(new Vector2Int(x,y));
             }
             var random=new System.Random(DeriveSeed(seed,0x29B17351));Shuffle(candidates,random);
             foreach(var block in candidates)
@@ -58,7 +63,7 @@ namespace CouchGuys.ProceduralGeneration
                 if(m_spawnedCatapult!=null)m_spawnedCatapult.SetGenerationSeed(seed);
                 GeneratedLandmarkCount++;return;
             }
-            Debug.LogError("No easy/medium residential block can contain the Golden Couch Catapult.",this);
+            Debug.LogError("No residential block in the prefab's enabled spawn sections can contain the Golden Couch Catapult.",this);
         }
         private float BlendCatapultPad(float height,Vector3 point)
         {

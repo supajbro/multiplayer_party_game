@@ -1,0 +1,82 @@
+COUCH GUYS — EXISTING MAIN MENU REFINEMENT
+Animated-background direction | 2026-12-09 | Concept only
+
+All five passes intentionally retain the existing navy/teal animated delivery-pattern design. No depot-scene replacement or new background direction is proposed.
+The baseline reference is the actual Unity screenshot captured during the preceding concept task.
+
+PRESERVED
+- Existing navy/teal animated couch/carton delivery pattern
+- Existing logo and typography personality
+- Host Game, Join Game, Customise, Settings
+- Existing Wheelie identity and single-wheel silhouette
+- Input hints, contextual help and honest Steam status
+
+ITERATION REVIEW
+PASS 1 — Proportion and Spacing
+Image: 01-proportion-and-spacing.png
+Improved:
+- Keeps existing navy/teal animated-pattern backdrop
+- Enlarges Wheelie and puts the name close to the ring
+- Narrows original action panel and equalizes button gaps
+Flaws identified:
+- Labels feel small inside broad controls
+- Character faces slightly away from the menu
+- Footer repeats the arrow-key description and ring is too prominent
+Next pass: Increase label emphasis, turn and shift Wheelie toward the controls, simplify footer and reduce ring emphasis.
+
+PASS 2 — Connected Showcase
+Image: 02-connected-showcase.png
+Improved:
+- Stronger action labels
+- Wheelie shifted inward and oriented toward navigation
+- Quieter smaller ring and cleaner footer
+Flaws identified:
+- Enclosing panel still feels heavy
+- Customise label is optically larger than the other action labels
+- Logo and buttons align to different left edges
+Next pass: Test controls without an enclosing panel, normalize lettering and align logo/control edges.
+
+PASS 3 — Lighter Navigation
+Image: 03-lighter-navigation.png
+Improved:
+- Removes enclosing panel while keeping opaque button backing
+- Normalizes label scale and exposes more animated backdrop
+- Keeps the model identity and clearer footer
+Flaws identified:
+- Rightmost space is underused by the player showcase
+- Logo is weaker than the large action stack
+- Loose caption could encounter changing pattern contrast during motion
+Next pass: Test a slightly larger logo and a larger showcase farther right; retain opaque control surfaces and review caption backing.
+
+PASS 4 — Character-first Balance
+Image: 04-character-first-balance.png
+Improved:
+- Stronger original logo
+- Larger right-side showcase uses more screen area
+- Caption backing protects its contrast over motion
+Flaws identified:
+- Wheelie is slightly oversized relative to controls
+- Name label competes with the action typography
+- Caption backing resembles an additional interactive chip
+Next pass: Moderate model size, reduce identity-label emphasis and remove the caption's button-like treatment.
+
+PASS 5 — Refined Existing Menu — Recommended
+Image: 05-refined-existing-menu-recommended.png
+Improved:
+- Moderates showcase scale while retaining full-body presence
+- Smaller name label restores action hierarchy
+- Plain caption avoids a false button affordance
+- Preserves lighter controls, consistent spacing and established animated-pattern identity
+Remaining concept notes:
+- These static generated images approximate source fonts, model rendering and background pixels; they are not changed Unity screens or a replacement background texture.
+- Any approved implementation should retain the exact existing background shader, logo, font and player assets; apply layout/scale changes only, then validate in actual motion and at target resolutions.
+
+RECOMMENDATION
+Strongest balance between recognizable original menu, confident brand, clear action hierarchy, full-body character presence and breathing room for the existing animated backdrop.
+
+FILES AND SCOPE
+Five generated concept PNGs and original reference are saved alongside this review.
+The built-in image_gen tool was used; exact prompts are in prompts.json.
+Generated pixels are approximations, not replacement source art. The real animated shader and all Unity assets remain untouched.
+No Unity implementation, input/animation/resolution validation or functional change is represented by these concepts.
+Source-file inventory verification is recorded in source-integrity.json.

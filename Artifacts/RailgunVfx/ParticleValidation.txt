@@ -1,0 +1,13 @@
+PASS Saved variant uses VFX_Zap_03_Yellow
+PASS Equipped railgun has a saved serialized firing effect
+PASS All zap layers loop and stay off at rest
+PASS Zap is positioned at the muzzle
+PASS Sustained firing starts every active layer
+PASS Zap still emits after 0.15 seconds
+PASS Zap still emits after 0.7 seconds
+PASS Zap still emits after 1.3 seconds
+PASS Zap still emits after 2.4 seconds
+PASS Zap still emits after 4.2 seconds
+PASS Release/overheat/empty firing state stops and clears all layers
+PASS A new burst restarts all active layers
+PASS Unequip/disable clears the zap

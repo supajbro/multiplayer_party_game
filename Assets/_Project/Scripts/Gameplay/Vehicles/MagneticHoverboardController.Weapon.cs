@@ -15,10 +15,13 @@ namespace CouchGuys.Gameplay.Vehicles
     {
         [Header("Forward weapon")]
         [SerializeField] private Transform m_weaponMuzzle;
+        [SerializeField, Tooltip("Hand aura connection on the weapon while a player is mounted.")]
+        private Transform m_weaponAuraTarget;
         private float m_nextBlastTime;
         private int m_blastSequence;
         private readonly Dictionary<int, GameObject> m_blastVisuals = new();
         public bool CanShoot => !IsDestroyed && m_settings != null && m_settings.WeaponEnabled && m_weaponMuzzle != null;
+        public Transform WeaponAuraTarget => CanShoot ? m_weaponAuraTarget : null;
         public Vector3 WeaponOrigin => m_weaponMuzzle != null ? m_weaponMuzzle.position : transform.position;
 
         private bool IgnoreWeaponCollider(Collider collider, NetworkObject shooter) =>

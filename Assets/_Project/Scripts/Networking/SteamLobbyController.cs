@@ -24,6 +24,10 @@ namespace CouchGuys.Networking
         private const string BuildKey = "build";
         private const string StateKey = "state";
         private const string ReadyKey = "ready";
+        // Menu readiness must never satisfy the gameplay loading barrier.
+        private const string MenuReadyKey = "menu_ready";
+        private const string CharacterKey = "menu_character";
+        private const string VisibilityKey = "visibility";
         private const string WorldSeedKey = "world_seed";
         private const string WaitingState = "waiting";
         private const string LoadingState = "loading";
@@ -69,6 +73,63 @@ namespace CouchGuys.Networking
         public bool IsLocalLobbyOwner => IsInLobby && SteamMatchmaking.GetLobbyOwner(m_currentLobby) == SteamUser.GetSteamID();
         public bool IsGameLoading => IsInLobby && SteamMatchmaking.GetLobbyData(m_currentLobby, StateKey) == LoadingState;
         public bool IsGamePlaying => IsInLobby && SteamMatchmaking.GetLobbyData(m_currentLobby, StateKey) == PlayingState;
+        public bool IsLocalMenuReady => IsInLobby && (IsLocalLobbyOwner || SteamMatchmaking.GetLobbyMemberData(m_currentLobby, SteamUser.GetSteamID(), MenuReadyKey) == "1");
+        public string LobbyVisibility => IsInLobby && SteamMatchmaking.GetLobbyData(m_currentLobby, VisibilityKey) == "public" ? "Public" : "Friends Only";
+
+        public List<LobbyCrewMember> GetCrewMembers()
+        {
+            var members = new List<LobbyCrewMember>();
+            if (!IsSteamReady || !IsInLobby) return members;
+            var owner = SteamMatchmaking.GetLobbyOwner(m_currentLobby);
+            var local = SteamUser.GetSteamID();
+            for (int i = 0; i < SteamMatchmaking.GetNumLobbyMembers(m_currentLobby); i++)
+            {
+                var id = SteamMatchmaking.GetLobbyMemberByIndex(m_currentLobby, i);
+                members.Add(new LobbyCrewMember(id.m_SteamID, SteamFriends.GetFriendPersonaName(id),
+                    SteamMatchmaking.GetLobbyMemberData(m_currentLobby, id, CharacterKey), id == owner, id == local,
+                    id == owner || SteamMatchmaking.GetLobbyMemberData(m_currentLobby, id, MenuReadyKey) == "1"));
+            }
+            // Stable, identical placement on every machine: host first, then Steam ID.
+            members.Sort((a, b) => a.IsHost != b.IsHost ? (a.IsHost ? -1 : 1) : a.SteamId.CompareTo(b.SteamId));
+            return members;
+        }
+
+        public bool IsCrewMenuReady()
+        {
+            return IsCrewMenuReady(GetCrewMembers());
+        }
+
+        public static bool IsCrewMenuReady(IReadOnlyList<LobbyCrewMember> members)
+        {
+            if (members == null || members.Count == 0) return false;
+            foreach (var member in members) if (!member.IsHost && !member.IsReady) return false;
+            return true;
+        }
+
+        public void PublishMenuCharacter(string characterId)
+        {
+            if (!IsSteamReady || !IsInLobby || IsGameLoading || IsGamePlaying) return;
+            var local = SteamUser.GetSteamID();
+            if (SteamMatchmaking.GetLobbyMemberData(m_currentLobby, local, CharacterKey) == characterId) return;
+            SteamMatchmaking.SetLobbyMemberData(m_currentLobby, CharacterKey, characterId);
+            SteamMatchmaking.SetLobbyMemberData(m_currentLobby, MenuReadyKey, IsLocalLobbyOwner ? "1" : "0");
+            StateChanged?.Invoke();
+        }
+
+        public void ToggleMenuReady()
+        {
+            if (!IsSteamReady || !IsInLobby || IsLocalLobbyOwner || IsGameLoading || IsGamePlaying) return;
+            SteamMatchmaking.SetLobbyMemberData(m_currentLobby, MenuReadyKey, IsLocalMenuReady ? "0" : "1");
+            StateChanged?.Invoke();
+        }
+
+        private void InitialiseMenuMember()
+        {
+            SteamMatchmaking.SetLobbyMemberData(m_currentLobby, MenuReadyKey, IsLocalLobbyOwner ? "1" : "0");
+            var catalog = Resources.Load<CouchGuys.Player.PlayerCharacterCatalog>("PlayerCharacters");
+            if (catalog != null && catalog.Count > 0)
+                SteamMatchmaking.SetLobbyMemberData(m_currentLobby, CharacterKey, catalog[catalog.SelectedIndex].Id);
+        }
 
         public event Action StateChanged;
         public event Action LobbiesChanged;
@@ -203,6 +264,11 @@ namespace CouchGuys.Networking
                 return;
             }
 
+            if (!IsCrewMenuReady())
+            {
+                SetStatus("Waiting for every crew member to ready up.");
+                return;
+            }
             m_loadingRequested = true;
             SteamMatchmaking.SetLobbyJoinable(m_currentLobby, false);
             int worldSeed = UnityEngine.Random.Range(1, int.MaxValue);
@@ -417,6 +483,8 @@ namespace CouchGuys.Networking
             SteamMatchmaking.SetLobbyData(m_currentLobby, StateKey, WaitingState);
             SteamMatchmaking.SetLobbyData(m_currentLobby, HostAddressKey, hostAddress);
             SteamMatchmaking.SetLobbyData(m_currentLobby, LobbyNameKey, $"{SteamFriends.GetPersonaName()}'s Couch Guys Lobby");
+            SteamMatchmaking.SetLobbyData(m_currentLobby, VisibilityKey, m_pendingLobbyType == ELobbyType.k_ELobbyTypePublic ? "public" : "friends");
+            InitialiseMenuMember();
             SteamMatchmaking.SetLobbyMemberLimit(m_currentLobby, m_pendingMaximumPlayers);
             SteamMatchmaking.SetLobbyJoinable(m_currentLobby, true);
 
@@ -455,6 +523,7 @@ namespace CouchGuys.Networking
                 m_currentLobby = CSteamID.Nil;
                 return;
             }
+            InitialiseMenuMember();
             CSteamID lobbyOwner = SteamMatchmaking.GetLobbyOwner(m_currentLobby);
             if (lobbyOwner == SteamUser.GetSteamID())
             {

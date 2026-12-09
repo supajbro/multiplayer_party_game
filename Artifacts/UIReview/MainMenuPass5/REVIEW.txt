@@ -1,0 +1,43 @@
+COUCH GUYS MAIN MENU — IMPLEMENTED PASS 5
+
+Approved reference: ../MainMenuAnimatedBackground-2026-12-09/05-refined-existing-menu-recommended.png
+Final actual Unity screenshot: MainMenu-final.png
+Final validation: Pass04/Validation.txt
+
+Saved implementation
+- HomeScreen.prefab: original enclosing panel hidden; uniform action sizes and spacing; stronger Barlow labels, warm amber Host, restrained button edging; saved responsive showcase anchor and nearby character label.
+- DepotMenuUI.prefab: logo proportions, home-only showcase settings and saved keyboard/gamepad keycaps. Keycaps are authored prefab children, not built at runtime.
+- PartyLobbyStage.prefab: explicit saved solo selection-ring reference and separate HomePlayerRing.mat. Existing robot assets remain intact.
+- DepotMenuController: projects the saved UI showcase anchor into the menu camera, scales the home preview with the canvas, animates transitions between home and existing pages, restores ring scale on other pages, and updates saved keycap labels when the input device changes.
+- Runtime scripts only apply presentation state to existing saved objects. No runtime UI or visual hierarchy builder was added.
+
+Visual review passes (actual Unity renders)
+1. Pass01: initial faithful layout implementation. Found offset between rotated player and selection ring; footer mark highlights resembled selected text instead of keycaps.
+2. Pass02: neutralized root rotation, raised the saved ring to the robot's grounding plane, and replaced mark highlights with saved keycap objects. Found missing CanvasRenderer components on new keycap backgrounds and excessive name/ring separation.
+3. Pass03: fixed render components, brought name closer, refined showcase orientation, and rendered the resolution/state sweep. Found generic gamepad control names wrapping and a shared-footer overlap with Customise's Done button.
+4. Pass04: compact device button legends, non-wrapping key labels and lowered shared footer. Visually confirmed both fixes in Customise-regression.png and Home-gamepad.png, and reviewed the final Home screenshot against the approved concept.
+
+Validation completed in graphics-capable Unity 6000.3.11f1 batch mode
+- 1920x1080, 1280x720, 1440x1080 (4:3), 2560x1080 (ultrawide).
+- Initial Host focus, directional focus Host -> Join -> Customise, page opening and Back focus restoration.
+- Customise robot selection and Home presentation of all three saved robot variants.
+- All captured player bounds fit within the screen.
+- Settings navigation, reduced-motion behavior and menu transitions while Time.timeScale is zero.
+- Virtual gamepad input changes prompt labels; compact A/B legends fit the saved keycaps.
+- The keycap footer clears the saved Customise Done button.
+- Actual background renders differ at 0 and 20 seconds, verifying ongoing shader animation.
+- Final validation batch exits successfully. Full results are in Pass04/Validation.txt.
+
+Preservation and limits
+- Existing animated background prefab, script, shader, texture and material were not edited. SourceIntegrity.json records their unchanged inventory and SHA256 fingerprints.
+- Existing logo, fonts, robot models, animations, networking behavior and scene overrides were retained. Prefab references/file IDs continue resolving in the saved scene.
+- This task's source writes target the three menu prefabs, two UI scripts, and the separate solo-ring material/meta. The inventory baseline predates this implementation turn: it also observes other project paths changing, including third-party WarFX assets, outside this task's write set. Those changes were not attributed to this task or reverted. See SourceIntegrity.json for the distinction.
+- Live Steam transport, invitations and two-account host/client interaction were not exercised; captures deliberately disable the bootstrap only in the isolated in-memory test scene. The screenshot's Connecting to Steam message reflects that offline test fixture.
+- Unity's existing SearchDatabase indexing exception appears during batch startup; it does not prevent rendering or the validation checks. No interactive Unity Editor or live Editor integration was used.
+- No GPU performance benchmark was needed for these modest layout and saved-component changes; no new shader, texture, runtime material instance, or UI framework was introduced.
+
+Inspector editing
+Edit the saved HomeScreen control RectTransforms and Player showcase anchor. On DepotMenuUI, Home Logo Position/Size, Home Showcase Scale/Depth/Euler Offset, Home Ring Scale, and the serialized keycap text references remain configurable. Changes do not require rerunning an authoring tool.
+
+Reproduction
+Tools/run-main-menu-pass5.ps1 Validate <review-folder-name> runs the isolated batch review, assuming .utmp/depot-menu-unity already exists. Author mode is an explicit authoring operation and is never invoked on import, reload or Play mode. Regular Inspector customization does not require Author mode.

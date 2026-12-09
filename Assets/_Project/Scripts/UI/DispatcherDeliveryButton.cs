@@ -16,32 +16,63 @@ namespace CouchGuys.UI
         private Sprite m_placeholder;
         [SerializeField] private Image m_highlight;
         [SerializeField] private TMP_Text m_title, m_description, m_economy, m_reason;
+        [Header("Optional delivery purchase layout")]
+        [SerializeField] private TMP_Text m_cost, m_payout;
+        [SerializeField] private Graphic m_purchaseFocus;
+        [SerializeField] private GameObject m_focusPointer, m_lock;
+        [SerializeField] private string m_routeSummary;
+        private DialogueShopOption m_option;
+        private Action<string> m_notice;
+        private bool m_purchaseFocused;
+        public event Action<DispatcherDeliveryButton> Focused;
+        public bool Available => m_option.Available;
+        public string Price => m_option.Price;
+        public string UnavailableReason => m_option.UnavailableReason;
+        public Button Button => m_button;
         private bool m_hovered, m_selected;
 
         public void Bind(DialogueShopOption option, Action<string> notice, Sprite artwork = null)
         {
+            m_option = option;
+            m_notice = notice;
             m_title.text = option.Title;
-            m_description.text = option.Description;
+            m_description.text = string.IsNullOrWhiteSpace(m_routeSummary) ? option.Description : m_routeSummary;
             m_economy.text = string.IsNullOrEmpty(option.Reward) ? option.Price : $"Cost {option.Price}  ·  Payout {option.Reward}";
+            if (m_cost != null) m_cost.text = option.Price;
+            if (m_payout != null) m_payout.text = option.Reward;
+            if (m_lock != null) m_lock.SetActive(!option.Available);
             m_reason.text = option.Available ? string.Empty : option.UnavailableReason;
             m_artwork.sprite = option.Icon != null ? option.Icon : artwork != null ? artwork : m_placeholder;
             m_artwork.enabled = m_artwork.sprite != null;
-            m_title.alpha = option.Available ? 1f : .65f;
+            m_title.alpha = m_cost != null || option.Available ? 1f : .65f;
             m_button.onClick.RemoveAllListeners();
             // Unavailable cards still explain why. Only the existing authorised callback can purchase.
-            m_button.onClick.AddListener(() =>
-            {
-                if (option.Available) option.Selected?.Invoke();
-                else notice?.Invoke(option.UnavailableReason);
-            });
+            m_button.onClick.AddListener(Purchase);
             RefreshHighlight();
         }
 
-        public void OnPointerEnter(PointerEventData data) { m_hovered = true; RefreshHighlight(); }
+        public void Purchase()
+        {
+            if (m_option.Available) m_option.Selected?.Invoke();
+            else m_notice?.Invoke(m_option.UnavailableReason);
+        }
+        public void SetPurchaseFocus(bool focused) { m_purchaseFocused = focused; RefreshHighlight(); }
+        public void OnPointerEnter(PointerEventData data)
+        {
+            m_hovered = true;
+            // Keep the visible delivery and keyboard/controller submit target in sync.
+            if (m_purchaseFocus != null) EventSystem.current?.SetSelectedGameObject(gameObject);
+            Focused?.Invoke(this); RefreshHighlight();
+        }
         public void OnPointerExit(PointerEventData data) { m_hovered = false; RefreshHighlight(); }
-        public void OnSelect(BaseEventData data) { m_selected = true; RefreshHighlight(); }
+        public void OnSelect(BaseEventData data) { m_selected = true; Focused?.Invoke(this); RefreshHighlight(); }
         public void OnDeselect(BaseEventData data) { m_selected = false; RefreshHighlight(); }
-        private void OnDisable() { m_selected = m_hovered = false; RefreshHighlight(); }
-        private void RefreshHighlight() { if (m_highlight != null) m_highlight.enabled = m_hovered || m_selected; }
+        private void OnDisable() { m_selected = m_hovered = m_purchaseFocused = false; RefreshHighlight(); }
+        private void RefreshHighlight()
+        {
+            if (m_highlight != null) m_highlight.enabled = m_purchaseFocus == null && (m_hovered || m_selected);
+            if (m_purchaseFocus != null) m_purchaseFocus.enabled = m_purchaseFocused;
+            if (m_focusPointer != null) m_focusPointer.SetActive(m_purchaseFocused);
+        }
     }
 }

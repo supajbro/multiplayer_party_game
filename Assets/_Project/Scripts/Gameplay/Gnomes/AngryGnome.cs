@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Weapons;
 using CouchGuys.Player;
@@ -17,6 +18,13 @@ namespace CouchGuys.Gameplay.Gnomes
         [SerializeField] private Animator m_animator;
         [SerializeField] private Collider m_hurtbox;
         [SerializeField] private WeaponAudioEmitter m_audio;
+        [SerializeField] private GnomeRunSmoke m_runSmoke;
+        [Header("Ambient grunts")]
+        [SerializeField] private AudioSource m_gruntAudio;
+        [SerializeField] private Vector2 m_gruntInterval = new Vector2(2f, 5f);
+        private float m_nextGrunt;
+        private float NextGruntDelay => Random.Range(Mathf.Max(.1f, Mathf.Min(m_gruntInterval.x, m_gruntInterval.y)),
+            Mathf.Max(.1f, Mathf.Max(m_gruntInterval.x, m_gruntInterval.y)));
         private readonly SyncVar<NetworkObject> m_target = new();
         private readonly SyncVar<byte> m_state = new(); // idle, charge, attack, hit, death
         private readonly SyncVar<uint> m_stateTick = new();
@@ -27,10 +35,68 @@ namespace CouchGuys.Gameplay.Gnomes
         private float m_created, m_noTargetSince, m_nextSearch, m_nextPath, m_attackStarted, m_nextAttack, m_recoverAt;
         private int m_shownState = -1;
         private uint m_shownTick;
+        private List<AngryGnome> m_line;
+        private int m_lineIndex;
+        private bool m_leftLine;
+        private readonly List<Vector3> m_trail = new List<Vector3>();
         public NetworkObject Target => m_target.Value;
         public bool HuntsThieves => m_thiefMode;
         public bool IsAlive => m_health.Value > 0f;
         public float CurrentHealth => m_health.Value;
+
+        public void ConfigureLineServer(List<AngryGnome> line, int index, List<Vector3> initialTrail)
+        {
+            if (!IsServerInitialized) return;
+            m_line = line;
+            m_lineIndex = index;
+            m_trail.Clear();
+            m_trail.AddRange(initialTrail);
+        }
+
+        private void RecordTrail()
+        {
+            if (m_trail.Count == 0 || (m_trail[m_trail.Count - 1] - transform.position).sqrMagnitude > .0225f)
+                m_trail.Add(transform.position);
+            float length = 0f;
+            for (int i = m_trail.Count - 1; i > 0; i--)
+            {
+                length += Vector3.Distance(m_trail[i], m_trail[i - 1]);
+                if (length <= m_settings.LineSpacing * 3f + 2f) continue;
+                if (i > 1) m_trail.RemoveRange(0, i - 1);
+                break;
+            }
+        }
+
+        private Vector3 TrailPoint(float distance)
+        {
+            Vector3 point = transform.position;
+            for (int i = m_trail.Count - 1; i >= 0; i--)
+            {
+                float segment = Vector3.Distance(point, m_trail[i]);
+                if (segment >= distance) return Vector3.Lerp(point, m_trail[i], distance / segment);
+                distance -= segment;
+                point = m_trail[i];
+            }
+            return point;
+        }
+
+        private bool TryLineDestination(Component victim, out Vector3 destination)
+        {
+            destination = victim.transform.position;
+            if (m_leftLine || m_line == null) return false;
+            if (Vector3.ProjectOnPlane(destination - transform.position, Vector3.up).sqrMagnitude <=
+                m_settings.BreakFormationDistance * m_settings.BreakFormationDistance)
+            { m_leftLine = true; return false; }
+            // Skip destroyed members: the next surviving member becomes the leader.
+            for (int i = m_lineIndex - 1; i >= 0; i--)
+            {
+                var ahead = m_line[i];
+                if (ahead == null || !ahead.IsSpawned || !ahead.IsAlive || ahead.Target != Target) continue;
+                destination = ahead.TrailPoint(m_settings.LineSpacing);
+                return true;
+            }
+            return false;
+        }
 
         public void ConfigureServer(AngryGnomeSettings settings, Component instigator)
         {
@@ -43,6 +109,7 @@ namespace CouchGuys.Gameplay.Gnomes
             base.OnStartServer();
             m_health.Value = m_settings.Health;
             m_created = m_noTargetSince = Time.time;
+            m_nextGrunt = Time.time + NextGruntDelay;
             m_agent.enabled = true;
             m_agent.speed = m_settings.RunSpeed;
             m_agent.stoppingDistance = m_settings.AttackRange * .72f;
@@ -87,12 +154,22 @@ namespace CouchGuys.Gameplay.Gnomes
         private void Update()
         {
             if (IsServerInitialized) StepServer();
-            if (IsClientInitialized) ShowAnimation();
+            if (IsClientInitialized)
+            {
+                ShowAnimation();
+                if (m_runSmoke != null) m_runSmoke.Present(!m_shattered && m_state.Value == 1);
+            }
         }
         private void StepServer()
         {
             if (!IsAlive) return;
+            RecordTrail();
             if (Time.time-m_created>m_settings.MaximumLifetime) { Despawn(NetworkObject);return; }
+            if (Time.time >= m_nextGrunt)
+            {
+                m_nextGrunt = Time.time + NextGruntDelay;
+                GruntObserversRpc();
+            }
             if (Time.time>=m_nextSearch || (Target!=null && !Valid(CurrentVictim))) SelectTarget();
             Component victim=CurrentVictim;
             if (!m_agent.enabled || !m_agent.isOnNavMesh) { Despawn(NetworkObject);return; }
@@ -135,10 +212,12 @@ namespace CouchGuys.Gameplay.Gnomes
                 return;
             }
             m_agent.isStopped=false;
+            bool following = TryLineDestination(victim, out var destination);
+            m_agent.stoppingDistance = following ? .08f : m_settings.AttackRange * .72f;
             if (Time.time>=m_nextPath)
             {
-                m_nextPath=Time.time+.35f;
-                if (NavMesh.SamplePosition(victim.transform.position,out var nav,8f,NavMesh.AllAreas))m_agent.SetDestination(nav.position);
+                m_nextPath=Time.time+(following ? .1f : .35f);
+                if (NavMesh.SamplePosition(destination,out var nav,following ? 1f : 8f,NavMesh.AllAreas))m_agent.SetDestination(nav.position);
             }
             SetState(m_agent.velocity.sqrMagnitude>.04f?(byte)1:(byte)0);
         }
@@ -188,6 +267,7 @@ namespace CouchGuys.Gameplay.Gnomes
         }
         private void HideForShatter()
         {
+            if(m_gruntAudio!=null)m_gruntAudio.Stop();
             if(m_agent!=null)m_agent.enabled=false;
             if(m_animator!=null)m_animator.enabled=false;
             foreach(var box in GetComponentsInChildren<Collider>(true))box.enabled=false;
@@ -210,6 +290,9 @@ namespace CouchGuys.Gameplay.Gnomes
             debris.transform.localScale=scale;
             debris.Play(settings,direction,seed);
         }
+        [ObserversRpc]
+        private void GruntObserversRpc()
+        {if(IsClientInitialized&&!m_shattered&&m_gruntAudio!=null)m_gruntAudio.Play();}
         [ObserversRpc]
         private void PunchObserversRpc(bool hit)
         {if(IsClientInitialized&&m_audio!=null)m_audio.PlayPunch(false,hit,transform.position);}

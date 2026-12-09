@@ -1,0 +1,22 @@
+Runtime FishNet host smoke review
+PASS FishNet host initialized
+PASS Jetpack acquired
+PASS Idle pack does not allocate smoke
+PASS Replicated thrust creates saved effect
+PASS One system per exhaust outlet
+PASS World-space simulation and no automatic emission
+PASS Both outlets emit downwards
+PASS URP material supported
+Particles during thrust: 79
+PASS Thrust produces live smoke
+PASS Moving emitter leaves existing particles in world space
+PASS Thrust stop immediately stops emission and retains live smoke
+PASS Smoke dissipates completely after stop
+PASS Repeated thrust reuses the same effect
+PASS Dropping pack keeps dissipating smoke visible
+PASS Reacquire for lifecycle check
+PASS Disabling controller stops emission
+PASS Non-owner player initialized
+PASS Non-owner observation also presents replicated thrust
+PASS Client teardown stops emission
+SUCCESS. Captured actual player prefab in Play mode on a controlled flight path; no gameplay assets changed by review. Separate-machine transport latency not measured.

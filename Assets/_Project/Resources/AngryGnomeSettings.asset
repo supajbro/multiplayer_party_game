@@ -17,6 +17,11 @@ MonoBehaviour:
   m_spawnCount: {x: 5, y: 10}
   m_maximumActive: 80
   m_spawnAttempts: 200
+  m_arrivalDistance: {x: 10, y: 15}
+  m_lineSpacing: 1.2
+  m_breakFormationDistance: 4
+  m_suburbsEdgeInset: 2
+  m_suburbsSpawnBandWidth: 4
   m_forestInwardReach: 18
   m_maximumTreeDistance: 24
   m_navMeshSampleRadius: 4

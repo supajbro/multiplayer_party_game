@@ -1,0 +1,71 @@
+Couch delivery purchase UI review - 2026-12-09
+
+Reference: Artifacts/CouchDeliveryConcept/05-Recommended.png, interpreted with
+Cost/Payout headings retained for clarity. User excluded Select and Back footer
+elements; neither is present. Existing blue terminal mesh/materials, camera
+anchor and original house sprites are retained. Barlow fonts replace generated
+concept lettering. This is a saved world-space Unity UGUI prefab, not a bitmap UI.
+
+Delivered asset: Assets/_Project/Prefabs/UI/DispatcherMenuUI.prefab
+Shared DispatcherDeliveryButton.prefab and WeaponShopTerminalUI.prefab unchanged.
+Runtime code binds existing authoritative callbacks and data; no runtime UI
+hierarchy generation. The three existing nested card instances retain references
+and house customizations, with saved delivery-specific overrides and children.
+
+Pass01: actual Play-mode batch renders at 1920x1080, 1280x720, 2560x1080,
+1440x1080. Diagnosed missing CanvasRenderer components on newly authored graphics,
+which hid surfaces, focus rings and icons. Long availability reasons clipped.
+Initial behavior checks passed, but visual approval failed. An inherited waveform
+in this first isolated capture was a fixture artifact, corrected by unpacking the
+capture-only NPC before removing its gameplay scripts; the real NPC asset was not
+modified.
+
+Pass02: added saved CanvasRenderers, readable disabled action, bounded long-reason
+layout and accept-button focus feedback. Actual free/blocked/paid and size-sweep
+renders showed the backgrounds and focus rings correctly. Cost/Payout headings
+were clipped by insufficient text height; text density was still too small and
+the accept keycap needed the reference treatment. The synthetic controller prompt
+test failed, so this pass did not pass its functional gate.
+
+Pass03: enlarged the saved canvas vertically to use more of the terminal glass,
+increased title/body/value sizes, fixed aligned column-heading bounds, shortened
+the middle route summary and added keyboard/gamepad keycap surfaces. Matched hover
+and keyboard submit selection. Free/blocked/paid screenshots verified improved
+hierarchy and margins. Funds-loss regression exposed Unity clearing selection
+when an accept button becomes non-interactable.
+
+Pass04: captured selection before disabling the accept button and restored focus
+to its delivery row. FundsLoss screenshot and regression passed. Free, blocked,
+paid and four-resolution screenshots remained visually sound. Device-input test
+still failed because the harness checked a queued event in the same editor tick.
+Prompt detection now follows the project's onAnyButtonPress subscription pattern,
+with disposal when disabled.
+
+Pass05: final edge-state audit, with normal player-loop processing between queued
+input and assertions. An initial harness compilation retry was required after
+using an unavailable InputSystem.Update overload; no rendered pass is claimed for
+that failed launch. The successful run passed all 16 focused checks in Validation.txt.
+Inspected all four resolutions, Controller, Paid, UnavailableReason and the
+confirmation start/mid/hold/restored images. No clipped critical text, overlaps or
+excluded prompts in the final captures. A remains centered on a dark circular
+keycap; keyboard input restores Enter. Long disabled reason is fully readable in
+the main action. Selection and disabled state are distinguished by shape/label as
+well as color. No new scaling animation is applied to the accept button.
+
+Final evidence: Pass05/*.png and Pass05/Validation.txt.
+Root delivered prefab SHA256 matches the actual prefab rendered in the isolated
+project: 3DC967F8FCF6701784A849D96A9B98394231F0E95AFC6759487F0FF2529782AB
+
+Validation environment: Unity 6000.3.11f1, -batchmode with Direct3D11 graphics,
+dedicated .utmp/delivery-purchase-unity project. The original shared menu batch
+project was left alone after another task acquired its lock. Sandbox licensing
+initialization failed; the authorized batch launches ran with local licensing
+access. No interactive Unity Editor was opened or controlled by this task.
+
+Limits: captures use the real saved terminal and runtime UI with deterministic
+purchase data/callback fixtures and neutral lighting. No live network session,
+warehouse scene/camera-blend traversal, hardware controller session, global
+200-percent text scaling or GPU profiling was run. Existing authoritative
+purchase/ownership systems and camera blend behavior were not rewritten.
+Unity serialization emits trailing spaces on empty YAML values; the validated
+prefab is preserved exactly as Unity saved it.

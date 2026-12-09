@@ -1,0 +1,55 @@
+Headless nearby gnome line spawning, attribution, navigation, melee and networking
+PASS: Serialized default wave count is inclusive 5-10
+PASS: Melee damage is fixed at 2
+PASS: Saved movement is server authoritative
+PASS: Saved idle, charge, melee, hit and death clips resolve
+PASS: Gnome uses the player's existing saved punch sound and voice prefab
+PASS: Loopback host started
+PASS: Second client connected
+PASS: Real navigable terrain is baked headlessly
+PASS: Forest side remains a walkable island behind the barrier
+PASS: Containment prevents entry from the old forest spawn area
+PASS: Forest side remains a walkable island behind the barrier
+PASS: Containment prevents entry from the old forest spawn area
+PASS: Player punch shatters the ornament and carries attacker attribution
+PASS: One shatter produces 5-10 angry gnomes
+PASS: Every summoned gnome targets the responsible player, not a nearby innocent
+PASS: Every line member spawns inside the playable boundary, in front of the barrier
+PASS: Leader spawns 10-15 metres from the player on open terrain
+PASS: Every gnome retains the existing 4.2 m/s running speed
+PASS: Wave is placed in single file with configured spacing
+PASS: Follower uses its predecessor's route
+PASS: Seeded breadcrumbs preserve the initial queue spacing
+PASS: Wave is placed in single file with configured spacing
+PASS: Follower uses its predecessor's route
+PASS: Seeded breadcrumbs preserve the initial queue spacing
+PASS: Wave is placed in single file with configured spacing
+PASS: Follower uses its predecessor's route
+PASS: Seeded breadcrumbs preserve the initial queue spacing
+PASS: Wave is placed in single file with configured spacing
+PASS: Follower uses its predecessor's route
+PASS: Seeded breadcrumbs preserve the initial queue spacing
+PASS: All gnomes have a complete path into the suburbs despite disconnected woodland islands
+PASS: Swarm replicates once; clients do not run navigation
+PASS: Angry gnome navigates toward the responsible player
+PASS: All followers advance with the leader
+PASS: Clients receive the server's moving gnome transform
+PASS: Remote client plays the authored angry charge animation
+PASS: Successful melee impact removes exactly 2 player health
+PASS: Gnome melee emits the existing player's PunchVoice audio
+PASS: Replacement wave is available for formation recovery checks
+PASS: First surviving follower takes the lead after leader destruction
+PASS: Remaining followers reconnect to the surviving leader
+PASS: Gnomes leave the line within four metres to attack freely
+PASS: Running NavMesh thief physically shatters a normal gnome
+PASS: Thief collision summons a thief-hunting wave locked to the breaker
+PASS: Melee removes exactly 2 thief health
+PASS: After the breaker disappears, hunters select a nearby thief instead of a player
+PASS: Melee line of sight rejects intervening walls
+PASS: Player attacks immediately shatter and despawn angry gnomes
+PASS: Global active cap prevents repeated shatters from flooding the map
+PASS: Late joiner receives live swarm and target state without replaying shatters
+PASS: Zero configured count disables summons
+PASS: Nearby line spawning works without distant woodland trees
+PASS: Uninvolved nearby player is never selected or damaged
+PASS: nearby single-file arrivals, formation recovery, thief priority, exact damage, shared audio and networking verified.

@@ -1,0 +1,108 @@
+COUCH GUYS — MAIN MENU VISUAL CONCEPT REVIEW
+2026-12-09 | Concept only | No implementation approval implied
+
+BASELINE
+Fresh graphics-enabled Unity batch capture of the current saved MainMenu scene in an isolated synchronized copy; runtime Home page; no source assets saved or changed.
+Image: 00-current-main-menu.png
+State: Wheelie selected; Host Game focused; offline capture with Connecting to Steam status. Not a live multiplayer session.
+Capture log: current-capture.log
+Unity exited 0 and wrote the capture; its log also contains licensing refresh and SearchDatabase index warnings unrelated to the visible menu.
+
+CURRENT MENU ANALYSIS
+HIERARCHY: The focused Host button is clear, but the large enclosing panel and broad buttons dominate the screen; the showcased robot has much less visual importance.
+Design response: Keep an unmistakable Host focus while reducing button mass and giving the character comparable presence.
+
+COMPOSITION: Logo, large left panel, small right-side robot and top-right Settings occupy disconnected islands. A large empty middle/top-right region weakens the intended showcase.
+Design response: Use a deliberate left interface/right hero composition grounded by depot floor perspective and lighting.
+
+TYPOGRAPHY: The existing Barlow condensed italic action face fits the game. The large all-caps introductory line competes with actions, while footer copy is spread across a long baseline.
+Design response: Retain the established type personality; emphasize actions and robot name, reduce introductory copy, group footer keycaps.
+
+SPACING: The gap before Customise is larger than between Host and Join; the character name sits well above a small robot, weakening their association.
+Design response: Use a consistent action rhythm and place the identity close to the character showcase.
+
+COLOUR: Navy, cream, amber and cyan are cohesive. The focused Host fill appears very bright lemon-yellow; oversized background line art competes with otherwise quiet areas.
+Design response: Use richer golden amber, controlled cyan focus and quieter contrast immediately behind controls.
+
+PRESENTATION: The current animated graphic backdrop supplies delivery motifs, but the depot environment and moving-day story are absent from the Home screen.
+Design response: Restore a welcoming physical depot with purposeful couches/boxes, warm lighting and clear character silhouette; avoid clutter and generic web panels.
+
+FUNCTIONAL BOUNDARY
+- Host Game
+- Join Game
+- Customise
+- Settings
+- Selected robot showcase and name
+- Keyboard/gamepad navigation affordances
+- Honest Steam connection status
+Concept artwork only. Generated images are not screenshots of implemented Unity changes. No additional gameplay modes or controls are proposed.
+
+REFERENCE AND SKILL USE
+Couch Guys UI: primary visual direction, project palette, Barlow type personality, saved character silhouette, friendly robot material language and depot references.
+Game UI/UX: clear Host/Join/Customise flow, controller-friendly focus, stable action order, safe margins, grouped navigation hints and nearby character identity.
+UI/UX Pro Max: supplementary hierarchy, spacing, contrast, consistent elevation and icon/label guidance translated into game art. Broad hierarchy searches returned unrelated web results and were excluded; no new web palette or web stack was adopted.
+Environment reference: Assets/_Project/Concepts/MainMenu/Couch Guys Depot_ Teamwork in Motion.png.
+Character reference: ArtSource/Wheelie/Wheelie_three_quarter.png plus actual current menu.
+Logo reference: Assets/_Project/Concepts/logo.png.
+
+ITERATION LOG
+PASS 1 — Warm Depot
+Image: 01-warm-depot.png
+Improvements:
+- Restores a recognizable delivery depot and warm moving-day story
+- Larger full-body Wheelie with label close to the showcase
+- Amber primary action and consistent secondary buttons
+Specific flaws identified:
+- Control stack remains too wide and visually heavy
+- Conveyor and bright loading door compete with the foreground
+- Glossy floor and cyan selection glow are stronger than needed
+Next pass: Test a compact physical terminal treatment, quieter scenery, restrained focus accents and clearer silhouette separation.
+
+PASS 2 — Dispatch Terminal
+Image: 02-dispatch-terminal.png
+Improvements:
+- Smaller uniform buttons and more restrained cyan focus
+- Quieter background with clearer Wheelie silhouette
+- More expressive character pose and better grounding
+Specific flaws identified:
+- Large terminal shell and structural pillar divide the screen into two disconnected zones
+- Literal kiosk framing adds more material weight than the menu needs
+- Tall left structure limits the inviting open depot atmosphere
+Next pass: Remove the physical shell; use an open loading-bay composition, smaller logo and calm scene-backed controls.
+
+PASS 3 — Open Loading Bay
+Image: 03-open-loading-bay.png
+Improvements:
+- Continuous depot scene replaces the heavy kiosk
+- Airier composition and clear full-body character silhouette
+- Compact coherent control stack leaves more of the world visible
+Specific flaws identified:
+- Logo has become too small relative to the action buttons
+- Introductory line is overly prominent and visually detached
+- Boxes still crowd the left control silhouette and the floor/ring remain slightly shiny
+Next pass: Rebalance logo against actions, reduce intro to a small label, clear the control backdrop and calm highlights.
+
+DELIVERY METHOD
+Each concept image was generated separately using the built-in image_gen tool, inspected, then used as a reference for the next corrective iteration.
+Exact prompts are retained in prompts.json.
+These are art-direction concepts, not rendered implementations of a changed Unity interface.
+The fresh baseline is an actual Unity batch render. No interactive Unity Editor or live Editor integration was used.
+Original Assets, Packages and ProjectSettings were monitored using a before/after file inventory; see source-integrity.json.
+
+PASS 4 — Balanced Showcase — Recommended
+Image: 04-balanced-showcase-recommended.png
+Improvements:
+- Confident logo scale now balances the control stack
+- Smaller introductory caption restores action hierarchy
+- Quiet wall behind the controls removes prop-edge clutter
+- Softened floor and ring preserve character-face emphasis
+- Open depot composition keeps the world cohesive without a kiosk divider
+Remaining concept-stage notes:
+- Generated lettering and modeled details are concept approximations; any approved implementation should reuse the exact source logo, fonts and character assets.
+- Static concepts do not validate navigation, animation, responsive layout or actual material contrast; those checks belong to an approved implementation.
+
+RECOMMENDATION
+Best balance of brand, primary action clarity, character personality and depot storytelling. Keeps the successful open composition of pass 3 while correcting its weak logo hierarchy and busy control backdrop.
+Recommended art direction for review and approval only; no implementation performed.
+
+All four concept images are separate saved deliverables. None was imported into Assets.

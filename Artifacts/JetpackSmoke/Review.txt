@@ -1,0 +1,79 @@
+Jetpack smoke integration and visual review
+
+Imported War FX (Asset Store package 5669) from the user's local Asset Store cache.
+Source: https://assetstore.unity.com/packages/vfx/particles/war-fx-5669
+The cached package identifies itself as version 1.8, 2019/03/20. This is the
+installed version, not the newer 1.8.1 listed on the store. Original package
+files and GUIDs are preserved under Assets/JMO Assets (400 files).
+Package SHA256: D7AB988BF0B64A30466C0EEDA251AFC8CC85FF535A9D46522710E7AEBEF3FB99
+License: Standard Unity Asset Store EULA; copyright Jean Moreno.
+
+Chosen source: WarFX/_Effects/Smoke/WFX_SmokeGrenade White.prefab.
+Its softly masked, scrolling smoke texture suits pale stylised exhaust.
+The saved JetpackSmoke.prefab adapts this effect to two small outlet emitters,
+removes its demonstration auto-destruction behaviour, and uses the original
+Desktop/Textures/Smoke/WFX_T_SmokeLoopAlpha.tga with a project-owned URP shader.
+Other imported package examples retain their original materials.
+
+Visual passes (each captured in headless Unity 6000.3.11f1 Play mode)
+1. Baseline: 40 particles/sec/outlet, .18-.29m start size, 1.4-2m/sec
+   exhaust velocity, .9-1.25sec life, .65 starting alpha. The plume was too
+   long and dense at full flight speed. Captured 79 live particles.
+2. Corrected excessive tail: 24/sec/outlet, .10-.16m size, .65-1.1m/sec,
+   .55-.85sec life, .42 alpha. Shorter and cheaper, but too faint and dotted
+   at gameplay viewing distance. This prompted the third pass.
+3. Final: 36/sec/outlet, .18-.24m size, 1.2-1.7m/sec, .35-.55sec life,
+   .60 alpha, faster fade-in, .8-to-2.5 size growth. Larger overlapping puffs
+   restore readability while the shorter life removes the excessive tail.
+   Captured 34 live particles, with a hard cap of 32 per outlet (64 total).
+   Coast capture shows retained smoke fading; idle capture shows it cleared.
+
+Each Pass01/Pass02/Pass03 folder contains Thrust.png, Coast.png, Idle.png,
+Materials.txt and Validation.txt. Comparison.png places thrust captures side
+by side. All passes use the same camera and controlled flight path, rising at
+the existing JetpackRiseSpeed (6m/sec), with 1.5m/sec horizontal movement.
+
+Capture scope: actual saved player and jetpack prefabs on a simple isolated
+review ground, running on a FishNet host in Play mode. This is a controlled
+runtime review, not a capture of the full generated neighbourhood or a manual
+controls playthrough. The harness substitutes existing toon equivalents for
+embedded legacy Standard materials and creates temporary toon copies for
+unmapped slots, in memory only. Player and model assets are not changed.
+
+Integration
+- Jetpack.asset references the saved project-owned JetpackSmoke.prefab.
+- Both emitters use the model's Exhaust_Origin_L/R positions and rotations.
+- Particle simulation stays in world space; movement does not drag old smoke.
+- Presentation follows the existing replicated JetpackActive state on every
+  client, including non-owner observers. No particle RPCs or new SyncVars.
+- One saved effect instance is allocated lazily and reused for each player.
+  Dedicated servers do not allocate it. Shared material; no per-frame managed
+  allocations, runtime hierarchy generation, collision, noise, lights or trails.
+- The effect follows the mounted pack while remaining outside its visible
+  model hierarchy, so dropping the pack does not hide the dissipating trail.
+- StopEmitting preserves live smoke on thrust stop, drop, disable and client
+  teardown. Gameplay, forces, fuel rules, controls and audio behavior are unchanged.
+- The existing controller LateUpdate handles presentation after gameplay updates.
+  All particle settings, material and exhaust references remain Inspector-editable.
+  No import/reload/Play-mode authoring is installed in the production project.
+
+Validation
+All three final capture runs completed successfully. Checks cover host startup,
+idle allocation, both exhausts, direction, world-space retention, supported URP
+shader, immediate emission stop with live particles retained, complete natural
+dissipation, instance reuse, dropping, controller disable, non-owner visibility,
+and client teardown. See each Validation.txt for evidence.
+
+Separate-machine network transport/latency, a dedicated-server executable,
+full generated-scene visual checks, and manual input playtesting were not run.
+The interactive Unity Editor was not controlled. Existing unrelated working
+changes were preserved.
+
+Reproduce in the isolated cached batch project:
+  Tools/stage-jetpack-smoke.ps1
+  Tools/run-jetpack-smoke.ps1 Review 1
+  Tools/run-jetpack-smoke.ps1 Review 2
+  Tools/run-jetpack-smoke.ps1 Review 3
+Authoring/review tools are under Tools/Unity and are copied only into the
+isolated batch project's Assets/Editor. Reproduction does not overwrite the
+production prefab. Edit the delivered prefab directly for future adjustments.

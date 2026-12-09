@@ -1,0 +1,36 @@
+PASS: Saved showcase anchor resolves through scene/prefab references.
+PASS: Menu prefab has no missing components.
+PASS: Every saved keycap graphic has its CanvasRenderer.
+PASS: Home opens after intro.
+PASS: Host is initially focused.
+RENDER: MainMenu-1920x1080 robot=Wheelie center=(0.77, 0.55, 15.56) bounds=(3.14, 5.30, 2.69) canvasScale=1
+RENDER: MainMenu-1280x720 robot=Wheelie center=(0.77, 0.55, 15.56) bounds=(3.14, 5.30, 2.69) canvasScale=0.6666667
+RENDER: MainMenu-2560x1080 robot=Wheelie center=(0.85, 0.55, 15.56) bounds=(3.14, 5.30, 2.69) canvasScale=1
+RENDER: MainMenu-1440x1080 robot=Wheelie center=(0.70, 0.48, 15.67) bounds=(2.36, 3.97, 2.02) canvasScale=0.75
+PASS: Directional focus moves Host to Join.
+PASS: Directional focus moves Join to Customise.
+PASS: Customise opens.
+PASS: Customise receives initial selection.
+PASS: Changing robot updates shared identity.
+PASS: Selected saved robot is shown.
+PASS: Back restores Home.
+PASS: Back restores invoking selection.
+RENDER: Home-robot-hover-delivery robot=Hover Delivery center=(0.75, 0.55, 15.68) bounds=(4.77, 5.34, 3.62) canvasScale=1
+RENDER: Home-robot-couch-guy robot=Couch Guy center=(0.74, 0.55, 15.49) bounds=(5.31, 5.26, 4.27) canvasScale=1
+RENDER: Home-robot-wheelie robot=Wheelie center=(0.73, 0.55, 15.58) bounds=(3.26, 5.33, 2.64) canvasScale=1
+PASS: Settings opens and retains its saved controls.
+PASS: Reduced Motion still stops the animated background.
+PASS: Animated delivery background remains enabled.
+PASS: Host setup opens with saved callbacks.
+PASS: Host setup has focus.
+PASS: Join browser opens offline with its existing unavailable state.
+PASS: Join browser has focus.
+PASS: Input device change updates gamepad prompts.
+RENDER: Home-gamepad robot=Wheelie center=(0.75, 0.55, 15.59) bounds=(3.22, 5.33, 2.63) canvasScale=1
+PASS: Menu transitions complete while timeScale is zero.
+PASS: Back transition works while paused.
+RENDER: Home-background-0s robot=Wheelie center=(0.76, 0.55, 15.54) bounds=(3.13, 5.31, 2.72) canvasScale=1
+RENDER: Home-background-20s robot=Wheelie center=(0.76, 0.55, 15.54) bounds=(3.13, 5.31, 2.72) canvasScale=1
+PASS: Existing background visibly advances between animation phases.
+RENDER: MainMenu-final robot=Wheelie center=(0.76, 0.55, 15.54) bounds=(3.13, 5.31, 2.72) canvasScale=1
+NOTE: Offline batch fixtures. Live Steam invitation/host/client transport requires two signed-in accounts and was not exercised.

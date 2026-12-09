@@ -72,6 +72,8 @@ namespace CouchGuys.Player
         private bool m_batWasSwinging;
         private PlayerHealth m_batHealth;
         private bool m_vehicleSeated;
+        private bool m_vehicleStanding;
+        private bool IsInVehicle => m_vehicleSeated || m_vehicleStanding;
         private bool m_vehicleDriver;
         private Transform m_hoverLeftGrip, m_hoverRightGrip;
         [SerializeField] private Transform m_handLeft, m_handRight;
@@ -131,7 +133,7 @@ namespace CouchGuys.Player
             if (m_animator != null && m_punchLayer >= 0)
             {
                 m_batHealth ??= GetComponent<PlayerHealth>();
-                bool punching = Time.time < m_punchUntil && m_equippedWeapon == 0 && !m_vehicleSeated && !m_holdingItem &&
+                bool punching = Time.time < m_punchUntil && m_equippedWeapon == 0 && !IsInVehicle && !m_holdingItem &&
                     (m_batHealth == null || m_batHealth.IsAlive && !m_batHealth.IsKnockedDown) &&
                     !(m_couchCarrier != null && m_couchCarrier.IsCarrying);
                 if (!punching) m_punchUntil = 0f;
@@ -139,7 +141,7 @@ namespace CouchGuys.Player
                     punching ? 1f : 0f, Time.deltaTime * (punching ? 20f : 12f)));
             }
             if (m_animator == null || !m_hasWeaponAimParameter) return;
-            bool aiming = m_equippedWeapon > 0 && !m_vehicleSeated &&
+            bool aiming = m_equippedWeapon > 0 && !IsInVehicle &&
                 !(m_couchCarrier != null && m_couchCarrier.IsCarrying) &&
                 Time.time < m_weaponAimUntil;
             // Feed before Animator evaluation; all observers use the existing shot
@@ -172,7 +174,7 @@ namespace CouchGuys.Player
                 ReachGrip(m_upperArmLeft,m_lowerArmLeft,m_handLeft,m_hoverRightGrip);
                 ReachGrip(m_upperArmRight,m_lowerArmRight,m_handRight,m_hoverLeftGrip);
             }
-            else if (m_vehicleSeated)
+            else if (IsInVehicle)
             {
                 ApplyVehicleSeatPose();
                 if (m_turretLeftGrip != null && m_turretRightGrip != null)
@@ -190,10 +192,11 @@ namespace CouchGuys.Player
             }
         }
 
-        public void SetVehicleSeated(bool seated, bool driver)
+        public void SetVehicleSeated(bool seated, bool driver, bool standing = false)
         {
-            if (m_vehicleSeated == seated && m_vehicleDriver == driver) return;
+            if (m_vehicleSeated == seated && m_vehicleDriver == driver && m_vehicleStanding == standing) return;
             m_vehicleSeated = seated;
+            m_vehicleStanding = standing;
             m_vehicleDriver = driver;
             m_recoilAmount = 0f;
             m_recoilRoll = 0f;
@@ -268,7 +271,7 @@ namespace CouchGuys.Player
         {
             if (m_animator == null || m_batLayer < 0) return;
             m_batHealth ??= GetComponent<PlayerHealth>();
-            bool active = m_batEquipped && !m_vehicleSeated &&
+            bool active = m_batEquipped && !IsInVehicle &&
                 (m_batHealth == null || m_batHealth.IsAlive && !m_batHealth.IsKnockedDown) &&
                 !(m_couchCarrier != null && m_couchCarrier.IsCarrying);
             if (!active) m_batSwingUntil = 0f;
@@ -333,7 +336,7 @@ namespace CouchGuys.Player
         {
             Vector3 currentPosition = transform.position;
             float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
-            if (m_vehicleSeated)
+            if (IsInVehicle)
             {
                 m_previousPosition = currentPosition;
                 m_hasPositionSample = true;
@@ -428,7 +431,7 @@ namespace CouchGuys.Player
             if (m_animator == null || m_weaponController == null) return;
             int layer = m_animator.GetLayerIndex("Reloads");
             if (layer < 0) return;
-            bool reloading = m_weaponController.IsReloading && !m_vehicleSeated &&
+            bool reloading = m_weaponController.IsReloading && !IsInVehicle &&
                 !(m_couchCarrier != null && m_couchCarrier.IsCarrying);
             m_animator.SetFloat(ReloadProgressHash, m_weaponController.ReloadProgress);
             int weapon = (int)m_weaponController.EquippedWeapon;

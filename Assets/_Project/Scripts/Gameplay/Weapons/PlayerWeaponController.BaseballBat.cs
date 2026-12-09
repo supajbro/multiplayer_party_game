@@ -72,50 +72,25 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void SampleBatSweep(float time)
         {
-            // Match the authored shoulder-to-front-to-left motion, including its raised wind-up.
-            float progress = Mathf.SmoothStep(0, 1, time <= BaseballBatAssets.ImpactTime ?
-                Mathf.InverseLerp(BaseballBatAssets.WindupEnd, BaseballBatAssets.ImpactTime, time) :
-                Mathf.InverseLerp(BaseballBatAssets.ImpactTime, BaseballBatAssets.ActiveEnd, time));
-            Vector3 localDirection = time <= BaseballBatAssets.ImpactTime ?
-                Vector3.Slerp(new Vector3(.42f,.84f,-.35f), new Vector3(0,.06f,1), progress) :
-                Vector3.Slerp(new Vector3(0,.06f,1), new Vector3(-.96f,.1f,.25f), progress);
-            Vector3 direction = Quaternion.LookRotation(m_batForward, Vector3.up) * localDirection.normalized;
-            Vector3 origin = transform.position + Vector3.up * 1.05f;
-            Vector3 start = origin + direction * .25f;
-            Vector3 end = origin + direction * Mathf.Max(.25f, m_baseballBatAssets.Range - m_baseballBatAssets.SweepRadius);
-            foreach (Collider collider in Physics.OverlapCapsule(start, end, m_baseballBatAssets.SweepRadius,
-                         m_hitMask, QueryTriggerInteraction.Collide))
-            {
-                Component target = RocketProjectile.FindDamageTarget(collider);
-                if (target == null || target == m_health || target.transform.IsChildOf(transform) ||
-                    m_batVictims.Contains(target)) continue;
-                Vector3 point = collider.ClosestPoint(origin + direction * m_baseballBatAssets.Range);
-                if (!BatHasLineOfSight(origin, point, target)) continue;
-                m_batVictims.Add(target); // Mark before damage callbacks can change the target's colliders.
-                Vector3 away = Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up);
-                if (away.sqrMagnitude < .001f) away = m_batForward;
-                away.Normalize();
-                ApplyBatHitServer(target, away, point);
-                BatImpactObserversRpc(point, -away);
-            }
+            BaseballBatCombat.Sweep(transform.position + Vector3.up * 1.05f, transform, m_batForward,
+                time, m_baseballBatAssets, m_hitMask, m_batVictims, ApplySweptBatHitServer);
+        }
+
+        private void ApplySweptBatHitServer(Component target, Vector3 away, Vector3 point)
+        {
+            ApplyBatHitServer(target, away, point);
+            BatImpactObserversRpc(point, -away);
         }
 
         private bool BatHasLineOfSight(Vector3 origin, Vector3 point, Component target)
         {
-            Vector3 offset = point - origin;
-            // Inspect all hits: a fixed-capacity buffer must never omit a blocking wall.
-            foreach (RaycastHit hit in Physics.RaycastAll(origin, offset.normalized, offset.magnitude,
-                         m_hitMask, QueryTriggerInteraction.Collide))
-            {
-                if (hit.collider.transform.IsChildOf(transform) || !PedestrianController.IsBulletHit(hit.collider)) continue;
-                if (RocketProjectile.FindDamageTarget(hit.collider) != target) return false;
-            }
-            return true;
+            return BaseballBatCombat.HasLineOfSight(origin, point, target, transform, m_hitMask);
         }
 
         private void ApplyBatHitServer(Component target, Vector3 away, Vector3 point)
         {
             BaseballBatAssets settings = m_baseballBatAssets;
+            if (BaseballBatCombat.ApplyPlayerOrVehicleHitServer(target, away, settings)) return;
             switch (target)
             {
                 case CouchGuys.Gameplay.Gnomes.GardenGnome gnome:
@@ -127,9 +102,6 @@ namespace CouchGuys.Gameplay.Weapons
                 case DeliveryNPC dispatcher:
                     dispatcher.ReactToAttackServer(away, settings.NpcKnockback);
                     break;
-                case PlayerHealth player:
-                    player.ApplyBatImpactServer(settings.Damage, away, settings.PlayerKnockback, settings.PlayerLift);
-                    break;
                 case ThiefHealth thief:
                     thief.ApplyBatImpactServer(settings.Damage, away, settings.NpcKnockback, settings.NpcLift, m_health);
                     if (Owner.IsValid) ConfirmHostileHitTargetRpc(Owner, !thief.IsAlive);
@@ -139,21 +111,6 @@ namespace CouchGuys.Gameplay.Weapons
                     break;
                 case PedestrianController pedestrian:
                     pedestrian.ApplyBatImpactServer(settings.Damage, away * settings.NpcKnockback + Vector3.up * settings.NpcLift);
-                    break;
-                case MagneticHoverboardController board:
-                    board.ApplyBulletDamageServer(settings.Damage);
-                    board.ApplyBatLaunchServer(away * settings.VehicleKnockback + Vector3.up * settings.VehicleLift,
-                        Vector3.Cross(Vector3.up, away) * settings.VehicleSpin);
-                    break;
-                case TruckController truck:
-                    truck.ApplyBulletDamageServer(settings.Damage);
-                    truck.ApplyBatLaunchServer(away * settings.VehicleKnockback + Vector3.up * settings.VehicleLift,
-                        Vector3.Cross(Vector3.up, away) * settings.VehicleSpin);
-                    break;
-                case TrafficVehicleController car:
-                    car.ApplyBulletDamageServer(settings.Damage);
-                    car.ApplyBatLaunchServer(away * settings.VehicleKnockback + Vector3.up * settings.VehicleLift,
-                        Vector3.Cross(Vector3.up, away) * settings.VehicleSpin);
                     break;
             }
         }

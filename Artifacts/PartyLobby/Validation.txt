@@ -1,0 +1,23 @@
+PASS: Empty crew cannot start.
+PASS: Solo host can start.
+PASS: Unready guest blocks start.
+PASS: Ready crew can start.
+PASS: Depot model is disabled in the saved main-menu scene.
+PASS: Four saved robot slots and four saved UI cards.
+PASS: Every slot contains each saved robot variant.
+PASS: Stage prefab has no missing scripts.
+PASS: Solo menu preview is independent of the disabled depot.
+PASS: Robot selection opens in Play mode.
+PASS: Selected robot updates the menu preview.
+PASS: Solo preview uses the saved normalized robot variant.
+PASS: Robot selection returns to the main menu.
+PASS: Three teammates display their different selected robot prefabs.
+PASS: Empty slot shows a ring and an invite action.
+PASS: Host role and guest readiness are visible.
+PASS: Robot changes replace the visible selection.
+PASS: Capacity reduction hides unavailable slots.
+PASS: Roster refreshes preserve the saved hierarchy without rebuilding it.
+PASS: Loading locks robot changes.
+PASS: Robot staging remains visible independently of the disabled depot.
+PASS: Captured host and guest presentation in actual batch Play mode with a three-member roster fixture.
+NOTE: Steam transport, invitations, member-data delivery, and two-account host/client interaction require a live Steam smoke test.
