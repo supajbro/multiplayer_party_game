@@ -41,6 +41,7 @@ namespace CouchGuys.EditorTools
                 var importer = (ModelImporter)AssetImporter.GetAtPath(Models+name+".fbx");
                 if (!importer) throw new InvalidOperationException("Import tunnel FBXs first.");
                 importer.importAnimation=false; importer.importLights=false; importer.importCameras=false;
+                importer.isReadable=true; // MeshCollider geometry is used by runtime navigation baking.
                 importer.bakeAxisConversion=true; importer.globalScale=1; importer.useFileScale=true;
                 importer.generateSecondaryUV=true; importer.importNormals=ModelImporterNormals.Import;
                 importer.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;

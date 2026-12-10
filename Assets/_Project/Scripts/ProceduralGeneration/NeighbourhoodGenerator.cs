@@ -4457,8 +4457,9 @@ namespace CouchGuys.ProceduralGeneration
             if (m_navMeshSurface == null || (m_selectedRegion != null && !m_selectedRegion.BuildNavMesh))
                 return false;
 
-            // Render-mesh collection requires readable imported meshes. The roads,
-            // ground and building bounds already provide collider geometry.
+            // Use gameplay collision geometry rather than decorative render meshes.
+            // MeshCollider sources still require Read/Write on their imported meshes
+            // for runtime NavMesh builds, including builds outside the Editor.
             m_navMeshSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             return true;
         }

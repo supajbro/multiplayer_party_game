@@ -378,6 +378,14 @@ namespace CouchGuys.Networking
 
         private void SetCameraRigDetached(bool shouldDetach)
         {
+            // FishNet invokes OnStopClient from NetworkObject.OnDestroy as well as
+            // pooled despawns. Never reparent into a player already being destroyed;
+            // our OnDestroy removes the detached rig. Pooled players still restore it.
+            if (NetworkObject != null && NetworkObject.IsDestroying)
+            {
+                return;
+            }
+
             if (m_cameraRig == null || shouldDetach == m_cameraRigDetached)
             {
                 return;

@@ -37,7 +37,7 @@ namespace CouchGuys.Editor
             var importer=(ModelImporter)AssetImporter.GetAtPath(ModelPath);
             if(importer==null)throw new Exception("depot_02.fbx has not imported yet");
             importer.generateMeshLods=true;importer.importCameras=false;importer.importLights=false;
-            importer.isReadable=false;importer.SaveAndReimport();
+            importer.isReadable=true;importer.SaveAndReimport(); // Runtime NavMesh reads conveyor collider meshes.
             var root=new GameObject("depot_02");
             try
             {
