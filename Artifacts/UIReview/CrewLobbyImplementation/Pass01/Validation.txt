@@ -1,0 +1,13 @@
+PASS: Saved crew screen has no missing scripts.
+PASS: Four editable preview regions and state graphics resolve through prefab references.
+PASS: Ready host can start; inviting is disabled at full capacity.
+PASS: Primary action has visible initial focus.
+BOUNDS Crew-full-ready slot0: visible (705.83, 3277.08)..(706.32, 3277.94), reserved (232.86, 384.48)..(581.22, 744.12)
+FAIL: Crew-full-ready slot 0 entire rendered robot/ring stays inside reserved preview region.
+FAIL: System.Exception: Crew-full-ready slot 0 entire rendered robot/ring stays inside reserved preview region.
+  at ReviewCrewLobbyConcept.Check (System.Boolean ok, System.String message) [0x00029] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewCrewLobbyConcept.cs:200 
+  at ReviewCrewLobbyConcept.CheckClearance (System.String name) [0x002e4] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewCrewLobbyConcept.cs:194 
+  at ReviewCrewLobbyConcept.Capture (System.String name, System.Int32 width, System.Int32 height, System.Boolean crew) [0x001c1] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewCrewLobbyConcept.cs:162 
+  at ReviewCrewLobbyConcept.Tick () [0x00144] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewCrewLobbyConcept.cs:83 
+ERROR: Exception: Crew-full-ready slot 0 entire rendered robot/ring stays inside reserved preview region.
+NOTE: Offline roster presentation fixtures. Live two-account Steam invitations, ready synchronization and launch require a separate smoke test.

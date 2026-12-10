@@ -68,6 +68,23 @@ namespace CouchGuys.UI
         public Button RefreshButton;
         public Button BrowserHostButton;
         public Button JoinBack;
+        [Header("Join presentation")]
+        public TMP_Text JoinTitle;
+        public TMP_Text JoinCharacterName;
+        public TMP_Text BrowserCount;
+        public TMP_Text BrowserEmptyTitle;
+        public GameObject BrowserColumnHeadings;
+        public GameObject BrowserEmptyPanel;
+        public RectTransform JoinShowcaseAnchor;
+        [Min(.1f)] public float JoinShowcaseScale = 1.95f;
+        [Tooltip("Per-character preview scale multipliers, in PlayerCharacters order. Wider robots need additional clearance.")]
+        public float[] JoinCharacterScales = Array.Empty<float>();
+        [Min(1f)] public float JoinShowcaseDepth = 16f;
+        public Vector3 JoinShowcaseEulerOffset = new Vector3(0,8,0);
+        [Range(.1f,1f)] public float JoinRingScale = .65f;
+        public Vector2 JoinLogoPosition = Vector2.zero;
+        public Vector2 JoinLogoSize = new Vector2(180,96);
+        public Material JoinRingMaterial;
         [Header("Crew lobby")]
         public TMP_Text[] CrewNames;
         public TMP_Text CrewCount;
@@ -83,6 +100,7 @@ namespace CouchGuys.UI
         public TMP_Text CharacterDescription;
         public TMP_Text CharacterIndex;
         public TMP_Text HomeCharacterName;
+        public CharacterSelectionView SelectionView;
         [Header("Home showcase")]
         [Tooltip("Saved UI anchor for the solo preview's ring. Follows the canvas at every aspect ratio.")]
         public RectTransform HomeShowcaseAnchor;
@@ -139,9 +157,14 @@ namespace CouchGuys.UI
         private float m_cameraFov;
         private Vector3 m_characterScale;
         private Vector2 m_enterLogoPosition, m_enterLogoSize;
+        private Vector2 m_defaultPromptPosition;
         private Vector3 m_soloRingScale = Vector3.one;
+        private Renderer m_soloRingRenderer;
+        private Material m_soloRingMaterial;
         private float m_nextStatus;
         private readonly List<DepotLobbyRow> m_rows = new();
+        private Vector2 m_lastBrowserViewportSize;
+        private DepotLobbyRow m_lastBrowserSelection;
 
         private void Awake()
         {
@@ -151,8 +174,13 @@ namespace CouchGuys.UI
             if (MenuCamera != null) { m_cameraRotation = MenuCamera.transform.rotation; m_cameraFov = MenuCamera.fieldOfView; }
             if (CharacterAnchor != null) m_characterScale = CharacterAnchor.localScale;
             if (CrewStage != null && CrewStage.SoloSelectionRing != null)
+            {
                 m_soloRingScale = CrewStage.SoloSelectionRing.localScale;
+                m_soloRingRenderer = CrewStage.SoloSelectionRing.GetComponent<Renderer>();
+                if (m_soloRingRenderer != null) m_soloRingMaterial = m_soloRingRenderer.sharedMaterial;
+            }
             m_enterLogoPosition = Logo.anchoredPosition; m_enterLogoSize = Logo.sizeDelta;
+            m_defaultPromptPosition = InputPrompts.rectTransform.anchoredPosition;
             VolumeSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("MainMenu.MasterVolume", 1f));
             AudioListener.volume = VolumeSlider.value;
             ReducedMotionToggle.SetIsOnWithoutNotify(PlayerPrefs.GetInt("MainMenu.ReducedMotion", 0) != 0);
@@ -173,6 +201,15 @@ namespace CouchGuys.UI
             }
             Bind(LeaveButton, LeaveLobby); Bind(PreviousCharacter, () => SelectCharacter(-1));
             Bind(NextCharacter, () => SelectCharacter(1)); Bind(CustomiseDone, Back); Bind(SettingsBack, CloseSettings);
+            if (SelectionView != null)
+            {
+                Bind(SelectionView.BackButton, Back);
+                foreach (var choice in SelectionView.Choices)
+                {
+                    string id = choice.CharacterId;
+                    Bind(choice.Button, () => SelectCharacterIndex(Characters.FindIndex(id)));
+                }
+            }
             VolumeSlider.onValueChanged.AddListener(SetVolume);
             ReducedMotionToggle.onValueChanged.AddListener(SetReducedMotion);
             SetVisibility(m_public); SetLimit(m_limit); ShowCharacter();
@@ -285,6 +322,16 @@ namespace CouchGuys.UI
         private void LateUpdate()
         {
             if (m_page == LobbyPage && CrewStage != null && CrewView != null) CrewStage.AlignWithCards(MenuCamera, CrewView);
+            if (m_page == JoinPage && BrowserScroll != null)
+            {
+                var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+                var row = selected != null ? selected.GetComponentInParent<DepotLobbyRow>() : null;
+                var size = BrowserScroll.viewport.rect.size;
+                if (row != null && (row != m_lastBrowserSelection || size != m_lastBrowserViewportSize))
+                    EnsureRowVisible(row.JoinButton.GetComponent<DepotMenuButton>());
+                m_lastBrowserSelection = row;
+                m_lastBrowserViewportSize = size;
+            }
             if (!m_transitioning && CharacterAnchor != null && ShowcaseAnchor(m_page) != null)
             {
                 CharacterAnchor.SetPositionAndRotation(CharacterPosition(m_page), CharacterRotation(m_page));
@@ -326,7 +373,7 @@ namespace CouchGuys.UI
             Vector2 logoPositionStart = Logo.anchoredPosition, logoSizeStart = Logo.sizeDelta;
             SetChrome(next);
             Vector2 logoPositionEnd = Logo.anchoredPosition, logoSizeEnd = Logo.sizeDelta;
-            bool cameraMove = previous == CustomisePage || next == CustomisePage;
+            bool cameraMove = SelectionView == null && (previous == CustomisePage || next == CustomisePage);
             Quaternion startRotation = MenuCamera != null ? MenuCamera.transform.rotation : Quaternion.identity;
             float startFov = MenuCamera != null ? MenuCamera.fieldOfView : 58;
             Vector3 characterStart = CharacterAnchor != null ? CharacterAnchor.position : Vector3.zero;
@@ -372,6 +419,9 @@ namespace CouchGuys.UI
                 CharacterAnchor.localScale = CharacterScale(page);
             }
             UpdateServiceState();
+            if (page == JoinPage && selection == null)
+                foreach (var row in m_rows)
+                    if (row.JoinButton.IsInteractable()) { selection = row.JoinButton.gameObject; break; }
             var target = selection != null ? selection : page.FirstSelected != null ? page.FirstSelected.gameObject : null;
             if (target != null && target.activeInHierarchy && target.GetComponent<Selectable>().IsInteractable()) EventSystem.current?.SetSelectedGameObject(target);
             else
@@ -388,23 +438,48 @@ namespace CouchGuys.UI
             if (CharacterAnchor != null) CharacterAnchor.gameObject.SetActive(!crew && page != EnterPage);
             if (CrewStage != null && CrewStage.SoloRing != null) CrewStage.SoloRing.SetActive(!crew && page != EnterPage);
             if (CrewStage != null && CrewStage.SoloSelectionRing != null)
-                CrewStage.SoloSelectionRing.localScale = m_soloRingScale * (page == HomePage ? HomeRingScale : page == HostPage ? HostRingScale : 1f);
+                CrewStage.SoloSelectionRing.localScale = m_soloRingScale * (page == HomePage ? HomeRingScale : page == HostPage ? HostRingScale : page == JoinPage && JoinTitle != null ? JoinRingScale : 1f);
+            if (page == CustomisePage && SelectionView != null && CrewStage != null && CrewStage.SoloSelectionRing != null)
+                CrewStage.SoloSelectionRing.localScale = m_soloRingScale * SelectionView.RingScale;
+            if (m_soloRingRenderer != null)
+                m_soloRingRenderer.sharedMaterial = page == JoinPage && JoinRingMaterial != null ? JoinRingMaterial : m_soloRingMaterial;
+            if (page == CustomisePage && SelectionView != null && SelectionView.RingMaterial != null && m_soloRingRenderer != null)
+                m_soloRingRenderer.sharedMaterial = SelectionView.RingMaterial;
             if (page != EnterPage)
             {
                 Logo.anchoredPosition = page == HostPage && HostTitle != null ? HostLogoPosition : HomeLogoPosition;
                 Logo.sizeDelta = page == HostPage && HostTitle != null ? HostLogoSize : HomeLogoSize;
+                if (crew && CrewView != null && CrewView.Title != null)
+                {
+                    Logo.anchoredPosition = CrewView.LogoPosition;
+                    Logo.sizeDelta = CrewView.LogoSize;
+                }
+                if (page == JoinPage && JoinTitle != null)
+                {
+                    Logo.anchoredPosition = JoinLogoPosition;
+                    Logo.sizeDelta = JoinLogoSize;
+                }
+                if (page == CustomisePage && SelectionView != null)
+                {
+                    Logo.anchoredPosition = SelectionView.LogoPosition;
+                    Logo.sizeDelta = SelectionView.LogoSize;
+                }
             }
-            ScreenTitle.text = page == HomePage || page == EnterPage ? "" : page == HostPage ? (HostTitle == null ? "HOST GAME" : "") : page == JoinPage ? "JOIN GAME" :
-                page == LobbyPage ? "YOUR CREW" : page == CustomisePage ? "CUSTOMISE" : "SETTINGS";
+            ScreenTitle.text = page == HomePage || page == EnterPage ? "" : page == HostPage ? (HostTitle == null ? "HOST GAME" : "") : page == JoinPage ? (JoinTitle != null ? "" : "JOIN GAME") :
+                page == LobbyPage ? (CrewView != null && CrewView.Title != null ? "" : "YOUR CREW") : page == CustomisePage ? (SelectionView != null ? "" : "CUSTOMISE") : "SETTINGS";
             SettingsButton.gameObject.SetActive(page == HomePage);
             InputPrompts.gameObject.SetActive(page != EnterPage);
-            HintLabel.gameObject.SetActive(page != EnterPage);
+            HintLabel.gameObject.SetActive(page != EnterPage && !crew && !(page == JoinPage && JoinTitle != null));
+            ConnectionLabel.gameObject.SetActive(!crew);
+            if(page == CustomisePage && SelectionView != null) { HintLabel.gameObject.SetActive(false); ConnectionLabel.gameObject.SetActive(false); }
+            InputPrompts.rectTransform.anchoredPosition = crew && CrewView != null && CrewView.Title != null ? CrewView.PromptPosition : m_defaultPromptPosition;
+            if(page == CustomisePage && SelectionView != null) InputPrompts.rectTransform.anchoredPosition = SelectionView.PromptPosition;
             HintLabel.text = page == EnterPage ? "Clock in. Team up. Move couches." : page == HomePage ? "Get your crew together. There are couches to move." : page == HostPage ? HostHint :
                 page == JoinPage ? "Find a public game, or join a friend through Steam." : page == LobbyPage ? "Your next delivery starts here." :
                 page == CustomisePage ? "Choose your character. Changes save automatically." : "Make yourself comfortable.";
             UpdatePrompts();
         }
-        private RectTransform ShowcaseAnchor(DepotMenuPage page) => page == HomePage ? HomeShowcaseAnchor : page == HostPage ? HostShowcaseAnchor : null;
+        private RectTransform ShowcaseAnchor(DepotMenuPage page) => page == HomePage ? HomeShowcaseAnchor : page == HostPage ? HostShowcaseAnchor : page == JoinPage ? JoinShowcaseAnchor : page == CustomisePage && SelectionView != null ? SelectionView.PreviewAnchor : null;
         private Vector3 CharacterPosition(DepotMenuPage page)
         {
             var anchor = ShowcaseAnchor(page);
@@ -413,19 +488,24 @@ namespace CouchGuys.UI
                 var canvas = anchor.GetComponentInParent<Canvas>();
                 var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
                 var screen = RectTransformUtility.WorldToScreenPoint(uiCamera, anchor.position);
-                return MenuCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, page == HostPage ? HostShowcaseDepth : HomeShowcaseDepth));
+                return MenuCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, page == HostPage ? HostShowcaseDepth : page == JoinPage ? JoinShowcaseDepth : page == CustomisePage && SelectionView != null ? SelectionView.PreviewDepth : HomeShowcaseDepth));
             }
             return CharacterEnd.position + ((page == JoinPage || page == LobbyPage) ? m_cameraRotation * Vector3.right * BrowserCharacterOffset : Vector3.zero);
         }
         private Quaternion CharacterRotation(DepotMenuPage page) => CharacterEnd.rotation *
-            (page == HomePage ? Quaternion.Euler(HomeShowcaseEulerOffset) : page == HostPage ? Quaternion.Euler(HostShowcaseEulerOffset) : Quaternion.identity);
+            (page == HomePage ? Quaternion.Euler(HomeShowcaseEulerOffset) : page == HostPage ? Quaternion.Euler(HostShowcaseEulerOffset) : page == JoinPage ? Quaternion.Euler(JoinShowcaseEulerOffset) : page == CustomisePage && SelectionView != null ? Quaternion.Euler(SelectionView.PreviewEuler) : Quaternion.identity);
         private Vector3 CharacterScale(DepotMenuPage page)
         {
             var anchor = ShowcaseAnchor(page);
             if (anchor != null && MenuCamera != null)
             {
                 var canvas = anchor.GetComponentInParent<Canvas>();
-                return m_characterScale * ((page == HostPage ? HostShowcaseScale : HomeShowcaseScale) * canvas.scaleFactor * 1080f / Mathf.Max(1, MenuCamera.pixelHeight));
+                float joinScale = JoinShowcaseScale;
+                if (page == JoinPage && Characters != null && JoinCharacterScales != null && Characters.SelectedIndex >= 0 && Characters.SelectedIndex < JoinCharacterScales.Length)
+                    joinScale *= Mathf.Max(.1f, JoinCharacterScales[Characters.SelectedIndex]);
+                if (page == CustomisePage && SelectionView != null)
+                    return m_characterScale * (SelectionView.ScaleFor(Characters.SelectedIndex) * canvas.scaleFactor * 1080f / Mathf.Max(1, MenuCamera.pixelHeight));
+                return m_characterScale * ((page == HostPage ? HostShowcaseScale : page == JoinPage ? joinScale : HomeShowcaseScale) * canvas.scaleFactor * 1080f / Mathf.Max(1, MenuCamera.pixelHeight));
             }
             return m_characterScale * ((page == JoinPage || page == LobbyPage) ? BrowserCharacterScale : 1f);
         }
@@ -500,10 +580,7 @@ namespace CouchGuys.UI
             HostBack.interactable = JoinBack.interactable = !busy;
             PublicButton.interactable = FriendsButton.interactable = !busy;
             foreach (var button in PlayerLimitButtons) button.interactable = !busy;
-            BrowserMessage.gameObject.SetActive(m_rows.Count == 0);
-            BrowserMessage.text = !ready ? "Steam is unavailable. Open Steam and restart the game to browse public lobbies." : searching ? "Finding public games..." :
-                "No public games found. Refresh the list or host your own game.";
-            foreach (var row in m_rows) row.JoinButton.interactable = ready && !busy && !searching && row.ActionLabel.text != "Full";
+            UpdateBrowserPresentation(ready, busy, searching, m_lobby != null && m_lobby.HasStatusError ? m_lobby.Status : null);
             if (m_lobby != null && m_lobby.IsInLobby)
             {
                 var members = m_lobby.GetCrewMembers();
@@ -511,7 +588,7 @@ namespace CouchGuys.UI
                 CrewCount.text = $"{members.Count} / {capacity} crew members";
                 if (CrewView != null)
                 {
-                    CrewView.Visibility.text = m_lobby.LobbyVisibility;
+                    CrewView.Visibility.text = m_lobby.LobbyVisibility + (CrewView.Title != null ? "  ·" : "");
                     CrewView.Present(members, capacity, Characters, m_lobby.IsGameLoading);
                 }
                 if (CrewStage != null && m_page == LobbyPage) CrewStage.Present(members, capacity, Characters);
@@ -523,8 +600,22 @@ namespace CouchGuys.UI
                 LobbyMessage.text = m_lobby.IsGameLoading ? "Loading the neighbourhood..." : owner ? allReady ? "Your crew is ready. Let's move couches." : "Waiting for your crew to ready up." : m_lobby.IsLocalMenuReady ? "You're ready. Waiting for the host." : "Choose your robot, then ready up.";
                 InviteButton.interactable = !m_lobby.IsGameLoading && members.Count < capacity;
                 LeaveButton.interactable = !m_lobby.IsGameLoading;
+                if (CrewView != null) CrewView.PresentActions(owner, m_lobby.IsLocalMenuReady,
+                    m_lobby.IsHosting, allReady, m_lobby.IsGameLoading, members.Count < capacity,
+                    m_lobby.HasStatusError ? m_lobby.Status : null);
             }
             else if (m_page == LobbyPage && !m_transitioning) Navigate(HomePage, m_returnSelection);
+        }
+        private void UpdateBrowserPresentation(bool ready, bool busy, bool searching, string error)
+        {
+            bool empty = m_rows.Count == 0;
+            BrowserMessage.gameObject.SetActive(empty);
+            BrowserMessage.text = !string.IsNullOrEmpty(error) ? error : !ready ? "Open Steam and restart the game to browse public lobbies." : searching ? "Searching for public crews..." : "Refresh the list, or host a game for your crew.";
+            if (BrowserEmptyPanel != null) BrowserEmptyPanel.SetActive(empty);
+            if (BrowserColumnHeadings != null) BrowserColumnHeadings.SetActive(!empty);
+            if (BrowserEmptyTitle != null) BrowserEmptyTitle.text = !string.IsNullOrEmpty(error) ? "Couldn't browse games." : !ready ? "Steam is unavailable." : searching ? "Finding public games..." : "No public games found.";
+            if (BrowserCount != null) BrowserCount.text = !ready ? "Offline" : searching ? "Searching..." : busy ? "Joining..." : $"{m_rows.Count} {(m_rows.Count == 1 ? "game" : "games")} found";
+            foreach (var row in m_rows) row.SetAvailable(ready && !busy && !searching);
         }
         private void RebuildBrowser()
         {
@@ -554,15 +645,24 @@ namespace CouchGuys.UI
         {
             if (m_page != JoinPage || button.GetComponentInParent<DepotLobbyRow>() == null) return;
             Canvas.ForceUpdateCanvases();
-            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(BrowserScroll.viewport, button.transform);
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(BrowserScroll.viewport, button.GetComponentInParent<DepotLobbyRow>().transform);
             Rect viewport = BrowserScroll.viewport.rect;
             float offset = bounds.max.y > viewport.yMax ? viewport.yMax - bounds.max.y : bounds.min.y < viewport.yMin ? viewport.yMin - bounds.min.y : 0;
-            BrowserScroll.content.anchoredPosition += new Vector2(0, offset);
+            if (Mathf.Abs(offset) > .01f)
+            {
+                BrowserScroll.StopMovement();
+                BrowserScroll.content.anchoredPosition += new Vector2(0, offset);
+            }
         }
         public void SelectCharacter(int direction)
         {
             if (Characters == null || Characters.Count < 2) return;
-            Characters.Select(Characters.SelectedIndex + direction); ShowCharacter();
+            SelectCharacterIndex(Characters.SelectedIndex + direction);
+        }
+        public void SelectCharacterIndex(int index)
+        {
+            if (Characters == null || Characters.Count == 0) return;
+            Characters.Select(index); ShowCharacter();
             m_lobby?.PublishMenuCharacter(Characters[Characters.SelectedIndex].Id);
         }
         private void ShowCharacter()
@@ -583,6 +683,8 @@ namespace CouchGuys.UI
             string name = string.IsNullOrWhiteSpace(character.DisplayName) ? character.Id : character.DisplayName;
             CharacterName.text = HomeCharacterName.text = name;
             if (HostCharacterName != null) HostCharacterName.text = name;
+            if (JoinCharacterName != null) JoinCharacterName.text = name;
+            if (SelectionView != null) SelectionView.Present(Characters);
             CharacterDescription.text = character.Description;
             CharacterIndex.text = $"{Characters.SelectedIndex + 1} of {Characters.Count}";
             PreviousCharacter.interactable = NextCharacter.interactable = Characters.Count > 1;

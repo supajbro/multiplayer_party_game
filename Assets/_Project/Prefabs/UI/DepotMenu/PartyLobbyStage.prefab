@@ -491,21 +491,33 @@ MonoBehaviour:
     - {fileID: 3918029975455156585}
     - {fileID: 5297716810964166261}
     - {fileID: 2938465002352503087}
+    PreviewEnvelope:
+      m_Center: {x: 0, y: 1.42, z: 0}
+      m_Extent: {x: 1.45, y: 1.55, z: 0.6}
   - Root: {fileID: 2536055121422289736}
     Robots:
     - {fileID: 3376920591334469377}
     - {fileID: 1640773644649571342}
     - {fileID: 748082542368103260}
+    PreviewEnvelope:
+      m_Center: {x: 0, y: 1.42, z: 0}
+      m_Extent: {x: 1.45, y: 1.55, z: 0.6}
   - Root: {fileID: 3158576982254947331}
     Robots:
     - {fileID: 1180978688937630500}
     - {fileID: 2517765417065984461}
     - {fileID: 6766369289183712845}
+    PreviewEnvelope:
+      m_Center: {x: 0, y: 1.42, z: 0}
+      m_Extent: {x: 1.45, y: 1.55, z: 0.6}
   - Root: {fileID: 9178989228500526069}
     Robots:
     - {fileID: 896829140032762180}
     - {fileID: 2079101819961215195}
     - {fileID: 6024537356543078614}
+    PreviewEnvelope:
+      m_Center: {x: 0, y: 1.42, z: 0}
+      m_Extent: {x: 1.45, y: 1.55, z: 0.6}
   SoloRing: {fileID: 6813619722313906327}
   SoloSelectionRing: {fileID: 5297814747262767795}
   SoloRobots:
@@ -515,6 +527,7 @@ MonoBehaviour:
   m_presentationDepth: 16
   m_ringViewportHeight: 0.235
   m_referenceScreenHeight: 1080
+  m_previewPadding: 16
 --- !u!1 &225505287436533369
 GameObject:
   m_ObjectHideFlags: 0

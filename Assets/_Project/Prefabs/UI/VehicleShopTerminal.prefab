@@ -49,14 +49,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 460cfccfa8373a948839aca93dbce367, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.UI.DispatcherMenuController
-  m_menuPrefab: {fileID: 5620626227052680896, guid: 1ab4ba9a6301bc142b2e8d647b1d11fd, type: 3}
+  m_menuPrefab: {fileID: 5620626227052680896, guid: cbc139483c4251d43bbfeb2eb1189479, type: 3}
   m_cameraFocusPoint: {fileID: 8904054904968560603}
   m_screenCanvasAnchor: {fileID: 3348082396991846970}
   m_transitionSeconds: 0.6
   m_focusFieldOfView: 48
   m_shopOnly: 1
   m_idleScreen: {fileID: 6292566348227237082}
-  m_defaultNotice: VEHICLE SHOP | Click to buy | E / ESC to return
+  m_defaultNotice: 
   m_hideLocalPlayerWhileOpen: 1
   m_screens: []
   m_deliveriesButtons: []

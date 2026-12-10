@@ -74,6 +74,10 @@ MonoBehaviour:
   DamageTakenMultiplier: 0.5
   ThiefMissChance: 40
   MountRange: 1.8
+  UseBoardingArea: 1
+  BoardingArea:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 1.8, y: 1.5, z: 3.4}
   AllowDeckRiders: 1
   StandingDriver: 1
   DeckContactTolerance: 0.24

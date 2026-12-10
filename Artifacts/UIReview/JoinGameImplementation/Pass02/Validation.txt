@@ -1,0 +1,38 @@
+PASS: Saved Join presentation references resolve through root prefab and scene.
+PASS: Join screen has no missing scripts.
+PASS: Join Game opens through the existing navigation callback.
+PASS: Unavailable service uses truthful offline copy.
+BOUNDS JoinGame-offline: robot (1373.78, 322.04)..(1834.29, 901.71), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-offline complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-offline empty/state copy fits.
+PASS: Four fixture rows bind, and full lobby is disabled.
+PASS: Game count reflects bound rows.
+BOUNDS JoinGame-populated: robot (1341.71, 322.13)..(1798.19, 907.77), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-populated complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+PASS: JoinGame-populated crew count and action labels fit.
+PASS: JoinGame-populated full row fits the browser viewport.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+PASS: JoinGame-populated crew count and action labels fit.
+PASS: JoinGame-populated full row fits the browser viewport.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+PASS: JoinGame-populated crew count and action labels fit.
+PASS: JoinGame-populated full row fits the browser viewport.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+PASS: JoinGame-populated crew count and action labels fit.
+PASS: JoinGame-populated full row fits the browser viewport.
+BOUNDS JoinGame-1440x1080: robot (1011.61, 325.80)..(1325.85, 750.58), list (x:69.00, y:234.00, width:861.36, height:603.00)
+PASS: JoinGame-1440x1080 complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-1440x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1440x1080 crew count and action labels fit.
+PASS: JoinGame-1440x1080 full row fits the browser viewport.
+PASS: JoinGame-1440x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1440x1080 crew count and action labels fit.
+PASS: JoinGame-1440x1080 full row fits the browser viewport.
+PASS: JoinGame-1440x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1440x1080 crew count and action labels fit.
+PASS: JoinGame-1440x1080 full row fits the browser viewport.
+PASS: JoinGame-1440x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1440x1080 crew count and action labels fit.
+PASS: JoinGame-1440x1080 full row fits the browser viewport.
+NOTE: Offline batch Play mode. Populated browser rows are fixture data bound to the saved row prefab. No live Steam discovery/join or two-account test was run.

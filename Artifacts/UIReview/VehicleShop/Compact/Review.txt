@@ -1,0 +1,29 @@
+Vehicle shop compact revision
+
+User feedback: vehicle buttons feel too big; remove the spawn note.
+Continues the original three rendered implementation passes with two further
+corrective passes (authoring passes 4 and 5), bringing this design to five.
+
+Compact Pass01: reduced rows from 260 to 208 canvas units, names from 56 to 48,
+repositioned descriptions/status, reduced artwork display bounds and shortened
+the purchase control from 740x80 to 620x64. Spawn note is disabled and its
+serialized copy is cleared. Three entire vehicles are now visible. Runtime
+checks passed. Visual review found the fourth vehicle was only a thin sliver.
+
+Compact Pass02: reduced rows to 196 units and expanded viewport from 692 to
+724 using the reclaimed footer space. Positioned the compact purchase control
+below the scroll cue. Fourth-vehicle continuation is more visible. Retains
+original artwork, original prices, exact purchase callback and specific
+unavailable reasons. Blocked-spawn status remains only when it prevents buying.
+All 45 runtime checks passed in the final compact pass. Inspected final outputs
+at 1920x1080, 1280x720, 1440x1080 and 2560x1080. Original 44 artwork/import files
+remain byte-identical, and saved prefab hashes match the captured assets.
+
+Only vehicle-specific saved prefabs/layout authoring changed; shared runtime
+behavior is unchanged. The latest harness checks also require the spawn note
+to be hidden and at least three complete vehicles to fit. Existing tests cover
+navigation, scrolling, text truncation, dynamic availability and confirmations.
+
+Capture commands and current asset paths: Tools/VehicleShopUI.txt.
+Live multiplayer and physical controller hardware were not tested. Captures
+are actual Unity batch runtime renders using the existing deterministic fixture.

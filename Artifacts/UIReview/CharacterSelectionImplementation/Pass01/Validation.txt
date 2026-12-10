@@ -1,0 +1,184 @@
+PASS: Saved view and three portrait controls resolve through scene/prefab.
+PASS: No missing scripts on character selection.
+PASS: Every saved portrait has its actual rendered model sprite.
+PASS: Existing Customise callback opens the updated screen.
+PASS: Done has initial focus.
+BOUNDS Customise-wheelie: robot (1241.69, 289.73)..(1683.12, 884.80); reserved (x:1011.84, y:277.56, width:760.32, height:631.80)
+PASS: Customise-wheelie full robot stays in its reserved preview region.
+PASS: Customise-wheelie robot clears <
+PASS: Customise-wheelie robot clears >
+PASS: Customise-wheelie robot clears Done
+PASS: Customise-wheelie robot clears Customise Back
+PASS: Customise-wheelie robot clears Choose Couch Guy
+PASS: Customise-wheelie robot clears Choose Wheelie
+PASS: Customise-wheelie robot clears Choose Hover Delivery
+PASS: Customise-wheelie character information fits fixed regions.
+PASS: Customise-wheelie exactly one portrait denotes saved selection.
+PASS: Customise-wheelie portrait marker matches catalog selection.
+PASS: Customise-wheelie portrait label fits: couch-guy
+PASS: Customise-wheelie portrait label fits: wheelie
+PASS: Customise-wheelie portrait label fits: hover-delivery
+BOUNDS Customise-720p: robot (827.80, 193.15)..(1122.08, 589.87); reserved (x:674.56, y:185.04, width:506.88, height:421.20)
+PASS: Customise-720p full robot stays in its reserved preview region.
+PASS: Customise-720p robot clears <
+PASS: Customise-720p robot clears >
+PASS: Customise-720p robot clears Done
+PASS: Customise-720p robot clears Customise Back
+PASS: Customise-720p robot clears Choose Couch Guy
+PASS: Customise-720p robot clears Choose Wheelie
+PASS: Customise-720p robot clears Choose Hover Delivery
+PASS: Customise-720p character information fits fixed regions.
+PASS: Customise-720p exactly one portrait denotes saved selection.
+PASS: Customise-720p portrait marker matches catalog selection.
+PASS: Customise-720p portrait label fits: couch-guy
+PASS: Customise-720p portrait label fits: wheelie
+PASS: Customise-720p portrait label fits: hover-delivery
+BOUNDS Customise-ultrawide: robot (1700.26, 289.73)..(2176.02, 884.80); reserved (x:1349.12, y:277.56, width:1013.76, height:631.80)
+PASS: Customise-ultrawide full robot stays in its reserved preview region.
+PASS: Customise-ultrawide robot clears <
+PASS: Customise-ultrawide robot clears >
+PASS: Customise-ultrawide robot clears Done
+PASS: Customise-ultrawide robot clears Customise Back
+PASS: Customise-ultrawide robot clears Choose Couch Guy
+PASS: Customise-ultrawide robot clears Choose Wheelie
+PASS: Customise-ultrawide robot clears Choose Hover Delivery
+PASS: Customise-ultrawide character information fits fixed regions.
+PASS: Customise-ultrawide exactly one portrait denotes saved selection.
+PASS: Customise-ultrawide portrait marker matches catalog selection.
+PASS: Customise-ultrawide portrait label fits: couch-guy
+PASS: Customise-ultrawide portrait label fits: wheelie
+PASS: Customise-ultrawide portrait label fits: hover-delivery
+BOUNDS Customise-4x3: robot (935.29, 294.27)..(1242.17, 728.59); reserved (x:758.88, y:277.56, width:570.24, height:631.80)
+PASS: Customise-4x3 full robot stays in its reserved preview region.
+PASS: Customise-4x3 robot clears <
+PASS: Customise-4x3 robot clears >
+PASS: Customise-4x3 robot clears Done
+PASS: Customise-4x3 robot clears Customise Back
+PASS: Customise-4x3 robot clears Choose Couch Guy
+PASS: Customise-4x3 robot clears Choose Wheelie
+PASS: Customise-4x3 robot clears Choose Hover Delivery
+PASS: Customise-4x3 character information fits fixed regions.
+PASS: Customise-4x3 exactly one portrait denotes saved selection.
+PASS: Customise-4x3 portrait marker matches catalog selection.
+PASS: Customise-4x3 portrait label fits: couch-guy
+PASS: Customise-4x3 portrait label fits: wheelie
+PASS: Customise-4x3 portrait label fits: hover-delivery
+PASS: Portrait callback selects and automatically saves Couch Guy.
+BOUNDS Customise-couch-guy: robot (1159.57, 304.16)..(1745.59, 788.31); reserved (x:1011.84, y:277.56, width:760.32, height:631.80)
+PASS: Customise-couch-guy full robot stays in its reserved preview region.
+PASS: Customise-couch-guy robot clears <
+PASS: Customise-couch-guy robot clears >
+PASS: Customise-couch-guy robot clears Done
+PASS: Customise-couch-guy robot clears Customise Back
+PASS: Customise-couch-guy robot clears Choose Couch Guy
+PASS: Customise-couch-guy robot clears Choose Wheelie
+PASS: Customise-couch-guy robot clears Choose Hover Delivery
+PASS: Customise-couch-guy character information fits fixed regions.
+PASS: Customise-couch-guy exactly one portrait denotes saved selection.
+PASS: Customise-couch-guy portrait marker matches catalog selection.
+PASS: Customise-couch-guy portrait label fits: couch-guy
+PASS: Customise-couch-guy portrait label fits: wheelie
+PASS: Customise-couch-guy portrait label fits: hover-delivery
+BOUNDS Customise-couch-guy-4x3: robot (872.34, 304.83)..(1285.80, 665.84); reserved (x:758.88, y:277.56, width:570.24, height:631.80)
+PASS: Customise-couch-guy-4x3 full robot stays in its reserved preview region.
+PASS: Customise-couch-guy-4x3 robot clears <
+PASS: Customise-couch-guy-4x3 robot clears >
+PASS: Customise-couch-guy-4x3 robot clears Done
+PASS: Customise-couch-guy-4x3 robot clears Customise Back
+PASS: Customise-couch-guy-4x3 robot clears Choose Couch Guy
+PASS: Customise-couch-guy-4x3 robot clears Choose Wheelie
+PASS: Customise-couch-guy-4x3 robot clears Choose Hover Delivery
+PASS: Customise-couch-guy-4x3 character information fits fixed regions.
+PASS: Customise-couch-guy-4x3 exactly one portrait denotes saved selection.
+PASS: Customise-couch-guy-4x3 portrait marker matches catalog selection.
+PASS: Customise-couch-guy-4x3 portrait label fits: couch-guy
+PASS: Customise-couch-guy-4x3 portrait label fits: wheelie
+PASS: Customise-couch-guy-4x3 portrait label fits: hover-delivery
+PASS: Third portrait selects Hover Delivery.
+BOUNDS Customise-hover-delivery: robot (1176.14, 290.27)..(1677.26, 822.05); reserved (x:1011.84, y:277.56, width:760.32, height:631.80)
+PASS: Customise-hover-delivery full robot stays in its reserved preview region.
+PASS: Customise-hover-delivery robot clears <
+PASS: Customise-hover-delivery robot clears >
+PASS: Customise-hover-delivery robot clears Done
+PASS: Customise-hover-delivery robot clears Customise Back
+PASS: Customise-hover-delivery robot clears Choose Couch Guy
+PASS: Customise-hover-delivery robot clears Choose Wheelie
+PASS: Customise-hover-delivery robot clears Choose Hover Delivery
+PASS: Customise-hover-delivery character information fits fixed regions.
+PASS: Customise-hover-delivery exactly one portrait denotes saved selection.
+PASS: Customise-hover-delivery portrait marker matches catalog selection.
+PASS: Customise-hover-delivery portrait label fits: couch-guy
+PASS: Customise-hover-delivery portrait label fits: wheelie
+PASS: Customise-hover-delivery portrait label fits: hover-delivery
+BOUNDS Customise-hover-delivery-4x3: robot (880.80, 294.65)..(1242.52, 689.38); reserved (x:758.88, y:277.56, width:570.24, height:631.80)
+PASS: Customise-hover-delivery-4x3 full robot stays in its reserved preview region.
+PASS: Customise-hover-delivery-4x3 robot clears <
+PASS: Customise-hover-delivery-4x3 robot clears >
+PASS: Customise-hover-delivery-4x3 robot clears Done
+PASS: Customise-hover-delivery-4x3 robot clears Customise Back
+PASS: Customise-hover-delivery-4x3 robot clears Choose Couch Guy
+PASS: Customise-hover-delivery-4x3 robot clears Choose Wheelie
+PASS: Customise-hover-delivery-4x3 robot clears Choose Hover Delivery
+PASS: Customise-hover-delivery-4x3 character information fits fixed regions.
+PASS: Customise-hover-delivery-4x3 exactly one portrait denotes saved selection.
+PASS: Customise-hover-delivery-4x3 portrait marker matches catalog selection.
+PASS: Customise-hover-delivery-4x3 portrait label fits: couch-guy
+PASS: Customise-hover-delivery-4x3 portrait label fits: wheelie
+PASS: Customise-hover-delivery-4x3 portrait label fits: hover-delivery
+PASS: Next wraps last character to first.
+PASS: Previous wraps first character to last.
+PASS: Directional navigation reaches the next portrait.
+PASS: Submitting portrait selects Wheelie.
+BOUNDS Customise-portrait-focus: robot (1250.54, 286.81)..(1690.83, 887.07); reserved (x:1011.84, y:277.56, width:760.32, height:631.80)
+PASS: Customise-portrait-focus full robot stays in its reserved preview region.
+PASS: Customise-portrait-focus robot clears <
+PASS: Customise-portrait-focus robot clears >
+PASS: Customise-portrait-focus robot clears Done
+PASS: Customise-portrait-focus robot clears Customise Back
+PASS: Customise-portrait-focus robot clears Choose Couch Guy
+PASS: Customise-portrait-focus robot clears Choose Wheelie
+PASS: Customise-portrait-focus robot clears Choose Hover Delivery
+PASS: Customise-portrait-focus character information fits fixed regions.
+PASS: Customise-portrait-focus exactly one portrait denotes saved selection.
+PASS: Customise-portrait-focus portrait marker matches catalog selection.
+PASS: Customise-portrait-focus portrait label fits: couch-guy
+PASS: Customise-portrait-focus portrait label fits: wheelie
+PASS: Customise-portrait-focus portrait label fits: hover-delivery
+PASS: Gamepad input updates saved keycaps.
+BOUNDS Customise-gamepad: robot (1248.20, 289.56)..(1689.50, 883.45); reserved (x:1011.84, y:277.56, width:760.32, height:631.80)
+PASS: Customise-gamepad full robot stays in its reserved preview region.
+PASS: Customise-gamepad robot clears <
+PASS: Customise-gamepad robot clears >
+PASS: Customise-gamepad robot clears Done
+PASS: Customise-gamepad robot clears Customise Back
+PASS: Customise-gamepad robot clears Choose Couch Guy
+PASS: Customise-gamepad robot clears Choose Wheelie
+PASS: Customise-gamepad robot clears Choose Hover Delivery
+PASS: Customise-gamepad character information fits fixed regions.
+PASS: Customise-gamepad exactly one portrait denotes saved selection.
+PASS: Customise-gamepad portrait marker matches catalog selection.
+PASS: Customise-gamepad portrait label fits: couch-guy
+PASS: Customise-gamepad portrait label fits: wheelie
+PASS: Customise-gamepad portrait label fits: hover-delivery
+PASS: Done returns to Home while paused.
+PASS: Home chrome is restored.
+PASS: Join remains reachable.
+PASS: Host remains reachable.
+PASS: Saved robot persists when reopening Customise.
+PASS: Top Back uses the existing return flow.
+BOUNDS Customise-final: robot (1226.23, 286.13)..(1664.38, 884.94); reserved (x:1011.84, y:277.56, width:760.32, height:631.80)
+PASS: Customise-final full robot stays in its reserved preview region.
+PASS: Customise-final robot clears <
+PASS: Customise-final robot clears >
+PASS: Customise-final robot clears Done
+PASS: Customise-final robot clears Customise Back
+PASS: Customise-final robot clears Choose Couch Guy
+PASS: Customise-final robot clears Choose Wheelie
+PASS: Customise-final robot clears Choose Hover Delivery
+PASS: Customise-final character information fits fixed regions.
+PASS: Customise-final exactly one portrait denotes saved selection.
+PASS: Customise-final portrait marker matches catalog selection.
+PASS: Customise-final portrait label fits: couch-guy
+PASS: Customise-final portrait label fits: wheelie
+PASS: Customise-final portrait label fits: hover-delivery
+NOTE: Offline runtime validation; live Steam crew publication and two-account return-to-lobby behavior were not exercised.

@@ -35,6 +35,8 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private Camera m_aimCamera;
         [SerializeField] private Transform[] m_weaponModels = new Transform[WeaponCount];
         [SerializeField] private Transform[] m_muzzles = new Transform[WeaponCount];
+        [Tooltip("Authoritative rocket origin. Keep this socket directly under the player root, outside the animated visual hierarchy. Hand muzzles remain cosmetic.")]
+        [SerializeField] private Transform m_rocketLaunchSocket;
         [SerializeField] private PlayerWeaponEffects m_effects;
         [SerializeField] private WeaponAudioEmitter m_audio;
         private RobotHoverVFX m_hoverVfx;
@@ -1246,6 +1248,11 @@ namespace CouchGuys.Gameplay.Weapons
         private Vector3 GetMuzzlePosition(int index, Vector3 fallback)
         {
             if (!ValidIndex(index)) return fallback;
+            // Animation, hover and recoil must never lower a rocket spawn into the ground.
+            // The stable fallback also covers older scene instances without a saved socket.
+            if (index == (int)PlayerWeaponType.RocketLauncher)
+                return m_rocketLaunchSocket != null ? m_rocketLaunchSocket.position :
+                    transform.TransformPoint(new Vector3(0f, .9f, .65f));
             m_hoverVfx ??= GetComponent<RobotHoverVFX>();
             Vector3 visualOffset = m_hoverVfx != null ? m_hoverVfx.VisualWorldOffset : Vector3.zero;
             if (m_muzzles[index] != null) return m_muzzles[index].position - visualOffset;

@@ -74,6 +74,14 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         public float Speed => m_body != null ? m_body.linearVelocity.magnitude : 0f;
         public Vector3 MountPosition => transform.TransformPoint(m_settings.DriverPositionOffset);
+        public bool IsInMountRange(Vector3 playerRoot)
+        {
+            if (m_settings == null || !float.IsFinite(playerRoot.x) ||
+                !float.IsFinite(playerRoot.y) || !float.IsFinite(playerRoot.z)) return false;
+            return m_settings.UseBoardingArea
+                ? m_settings.BoardingArea.Contains(transform.InverseTransformPoint(playerRoot))
+                : Vector3.Distance(playerRoot, MountPosition) <= m_settings.MountRange;
+        }
         public Vector3 MagnetPosition => m_couchAnchor != null ? m_couchAnchor.position : transform.position;
 
         private void Awake()
@@ -183,7 +191,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [Server] public bool TryMountServer(PlayerHoverboardInteractor player)
         {
             if (!IsServerInitialized || IsDestroyed || player == null || Driver != null || !player.CanMount || Speed > m_settings.MagnetMaximumSpeed ||
-                Vector3.Distance(player.transform.position, MountPosition) > m_settings.MountRange) return false;
+                !IsInMountRange(player.transform.position)) return false;
             m_driver.Value = player.NetworkObject;
             m_input = Vector2.zero; m_lastInput = Time.time;
             return true;

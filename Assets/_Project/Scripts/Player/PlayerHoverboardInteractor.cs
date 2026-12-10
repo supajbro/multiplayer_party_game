@@ -78,7 +78,7 @@ namespace CouchGuys.Player
                     carried.IsPickupAvailable && board.IsCouchInLoadingRange(carried) : board.Couch != null || board.FindAvailableCouch() != null);
                 if (carried != null && !magnet) continue;
                 float distance = Vector3.Distance(transform.position, magnet ? board.MagnetPosition : board.MountPosition);
-                if (!magnet && distance > board.Settings.MountRange || distance >= closest) continue;
+                if ((!magnet && !board.IsInMountRange(transform.position)) || distance >= closest) continue;
                 closest = distance; m_nearby = board; m_magnet = magnet;
             }
             return m_nearby != null;

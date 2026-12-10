@@ -21,6 +21,7 @@ namespace CouchGuys.UI
         [SerializeField] private ScrollRect m_shopScroll;
         [SerializeField] private TMP_Text m_funds, m_feedback;
         [SerializeField] private CouchDispatchUIStyle m_artwork;
+        [SerializeField] private GearShopView m_gearShop;
         [Header("Delivery Purchase Action (optional)")]
         [SerializeField] private Button m_purchaseAction;
         [SerializeField] private TMP_Text m_purchaseLabel, m_purchasePrompt;
@@ -53,6 +54,7 @@ namespace CouchGuys.UI
         {
             m_usingGamepad = control.device is Gamepad;
             if (m_purchasePrompt != null) m_purchasePrompt.text = m_usingGamepad ? "A" : "ENTER";
+            if (m_gearShop != null) m_gearShop.SetInputDevice(m_usingGamepad);
             RefreshKeycaps();
         }
         private void FocusDelivery(DispatcherDeliveryButton card)
@@ -115,6 +117,7 @@ namespace CouchGuys.UI
         {
             m_interactiveRequested = interactive;
             if (m_group != null) m_group.interactable = m_group.blocksRaycasts = interactive && !IsConfirmingPurchase;
+            if (m_gearShop != null) m_gearShop.SetInteractive(interactive && !IsConfirmingPurchase);
             if (interactive && !IsConfirmingPurchase && m_needsInitialFocus && SelectedCategory == 0 && m_focusedDelivery != null)
             {
                 m_needsInitialFocus = false;
@@ -177,7 +180,7 @@ namespace CouchGuys.UI
 
         public void Bind(IReadOnlyList<DialogueShopCategory> categories, int funds, string feedback)
         {
-            m_funds.text = m_purchaseAction != null ? $"TEAM CASH  <b>${funds:N0}</b>" : $"TEAM ${funds:N0}";
+            m_funds.text = m_purchaseAction != null || m_gearShop != null ? $"TEAM CASH  <b>${funds:N0}</b>" : $"TEAM ${funds:N0}";
             if (!string.IsNullOrWhiteSpace(feedback)) m_feedback.text = feedback;
             var options = categories.Count > 0 ? categories[0].Options : null;
             for (int i = 0; i < m_deliveries.Length; i++)
@@ -196,6 +199,7 @@ namespace CouchGuys.UI
                 if (m_focusedDelivery != null) FocusDelivery(m_focusedDelivery); else RefreshPurchaseAction();
             }
             options = categories.Count > 1 ? categories[1].Options : null;
+            if (m_gearShop != null) { m_gearShop.Bind(options, ShowNotice); return; }
             int count = options != null ? options.Count : 0;
             // Instantiate the saved reusable card; never construct a UI hierarchy at runtime.
             while (m_shopCards.Count < count) m_shopCards.Add(Instantiate(m_shopCardPrefab, m_shopContent));
@@ -216,6 +220,7 @@ namespace CouchGuys.UI
             m_deliveriesPanel.SetActive(SelectedCategory == 0);
             m_shopPanel.SetActive(SelectedCategory == 1);
             if (SelectedCategory == 1) m_shopScroll.verticalNormalizedPosition = 1f;
+            if (SelectedCategory == 1 && m_gearShop != null) m_gearShop.Show();
             if (m_purchaseAction != null)
             {
                 m_needsInitialFocus = SelectedCategory == 0;

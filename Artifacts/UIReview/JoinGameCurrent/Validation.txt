@@ -1,0 +1,5 @@
+PASS: Saved crew screen has no missing scripts.
+PASS: Four editable preview regions and state graphics resolve through prefab references.
+PASS: Current saved Join Game page opens.
+NOTE: Actual offline service state; no lobby rows or Steam availability were simulated.
+NOTE: Offline roster presentation fixtures. Live two-account Steam invitations, ready synchronization and launch require a separate smoke test.

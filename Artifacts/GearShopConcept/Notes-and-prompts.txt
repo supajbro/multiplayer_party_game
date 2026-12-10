@@ -1,0 +1,61 @@
+Gear Shop concept iterations - 2026-12-10
+
+Reference: Artifacts/DeliveryJobsConcept/04-Recommended.png.
+Built-in image generation tool; concept artwork only, no Unity assets modified.
+Original local pistol shop artwork was a supporting style reference for Pass01.
+
+01 Shop Family: transferred terminal, palette, wallet, row focus and action scheme.
+Real product thumbnails identify purchases. Repeated equip descriptions cluttered
+the list, so they were removed in the next pass.
+02 Clear Purchase: shared PRICE column, one common equip/replacement note, explicit
+BUY & EQUIP action including charge.
+03 Useful Item Effects: Items tab with actual catalogue prices and healing values.
+The long Repair Spray name wraps rather than shrinking every title. Amber effect
+text competed with the shortfall warning.
+04 Items Refined: cream healing effects, amber reserved for warnings/purchase,
+shared list framing and BUY ITEM action. Recommended Items-tab concept.
+05 Weapons Recommended: applies refined framing to the Weapons tab with Shotgun
+selected and a precise BUY & EQUIP charge. Recommended Weapons-tab concept.
+
+Recommended information model:
+Header GEAR SHOP / shared TEAM CASH, compact WEAPONS and ITEMS filters, three
+visible rows, product/name at left, actual useful effect where known, aligned
+price at right, lock plus explicit shortfall for unavailable options. Cyan
+identifies the focused row. Active category is indicated by a cream underline.
+A single amber action carries the charge.
+Weapon note: equips immediately; previous weapon drops nearby.
+Item note: use from an item slot; purchase does not immediately consume the item.
+Select and Back footer prompts stay omitted, consistent with the delivery brief.
+
+Data checked against current project assets:
+Resources/Shop/DeliveryManagerShop.asset and referenced Shop/Healing item assets.
+Pistol $750; Shotgun $1,500; Assault Rifle $2,500.
+Emergency Duct Tape $100 restores 10% maximum health.
+Probably-Fine Repair Spray $400 restores 50% maximum health.
+Premium Robot Oil $1,000 restores 100% maximum health.
+Weapons examples use $1,500 funds, so Rifle needs $1,000 more.
+Items examples use $500 funds, so Oil needs $500 more.
+
+Artwork is illustrative; implementation should reuse the actual project product
+sprites and Barlow fonts. Generated row heights and padding are visual targets,
+not exact validated Unity layout measurements. No fictitious damage/ammo/rarity
+statistics, new ownership rules or checkout flow are proposed. Existing other
+catalogue categories are outside this weapon/item concept's scope.
+
+Full generation prompts follow.
+
+PASS 1
+Use case: ui-mockup. Create iteration 01 / SHOP FAMILY for the Couch Guys weapon and item shop. Input image 1 is the approved DELIVERY JOBS terminal visual-design reference; preserve its smooth blue rounded physical housing, dark inset navy screen, small amber beacon, two square amber hardware buttons, warehouse background, cream typography, cyan focused-row border/triangle and amber main action. Input image 2 is an actual game pistol appearance reference: chunky low-poly blue toy robot pistol with yellow and purple accents, not a realistic firearm; use its object design only, not its blue image background. One complete straight-on terminal concept, fill most of frame. Header small toolbox icon 'GEAR SHOP', top-right 'TEAM CASH $1,500'. Beneath, two quiet category tabs 'WEAPONS' and 'ITEMS', WEAPONS active with cream underline, no extra cyan decoration. Three wide stacked rows matching delivery jobs; small actual-product-style thumbnail left, item name centre-left, shared aligned 'PRICE' column right. Exact rows: 'PISTOL' / 'Equips immediately' / '$750'; 'SHOTGUN' / 'Equips immediately' / '$1,500'; 'ASSAULT RIFLE' / 'Equips immediately' / '$2,500' with padlock and 'Need $1,000 more'. Pistol selected cyan outline and left triangle. Futuristic friendly toy weapon previews, all compact. Under list one clear sentence 'Your previous weapon drops nearby.' Centered amber action with dark circular A keycap 'BUY PISTOL • $750'. No Select or Back prompts, no shopping-cart/checkout, no rarity stars, invented damage bars, ammunition quantities or comparison stats. Flat opaque navy #142936 and raised #254151 panels, cream #FFF3D8 Barlow Semi Condensed-style readable headings, cyan #59DCFF focus, amber #FFBF47 purchase. Small exterior caption '01 / SHOP FAMILY'. One polished raster game UI concept, not a collage or website.
+
+PASS 2
+Use case ui-mockup. Refine the preceding Couch Guys GEAR SHOP concept into iteration 02 / CLEAR PURCHASE. Preserve the exact smooth blue rounded delivery-terminal housing, amber beacon and two square hardware buttons, warehouse backdrop, opaque navy #142936 screen, raised #254151 rounded list rows, cream #FFF3D8 Barlow Semi Condensed-style headings, cyan #59DCFF focused row outline and pointer, amber #FFBF47 sole primary action. Header GEAR SHOP, TEAM CASH $1,500. Two compact category tabs WEAPONS and ITEMS, WEAPONS active with quiet cream underline rather than another cyan selection. Targeted corrections: remove the repeated 'Equips immediately' sentence from ALL rows, add a clearly aligned shared PRICE heading once, keep names and product thumbnails large and give all three rows equal height and clean padding. Exact items PISTOL $750, SHOTGUN $1,500, ASSAULT RIFLE $2,500. Pistol selected. Rifle only has padlock plus readable amber 'Need $1,000 more', positioned under its name, never shifting its price. Product thumbnails should stay in same playful chunky blue/yellow/purple toy robot weapon style as previous image; no realistic or military guns, no huge product preview taking over the screen. Below the three rows one calm note in cream regular type: 'Equips immediately. Previous weapon drops nearby.' One dominant centered amber purchase action with dark circular A keycap and exact text 'BUY & EQUIP • $750'. No Select or Back prompts, no repeated descriptions, shopping cart, equip slots, new mechanics, made-up ammo counts, damage bars, weapon rarity or stars. Palette and corner radii match the DELIVERY JOBS family, no glow haze or metallic bevels inside screen. Leave usable margins around bottom action and note. Small exterior caption '02 / CLEAR PURCHASE'. One complete game UI concept.
+
+PASS 3
+Use case ui-mockup. Create iteration 03 / USEFUL ITEM EFFECTS of the preceding Couch Guys GEAR SHOP concept. Preserve same blue rounded physical terminal, warehouse background, amber beacon, two square amber hardware buttons, navy/cream/cyan/amber design language, compact categories and three-row list with aligned right PRICE column. Show ITEMS active with quiet cream underline; WEAPONS inactive but readable. Header GEAR SHOP and TEAM CASH $500. Use real healing-shop entries, no fabricated stats: first row EMERGENCY DUCT TAPE, short effect 'Restores 10% of max health', price $100; second row PROBABLY-FINE REPAIR SPRAY, effect 'Restores 50% of max health', price $400; third row PREMIUM ROBOT OIL, effect 'Restores 100% of max health', price $1,000, padlock and 'Need $500 more'. Selected cyan outline/left triangle on middle Repair Spray row ONLY. Thumbnail art is compact friendly chunky robot repair supplies: duct tape roll, ivory spray can with blue cap, blue-and-amber oil can. Pictures must depict the actual product type rather than unrelated robot/house decoration. Targeted item-page layout: allow the long selected name to wrap into two lines 'PROBABLY-FINE' then 'REPAIR SPRAY', keep all titles same font size and do not shrink all text to fit. Give all three rows consistent generous height, with useful effect text readable and no overlapping price/shortfall. Put a single note below list 'Use from an item slot.' One centered amber button with dark circular A keycap and exact text 'BUY ITEM • $400'. Items do not heal or equip automatically on purchase; no Buy & Equip label on this page. No Select/Back prompts, inventory expansion features, shopping cart, rarity, fictional healing stats, sale prices, damage bars or timers. Opaque #142936 navy, #254151 raised surfaces, #FFF3D8 cream type, #59DCFF focus and #FFBF47 action. Restrained flat game UI. Small exterior caption '03 / USEFUL ITEM EFFECTS'. One complete terminal concept, not a collage.
+
+PASS 4
+Use case ui-mockup. Create iteration 04 / ITEMS REFINED from preceding Couch Guys GEAR SHOP item page. Keep same smooth blue physical terminal, amber beacon and two square hardware buttons, warehouse backdrop, navy screen, toolbox header icon, TEAM CASH $500 and WEAPONS / ITEMS categories with ITEMS active by cream underline. Same three existing products and exact facts/prices: EMERGENCY DUCT TAPE / Restores 10% of max health / $100; PROBABLY-FINE REPAIR SPRAY / Restores 50% of max health / $400; PREMIUM ROBOT OIL / Restores 100% of max health / $1,000, lock Need $500 more. Middle spray selected cyan outline and left triangular pointer. Targeted refinements: healing-effect descriptions must be CREAM, never amber; amber belongs ONLY to primary purchase and cash shortfall warning. All three rows EXACTLY equal height and same internal padding. Middle long name uses two lines at same title font size as the other items; provide enough vertical separation so effect text never touches the name or focus border. Move shared PRICE heading to align precisely with all right-column values, consistent divider positions. Compact item thumbnails left, names and effects centre, prices right; maintain existing duct tape roll, ivory/blue spray can and blue/amber oil can from preceding concept. Space note 'Use from an item slot.' and centered amber button 'BUY ITEM • $400' with dark circular A keycap so neither is squeezed against screen edges. No Select or Back prompts, damage bars, new categories, invented inventory capacity, sale badges or extra mechanics. Flat #142936 navy, #254151 rows, #FFF3D8 cream, #59DCFF focus, #FFBF47 action. Quiet tab underline, no extra cyan selections or glow haze. Match the approved DELIVERY JOBS interface family closely. One complete crisp terminal concept with small exterior caption '04 / ITEMS REFINED'.
+
+PASS 5
+Use case ui-mockup. Create final iteration 05 / WEAPONS RECOMMENDED of Couch Guys GEAR SHOP. The recent weapon view is the product/list reference; the latest refined item view is the shared layout and palette reference. Return to WEAPONS tab but keep the SAME frame, header, tabs, row columns, PRICE heading, footer-note position and amber action position as the refined item page. Smooth rounded blue delivery-terminal housing, small amber beacon, two square amber hardware buttons, warehouse background. #142936 navy opaque screen, #254151 raised flat rounded rows, #FFF3D8 cream Barlow Semi Condensed-style lettering, #59DCFF only focused-row border and triangular pointer, #FFBF47 purchase and cash warning, no haze/glow. Header toolbox icon GEAR SHOP; TEAM CASH $1,500. WEAPONS active with cream underline, ITEMS inactive readable. Exactly three products with chunky friendly blue/yellow/purple robot toy weapon previews, matching the earlier weapon reference: PISTOL $750; SHOTGUN $1,500; ASSAULT RIFLE $2,500 with padlock 'Need $1,000 more'. SELECT SHOTGUN with cyan border and pointer, not Pistol. Three rows have identical height, thumbnail-column width, name alignment and price alignment; the unavailable reason stays beneath rifle name without changing row height. Do not repeat descriptions in each row. Shared footer note exact 'Equips immediately. Previous weapon drops nearby.' Main centered amber button with dark circular A keycap and exact text 'BUY & EQUIP • $1,500'. Give footer note and button comfortable clear margins, no clipping or crowding. No Select, Back, shopping cart, checkout step, fictional ammo/damage stats, owned/equipped badges, rarity, stars, sale prices or extra mechanics. Everything looks like the sibling to the DELIVERY JOBS terminal, not a different interface system. Small exterior caption '05 / WEAPONS RECOMMENDED'. One complete polished game UI concept, not a collage.
+

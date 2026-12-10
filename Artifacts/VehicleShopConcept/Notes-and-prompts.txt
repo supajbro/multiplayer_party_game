@@ -1,0 +1,53 @@
+Vehicle Shop concepts — five iterative image-generation passes
+Generated with the built-in image_gen tool. Concept art only; no game scripts,
+prefabs, artwork or catalogue data were changed.
+
+01 establishes the existing shop visual family for vehicle purchases.
+02 replaces the couch heading icon with a truck, wraps the long hoverboard name,
+   aligns prices and separates bold names from upright supporting descriptions.
+03 fixes the apparently complete list using a scrollbar, partial next row,
+   total count and explicit scroll cue.
+04 explores bottom-of-list focus and insufficient funds using actual Flamecouch
+   artwork as reference. Its amber shortage pills are exploratory; use plain
+   shortage text in implementation to avoid resembling extra action buttons.
+05 recommended: calmer header, consistent row hierarchy, clear scrollability,
+   original catalogue names/prices and a fixed buy action.
+
+Use existing catalogue names. They already describe distinct vehicles.
+Sled $3,000; Magnetic Hoverboard $8,000; Hover Truck $30,000; Flamecouch $100,000.
+Role/capacity summaries are based on current ShopItemDefinition descriptions.
+No speculative speed/handling bars or numerical performance statistics.
+One list suits the current four-entry catalogue; no empty/artificial category tabs.
+
+Vehicle illustrations in these images are concept placeholders, not replacement
+project assets. Three current vehicle catalogue icon references are empty.
+Flamecouch.png is the actual existing artwork reference; generated reproduction
+is not pixel-identical. Future implementation should preserve existing art and
+use accurate captures of saved vehicle models for missing previews, if approved.
+The blue physical shell matches the prior approved concepts, not a claim that
+the current vehicle terminal has this exact housing.
+
+Spawn-bay copy is proposed wording. Validate exact purchase spawn location and
+clearance behavior before implementing; show a specific bay-blocked reason and
+disable purchasing if unavailable. Hide the downward cue at the bottom, place
+the scroll thumb at the correct normalized position (Pass05 drawing leaves it
+slightly below the top), and auto-scroll controller focus. Empty/loading and
+bay-blocked states would also need implementation review.
+
+Prompt set follows:
+
+PASS 1
+Use case: ui-mockup. Create pass 01 of a vehicle purchase UI concept for Couch Guys, adapting the supplied gear shop reference. Keep the SAME blue rounded warehouse terminal, amber beacon, navy visor, cream bold condensed italic lettering, cyan selection pointer/outline, amber fixed purchase footer. Landscape 1536x1024 composition, screen fills most image. Heading VEHICLE SHOP and TEAM CASH $10,000. One list, no category tabs. Three spacious rows visible with small friendly toy-like vehicle previews left, name and short role middle, price aligned right. Rows: SLED / Downhill couch hauler / $3,000; MAGNETIC HOVERBOARD / Carries 1 couch / $8,000; HOVER TRUCK / 4 seats · 4 couch docks / $30,000. Select Magnetic Hoverboard. Fixed footer 'Spawns at the vehicle bay.' and amber 'A  BUY VEHICLE · $8,000'. Keep artwork small and subordinate, toy hoverboard, sled and hover truck concept thumbnails. No invented speed bars, no weapon art, no SELECT/BACK prompts. Lower shell small label '01 / SHOP FAMILY'. This is a concept only, not a screenshot of implemented gameplay.
+
+PASS 2
+Use case ui-mockup. Refine supplied vehicle shop concept into PASS 02. Preserve exact blue terminal, warehouse, navy/cream/cyan/amber language and three catalogue entries/prices. Fix visual hierarchy: replace misleading couch header icon with simple cream hover-truck silhouette. Add column header PRICE aligned above price column. Long name MAGNETIC HOVERBOARD should wrap on two deliberate lines with breathing room before price separator. Names bold condensed italic; supporting descriptions upright regular condensed and smaller, not all italic. Rows: SLED / Best downhill / $3,000; MAGNETIC HOVERBOARD / Carries 1 couch / $8,000; HOVER TRUCK / 4 seats · 4 couch docks / $30,000. Selected hoverboard cyan border. Team cash $10,000, amber button A BUY VEHICLE · $8,000, 'Spawns at the vehicle bay.' above. Keep same friendly toy concept vehicle previews, not realistic cars. No extra stats, no tabs or back/select controls. Bottom shell label '02 / CLEAR COMPARISON'. High quality landscape concept.
+
+PASS 3
+Use case ui-mockup. Refine supplied vehicle shop PASS 02 into PASS 03, correcting hidden scrollability. Preserve terminal, navy cream cyan amber style, header truck glyph and TEAM CASH $10,000. Keep fixed footer. Inside scroll frame show SLED $3,000 / Best downhill, then selected MAGNETIC HOVERBOARD $8,000 / Carries 1 couch, then a PARTIAL next HOVER TRUCK $30,000 row cut off cleanly by viewport; this makes more list content obvious. Wide cream scrollbar thumb on navy rail at right, down chevron. Above list aligned column header PRICE and small quiet '4 VEHICLES' on left so fourth vehicle is discoverable. Under viewport explicit down chevron and 'SCROLL FOR MORE'. Below this 'Spawns at the vehicle bay.' then amber button 'A  BUY VEHICLE · $8,000'. Ensure adequate spacing and row height for two-line MAGNETIC HOVERBOARD name, upright regular body font. Header/price/navy text excellent readability, restrained cyan selected row only; outer list frame muted cream so not all borders glow cyan. No invented tabs/stats, no BACK/SELECT. Small shell label '03 / VISIBLE SCROLL'. Same friendly small illustrative previews.
+
+PASS 4
+Use case ui-mockup. PASS 04 of this same vehicle shop, demonstrating bottom of scroll list and affordability. Preserve exact blue warehouse terminal, heading VEHICLE SHOP truck glyph, TEAM CASH $10,000, navy cream typography, cyan focus semantics and fixed footer positions. Scroll list at BOTTOM: a partially clipped MAGNETIC HOVERBOARD $8,000 row at TOP, then full HOVER TRUCK / 4 seats · 4 couch docks / $30,000 / amber 'Need $20,000 more'; then full selected FLAMECOUCH / 4 seats · Supercharged speed / $100,000 / amber 'Need $90,000 more'. Selected Flamecouch cyan outline/pointer remains even though unaffordable; both full rows readable, don't grey text to illegibility. Use second image as Flamecouch artwork reference: purple open-top toy hover supercar, four orange seats, yellow flame decals and purple rear spoiler, cyan hover thrusters. Small thumbnail not giant hero. Other vehicles keep first reference previews. Cream scrollbar thumb at BOTTOM of navy rail; up chevron for scrolling back, NO scroll-for-more down cue at bottom. Footer 'Spawns at the vehicle bay.' and disabled dark raised-surface CTA 'NEED $90,000 MORE' with small lock glyph, NO active A prompt or amber action fill. Small shell label '04 / CLEAR LOCKED STATE'. Avoid speed stats or other invented mechanics, no tabs or select/back labels.
+
+PASS 5
+Use case ui-mockup. Produce recommended PASS 05 vehicle shop concept combining these references. Use first image PASS03 as primary composition, second PASS04 for unaffordable-state lesson. Keep SAME blue rounded terminal, warehouse, amber top beacon, navy #142936 opaque display, cream #FFF3D8, cyan #59DCFF focus outline/pointer, amber #FFBF47 primary action. Typography condensed bold italic headings/names and upright readable supporting copy. VEHICLE SHOP with small cream truck icon, TEAM CASH $10,000. One scrollable catalogue, no tabs. Quiet header '4 VEHICLES' left, PRICE aligned right; remove excess horizontal decorative rules. Two FULL generous rows and one clearly PARTIAL row: SLED / Downhill couch hauler / $3,000; selected MAGNETIC HOVERBOARD on two deliberate lines / Carries 1 couch / $8,000; clipped next HOVER TRUCK / 4 seats · 4 couch docks / $30,000. Thumbnails as first reference: illustrative toy sled, hover platform and yellow-blue truck, no larger than necessary. Keep cream vertical scrollbar/thumb obvious but thumb should occupy about 60 percent of track because 2.6 of4 rows visible, down arrow at bottom. Thin MUTED cream outer scroll frame, cyan only focused row. Under viewport down chevron 'SCROLL FOR MORE', then 'Spawns at the vehicle bay.' then prominent fixed amber 'A  BUY VEHICLE · $8,000'. Keep every word separated/legible, especially long hoverboard name and right price. Any need-more-cash message uses small plain amber TEXT only, no button-shaped badges. Do not add invented statistics, tabs, BACK/SELECT prompts or web controls. Tiny lower shell label '05 / RECOMMENDED'. High-quality polished landscape game UI concept, not gameplay screenshot.
+

@@ -1,0 +1,47 @@
+PASS Only the four real catalogue vehicles are shown
+PASS Initial focus selects Sled
+PASS Saved UI has no missing components
+PASS Saved graphics all have CanvasRenderers
+PASS Vehicle catalogue has no artificial category tabs
+PASS Catalogue count is bound to current options
+PASS Scrollbar and scroll cue are visible without hover
+PASS Catalogue overflows with a partial next row
+PASS Sled has an untinted saved preview
+PASS Magnetic Hoverboard has an untinted saved preview
+PASS Hover Truck has an untinted saved preview
+PASS Flamecouch has an untinted saved preview
+PASS Existing Flamecouch art is used directly
+PASS Vehicles are ordered by actual numeric price
+PASS Controller navigation reaches Magnetic Hoverboard
+PASS Fixed action shows selected vehicle price
+INFO Sled: title 57.61/92, summary 36.01/44
+PASS Complete vehicle name: Sled
+PASS Complete vehicle summary: Sled
+INFO Magnetic Hoverboard: title 57.61/92, summary 36.01/44
+PASS Complete vehicle name: Magnetic Hoverboard
+PASS Complete vehicle summary: Magnetic Hoverboard
+INFO Hover Truck: title 57.61/92, summary 36.01/44
+PASS Complete vehicle name: Hover Truck
+PASS Complete vehicle summary: Hover Truck
+INFO Flamecouch: title 57.61/92, summary 36.01/44
+PASS Complete vehicle name: Flamecouch
+PASS Complete vehicle summary: Flamecouch
+PASS Buy invokes exactly one original purchase callback
+PASS Final focused vehicle is fully scrolled into view
+PASS More-below cue disappears at bottom
+PASS Unaffordable vehicle disables fixed buy control
+PASS Disabled action explains exact shortage
+PASS Unaffordable row cannot purchase
+PASS Funds update preserves selection and enables Flamecouch
+PASS Blocked spawn disables buying despite sufficient funds
+PASS Blocked spawn reason remains specific
+PASS Empty catalogue has no stale purchasable rows
+PASS Empty catalogue hides scroll cues
+PASS Empty state uses vehicle-specific wording
+PASS Mouse wheel scrolls the saved list
+PASS Gamepad input changes purchase prompt to A
+PASS Keyboard input restores Enter prompt
+PASS Confirmation contains purchase input
+PASS Confirmation completes while gameplay time is paused
+PASS Weapon terminal retains its separate GearShop prefab
+PASS Gear shop retains its existing two-tab configuration

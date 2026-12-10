@@ -1,0 +1,27 @@
+Gear Shop scroll-affordance revision
+
+Created using the built-in image tool. Concept-only changes; no Unity assets edited.
+06-Weapons-Scroll.png and 07-Items-Scroll.png update the approved shop views.
+
+Three reinforcing cues make overflow discoverable:
+- Always-visible scrollbar when content overflows, with a contrasting cream thumb
+  and a rail continuing beyond the thumb.
+- Two full rows and an intentionally partial next row at the viewport boundary.
+- A down chevron and SCROLL FOR MORE cue outside the scrolling content.
+
+Header, tabs, price heading, purchase-effects note and purchase action stay fixed.
+Keep the selected product fully in view. When navigation selects a partial row,
+scroll it fully into view before the player needs to read its effect, price and
+availability reason. The visual cue should disappear at the end of the list;
+scrollbar thumb size/position must reflect the actual content. Do not show a
+misleading overflow cue if the list fits. Prefer the quiet viewport outline from
+the Items concept for both pages, reserving strong cyan for the focused row.
+Generated dimensions are illustrative and do not establish validated Unity layout.
+
+Full image-generation prompts:
+WEAPONS REVISION
+Edit the referenced Couch Guys WEAPONS shop concept to communicate that the product list scrolls. Preserve the blue terminal housing, warehouse backdrop, navy/cream/cyan/amber palette, header GEAR SHOP, TEAM CASH $1,500, category tabs WEAPONS active / ITEMS inactive, product art, exact prices PISTOL $750 / SHOTGUN $1,500 / ASSAULT RIFLE $2,500 and selection on Shotgun. Keep the fixed footer note 'Equips immediately. Previous weapon drops nearby.' and fixed amber A 'BUY & EQUIP • $1,500' action below the list. Targeted change: create a clearly bounded scrolling viewport that shows two complete generously sized rows and only the TOP HALF of the third row, intentionally cropped at its bottom to suggest continuation; do not squeeze all three products fully into view. Keep the complete selected Shotgun row fully visible. Narrow the rows slightly to reserve a right-side scrollbar gutter INSIDE the screen: a clearly visible light muted cream thumb at the TOP of a dark raised rail, rail extending below the thumb, plus a small down chevron at its bottom. Scrollbar is always visible, not just on hover; thumb covers approximately three quarters of rail to suit three rows with a partially shown third. Add a small centered cream down-chevron and exact text 'SCROLL FOR MORE' just below the viewport and ABOVE the fixed footer note. A subtle navy fade at viewport bottom can reinforce continuation but must not cover the selected item or footer. No invented extra products or list counts. No Select or Back prompts. Cyan reserved for the selected row, scrollbar cream/muted rather than competing cyan. Maintain readable typography and clear spacing, all purchasing controls stationary outside the list. Change exterior caption to '06 / VISIBLE SCROLL'. One complete polished terminal concept, not a collage.
+
+ITEMS REVISION
+Edit the referenced Couch Guys ITEMS shop concept to make scrolling unmistakable. Preserve the original smooth blue terminal, warehouse backdrop, navy/cream/cyan/amber identity, toolbox GEAR SHOP header, TEAM CASH $500, WEAPONS / ITEMS tabs with ITEMS active, exact real items and prices: EMERGENCY DUCT TAPE $100 restores 10% of max health; PROBABLY-FINE REPAIR SPRAY $400 restores 50% of max health; PREMIUM ROBOT OIL $1,000 restores 100% of max health and needs $500 more. Preserve compact product pictures and selection on middle Repair Spray. Keep full selected row visible with wrapped two-line title. Targeted scrolling treatment: a bounded list viewport shows TWO complete rows plus only the UPPER PART of the third oil row, visibly continuing below the bottom mask. Do not fit all three rows fully in view; cropped third row is intentional. A quiet thin muted navy viewport boundary, NOT another cyan focus ring. Clear always-visible right scrollbar inside screen with cream thumb starting at top, dark rail extending below it, down-chevron at bottom; thumb about three quarters of track because there are three rows and the third is partial. Keep row content clear of scrollbar gutter. Subtle navy fade only at viewport bottom. Add a centered cream down-chevron with 'SCROLL FOR MORE' immediately BELOW list viewport. Footer note 'Use from an item slot.' and amber dark-circular-A 'BUY ITEM • $400' action remain FIXED below viewport, well spaced and never clipped or scrolled with list. Cyan outline and left pointer ONLY on the selected Repair Spray row. No invented additional products, inventory counts, damage stats or Select/Back prompts. Preserve cream healing-effect labels, amber warnings/purchase. Change small exterior caption to '07 / ITEMS WITH SCROLL'. One complete readable game UI concept, not a collage.
+

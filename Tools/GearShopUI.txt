@@ -1,0 +1,26 @@
+Gear Shop UI
+
+Editable prefabs:
+Assets/_Project/Prefabs/UI/GearShop/GearShopUI.prefab
+Assets/_Project/Prefabs/UI/GearShop/GearShopRow.prefab
+
+GearShopView exposes the saved row prefab, content, ScrollRect, scrollbar,
+tabs, active indicators, purchase controls, input keycaps, empty state and
+scroll cue as serialized Inspector references. Row appearance is editable in
+GearShopRow. Catalogue sprites remain the original asset references.
+
+WeaponShopTerminal uses this UI; the existing vehicle UI remains separate.
+Prices, availability, item effects and purchase callbacks use existing game
+data and gameplay validation. The tabs filter the allowed catalogue options.
+
+Capture and validate the current saved assets without authoring them:
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools/run-gear-shop.ps1 -Mode Capture -Pass 3
+
+The script stages a small cached project in .utmp/delivery-purchase-unity and
+runs Unity in graphics-enabled batch mode. A functioning Unity license is
+required. It also verifies the recorded icon artwork hashes.
+
+AuthorCapture is an explicit development authoring operation; it is never run
+on import, reload or Play mode. Existing Inspector customizations must be
+preserved when extending the authoring tool. See Artifacts/UIReview/GearShop/
+Review.txt and Pass03/Validation.txt for implementation evidence and limits.

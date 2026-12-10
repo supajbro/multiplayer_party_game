@@ -1,0 +1,20 @@
+PASS: Saved Join presentation references resolve through root prefab and scene.
+PASS: Join screen has no missing scripts.
+PASS: Join Game opens through the existing navigation callback.
+PASS: Unavailable service uses truthful offline copy.
+BOUNDS JoinGame-offline: robot (1373.76, 322.04)..(1834.26, 901.71), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-offline complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-offline empty/state copy fits.
+PASS: Four fixture rows bind, and full lobby is disabled.
+PASS: Game count reflects bound rows.
+BOUNDS JoinGame-populated: robot (1341.68, 322.13)..(1798.14, 907.77), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-populated complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+FAIL: JoinGame-populated crew count and action labels fit.
+FAIL: System.Exception: JoinGame-populated crew count and action labels fit.
+  at ReviewJoinGameConcept.Check (System.Boolean okay, System.String message) [0x00029] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewJoinGameConcept.cs:191 
+  at ReviewJoinGameConcept.CheckGeometry (System.String name, System.Boolean fourRows) [0x002b8] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewJoinGameConcept.cs:176 
+  at ReviewJoinGameConcept.Capture (System.String name, System.Int32 width, System.Int32 height, System.Boolean fourRows, System.Boolean join) [0x001b0] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewJoinGameConcept.cs:158 
+  at ReviewJoinGameConcept.Tick () [0x001a3] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewJoinGameConcept.cs:84 
+ERROR: Exception: JoinGame-populated crew count and action labels fit.
+NOTE: Offline batch Play mode. Populated browser rows are fixture data bound to the saved row prefab. No live Steam discovery/join or two-account test was run.

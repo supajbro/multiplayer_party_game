@@ -1,0 +1,41 @@
+Gear Shop implementation review
+
+Approved references: Artifacts/GearShopConcept/06-Weapons-Scroll.png and
+07-Items-Scroll.png. The existing ivory/amber physical weapon terminal and
+Barlow typography are preserved. The concept is adapted to its existing screen.
+
+Saved assets:
+Assets/_Project/Prefabs/UI/GearShop/GearShopUI.prefab
+Assets/_Project/Prefabs/UI/GearShop/GearShopRow.prefab
+WeaponShopTerminal references this new UI. VehicleShopTerminal retains its
+original shared UI. Runtime instantiates saved row prefabs; it does not build
+their hierarchy or overwrite saved assets.
+
+Three actual Unity render passes:
+1. Established tabs, catalogue filtering, focus, scroll region and fixed CTA.
+   Found clipping on the longest item name and an empty-state scrollbar issue.
+2. Increased row/title space, used overflow-driven scrollbar visibility and
+   verified long names. Found that the larger rows weakened the next-row cue.
+3. Enlarged viewport, widened scrollbar, tightened footer spacing and shortened
+   the inventory-full row message. Partial next row and explicit scroll cue
+   remain visible until the bottom is reached.
+
+Pass03 contains runtime captures for both tabs at 1920x1080, 1280x720,
+1440x1080 and 2560x1080, including keyboard/gamepad, bottom, unavailable and
+empty states. Final screenshots use the original catalogue sprites without
+recoloring. All 44 icon image/import files match the recorded SHA256 baseline.
+
+Validation: 34 shop assertions passed. The separate existing delivery runtime
+regression passed all 16 assertions. Checks include category isolation, exact
+sprite references, focus auto-scroll, mouse wheel, input prompts, funds changes,
+disabled purchases, one callback per purchase, empty states, selection restore,
+vehicle UI isolation and paused-time confirmation completion.
+
+Prices and effects come from actual runtime catalogue/settings properties,
+including healing settings overrides; prototype prices were not copied into
+game data. Item descriptions display the actual healing percentage.
+
+Limits: captures use the real saved terminal and UI in a deterministic runtime
+fixture. Full warehouse gameplay camera transitions, physical controller
+hardware and live multiplayer purchase RPCs were not exercised. No interactive
+Unity Editor was opened.

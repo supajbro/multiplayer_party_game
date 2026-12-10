@@ -1,0 +1,55 @@
+Vehicle shop implementation review
+
+Governing reference: Artifacts/VehicleShopConcept/05-Recommended.png.
+Implemented the single vehicle list, current catalogue names/prices, concise
+role descriptions, total count, aligned price column, cyan focus, fixed amber
+purchase action and explicit scroll affordances. Existing terminal housing,
+camera framing and Barlow fonts are preserved, adapting the wide blue concept
+to the existing ivory/amber shop kiosk used by the other implemented shop.
+
+Pass01: actual saved UI rendered and tested at runtime. Found excessive blank
+space below the header, weak vehicle name hierarchy, undersized previews and
+a barely visible next-row sliver. Source-model previews were recognizable;
+the original Flamecouch image was retained, including its existing backing.
+
+Pass02: moved list/header up, increased preview width, enlarged vehicle names
+to 56 canvas units and provided more summary room. Long hoverboard name now
+wraps on two lines. Found remaining dead space above the spawn note, inadequate
+continuation-row visibility and inherited item-tab wording in the empty state.
+
+Pass03: increased viewport to 692 units and reduced rows to 260 units, making
+the next vehicle identifiable while keeping the current selection fully
+visible. Scroll cue/footer spacing is consistent. Empty state is centered and
+vehicle-specific. Checked top, bottom, shortage, spawn-blocked, empty, keyboard,
+gamepad and restored confirmation states. Native output inspected at 1920x1080,
+1280x720, 1440x1080 and 2560x1080.
+
+43 runtime vehicle checks passed. These cover actual catalogue filtering/order,
+current count, initial/controller focus, full names/summaries, original existing
+icon identity, saved fallbacks, scroll visibility, mouse wheel, auto-scroll,
+funds updates, shortage reasons, blocked-spawn reason, disabled purchases,
+exactly one purchase callback, empty state, input device prompts, paused-time
+confirmation containment/completion, and separation from the two-tab gear UI.
+Original icon artwork/import files match the existing 44-file SHA256 baseline.
+Separate regressions passed 34 weapon/item shop assertions and 16 delivery-menu
+assertions. Logs and runtime captures are saved in GearRegression/ and
+DeliveryRegression/. Final saved vehicle menu/row prefab hashes match the
+isolated assets used for the captures.
+
+Purchase callbacks, catalogue assets, prices and vehicle spawn gameplay are
+unchanged. The UI uses the original availability/reason supplied by gameplay.
+Spawn wording says 'Spawns in a clear space nearby' because the real server
+searches multiple valid spawn poses rather than guaranteeing one exact bay.
+Summary and missing-preview mappings are serialized and editable in Inspector.
+Only saved prefabs are instantiated at runtime; editor authoring is explicit.
+
+The three missing previews are actual offline renders of current saved models,
+not the illustrative replacement vehicles from generated concept art. The
+Flamecouch original sprite is bound directly without tinting or pixel changes.
+
+Limits: screenshots use the actual saved terminal/UI in a deterministic runtime
+fixture, with synthetic gamepad/keyboard activity and test purchase callbacks.
+Live multiplayer RPC fulfillment, actual occupied spawn areas, physical input
+hardware and full warehouse camera transitions were not exercised. No
+interactive Unity Editor or live Editor integration was used. No new shader
+or animation system was introduced; profiling was not performed.

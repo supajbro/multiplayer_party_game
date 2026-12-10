@@ -21,6 +21,10 @@ namespace CouchGuys.UI
         [SerializeField] private Graphic m_purchaseFocus;
         [SerializeField] private GameObject m_focusPointer, m_lock;
         [SerializeField] private string m_routeSummary;
+        [Header("Optional gear-shop row")]
+        [SerializeField] private bool m_gearShopLayout;
+        [SerializeField] private Vector2 m_weaponTitlePosition = new(260, -62), m_weaponTitleSize = new(500, 100);
+        [SerializeField] private Vector2 m_itemTitlePosition = new(260, -10), m_itemTitleSize = new(500, 112);
         private DialogueShopOption m_option;
         private Action<string> m_notice;
         private bool m_purchaseFocused;
@@ -37,11 +41,20 @@ namespace CouchGuys.UI
             m_notice = notice;
             m_title.text = option.Title;
             m_description.text = string.IsNullOrWhiteSpace(m_routeSummary) ? option.Description : m_routeSummary;
+            if (m_gearShopLayout)
+            {
+                bool weapon = option.Group == "Weapons";
+                m_title.rectTransform.anchoredPosition = weapon ? m_weaponTitlePosition : m_itemTitlePosition;
+                m_title.rectTransform.sizeDelta = weapon ? m_weaponTitleSize : m_itemTitleSize;
+                m_description.gameObject.SetActive(!weapon);
+            }
             m_economy.text = string.IsNullOrEmpty(option.Reward) ? option.Price : $"Cost {option.Price}  ·  Payout {option.Reward}";
             if (m_cost != null) m_cost.text = option.Price;
             if (m_payout != null) m_payout.text = option.Reward;
             if (m_lock != null) m_lock.SetActive(!option.Available);
             m_reason.text = option.Available ? string.Empty : option.UnavailableReason;
+            if(m_gearShopLayout && m_reason.text == "Cannot carry this item (inventory full or player unavailable)")
+                m_reason.text = "Inventory full or player unavailable";
             m_artwork.sprite = option.Icon != null ? option.Icon : artwork != null ? artwork : m_placeholder;
             m_artwork.enabled = m_artwork.sprite != null;
             m_title.alpha = m_cost != null || option.Available ? 1f : .65f;

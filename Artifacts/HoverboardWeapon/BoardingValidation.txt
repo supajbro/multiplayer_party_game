@@ -1,0 +1,22 @@
+PASS: Armed board enables independent boarding volume
+PASS: Grounded boarding at (-1.40, -1.16, 0.10) yaw=0
+PASS: Grounded boarding at (1.40, -1.16, 0.10) yaw=0
+PASS: Grounded boarding at (0.00, -1.16, 2.90) yaw=0
+PASS: Grounded boarding at (0.00, -1.16, -2.90) yaw=0
+PASS: Reject distant root (2.00, -1.16, 0.00) yaw=0
+PASS: Reject distant root (0.00, -1.16, 3.60) yaw=0
+PASS: Reject distant root (0.00, 3.00, 0.00) yaw=0
+PASS: Reject distant root (0.00, -3.00, 0.00) yaw=0
+PASS: Grounded boarding at (-1.40, -1.16, 0.10) yaw=93
+PASS: Grounded boarding at (1.40, -1.16, 0.10) yaw=93
+PASS: Grounded boarding at (0.00, -1.16, 2.90) yaw=93
+PASS: Grounded boarding at (0.00, -1.16, -2.90) yaw=93
+PASS: Reject distant root (2.00, -1.16, 0.00) yaw=93
+PASS: Reject distant root (0.00, -1.16, 3.60) yaw=93
+PASS: Reject distant root (0.00, 3.00, 0.00) yaw=93
+PASS: Reject distant root (0.00, -3.00, 0.00) yaw=93
+PASS: Reject invalid network coordinates
+PASS: Driver standing position preserved
+PASS: Original magnetic board retains spherical interaction
+PASS: Original board accepts nearby root
+PASS: Original board rejects distant root

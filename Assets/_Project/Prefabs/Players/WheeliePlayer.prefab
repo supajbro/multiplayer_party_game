@@ -25086,6 +25086,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 8891246800000000002}
   - {fileID: 1424556798605633024}
   - {fileID: 588697068577712350}
   - {fileID: 4741681622818480943}
@@ -25690,6 +25691,7 @@ MonoBehaviour:
   - {fileID: 6726300169801485060}
   - {fileID: 2711732448342924945}
   - {fileID: 453914311317628695}
+  m_rocketLaunchSocket: {fileID: 8891246800000000002}
   m_muzzles:
   - {fileID: 5963080950988755617}
   - {fileID: 710856275910870205}
@@ -29853,3 +29855,34 @@ MonoBehaviour:
   m_settings: {fileID: 11400000, guid: c936eee7b68b2a94dbfa53bf3d4fbf69, type: 2}
   m_cameraMotion: {fileID: 8891246700000000002}
   m_camera: {fileID: 851122285137664325}
+--- !u!1 &8891246800000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8891246800000000002}
+  m_Layer: 0
+  m_Name: RocketLaunchSocket
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8891246800000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8891246800000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.9, z: 0.65}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2026244066439498237}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

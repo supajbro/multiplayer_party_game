@@ -1,0 +1,130 @@
+PASS: Saved Join presentation references resolve through root prefab and scene.
+PASS: Join screen has no missing scripts.
+PASS: Join Game opens through the existing navigation callback.
+PASS: Unavailable service uses truthful offline copy.
+BOUNDS JoinGame-offline: robot (1373.76, 322.04)..(1834.27, 901.71), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-offline complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-offline empty/state copy fits.
+PASS: Four fixture rows bind, and full lobby is disabled.
+PASS: Game count reflects bound rows.
+BOUNDS JoinGame-populated: robot (1341.68, 322.13)..(1798.14, 907.77), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-populated complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+PASS: JoinGame-populated crew count and action labels fit.
+PASS: JoinGame-populated full row fits the browser viewport.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+PASS: JoinGame-populated crew count and action labels fit.
+PASS: JoinGame-populated full row fits the browser viewport.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+PASS: JoinGame-populated crew count and action labels fit.
+PASS: JoinGame-populated full row fits the browser viewport.
+PASS: JoinGame-populated host/crew/action columns have separate bounded regions.
+PASS: JoinGame-populated crew count and action labels fit.
+PASS: JoinGame-populated full row fits the browser viewport.
+BOUNDS JoinGame-1440x1080: robot (1011.58, 325.80)..(1325.82, 750.58), list (x:69.00, y:234.00, width:861.36, height:603.00)
+PASS: JoinGame-1440x1080 complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-1440x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1440x1080 crew count and action labels fit.
+PASS: JoinGame-1440x1080 full row fits the browser viewport.
+PASS: JoinGame-1440x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1440x1080 crew count and action labels fit.
+PASS: JoinGame-1440x1080 full row fits the browser viewport.
+PASS: JoinGame-1440x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1440x1080 crew count and action labels fit.
+PASS: JoinGame-1440x1080 full row fits the browser viewport.
+PASS: JoinGame-1440x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1440x1080 crew count and action labels fit.
+PASS: JoinGame-1440x1080 full row fits the browser viewport.
+BOUNDS JoinGame-1280x720: robot (894.45, 214.75)..(1198.76, 605.18), list (x:61.33, y:196.00, width:765.65, height:320.00)
+PASS: JoinGame-1280x720 complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-1280x720 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1280x720 crew count and action labels fit.
+PASS: JoinGame-1280x720 full row fits the browser viewport.
+PASS: JoinGame-1280x720 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1280x720 crew count and action labels fit.
+PASS: JoinGame-1280x720 full row fits the browser viewport.
+PASS: JoinGame-1280x720 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1280x720 crew count and action labels fit.
+PASS: JoinGame-1280x720 full row fits the browser viewport.
+PASS: JoinGame-1280x720 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-1280x720 crew count and action labels fit.
+PASS: JoinGame-1280x720 full row fits the browser viewport.
+BOUNDS JoinGame-2560x1080: robot (1843.22, 322.13)..(2343.44, 907.77), list (x:124.00, y:294.00, width:1528.64, height:480.00)
+PASS: JoinGame-2560x1080 complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-2560x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-2560x1080 crew count and action labels fit.
+PASS: JoinGame-2560x1080 full row fits the browser viewport.
+PASS: JoinGame-2560x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-2560x1080 crew count and action labels fit.
+PASS: JoinGame-2560x1080 full row fits the browser viewport.
+PASS: JoinGame-2560x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-2560x1080 crew count and action labels fit.
+PASS: JoinGame-2560x1080 full row fits the browser viewport.
+PASS: JoinGame-2560x1080 host/crew/action columns have separate bounded regions.
+PASS: JoinGame-2560x1080 crew count and action labels fit.
+PASS: JoinGame-2560x1080 full row fits the browser viewport.
+PASS: Down moves focus to next joinable row.
+PASS: Submitting a bound row invokes its join callback once.
+PASS: Navigation skips Full row.
+PASS: Empty results replace table headings with saved empty-state panel.
+PASS: No results remains distinct from offline.
+BOUNDS JoinGame-empty: robot (1336.40, 321.38)..(1796.20, 902.45), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-empty complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-empty empty/state copy fits.
+BOUNDS JoinGame-empty-4x3: robot (1007.55, 325.25)..(1324.20, 747.09), list (x:69.00, y:234.00, width:861.36, height:603.00)
+PASS: JoinGame-empty-4x3 complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-empty-4x3 empty/state copy fits.
+PASS: Searching disables repeated refresh and labels progress.
+BOUNDS JoinGame-searching: robot (1362.19, 318.66)..(1821.07, 902.84), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-searching complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-searching empty/state copy fits.
+PASS: Pending join disables all row actions and Back.
+BOUNDS JoinGame-joining: robot (1386.34, 320.51)..(1847.09, 901.88), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-joining complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-joining host/crew/action columns have separate bounded regions.
+PASS: JoinGame-joining crew count and action labels fit.
+PASS: JoinGame-joining full row fits the browser viewport.
+PASS: JoinGame-joining host/crew/action columns have separate bounded regions.
+PASS: JoinGame-joining crew count and action labels fit.
+PASS: JoinGame-joining full row fits the browser viewport.
+PASS: JoinGame-joining host/crew/action columns have separate bounded regions.
+PASS: JoinGame-joining crew count and action labels fit.
+PASS: JoinGame-joining full row fits the browser viewport.
+PASS: JoinGame-joining host/crew/action columns have separate bounded regions.
+PASS: JoinGame-joining crew count and action labels fit.
+PASS: JoinGame-joining full row fits the browser viewport.
+BOUNDS JoinGame-error: robot (1369.12, 322.08)..(1829.71, 902.25), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-error complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-error empty/state copy fits.
+BOUNDS JoinGame-scrolled-list: robot (1339.05, 322.14)..(1794.82, 907.81), list (x:92.00, y:294.00, width:1148.48, height:480.00)
+PASS: JoinGame-scrolled-list complete robot clears browser, identity text, header and screen edges.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+PASS: JoinGame-scrolled-list host/crew/action columns have separate bounded regions.
+PASS: JoinGame-scrolled-list crew count and action labels fit.
+FAIL: Controller selection scrolls the complete last row into view.
+FAIL: System.Exception: Controller selection scrolls the complete last row into view.
+  at ReviewJoinGameConcept.Check (System.Boolean okay, System.String message) [0x00029] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewJoinGameConcept.cs:191 
+  at ReviewJoinGameConcept.Tick () [0x004b6] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewJoinGameConcept.cs:110 
+ERROR: Exception: Controller selection scrolls the complete last row into view.
+NOTE: Offline batch Play mode. Populated browser rows are fixture data bound to the saved row prefab. No live Steam discovery/join or two-account test was run.

@@ -78,6 +78,11 @@ namespace CouchGuys.Gameplay.Vehicles
             Mathf.Min(Mathf.Max(0f, speed - DamageSettings.MinimumCollisionDamageSpeed) *
                 DamageSettings.CollisionDamageMultiplier, DamageSettings.MaximumCollisionDamage) * DamageTakenMultiplier;
         [Min(.1f)] public float MountRange = 1.8f;
+        [Header("Boarding interaction")]
+        [Tooltip("Use a separate local boarding volume instead of the driver-position sphere.")]
+        public bool UseBoardingArea;
+        [Tooltip("Player roots inside this board-local volume can request the driver seat. Does not move the driver anchor.")]
+        public Bounds BoardingArea = new(Vector3.zero, new Vector3(3.6f, 3f, 6.8f));
         [Header("Deck passengers")]
         public bool AllowDeckRiders;
         public bool StandingDriver;

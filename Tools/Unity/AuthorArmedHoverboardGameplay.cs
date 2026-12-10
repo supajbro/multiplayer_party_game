@@ -31,6 +31,8 @@ public static class AuthorArmedHoverboardGameplay
             settings.AllowDeckRiders = true;
             settings.StandingDriver = true;
             settings.DriverPositionOffset = new Vector3(0, .26f, .10f);
+            settings.UseBoardingArea = true;
+            settings.BoardingArea = new Bounds(Vector3.zero, new Vector3(3.6f, 3f, 6.8f));
             settings.DriverRotationOffset = Vector3.zero;
             settings.BankingAngle = 0;
             settings.BobbingAmplitude = 0;

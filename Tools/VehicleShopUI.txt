@@ -1,0 +1,45 @@
+Vehicle shop UI
+
+Saved editable assets:
+Assets/_Project/Prefabs/UI/VehicleShop/VehicleShopUI.prefab
+Assets/_Project/Prefabs/UI/VehicleShop/VehicleShopRow.prefab
+Assets/_Project/Prefabs/UI/VehicleShop/Previews/
+
+VehicleShopTerminal now references VehicleShopUI. Its existing housing, screen
+anchor, camera, input flow and gameplay purchase behavior are preserved.
+WeaponShopTerminal continues to use its separate GearShopUI.
+
+VehicleShopUI uses GearShopView's optional single-category configuration.
+Inspector fields expose the accepted option group, buy text, spawn note,
+catalogue count, empty message and presentation overrides (title, summary,
+missing-icon fallback). Existing catalogue icons always take precedence.
+The current three fallback previews are non-interactive renders of the saved
+Sled, MagneticHoverboard and Truck models. Flamecouch uses its original sprite.
+
+Rows are instances of the saved VehicleShopRow prefab. There is no runtime
+hierarchy builder. Change the row prefab to adjust its typography, artwork,
+focus border, price, unavailable reason and spacing. The shared presenter
+retains existing server-driven availability, prices and purchase callbacks.
+
+Capture current saved assets, without authoring them:
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools/run-vehicle-shop.ps1 -Mode Capture -Pass 5
+
+Optional regression modes: GearRegression and DeliveryRegression.
+The script uses the existing .utmp/delivery-purchase-unity cached project and
+Unity 6000.3.11f1 in graphics-enabled batch mode. A working license is required.
+It stages current inputs and checks original icon file hashes. Optional legacy
+explosion demo scripts are omitted from the isolated model-preview fixture.
+No source third-party scripts are changed.
+
+AuthorCapture is explicit development authoring and may change authored layout
+values for its requested pass. It is never run on import, reload or Play mode.
+Do not use authoring merely to take screenshots. Preview images are generated
+only when absent; they are not automatically overwritten when models change.
+
+See Artifacts/UIReview/VehicleShop/Review.txt for rendered pass findings,
+intentional concept adaptations and validation limits.
+
+Latest sizing revision: rows are 196 units tall and the purchase control is
+620 x 64. The spawn note is disabled in the prefab and its text is cleared.
+The list now shows three full vehicle rows plus a partial fourth. Current
+captures are under Artifacts/UIReview/VehicleShop/Compact/Pass02/.

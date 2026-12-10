@@ -7,7 +7,7 @@ namespace CouchGuys.UI
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class DeliveryPurchaseGraphic : MaskableGraphic
     {
-        public enum Shape { FocusRing, Pointer, Lock, Couch }
+        public enum Shape { FocusRing, Pointer, Lock, Couch, DownChevron, Toolbox, Truck }
         [SerializeField] private Shape m_shape;
         [SerializeField, Min(0)] private float m_radius = 20;
         [SerializeField, Min(1)] private float m_thickness = 4;
@@ -15,6 +15,24 @@ namespace CouchGuys.UI
         {
             vh.Clear();
             var r = GetPixelAdjustedRect();
+            if (m_shape == Shape.Truck)
+            {
+                Box(vh,r,0,.2f,1,.48f);Box(vh,r,.06f,.46f,.14f,.86f);
+                Box(vh,r,.3f,.46f,.38f,.86f);Box(vh,r,.06f,.78f,.38f,.9f);
+                Box(vh,r,.44f,.48f,1,.64f);Box(vh,r,.08f,.02f,.28f,.18f);Box(vh,r,.72f,.02f,.92f,.18f);
+                return;
+            }
+            if (m_shape == Shape.DownChevron)
+            {
+                Vector2[] points={new(0,.7f),new(.18f,.9f),new(.5f,.45f),new(.82f,.9f),new(1,.7f),new(.5f,.05f)};
+                foreach(var p in points)vh.AddVert(new Vector2(r.xMin+p.x*r.width,r.yMin+p.y*r.height),color,Vector2.zero);
+                vh.AddTriangle(0,1,2);vh.AddTriangle(0,2,5);vh.AddTriangle(2,3,4);vh.AddTriangle(2,4,5);return;
+            }
+            if (m_shape == Shape.Toolbox)
+            {
+                Box(vh,r,0,0,1,.6f);Box(vh,r,.08f,.66f,.92f,.82f);
+                Box(vh,r,.27f,.8f,.37f,1);Box(vh,r,.63f,.8f,.73f,1);Box(vh,r,.27f,.92f,.73f,1);return;
+            }
             if (m_shape == Shape.FocusRing)
             {
                 float radius = Mathf.Min(m_radius, Mathf.Min(r.width, r.height) / 2);

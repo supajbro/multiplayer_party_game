@@ -107,7 +107,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_firstStep)
             {
                 m_firstStep = false;
-                // Also sweep from the player to the muzzle: never spawn through a nearby wall.
+                // Also sweep from the shooter to the launch point: never spawn through a nearby wall.
                 if (Sweep(m_launchOrigin, transform.position - m_launchOrigin, out RaycastHit blocked))
                 {
                     ExplodeServer(blocked.point, blocked.collider);

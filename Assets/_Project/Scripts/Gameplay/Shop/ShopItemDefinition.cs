@@ -27,6 +27,8 @@ namespace CouchGuys.Gameplay.Shop
         public string ItemId => m_itemId;
         public string DisplayName => HealingSettings != null ? HealingSettings.DisplayName : m_displayName;
         public string Description => m_description;
+        public string ShopSummary => HealingSettings != null
+            ? $"Restores {HealingSettings.HealingPercentage:0.#}% of max health" : m_description;
         private CouchGuys.Gameplay.Healing.HealingItemSettings HealingSettings => m_purchaseBehaviour as CouchGuys.Gameplay.Healing.HealingItemSettings;
         public int Price => HealingSettings != null ? HealingSettings.PurchasePrice : m_price;
         public ShopItemCategory Category => m_category;

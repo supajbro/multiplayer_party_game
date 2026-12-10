@@ -1,0 +1,35 @@
+PASS Weapons tab contains only the three current catalogue weapons
+PASS First weapon receives initial focus
+PASS No missing UI components
+PASS All saved graphics have CanvasRenderers
+PASS Overflow scrollbar is visible without hovering
+PASS Scroll-for-more cue is visible at the top
+PASS List viewport intentionally shows a partial next row
+PASS Original catalogue icon retained: Pistol
+PASS Original catalogue icon retained: Shotgun
+PASS Original catalogue icon retained: Assault Rifle
+PASS Controller navigation reaches the final weapon
+PASS Focused final row is fully scrolled into view
+PASS More-below cue disappears at list end
+PASS Unavailable weapon disables the buy action
+PASS Unaffordable row does not purchase
+PASS Funds updates enable the existing selected purchase
+PASS Buy invokes exactly one original callback
+PASS Items tab filters healing supplies and excludes weapons/vehicles
+PASS Original catalogue icon retained: Emergency Duct Tape
+PASS Original catalogue icon retained: Probably-Fine Repair Spray
+PASS Original catalogue icon retained: Premium Robot Oil
+PASS Items use Buy Item rather than Buy and Equip
+PASS Healing effect comes from actual item settings
+INFO long title: wrapping=Normal, size=(500.00, 136.00), preferred=115.21, truncated=False
+PASS Long item name is fully visible
+PASS Gamepad button input updates the purchase keycap
+PASS Keyboard input restores the Enter keycap
+PASS Mouse wheel scrolls the list
+PASS Inventory or eligibility failure disables buying
+PASS Empty list hides scrollbar and misleading continuation cue
+PASS Empty tab has no purchasable stale row
+PASS Tab submit restores that category's selected row
+PASS Tab changes never trigger a purchase
+PASS Vehicle shop retains its existing UI asset
+PASS Purchase confirmation finishes while paused

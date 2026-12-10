@@ -23,10 +23,11 @@ namespace CouchGuys.UI
         public readonly Action Selected;
         public readonly string Group;
         public readonly DialogueShopVisualState VisualState;
+        public readonly int PriceValue;
 
         public DialogueShopOption(string title, string description, string price, string reward,
             Color colour, bool available, string unavailableReason, Action selected, Sprite icon = null,
-            string group = "", DialogueShopVisualState? visualState = null)
+            string group = "", DialogueShopVisualState? visualState = null, int priceValue = -1)
         {
             Title = title;
             Description = description;
@@ -39,6 +40,7 @@ namespace CouchGuys.UI
             Icon = icon;
             Group = group;
             VisualState = visualState ?? InferState(available, unavailableReason);
+            PriceValue = priceValue;
         }
 
         private static DialogueShopVisualState InferState(bool available, string reason)

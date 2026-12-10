@@ -763,7 +763,7 @@ namespace CouchGuys.Player
                     : "Currently unavailable";
                 shopOptions.Add(new DialogueShopOption(
                     item.DisplayName,
-                    item.Description,
+                    item.ShopSummary,
                     item.Price == 0 ? "FREE" : $"${item.Price:N0}",
                     string.Empty,
                     new Color(0.18f, 0.52f, 0.72f),
@@ -783,7 +783,7 @@ namespace CouchGuys.Player
                         ShopItemCategory.Equipment => "Upgrades",
                         ShopItemCategory.PlayerUpgrade => "Upgrades",
                         _ => "Other"
-                    }));
+                    }, priceValue: item.Price));
             }
 
             List<DialogueShopCategory> categories = new()
