@@ -145,7 +145,7 @@ namespace CouchGuys.Gameplay.Weapons
                     pedestrian.ApplyPunchImpactServer(damage, direction, force, cross, m_crossThiefLift);
                     break;
                 case MagneticHoverboardController board:
-                    board.ApplyBulletDamageServer(damage);
+                    board.ApplyBulletDamageServer(damage, m_health);
                     board.ApplyBatLaunchServer(direction * force, Vector3.zero);
                     break;
                 case TruckController truck:

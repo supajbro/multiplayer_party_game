@@ -55,7 +55,7 @@ namespace CouchGuys.Gameplay.Enemies
     /// Individual enemy components remain responsible for targeting, combat, and navigation.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class EnemySpawnManager : MonoBehaviour
+    public sealed partial class EnemySpawnManager : MonoBehaviour
     {
         [Header("References")]
         [SerializeField] private NeighbourhoodGenerator m_generator;
@@ -93,6 +93,7 @@ namespace CouchGuys.Gameplay.Enemies
             m_deliveryManager.TryGetDelivery(m_spawningDeliveryId, out var job) ? job.TierIndex : -1;
         public void RemoveDeliveryEnemiesServer(int id, bool departNaturally = false)
         {
+            RemoveDeliveryRaidersServer(id);
             m_deliverySpawnTimes.Remove(id);
             for (int i = m_activeThieves.Count - 1; i >= 0; i--)
             {
@@ -165,6 +166,7 @@ namespace CouchGuys.Gameplay.Enemies
 
         private void OnDisable()
         {
+            ClearRaidersServer();
             if (m_generator != null)
             {
                 m_generator.RegionClearing -= OnRegionClearing;
@@ -179,6 +181,7 @@ namespace CouchGuys.Gameplay.Enemies
 
         private void Update()
         {
+            UpdateRaiderSpawning();
             if (!SpawningEnabled)
             {
                 m_nextSpawnTime = float.PositiveInfinity;
@@ -239,6 +242,7 @@ namespace CouchGuys.Gameplay.Enemies
 
         private void OnRegionClearing(NeighbourhoodGenerator generator)
         {
+            ClearRaidersServer();
             m_deliverySpawnTimes.Clear();
             m_regionReady = false;
             m_nextSpawnTime = float.PositiveInfinity;

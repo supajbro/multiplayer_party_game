@@ -56,6 +56,7 @@ namespace CouchGuys.Gameplay.Vehicles
         public NetworkObject Driver => m_driver.Value;
         public bool HasThiefDriver => Driver != null && Driver.TryGetComponent<ThiefNavigator>(out _);
         internal bool HasPlayerDriver => Driver != null && Driver.TryGetComponent<PlayerHoverboardInteractor>(out _);
+        internal bool AllowsPlayerDriving => !TryGetComponent<HoverboardRaider>(out _);
         internal Vector3 CombatAimPoint => m_chassisCollider != null ? m_chassisCollider.bounds.center : transform.position;
         public CouchCarryController Couch => m_couch.Value != null ? m_couch.Value.GetComponent<CouchCarryController>() : null;
         public Transform CouchAnchor => m_couchAnchor;
@@ -192,6 +193,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         [Server] public bool TryMountServer(PlayerHoverboardInteractor player)
         {
+            if (!AllowsPlayerDriving) return false;
             if (!IsServerInitialized || IsDestroyed || player == null || Driver != null || !player.CanMount || Speed > m_settings.MagnetMaximumSpeed ||
                 !IsInMountRange(player.transform.position)) return false;
             m_driver.Value = player.NetworkObject;
@@ -216,6 +218,15 @@ namespace CouchGuys.Gameplay.Vehicles
             if (Driver != player) return;
             m_driver.Value = null; m_input = Vector2.zero;
             ResetWeaponLook();
+        }
+        [Server] internal bool TryMountCombatDriverServer(ThiefNavigator thief)
+        {
+            if (!IsServerInitialized || IsDestroyed || Driver != null || thief == null ||
+                !thief.IsCombatOnly || !thief.IsRidingHoverboard || thief.CombatSquad == null ||
+                thief.CombatSquad.Board != this) return false;
+            m_driver.Value = thief.NetworkObject;
+            m_input = Vector2.zero; m_lastInput = Time.time;
+            return true;
         }
         [Server] public void SetInputServer(NetworkObject source, Vector2 input)
         {
@@ -572,10 +583,14 @@ namespace CouchGuys.Gameplay.Vehicles
         }
 
         [Server]
-        public void ApplyBulletDamageServer(float rawDamage)
+        public void ApplyBulletDamageServer(float rawDamage, PlayerHealth attacker = null)
         {
             if (IsServerInitialized && m_settings != null && float.IsFinite(rawDamage))
+            {
+                if (!IsDestroyed && TryGetComponent(out HoverboardRaider raider))
+                    raider.RecordDamageServer(attacker, Mathf.Min(Health, Mathf.Max(0, m_settings.BulletDamage(rawDamage))));
                 ApplyDamageServer(m_settings.BulletDamage(rawDamage));
+            }
         }
 
         [Server]
@@ -605,6 +620,7 @@ namespace CouchGuys.Gameplay.Vehicles
             m_health.Value = Mathf.Max(0f, Health - damage);
             if (Health > 0f) return;
             m_destroyed.Value = true;
+            if (TryGetComponent(out HoverboardRaider raider)) raider.ReleaseCrewServer();
             m_input = Vector2.zero;
             m_steering.Value = 0f;
             if (Driver != null && Driver.TryGetComponent(out PlayerHoverboardInteractor rider)) rider.ReleaseServer(true);

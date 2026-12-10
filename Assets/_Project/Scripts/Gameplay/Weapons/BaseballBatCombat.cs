@@ -60,7 +60,7 @@ namespace CouchGuys.Gameplay.Weapons
             return true;
         }
 
-        public static bool ApplyPlayerOrVehicleHitServer(Component target, Vector3 away, BaseballBatAssets settings)
+        public static bool ApplyPlayerOrVehicleHitServer(Component target, Vector3 away, BaseballBatAssets settings, PlayerHealth attacker = null)
         {
             Vector3 impulse = away * settings.VehicleKnockback + Vector3.up * settings.VehicleLift;
             Vector3 spin = Vector3.Cross(Vector3.up, away) * settings.VehicleSpin;
@@ -70,7 +70,7 @@ namespace CouchGuys.Gameplay.Weapons
                     player.ApplyBatImpactServer(settings.Damage, away, settings.PlayerKnockback, settings.PlayerLift);
                     return true;
                 case MagneticHoverboardController board:
-                    board.ApplyBulletDamageServer(settings.Damage); board.ApplyBatLaunchServer(impulse, spin);
+                    board.ApplyBulletDamageServer(settings.Damage, attacker); board.ApplyBatLaunchServer(impulse, spin);
                     return true;
                 case TruckController truck:
                     truck.ApplyBulletDamageServer(settings.Damage); truck.ApplyBatLaunchServer(impulse, spin);

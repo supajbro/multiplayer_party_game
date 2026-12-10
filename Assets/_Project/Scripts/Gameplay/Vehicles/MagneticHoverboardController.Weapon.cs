@@ -5,6 +5,7 @@ using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Pedestrians;
 using CouchGuys.Gameplay.Traffic;
 using CouchGuys.Gameplay.Delivery;
+using CouchGuys.Gameplay.Depot;
 using CouchGuys.Player;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
@@ -72,6 +73,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private bool IgnoreWeaponCollider(Collider collider, NetworkObject shooter) =>
             collider == null || collider.transform.IsChildOf(transform) ||
+            (TryGetComponent(out HoverboardRaider raider) && raider.Owns(collider)) ||
             (shooter != null && collider.transform.IsChildOf(shooter.transform)) ||
             !PedestrianController.IsBulletHit(collider);
 
@@ -98,8 +100,14 @@ namespace CouchGuys.Gameplay.Vehicles
         public bool TryShootServer(NetworkObject source)
         {
             if (!IsServerInitialized || !IsSpawned || !m_ready || !CanShoot || source == null || source != Driver ||
-                Time.time < m_nextBlastTime || CouchGuys.Networking.GameplaySessionController.IsServerGameOver ||
-                !source.TryGetComponent(out PlayerHealth health) || !health.IsAlive || health.IsKnockedDown) return false;
+                Time.time < m_nextBlastTime || CouchGuys.Networking.GameplaySessionController.IsServerGameOver) return false;
+            bool playerDriver = source.TryGetComponent(out PlayerHealth health) && health.IsAlive && !health.IsKnockedDown;
+            bool enemyDriver = TryGetComponent(out HoverboardRaider squad) && squad.Target != null &&
+                squad.Target.IsEnemyTargetable && !DepotSafeZone.Contains(squad.Target.transform.position) &&
+                !DepotSafeZone.Intersects(WeaponOrigin, squad.Target.AimPoint) &&
+                source.TryGetComponent(out ThiefNavigator navigator) && navigator.CombatSquad == squad &&
+                navigator.IsRidingHoverboard && source.TryGetComponent(out ThiefHealth thief) && thief.IsAlive;
+            if (!playerDriver && !enemyDriver) return false;
             m_nextBlastTime = Time.time + Mathf.Max(.05f, m_settings.BlastCooldown);
             ApplyWeaponLook();
             int id = ++m_blastSequence;
@@ -117,6 +125,15 @@ namespace CouchGuys.Gameplay.Vehicles
             LaunchBlastObserversRpc(id, WeaponOrigin, direction);
             StartCoroutine(FlyBlastServer(id, WeaponOrigin, direction, source));
             return true;
+        }
+
+        [Server]
+        internal void SetCombatWeaponAimServer(NetworkObject source, Vector3 direction)
+        {
+            if (source == null || source != Driver || !TryGetComponent<HoverboardRaider>(out _) ||
+                !float.IsFinite(direction.x) || !float.IsFinite(direction.y) || !float.IsFinite(direction.z) || direction.sqrMagnitude < .001f) return;
+            m_weaponLook.Value = direction.normalized;
+            ApplyWeaponLook();
         }
 
         private IEnumerator FlyBlastServer(int id, Vector3 position, Vector3 direction, NetworkObject shooter)
@@ -207,7 +224,7 @@ namespace CouchGuys.Gameplay.Vehicles
                     case ThiefHealth thief: thief.ApplyExplosionDamageServer(damage, direction, force, lift, attacker); break;
                     case TrafficVehicleController car: car.ApplyBulletDamageServer(damage); break;
                     case TruckController truck: truck.ApplyBulletDamageServer(damage); break;
-                    case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage); break;
+                    case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage, attacker); break;
                     case PedestrianController pedestrian: pedestrian.ApplyBulletDamageServer(damage); break;
                     case JetpackFlyerController flyer: flyer.ApplyDamageServer(damage, direction * force + Vector3.up * lift); break;
                     case CouchGuys.Gameplay.Balloon.BalloonBuddy buddy: buddy.ApplyDamageServer(damage); break;

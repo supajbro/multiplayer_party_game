@@ -14,6 +14,18 @@ namespace CouchGuys.Gameplay.Enemies
     public sealed partial class ThiefNavigator
     {
         private readonly SyncVar<NetworkObject> m_hoverboard = new();
+        private readonly SyncVar<NetworkObject> m_combatSquad = new();
+        private readonly SyncVar<int> m_combatSeat = new();
+        private readonly SyncVar<Vector3> m_combatAim = new(new SyncTypeSettings(.1f));
+        public HoverboardRaider CombatSquad => m_combatSquad.Value != null ? m_combatSquad.Value.GetComponent<HoverboardRaider>() : null;
+        internal void AttachCombatBoardServer(HoverboardRaider squad, int seat)
+        {
+            m_combatSeat.Value = seat;
+            m_combatSquad.Value = squad.NetworkObject;
+            m_hoverboard.Value = squad.NetworkObject;
+            ApplyHoverboardState();
+        }
+        internal void RecordCombatDamageServer(PlayerHealth attacker, float damage) => CombatSquad?.RecordDamageServer(attacker, damage);
         private MagneticHoverboardController m_appliedHoverboard;
         private bool m_hoverboardApplied;
         private NetworkTransform m_rideNetworkTransform;
@@ -61,6 +73,18 @@ namespace CouchGuys.Gameplay.Enemies
         {
             if (!IsRidingHoverboard) return false;
             var board = m_hoverboard.Value.GetComponent<MagneticHoverboardController>();
+            if (m_combatOnly)
+            {
+                var squad = CombatSquad;
+                if (board == null || board.IsDestroyed || squad == null ||
+                    m_health != null && (!m_health.IsAlive || m_health.IsBeingKnockedBack))
+                { ReleaseHoverboardServer(); return false; }
+                var target = squad.Target;
+                m_weapon?.SetTargetServer(target);
+                m_combatAim.Value = target != null && target.IsEnemyTargetable
+                    ? Vector3.ProjectOnPlane(target.AimPoint - transform.position, Vector3.up).normalized : Vector3.zero;
+                return true;
+            }
             CouchCarryController couch = GetActiveCouch();
             if (board == null || board.IsDestroyed || board.Driver != NetworkObject || board.Couch != couch ||
                 couch == null || IsDeparting || DepotSafeZone.Contains(couch.transform.position) ||
@@ -105,10 +129,11 @@ namespace CouchGuys.Gameplay.Enemies
             if (board != null && m_agent != null)
             {
                 Vector3 origin = board.MountPosition;
+                float seatAngle = m_combatOnly ? m_combatSeat.Value * 90f : 0f;
                 transform.position = origin + board.transform.right * (board.Settings.DismountDistance + 1f);
                 for (int i = 0; i < 4; i++)
                 {
-                    Vector3 candidate = origin + Quaternion.Euler(0f, i * 90f, 0f) * board.transform.right * (board.Settings.DismountDistance + 1f);
+                    Vector3 candidate = origin + Quaternion.Euler(0f, seatAngle + i * 90f, 0f) * board.transform.right * (board.Settings.DismountDistance + 1f);
                     if (!NavMesh.SamplePosition(candidate, out var hit, 2f, m_agent.areaMask) ||
                         !NpcImpactPhysics.TryStandingPosition(transform, m_carrierCollider, hit.position, out _)) continue;
                     transform.position = hit.position;
@@ -161,7 +186,13 @@ namespace CouchGuys.Gameplay.Enemies
             if (!IsRidingHoverboard || m_health != null && (!m_health.IsAlive || m_health.IsBeingKnockedBack)) return;
             ApplyHoverboardState(); // Also resolves the board when joining an existing ride.
             if (m_appliedHoverboard != null)
-                transform.SetPositionAndRotation(m_appliedHoverboard.DriverAnchor.position, m_appliedHoverboard.DriverAnchor.rotation);
+            {
+                Transform anchor = m_combatOnly && CombatSquad != null ? CombatSquad.GetAnchor(m_combatSeat.Value) : m_appliedHoverboard.DriverAnchor;
+                if (anchor == null) return;
+                Quaternion rotation = m_combatOnly && m_combatAim.Value.sqrMagnitude > .001f
+                    ? Quaternion.LookRotation(m_combatAim.Value, Vector3.up) : anchor.rotation;
+                transform.SetPositionAndRotation(anchor.position, rotation);
+            }
         }
     }
 }

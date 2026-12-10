@@ -15,7 +15,7 @@ MonoBehaviour:
   m_prefab: {fileID: 1744839226662444755, guid: 7135f39c90ae16343b31898e3273107f, type: 3}
   m_bat: {fileID: 11400000, guid: 515646e576c12f04f830d003d3805534, type: 2}
   m_rollInterval: 10
-  m_spawnChancePercent: 7.5
+  m_spawnChancePercent: 2.5
   m_spawnDistance: {x: 20, y: 35}
   m_spawnAttemptsPerFrame: 24
   m_runSpeed: 7

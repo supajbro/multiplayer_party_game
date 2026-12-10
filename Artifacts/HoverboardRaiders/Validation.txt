@@ -1,0 +1,59 @@
+START hoverboard raiders validation
+PASS: Saved enemy board has turret, disables couch mounting and player deck riding
+PASS: Both network collections register HoverboardRaider.prefab
+PASS: Network behaviour references resolve for HoverboardRaider.prefab
+PASS: Both network collections register Raider_Pistol.prefab
+PASS: Network behaviour references resolve for Raider_Pistol.prefab
+PASS: Saved crew cannot steal couches: Assets/_Project/Prefabs/Enemies/HoverboardRaiders/Raider_Pistol.prefab
+PASS: Both network collections register Raider_AssaultRifle.prefab
+PASS: Network behaviour references resolve for Raider_AssaultRifle.prefab
+PASS: Saved crew cannot steal couches: Assets/_Project/Prefabs/Enemies/HoverboardRaiders/Raider_AssaultRifle.prefab
+PASS: Saved editable crew anchor 0
+PASS: Saved editable crew anchor 1
+PASS: Saved editable crew anchor 2
+PASS: Saved editable crew anchor 3
+PASS: Easy tier references its raider spawn settings
+PASS: Easy starts disabled with zero chance and budget
+PASS: Medium tier references its raider spawn settings
+PASS: Medium chance, lifetime budget and simultaneous limit work independently
+PASS: Hard tier references its raider spawn settings
+PASS: Hard chance, lifetime budget and simultaneous limit work independently
+PASS: Isolated walkable test ground baked
+PASS: FishNet host connects
+PASS: Server spawns the complete saved four-enemy crew
+PASS: Driver and three rear shooters stay mounted without cargo
+PASS: Mounted crew can attack players and cannot carry couches
+PASS: Squad initially chooses the closest player
+PASS: Enemy driver pursues the player using the physical board motor
+PASS: Crew follows moving anchor 0
+PASS: Crew follows moving anchor 1
+PASS: Crew follows moving anchor 2
+PASS: Crew follows moving anchor 3
+PASS: Surviving bullet hit damages an individual shooter without ejecting them
+PASS: Damage to both crew and board makes the highest-damage player the shared target
+PASS: A higher accumulated damage contributor takes aggro after the switch delay
+PASS: Expired damage history falls back to closest player
+PASS: Enemy driver aims and fires the front turret automatically
+PASS: Rendered the actual running four-enemy squad from front and rear
+PASS: Rear gunfire passes own squad and damages the player
+PASS: A non-driver cannot fire the enemy turret
+PASS: Independent late observer connects
+PASS: Late observer reconstructs crew mount, squad and distinct anchor 0
+PASS: Late observer reconstructs crew mount, squad and distinct anchor 1
+PASS: Late observer reconstructs crew mount, squad and distinct anchor 2
+PASS: Late observer reconstructs crew mount, squad and distinct anchor 3
+PASS: Killing one rear shooter leaves the driver and board alive
+PASS: Driver death stops pursuit and dismounts the surviving shooters
+PASS: Dismounted survivors remain combat-only and cannot switch to theft
+PASS: Server spawns the complete saved four-enemy crew
+PASS: Destroying the hoverboard releases all four independently living occupants
+PASS: Board destruction does not silently delete living crew
+PASS: Existing player hoverboard still permits player mounting and turret fire
+PASS: Actual spawner never schedules disabled Easy raiders
+PASS: Actual spawner tracks a separate Medium delivery budget
+PASS: Actual spawn uses a clear reachable position and consumes one lifetime budget
+PASS: Destroying a board does not replenish the per-delivery budget
+PASS: Simultaneous deliveries receive independent budgets
+PASS: Delivery cleanup removes its board and all survivors without touching another delivery
+PASS: Region cleanup removes every tracked squad
+COMPLETE: saved assets, combat-only behaviour, physical pursuit, damage aggro, weapons, late observer, individual deaths, board destruction and delivery budgets.

@@ -245,6 +245,7 @@ namespace CouchGuys.Gameplay.Enemies
         private void BeginAirborneRagdoll()
         {
             if (!IsAlive || m_ragdoll == null || m_ragdollState.Value != 0) return;
+            m_navigator?.ReleaseHoverboardServer();
             Vector3 velocity = m_knockbackVelocity;
             if (m_agent != null && m_agent.enabled && m_agent.isOnNavMesh)
                 velocity += m_agent.velocity;
@@ -271,7 +272,7 @@ namespace CouchGuys.Gameplay.Enemies
             bool fallen = m_ragdollState.Value != 0 || !IsAlive;
             if (m_agent != null)
             {
-                if (fallen || !IsServerInitialized) m_agent.enabled = false;
+                if (fallen || !IsServerInitialized || m_navigator != null && m_navigator.IsRidingHoverboard) m_agent.enabled = false;
                 else TryAttachNavigation(.5f);
             }
             if (m_collider != null) m_collider.enabled = !fallen;
@@ -337,6 +338,7 @@ namespace CouchGuys.Gameplay.Enemies
             CouchGuys.Player.PlayerHealth attacker = null)
         {
             bool wasAlive = IsAlive;
+            if (wasAlive) m_navigator?.RecordCombatDamageServer(attacker, Mathf.Min(CurrentHealth, Mathf.Max(0, damage)));
             ApplyImpactServer(damage, impactDirection, knockbackForce, 0f, false,
                 ragdollImpulseScale: m_damageRagdollImpulseScale);
             if (wasAlive && IsAlive && damage > 0f && attacker != null)
@@ -372,6 +374,7 @@ namespace CouchGuys.Gameplay.Enemies
             CouchGuys.Player.PlayerHealth attacker = null)
         {
             if (!IsAlive || damage <= 0f) return;
+            m_navigator?.RecordCombatDamageServer(attacker, Mathf.Min(CurrentHealth, damage));
             ApplyImpactServer(damage, direction, force, lift, false, true);
             if (!IsAlive) return;
             m_grappleHeld = false;
@@ -390,6 +393,7 @@ namespace CouchGuys.Gameplay.Enemies
             CouchGuys.Player.PlayerHealth attacker)
         {
             if (!IsAlive) return;
+            m_navigator?.RecordCombatDamageServer(attacker, Mathf.Min(CurrentHealth, Mathf.Max(0, damage)));
             ApplyImpactServer(damage, direction, force, lift, true, true);
             if (!IsAlive) return;
             m_grappleHeld = false;
@@ -405,6 +409,14 @@ namespace CouchGuys.Gameplay.Enemies
         {
             if ((!allowPushWithoutDamage && damage <= 0f) ||
                 (damage <= 0f && knockbackForce <= 0f && upwardForce <= 0f) || !IsAlive) return;
+            // A normal surviving gunshot does not eject a combat rider. Deaths, explosions and melee launches still do.
+            if (m_navigator != null && m_navigator.IsCombatOnly && m_navigator.IsRidingHoverboard &&
+                !allowPushWithoutDamage && upwardForce <= 0f && damage < CurrentHealth)
+            {
+                m_currentHealth.Value = Mathf.Max(0, CurrentHealth - Mathf.Max(0, damage));
+                if (damage > 0) PlayHitObserversRpc();
+                return;
+            }
             m_navigator?.ReleaseHoverboardServer();
             float appliedDamage = Mathf.Max(0f, damage);
             m_currentHealth.Value = Mathf.Max(0f, m_currentHealth.Value - appliedDamage);

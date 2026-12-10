@@ -17,6 +17,9 @@ namespace CouchGuys.Gameplay.Enemies
     public sealed partial class ThiefNavigator : NetworkBehaviour, ICouchCarrierServer
     {
         [SerializeField] private ThiefSettings m_settings;
+        [SerializeField, Tooltip("Hunts players exclusively, including after dismounting. Never steals or follows couches.")]
+        private bool m_combatOnly;
+        public bool IsCombatOnly => m_combatOnly;
         [SerializeField] private NavMeshAgent m_agent;
         private float m_pathRefreshInterval => m_settings != null
             ? m_settings.Navigation.PathRefreshInterval : 0.45f;
@@ -103,7 +106,7 @@ namespace CouchGuys.Gameplay.Enemies
         private CouchCarryController m_collisionIgnoredCouch;
 
         NetworkObject ICouchCarrierServer.CarrierNetworkObject => NetworkObject;
-        bool ICouchCarrierServer.IsCarrierAvailable => !DepotSafeZone.Contains(transform.position) && m_grappler == null && m_speaker == null && IsSpawned && !IsDeparting && !IsRidingHoverboard &&
+        bool ICouchCarrierServer.IsCarrierAvailable => !m_combatOnly && !DepotSafeZone.Contains(transform.position) && m_grappler == null && m_speaker == null && IsSpawned && !IsDeparting && !IsRidingHoverboard &&
             (m_weapon == null || !m_weapon.IsRocketLauncher) &&
             (m_health == null || m_health.IsAlive);
 
@@ -154,7 +157,7 @@ namespace CouchGuys.Gameplay.Enemies
             if (m_agent != null)
             {
                 m_agent.areaMask &= DepotSafeZone.ThiefAreaMask;
-                m_agent.enabled = true;
+                m_agent.enabled = !IsRidingHoverboard;
                 m_agent.avoidancePriority = 30 + (m_memberIndex * 13) % 50;
             }
             m_nextPathTime = Time.time + Random.Range(0f, m_pathRefreshInterval);
@@ -268,6 +271,12 @@ namespace CouchGuys.Gameplay.Enemies
             if (m_speaker != null)
             {
                 if (!UpdateDepartureServer()) m_speaker.FollowGroupServer();
+                return;
+            }
+
+            if (m_combatOnly)
+            {
+                if (!UpdateDepartureServer()) UpdateFightObjective(CombatSquad != null ? CombatSquad.Target : GetClosestLivingTarget());
                 return;
             }
 
@@ -667,6 +676,7 @@ namespace CouchGuys.Gameplay.Enemies
             SetTargetServer(null, 3f);
             m_weapon?.SetTargetServer(null);
             if (m_agent == null || !m_agent.enabled || !m_agent.isOnNavMesh) return;
+            if (m_combatOnly) { m_agent.ResetPath(); m_agent.isStopped = true; return; }
             // Discard the combat path before following the couch, even between path refreshes.
             if (!m_followingCouchWithoutPlayer)
             {

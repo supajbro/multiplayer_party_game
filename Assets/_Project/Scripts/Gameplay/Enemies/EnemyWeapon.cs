@@ -333,6 +333,9 @@ namespace CouchGuys.Gameplay.Enemies
             ShowShotObserversRpc(origin, System.Array.Empty<Vector3>());
         }
 
+        private bool IsSquadCollider(Collider collider) => m_navigator != null && m_navigator.CombatSquad != null &&
+            m_navigator.CombatSquad.Owns(collider);
+
         private bool CanShootTarget(Vector3 desired)
         {
             Vector3 origin = GetMuzzlePosition();
@@ -343,7 +346,7 @@ namespace CouchGuys.Gameplay.Enemies
             SortHits(count);
             for (int i = 0; i < count; i++)
             {
-                if (m_hits[i].collider.transform.root == transform.root) continue;
+                if (m_hits[i].collider.transform.root == transform.root || IsSquadCollider(m_hits[i].collider)) continue;
                 PlayerHealth hitPlayer = m_hits[i].collider.GetComponentInParent<PlayerHealth>();
                 if (m_target != null && hitPlayer == m_target) return true;
                 // Rocket thieves accept collateral risk; the projectile still
@@ -388,7 +391,7 @@ namespace CouchGuys.Gameplay.Enemies
                 {
                     RaycastHit hit = m_hits[i];
                     if (!CouchGuys.Gameplay.Pedestrians.PedestrianController.IsBulletHit(hit.collider) ||
-                        hit.collider.transform.root == transform.root) continue;
+                        hit.collider.transform.root == transform.root || IsSquadCollider(hit.collider)) continue;
                     end = hit.point;
                     if (DepotSafeZone.Intersects(origin, hit.point)) break;
                     var gnome = hit.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>();

@@ -952,7 +952,7 @@ namespace CouchGuys.Gameplay.Weapons
             foreach (KeyValuePair<TruckController, float> entry in m_truckDamage)
                 entry.Key.ApplyBulletDamageServer(entry.Value);
             foreach (var entry in m_hoverboardDamage)
-                entry.Key.ApplyBulletDamageServer(entry.Value);
+                entry.Key.ApplyBulletDamageServer(entry.Value, m_health);
             foreach (var entry in m_pedestrianDamage)
             {
                 RaycastHit bloodHit = m_bloodHits[entry.Key];

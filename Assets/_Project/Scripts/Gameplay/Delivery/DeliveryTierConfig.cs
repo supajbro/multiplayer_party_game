@@ -96,6 +96,10 @@ namespace CouchGuys.Gameplay.Delivery
         public RogueCarSettings RogueCarSettings => m_rogueCarSettings;
         public NetworkObject RogueCarPrefab => m_rogueCarPrefab;
 
+        [Header("Hoverboard Raiders (combat only)")]
+        [SerializeField] private HoverboardRaiderSpawnSettings m_hoverboardRaiders;
+        public HoverboardRaiderSpawnSettings HoverboardRaiders => m_hoverboardRaiders;
+
         [Header("Destination Eligibility")]
         [SerializeField] private DeliveryDestinationCategories m_allowedCategories =
             DeliveryDestinationCategories.Standard;

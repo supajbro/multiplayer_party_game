@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edb8616076054bf2830dca857caf34fd, type: 3}
+  m_Name: HoverboardRaiders_Medium
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Enemies.HoverboardRaiderSpawnSettings
+  Prefab: {fileID: 8851708415095250901, guid: c224a5cfbbf6400409d67850e4d15269, type: 3}
+  MaxSpawnsPerDelivery: 1
+  MaxActiveBoards: 1
+  SpawnChance: 0.2
+  InitialSpawnDelay: 35
+  SpawnCheckInterval: 30
+  MinimumPlayerDistance: 30
+  MaximumPlayerDistance: 65

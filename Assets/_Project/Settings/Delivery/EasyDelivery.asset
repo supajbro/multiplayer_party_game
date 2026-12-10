@@ -50,3 +50,4 @@ MonoBehaviour:
   m_rogueCarSettings: {fileID: 0}
   m_rogueCarPrefab: {fileID: 0}
   m_allowedCategories: 1
+  m_hoverboardRaiders: {fileID: 11400000, guid: 452bf62beeec723468899efd4ed2aa03, type: 2}

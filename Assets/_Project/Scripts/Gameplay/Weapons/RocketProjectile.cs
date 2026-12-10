@@ -201,7 +201,7 @@ namespace CouchGuys.Gameplay.Weapons
                     case JetpackFlyerController flyer: flyer.ApplyDamageServer(damage, direction * force + Vector3.up * lift); break;
                     case PedestrianController pedestrian: pedestrian.ApplyBulletDamageServer(damage); break;
                     case TruckController truck: truck.ApplyBulletDamageServer(damage); break;
-                    case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage); break;
+                    case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage, m_shooter); break;
                     case TrafficVehicleController traffic: traffic.ApplyBulletDamageServer(damage); break;
                 }
             }

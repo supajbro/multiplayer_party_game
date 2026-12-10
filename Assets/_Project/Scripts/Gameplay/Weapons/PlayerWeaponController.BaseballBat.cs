@@ -92,7 +92,7 @@ namespace CouchGuys.Gameplay.Weapons
         private void ApplyBatHitServer(Component target, Vector3 away, Vector3 point)
         {
             BaseballBatAssets settings = m_baseballBatAssets;
-            if (BaseballBatCombat.ApplyPlayerOrVehicleHitServer(target, away, settings)) return;
+            if (BaseballBatCombat.ApplyPlayerOrVehicleHitServer(target, away, settings, m_health)) return;
             switch (target)
             {
                 case CouchGuys.Gameplay.Gnomes.GardenGnome gnome:

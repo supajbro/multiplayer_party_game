@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73288e0222416cf478a65cf57466951e, type: 3}
+  m_Name: HoverboardRaiderVehicle
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.MagneticHoverboardSettings
+  WeaponEnabled: 1
+  BlastSpherePrefab: {fileID: 100000, guid: db7f38363bf949b5b70c43566d6e20bc, type: 3}
+  WeaponReticle: {fileID: 11400000, guid: b5bd8a4c54dc5f04ca9d2869aface38d, type: 2}
+  BlastDamage: 18
+  BlastRadius: 1.4
+  BlastCooldown: 2.8
+  BlastSpeed: 25
+  BlastRange: 30
+  BlastProjectileRadius: 0.25
+  BlastVisualDuration: 1.8
+  BlastGrowthDuration: 0.9
+  BlastSmokePrefab: {fileID: 100002, guid: 4cf5793a7e9544adbb42047fbde26ab5, type: 3}
+  BlastSmokeLifetime: 6
+  BlastKnockback: 3
+  BlastUpwardForce: 0
+  BlastHitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  ShotVoicePrefab: {fileID: 8200000, guid: 8d6f218ffe3af513b0e594741f024229, type: 3}
+  ShotClips:
+  - {fileID: 8300000, guid: 313480cce0734ac4a85ddaea297dd1d0, type: 3}
+  - {fileID: 8300000, guid: 834a1f3d1baa2e1459ecb731c2b5cca7, type: 3}
+  - {fileID: 8300000, guid: 0c9accfd8d0675f41b7c64a0045f9c75, type: 3}
+  - {fileID: 8300000, guid: 1b4240e745e5b974a85b809e1f2a097c, type: 3}
+  - {fileID: 8300000, guid: 286ddb649224a674d9d5975d252b303b, type: 3}
+  ShotVolume: 0.8
+  Destruction:
+    ExplosionLaunchForce: 24
+    RandomHorizontalForce: 14
+    RotationalTorque: 15
+    DestroyedVehicleLifetime: 10
+  MaximumForwardSpeed: 8
+  ReverseSpeed: 4
+  LoadedSpeed: 15
+  Acceleration: 10
+  Deceleration: 5
+  BrakingStrength: 16
+  TurningSpeed: 100
+  TurningResponsiveness: 7
+  LateralGrip: 7
+  InputTimeout: 0.35
+  HoverHeight: 0.42
+  HoverSpringStrength: 65
+  HoverDamping: 13
+  GroundDetectionDistance: 2.8
+  MaximumSlopeAngle: 38
+  GroundAlignment: 7
+  BobbingAmplitude: 0
+  BobbingFrequency: 1.6
+  BankingAngle: 0
+  BankingSmoothing: 8
+  GroundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  AllowCouchMounting: 0
+  AttachmentRange: 1.7
+  LoadingPointRange: 1.5
+  AttachmentPositionOffset: {x: 0, y: 0.84, z: -0.85}
+  AttachmentRotationOffset: {x: 0, y: 90, z: 0}
+  AttachmentTransitionSpeed: 2
+  DetachmentDistance: 3.7
+  ArmAnimationSpeed: 3
+  ArmOpenAngle: 18
+  MagnetMaximumSpeed: 0.65
+  Mass: 160
+  CollisionFriction: 0.04
+  CollisionRestitution: 0.03
+  CollisionBraking: 0.3
+  MaximumHealth: 450
+  DamageSettings: {fileID: 11400000, guid: 411522100326939408e30a60a4d7b0ca, type: 2}
+  DamageTakenMultiplier: 1
+  ThiefMissChance: 40
+  MountRange: 1.8
+  UseBoardingArea: 1
+  BoardingArea:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 1.8, y: 1.5, z: 3.4}
+  AllowDeckRiders: 0
+  StandingDriver: 1
+  DeckContactTolerance: 0.24
+  MaximumDeckRiderSpeed: 14
+  DeckPoseInterval: 0.05
+  DeckPoseSmoothing: 20
+  InteractionCooldown: 0.4
+  DriverPositionOffset: {x: 0, y: 0.95, z: 0.65}
+  DriverRotationOffset: {x: 0, y: 0, z: 0}
+  DismountDistance: 1.8
+  CameraDistance: 6
+  CameraHeight: 1.6
+  CameraSmoothing: 8
+  CameraSensitivity: 0.12
