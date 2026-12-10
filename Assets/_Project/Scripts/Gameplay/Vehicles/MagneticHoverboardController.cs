@@ -42,6 +42,8 @@ namespace CouchGuys.Gameplay.Vehicles
         private readonly CouchGuys.Gameplay.Weapons.BaseballBatVehicleLaunch m_batLaunch = new();
         private float m_nextCollisionDamageTime;
         private Vector2 m_input;
+        private bool m_lookSteering;
+        private Vector3 m_lookHeading;
         private float m_lastInput, m_turn, m_armProgress;
         private bool m_ready;
         private Vector3 m_previousEnginePosition;
@@ -193,6 +195,7 @@ namespace CouchGuys.Gameplay.Vehicles
             if (!IsServerInitialized || IsDestroyed || player == null || Driver != null || !player.CanMount || Speed > m_settings.MagnetMaximumSpeed ||
                 !IsInMountRange(player.transform.position)) return false;
             m_driver.Value = player.NetworkObject;
+            ResetWeaponLook();
             m_input = Vector2.zero; m_lastInput = Time.time;
             return true;
         }
@@ -204,6 +207,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 (thief.transform.position - MountPosition).sqrMagnitude > m_settings.MountRange * m_settings.MountRange)
                 return false;
             m_driver.Value = thief.NetworkObject;
+            ResetWeaponLook();
             m_input = Vector2.zero; m_lastInput = Time.time;
             return true;
         }
@@ -211,11 +215,29 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             if (Driver != player) return;
             m_driver.Value = null; m_input = Vector2.zero;
+            ResetWeaponLook();
         }
         [Server] public void SetInputServer(NetworkObject source, Vector2 input)
         {
             if (IsDestroyed || source == null || source != Driver || !float.IsFinite(input.x) || !float.IsFinite(input.y)) return;
             m_input = Vector2.ClampMagnitude(input, 1f); m_lastInput = Time.time;
+            ResetWeaponLook();
+        }
+
+        [Server] public void SetLookInputServer(NetworkObject source, float throttle, Vector3 lookDirection)
+        {
+            if (IsDestroyed || source == null || source != Driver || !float.IsFinite(throttle) ||
+                !float.IsFinite(lookDirection.x) || !float.IsFinite(lookDirection.y) || !float.IsFinite(lookDirection.z) ||
+                lookDirection.sqrMagnitude < .001f || !float.IsFinite(lookDirection.sqrMagnitude)) return;
+            lookDirection.Normalize();
+            Vector3 heading = Vector3.ProjectOnPlane(lookDirection, Vector3.up);
+            if (heading.sqrMagnitude < .001f) return;
+            m_input = new Vector2(0f, Mathf.Clamp(throttle, -1f, 1f));
+            m_lookHeading = heading.normalized;
+            m_lookSteering = true;
+            m_weaponLook.Value = lookDirection;
+            m_lastInput = Time.time;
+            ApplyWeaponLook();
         }
 
         private void FixedUpdate()
@@ -233,6 +255,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 else { m_driver.Value = null; m_input = Vector2.zero; }
             }
             Vector2 input = Driver != null && Time.time - m_lastInput < m_settings.InputTimeout ? m_input : Vector2.zero;
+            bool lookSteering = m_lookSteering && Driver != null && Time.time - m_lastInput < m_settings.InputTimeout;
             Vector3 normal = Vector3.zero; float groundDistance = 0f; int grounded = 0;
             foreach (Transform probe in m_hoverProbes)
             {
@@ -241,7 +264,9 @@ namespace CouchGuys.Gameplay.Vehicles
                 normal += hit.normal; groundDistance += hit.distance - .5f; grounded++;
             }
             float dt = Time.fixedDeltaTime;
-            m_turn = Mathf.Lerp(m_turn, input.x, 1f - Mathf.Exp(-m_settings.TurningResponsiveness * dt));
+            float headingError = lookSteering ? Vector3.SignedAngle(Vector3.ProjectOnPlane(transform.forward, Vector3.up), m_lookHeading, Vector3.up) : 0f;
+            float steering = lookSteering ? Mathf.Clamp(headingError / 45f, -1f, 1f) : input.x;
+            m_turn = Mathf.Lerp(m_turn, steering, 1f - Mathf.Exp(-m_settings.TurningResponsiveness * dt));
             m_steering.Value = m_turn;
             if (grounded == 0) return;
             normal.Normalize(); groundDistance /= grounded;
@@ -258,7 +283,10 @@ namespace CouchGuys.Gameplay.Vehicles
             m_body.AddForce(-lateral * m_settings.LateralGrip, ForceMode.Acceleration);
             // Cancel downhill gravity while supported; there are no wheel forces.
             m_body.AddForce(-Vector3.ProjectOnPlane(Physics.gravity, normal), ForceMode.Acceleration);
-            float yaw = m_turn * m_settings.TurningSpeed * Mathf.Clamp(speed / 3f, -1f, 1f) * dt;
+            // Mouse heading remains direct in reverse and can turn the hovering board at rest.
+            float yaw = lookSteering
+                ? Mathf.Clamp(headingError * m_settings.TurningResponsiveness, -m_settings.TurningSpeed, m_settings.TurningSpeed) * dt
+                : m_turn * m_settings.TurningSpeed * Mathf.Clamp(speed / 3f, -1f, 1f) * dt;
             Quaternion aligned = Quaternion.Slerp(m_body.rotation, Quaternion.LookRotation(forward, normal), 1f - Mathf.Exp(-m_settings.GroundAlignment * dt));
             m_body.MoveRotation(Quaternion.AngleAxis(yaw, normal) * aligned);
             m_body.angularVelocity = Vector3.zero;
@@ -290,6 +318,7 @@ namespace CouchGuys.Gameplay.Vehicles
             m_armProgress = Mathf.MoveTowards(m_armProgress, Couch != null ? 1f : 0f, m_settings.ArmAnimationSpeed * Time.deltaTime);
             if (m_leftArm != null) m_leftArm.localRotation = m_leftClosed * Quaternion.Euler((1-m_armProgress) * m_settings.ArmOpenAngle,0,0);
             if (m_rightArm != null) m_rightArm.localRotation = m_rightClosed * Quaternion.Euler(-(1-m_armProgress) * m_settings.ArmOpenAngle,0,0);
+            ApplyWeaponLook();
         }
 
         private void UpdateEngineAudio(float deltaTime)

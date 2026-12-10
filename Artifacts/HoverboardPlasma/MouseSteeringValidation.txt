@@ -1,0 +1,3 @@
+PASS: runtime C# and updated weapon validation script compiled with Unity Roslyn/project references.
+PASS: saved weapon yaw/pitch references, imported barrel axis, unique prefab file IDs, and aura parent/child links.
+BLOCKED: Unity batch gameplay validation: no valid Unity Editor license (exit 198).

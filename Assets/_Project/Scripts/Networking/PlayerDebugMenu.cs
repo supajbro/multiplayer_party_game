@@ -20,7 +20,18 @@ namespace CouchGuys.Networking
         private int m_tab;
         private string m_currencyAmount = "1000";
         private Vector2 m_scroll;
-        private static readonly string[] Tabs = { "Player", "Spawnables", "AI teammates" };
+        [Header("Performance overlay")]
+        [SerializeField, Min(0.1f)] private float m_fpsRefreshInterval = 0.25f;
+        [SerializeField] private Vector2 m_fpsInset = new(20f, 16f);
+        [SerializeField, Min(18)] private int m_fpsFontSize = 24;
+        private bool m_showFps;
+        private float m_fpsElapsed;
+        private int m_fpsFrames;
+        private string m_fpsText = "FPS: --";
+        private GUIStyle m_fpsStyle;
+        private bool CanShowPerformance => m_owner != null && m_owner.IsOwner &&
+            m_owner.IsClientInitialized && m_owner.CanUseDebugFeatures;
+        private static readonly string[] Tabs = { "Player", "Spawnables", "AI teammates", "Performance" };
         private static readonly string[] TeammateNames =
             { "Human Support", "Combat", "Carrier", "Support", "Trolley" };
         private static readonly string[] SpawnNames =
@@ -35,6 +46,17 @@ namespace CouchGuys.Networking
 
         private void Update()
         {
+            if (m_showFps && CanShowPerformance)
+            {
+                m_fpsElapsed += Time.unscaledDeltaTime;
+                m_fpsFrames++;
+                if (m_fpsElapsed >= Mathf.Max(0.1f, m_fpsRefreshInterval))
+                {
+                    m_fpsText = $"FPS: {m_fpsFrames / m_fpsElapsed:0}";
+                    m_fpsElapsed = 0f;
+                    m_fpsFrames = 0;
+                }
+            }
             if (!m_owner.IsOwner || !m_owner.IsClientInitialized || !m_owner.CanUseDebugFeatures || GameplaySessionController.BlocksLocalInput || CouchGuys.UI.DispatcherMenuController.IsLocalInteractionActive)
             {
                 Close();
@@ -74,11 +96,16 @@ namespace CouchGuys.Networking
 
         private void OnGUI()
         {
+            if (m_showFps && CanShowPerformance) DrawFpsCounter();
             if (s_openMenu != this) return;
-            float scale = Mathf.Max(0.25f, Mathf.Min(1f, Screen.width / 540f, Screen.height / 580f));
+            float menuTop = m_showFps
+                ? Mathf.Max(64f, Screen.height - Screen.safeArea.yMax +
+                    (Mathf.Max(0f, m_fpsInset.y) + 40f) * Mathf.Clamp(Screen.height / 1080f, 0.75f, 2f) + 8f)
+                : 20f;
+            float scale = Mathf.Max(0.25f, Mathf.Min(1f, Screen.width / 540f, Screen.height / (menuTop + 560f)));
             Matrix4x4 previousMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
-            GUILayout.BeginArea(new Rect(20f, 20f, 500f, 540f), "Debug Menu — F2 to close", GUI.skin.window);
+            GUILayout.BeginArea(new Rect(20f, menuTop, 500f, 540f), "Debug Menu — F2 to close", GUI.skin.window);
             m_tab = GUILayout.Toolbar(m_tab, Tabs, GUILayout.Height(32f));
             m_scroll = GUILayout.BeginScrollView(m_scroll);
             if (m_tab == 0) DrawPlayer();
@@ -88,15 +115,56 @@ namespace CouchGuys.Networking
                 for (int index = 0; index < SpawnNames.Length; index++)
                     if (GUILayout.Button(SpawnNames[index], GUILayout.Height(38f))) m_owner.DebugSpawnServerRpc(index);
             }
-            else
+            else if (m_tab == 2)
             {
                 GUILayout.Label("Spawn a teammate near your player (synced to everyone)");
                 for (int index = 0; index < TeammateNames.Length; index++)
                     if (GUILayout.Button($"Spawn {TeammateNames[index]}", GUILayout.Height(38f)))
                         m_owner.DebugSpawnTeammateServerRpc((AITeammateRole)index);
             }
+            else DrawPerformance();
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+            GUI.matrix = previousMatrix;
+        }
+
+        private void DrawPerformance()
+        {
+            bool showFps = GUILayout.Toggle(m_showFps, "Show FPS counter (top left)", GUILayout.Height(38f));
+            if (showFps != m_showFps)
+            {
+                m_showFps = showFps;
+                m_fpsElapsed = 0f;
+                m_fpsFrames = 0;
+                m_fpsText = "FPS: --";
+            }
+            GUILayout.Label("Stays visible when the debug menu is closed.");
+        }
+
+        private void DrawFpsCounter()
+        {
+            if (m_fpsStyle == null)
+            {
+                m_fpsStyle = new GUIStyle(GUI.skin.label)
+                {
+                    alignment = TextAnchor.MiddleLeft,
+                    padding = new RectOffset(12, 12, 0, 0)
+                };
+                m_fpsStyle.normal.textColor = new Color(1f, 0.95f, 0.85f);
+            }
+            m_fpsStyle.fontSize = Mathf.Max(18, m_fpsFontSize);
+            float scale = Mathf.Clamp(Screen.height / 1080f, 0.75f, 2f);
+            Rect safeArea = Screen.safeArea;
+            var rect = new Rect(safeArea.xMin + Mathf.Max(0f, m_fpsInset.x) * scale,
+                Screen.height - safeArea.yMax + Mathf.Max(0f, m_fpsInset.y) * scale,
+                156f * scale, 40f * scale);
+            Matrix4x4 previousMatrix = GUI.matrix;
+            Color previousColor = GUI.color;
+            GUI.color = new Color(0.078f, 0.161f, 0.212f, 0.96f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = previousColor;
+            GUI.matrix = Matrix4x4.TRS(new Vector3(rect.x, rect.y, 0f), Quaternion.identity, Vector3.one * scale);
+            GUI.Label(new Rect(0f, 0f, rect.width / scale, rect.height / scale), m_fpsText, m_fpsStyle);
             GUI.matrix = previousMatrix;
         }
 

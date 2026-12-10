@@ -7,6 +7,7 @@ using CouchGuys.Gameplay.Traffic;
 using CouchGuys.Gameplay.Delivery;
 using CouchGuys.Player;
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using UnityEngine;
 
 namespace CouchGuys.Gameplay.Vehicles
@@ -17,12 +18,57 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField] private Transform m_weaponMuzzle;
         [SerializeField, Tooltip("Hand aura connection on the weapon while a player is mounted.")]
         private Transform m_weaponAuraTarget;
+        [SerializeField] private Transform m_weaponYawPivot;
+        [SerializeField] private Transform m_weaponPitchPivot;
+        [SerializeField, Tooltip("Barrel forward axis in the imported muzzle's local space.")]
+        private Vector3 m_weaponLocalForward = Vector3.up;
+        [SerializeField, Tooltip("Minimum/maximum barrel elevation relative to the board, in degrees.")]
+        private Vector2 m_weaponElevationLimits = new(-65f, 45f);
+        private readonly SyncVar<Vector3> m_weaponLook = new(new SyncTypeSettings(.05f));
+        private Quaternion m_weaponYawRest, m_weaponPitchRest;
+        private bool m_weaponRestCaptured;
         private float m_nextBlastTime;
         private int m_blastSequence;
         private readonly Dictionary<int, GameObject> m_blastVisuals = new();
         public bool CanShoot => !IsDestroyed && m_settings != null && m_settings.WeaponEnabled && m_weaponMuzzle != null;
         public Transform WeaponAuraTarget => CanShoot ? m_weaponAuraTarget : null;
         public Vector3 WeaponOrigin => m_weaponMuzzle != null ? m_weaponMuzzle.position : transform.position;
+        public Vector3 WeaponDirection => m_weaponMuzzle != null && m_weaponYawPivot != null
+            ? m_weaponMuzzle.TransformDirection(m_weaponLocalForward).normalized : transform.forward;
+
+        private void ResetWeaponLook()
+        {
+            m_lookSteering = false;
+            m_weaponLook.Value = Vector3.zero;
+            ApplyWeaponLook();
+        }
+
+        private void ApplyWeaponLook()
+        {
+            if (m_weaponYawPivot == null || m_weaponPitchPivot == null || m_weaponMuzzle == null) return;
+            if (!m_weaponRestCaptured)
+            {
+                m_weaponYawRest = m_weaponYawPivot.localRotation;
+                m_weaponPitchRest = m_weaponPitchPivot.localRotation;
+                m_weaponRestCaptured = true;
+            }
+            m_weaponYawPivot.localRotation = m_weaponYawRest;
+            m_weaponPitchPivot.localRotation = m_weaponPitchRest;
+            Vector3 look = m_weaponLook.Value;
+            if (look.sqrMagnitude < .001f) return;
+            Vector3 up = transform.up;
+            Vector3 horizontal = Vector3.ProjectOnPlane(look, up).normalized;
+            if (horizontal.sqrMagnitude < .001f) return;
+            Vector3 neutral = m_weaponMuzzle.TransformDirection(m_weaponLocalForward).normalized;
+            float yaw = Vector3.SignedAngle(Vector3.ProjectOnPlane(neutral, up), horizontal, up);
+            m_weaponYawPivot.rotation = Quaternion.AngleAxis(yaw, up) * m_weaponYawPivot.rotation;
+            float elevation = Mathf.Atan2(Vector3.Dot(look, up), Vector3.ProjectOnPlane(look, up).magnitude) * Mathf.Rad2Deg;
+            elevation = Mathf.Clamp(elevation, m_weaponElevationLimits.x, m_weaponElevationLimits.y);
+            Vector3 target = Quaternion.AngleAxis(-elevation, Vector3.Cross(up, horizontal).normalized) * horizontal;
+            Vector3 right = Vector3.Cross(up, horizontal).normalized;
+            float pitch = Vector3.SignedAngle(m_weaponMuzzle.TransformDirection(m_weaponLocalForward), target, right);
+            m_weaponPitchPivot.rotation = Quaternion.AngleAxis(pitch, right) * m_weaponPitchPivot.rotation;
+        }
 
         private bool IgnoreWeaponCollider(Collider collider, NetworkObject shooter) =>
             collider == null || collider.transform.IsChildOf(transform) ||
@@ -43,10 +89,10 @@ namespace CouchGuys.Gameplay.Vehicles
             return closest < float.PositiveInfinity;
         }
 
-        // The reticle follows the gun's actual forward path, independent of camera orbit.
-        public Vector3 WeaponAimPoint => SweepBlast(WeaponOrigin, transform.forward,
+        // Reticle, muzzle and server projectile all use the same clamped barrel direction.
+        public Vector3 WeaponAimPoint => SweepBlast(WeaponOrigin, WeaponDirection,
             Mathf.Max(1f, m_settings.BlastRange), Driver, out var hit)
-                ? hit.point : WeaponOrigin + transform.forward * Mathf.Max(1f, m_settings.BlastRange);
+                ? hit.point : WeaponOrigin + WeaponDirection * Mathf.Max(1f, m_settings.BlastRange);
 
         [Server]
         public bool TryShootServer(NetworkObject source)
@@ -55,8 +101,11 @@ namespace CouchGuys.Gameplay.Vehicles
                 Time.time < m_nextBlastTime || CouchGuys.Networking.GameplaySessionController.IsServerGameOver ||
                 !source.TryGetComponent(out PlayerHealth health) || !health.IsAlive || health.IsKnockedDown) return false;
             m_nextBlastTime = Time.time + Mathf.Max(.05f, m_settings.BlastCooldown);
+            ApplyWeaponLook();
             int id = ++m_blastSequence;
-            Vector3 direction = transform.forward.normalized;
+            Vector3 direction = WeaponDirection;
+            int clipCount = m_settings.ShotClips != null ? m_settings.ShotClips.Length : 0;
+            if (clipCount > 0) ShotSoundObserversRpc(WeaponOrigin, Random.Range(0, clipCount));
             // Start behind the muzzle and sweep out so a muzzle poking through a wall cannot fire through it.
             Vector3 origin = transform.position + transform.up * Vector3.Dot(WeaponOrigin - transform.position, transform.up);
             Vector3 toMuzzle = WeaponOrigin - origin;
@@ -93,13 +142,43 @@ namespace CouchGuys.Gameplay.Vehicles
         [Server]
         private void DetonateBlastServer(int id, Vector3 position, NetworkObject shooter)
         {
+            BlastImpactObserversRpc(id, position);
+            StartCoroutine(ExpandBlastServer(position, shooter));
+        }
+
+        private float BlastLifetime => Mathf.Max(.05f, m_settings.BlastVisualDuration);
+
+        private float BlastRadiusAtTime(float elapsed)
+        {
+            float growth = Mathf.Clamp(m_settings.BlastGrowthDuration, .05f, BlastLifetime);
+            return Mathf.Lerp(Mathf.Min(Mathf.Max(.01f, m_settings.BlastProjectileRadius), Mathf.Max(.1f, m_settings.BlastRadius)),
+                Mathf.Max(.1f, m_settings.BlastRadius), Mathf.SmoothStep(0f, 1f, elapsed / growth));
+        }
+
+        private IEnumerator ExpandBlastServer(Vector3 position, NetworkObject shooter)
+        {
+            // Deduplicate across colliders AND across the entire lifetime of this explosion.
+            var damaged = new HashSet<Component>();
+            float started = Time.time;
+            var wait = new WaitForFixedUpdate();
+            while (IsServerInitialized)
+            {
+                float elapsed = Time.time - started;
+                DamageBlastTargets(position, BlastRadiusAtTime(Mathf.Min(elapsed, BlastLifetime)), shooter, damaged);
+                if (elapsed >= BlastLifetime) yield break;
+                yield return wait;
+            }
+        }
+
+        private void DamageBlastTargets(Vector3 position, float radius, NetworkObject shooter, HashSet<Component> damaged)
+        {
             var targets = new Dictionary<Component, Vector3>();
-            foreach (Collider collider in Physics.OverlapSphere(position, Mathf.Max(.1f, m_settings.BlastRadius),
+            foreach (Collider collider in Physics.OverlapSphere(position, radius,
                 m_settings.BlastHitMask, QueryTriggerInteraction.Collide))
             {
                 if (IgnoreWeaponCollider(collider, shooter)) continue;
                 Component target = RocketProjectile.FindDamageTarget(collider);
-                if (target == null || target == this) continue;
+                if (target == null || target == this || damaged.Contains(target)) continue;
                 Vector3 point = collider.ClosestPoint(position);
                 bool blocked = false;
                 Vector3 delta = point - position;
@@ -116,6 +195,7 @@ namespace CouchGuys.Gameplay.Vehicles
             foreach (var entry in targets)
             {
                 if (entry.Key == null) continue;
+                damaged.Add(entry.Key);
                 float damage = Mathf.Max(0f, m_settings.BlastDamage);
                 Vector3 direction = (entry.Key.transform.position - position).normalized;
                 float force = Mathf.Max(0f, m_settings.BlastKnockback), lift = Mathf.Max(0f, m_settings.BlastUpwardForce);
@@ -134,7 +214,18 @@ namespace CouchGuys.Gameplay.Vehicles
                     case DeliveryNPC npc: npc.ReactToAttackServer(direction, force, 1f); break;
                 }
             }
-            BlastImpactObserversRpc(id, position);
+        }
+
+        [ObserversRpc]
+        private void ShotSoundObserversRpc(Vector3 origin, int clipIndex)
+        {
+            if (m_settings.ShotVoicePrefab == null || m_settings.ShotClips == null ||
+                clipIndex < 0 || clipIndex >= m_settings.ShotClips.Length) return;
+            AudioClip clip = m_settings.ShotClips[clipIndex];
+            if (clip == null) return;
+            AudioSource voice = Instantiate(m_settings.ShotVoicePrefab, origin, Quaternion.identity);
+            voice.PlayOneShot(clip, m_settings.ShotVolume);
+            Destroy(voice.gameObject, clip.length / Mathf.Max(.01f, Mathf.Abs(voice.pitch)) + .1f);
         }
 
         [ObserversRpc]
@@ -164,10 +255,40 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             if (m_blastVisuals.TryGetValue(id, out GameObject projectile) && projectile != null) Destroy(projectile);
             m_blastVisuals.Remove(id);
+            if (m_settings.BlastSmokePrefab != null)
+            {
+                GameObject smoke = Instantiate(m_settings.BlastSmokePrefab, position, Quaternion.identity);
+                Destroy(smoke, Mathf.Max(.1f, m_settings.BlastSmokeLifetime));
+            }
             if (m_settings.BlastSpherePrefab == null) return;
             GameObject blast = Instantiate(m_settings.BlastSpherePrefab, position, Quaternion.identity);
-            blast.transform.localScale = Vector3.one * (Mathf.Max(.1f, m_settings.BlastRadius) * 2f);
-            Destroy(blast, Mathf.Max(.05f, m_settings.BlastVisualDuration));
+            blast.transform.localScale = Vector3.one * (BlastRadiusAtTime(0f) * 2f);
+            // Scheduled destruction also covers controller disable/despawn interrupting the coroutine.
+            Destroy(blast, BlastLifetime + .1f);
+            StartCoroutine(ExpandBlastVisual(blast));
+        }
+
+        private IEnumerator ExpandBlastVisual(GameObject blast)
+        {
+            float started = Time.time;
+            float duration = BlastLifetime;
+            var renderers = blast.GetComponentsInChildren<Renderer>();
+            var properties = new MaterialPropertyBlock();
+            while (blast != null)
+            {
+                float elapsed = Time.time - started;
+                blast.transform.localScale = Vector3.one * (BlastRadiusAtTime(elapsed) * 2f);
+                float opacity = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(duration * .75f, duration, elapsed));
+                foreach (Renderer renderer in renderers)
+                {
+                    renderer.GetPropertyBlock(properties);
+                    properties.SetFloat("_Opacity", opacity);
+                    renderer.SetPropertyBlock(properties);
+                }
+                if (elapsed >= duration) break;
+                yield return null;
+            }
+            if (blast != null) Destroy(blast);
         }
 
         private void ClearBlastVisuals()

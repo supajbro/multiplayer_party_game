@@ -40,6 +40,12 @@ public static class ValidateHoverboardWeapon
         Check(prefab.WeaponAuraTarget != null && prefab.WeaponAuraTarget.IsChildOf(prefab.transform), "Armed prefab has an editable saved weapon aura anchor");
         Check(prefab.Settings.BlastSpherePrefab.GetComponent<MeshFilter>().sharedMesh.name.Contains("Sphere"), "Saved blast prefab uses a sphere mesh");
         Check(prefab.Settings.BlastSpherePrefab.GetComponentInChildren<Collider>() == null, "Visual sphere cannot intercept projectiles");
+        Check(prefab.Settings.BlastGrowthDuration > .1f && prefab.Settings.BlastVisualDuration > prefab.Settings.BlastGrowthDuration,
+            "Explosion grows over time and persists after reaching full size");
+        Check(prefab.Settings.BlastSmokePrefab != null && prefab.Settings.BlastSmokePrefab.GetComponent<ParticleSystem>() != null,
+            "Saved explosion smoke particle prefab is configured");
+        Check(prefab.Settings.ShotVoicePrefab != null && prefab.Settings.ShotClips.Length == 5 && prefab.Settings.ShotClips.All(c => c != null),
+            "All five hoverboard laser sounds and saved audio voice are configured");
         Check(prefab.Settings.WeaponReticle.Style == ReticleStyle.Circle, "Shotgun circle reticle is referenced from hoverboard settings");
         var old = AssetDatabase.LoadAssetAtPath<MagneticHoverboardController>("Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab");
         Check(!old.CanShoot, "Original cargo hoverboard does not acquire a weapon");
@@ -104,6 +110,22 @@ public static class ValidateHoverboardWeapon
         until = Time.time + .2f; while (Time.time < until) yield return null;
         Check(board.Driver == driver, "Driver mounts through the interaction RPC");
         board.GetComponent<Rigidbody>().isKinematic = true;
+        Vector3 lookDirection = Quaternion.Euler(-12f, 70f, 0f) * Vector3.forward;
+        board.SetLookInputServer(driver, 1f, lookDirection);
+        Check(Vector3.Angle(board.WeaponDirection, lookDirection) < .1f,
+            "Saved imported gun pivots point the barrel along mouse yaw and pitch");
+        Check(Get<Vector2>(board, "m_input") == Vector2.up && Get<bool>(board, "m_lookSteering"),
+            "Mouse steering input carries forward throttle without A/D steering");
+        board.SetLookInputServer(driver, -1f, lookDirection);
+        Check(Get<Vector2>(board, "m_input") == Vector2.down && Vector3.Angle(board.WeaponDirection, lookDirection) < .1f,
+            "Reversing preserves mouse aim direction");
+        board.SetLookInputServer(null, 1f, Vector3.back);
+        board.SetLookInputServer(driver, 1f, new Vector3(float.NaN, 0f, 1f));
+        Check(Get<Vector2>(board, "m_input") == Vector2.down && Vector3.Angle(board.WeaponDirection, lookDirection) < .1f,
+            "Invalid or unauthorized look input cannot change throttle or aim");
+        board.SetInputServer(driver, Vector2.zero);
+        Check(Vector3.Angle(board.WeaponDirection, board.transform.forward) < .1f,
+            "Legacy AI input restores the authored forward gun pose");
         var aura = driver.GetComponent<MagneticCarryAura>();
         var effect = Get<MagneticCarryEffect>(aura, "m_effect");
         Check(effect != null && Get<Transform>(aura, "m_target") == board.WeaponAuraTarget &&
@@ -145,9 +167,14 @@ public static class ValidateHoverboardWeapon
         float driverBefore = driver.GetComponent<PlayerHealth>().CurrentHealth, boardBefore = board.Health;
         // Test one detonation with compound colliders on real player, thief and vehicle prefabs.
         Call(board, "DetonateBlastServer", 900, impact, driver);
+        Check(Mathf.Approximately(car.CurrentHealth, carBefore), "Distant car is not damaged immediately at detonation");
+        until = Time.time + settings.BlastGrowthDuration + .1f; while (Time.time < until) yield return null;
         Check(Mathf.Approximately(playerBefore - health.CurrentHealth, 10f), "Blast damages player exactly once despite compound colliders");
         Check(Mathf.Approximately(thiefBefore - thief.CurrentHealth, 10f), "Blast damages thief exactly once");
         Check(car.CurrentHealth < carBefore, "Blast damages cars through their vehicle damage rules");
+        float afterFirstHit = health.CurrentHealth;
+        until = Time.time + settings.BlastVisualDuration; while (Time.time < until) yield return null;
+        Check(Mathf.Approximately(health.CurrentHealth, afterFirstHit), "Lingering explosion never damages the same player twice");
         Check(driver.GetComponent<PlayerHealth>().CurrentHealth == driverBefore && board.Health == boardBefore, "Launching board and driver are protected from their own blast");
         victim.transform.position = impact + Vector3.forward * 15f;
         thiefObj.transform.position = impact + Vector3.left * 15f;
@@ -155,13 +182,14 @@ public static class ValidateHoverboardWeapon
         Physics.SyncTransforms();
         float outsideBefore = health.CurrentHealth;
         Call(board, "DetonateBlastServer", 901, impact, driver);
+        until = Time.time + settings.BlastVisualDuration + .1f; while (Time.time < until) yield return null;
         Check(health.CurrentHealth == outsideBefore, "Targets outside configured AOE radius take no damage");
         // Put a vehicle directly in the actual forward projectile path.
         carObj.transform.position = impact - Vector3.up;
         Physics.SyncTransforms(); carBefore = car.CurrentHealth;
         Check(board.TryShootServer(driver), "Driver can fire forward");
         Check(!board.TryShootServer(driver), "Server enforces fire cooldown");
-        until = Time.time + .7f; while (Time.time < until) yield return null;
+        until = Time.time + settings.BlastVisualDuration + 1f; while (Time.time < until) yield return null;
         Check(car.CurrentHealth < carBefore, "Swept sphere projectile hits and damages a car ahead");
         Check(GameObject.Find("HoverboardBlastSphere(Clone)") == null, "Projectile and detonation sphere visuals clean up");
         until = Time.time + .4f; while (Time.time < until) yield return null;
@@ -172,7 +200,7 @@ public static class ValidateHoverboardWeapon
         wall.transform.localScale = new Vector3(20, 10, .25f);
         Physics.SyncTransforms(); carBefore = car.CurrentHealth;
         Call(driver.GetComponent<PlayerHoverboardInteractor>(), "RequestBoardShotServerRpc");
-        until = Time.time + .6f; while (Time.time < until) yield return null;
+        until = Time.time + settings.BlastVisualDuration + .6f; while (Time.time < until) yield return null;
         Check(shotFeedback == 1, "Driver fire RPC delivers confirmed reticle shot feedback");
         Check(car.CurrentHealth == carBefore, "Wall blocks the forward projectile and blast damage behind it");
         Object.Destroy(wall);
@@ -180,7 +208,7 @@ public static class ValidateHoverboardWeapon
         carObj.transform.position = board.WeaponOrigin + board.transform.forward * 20f - Vector3.up;
         settings.BlastRange = 2f; Physics.SyncTransforms();
         Check(board.TryShootServer(driver), "Weapon fires again after cooldown");
-        until = Time.time + .6f; while (Time.time < until) yield return null;
+        until = Time.time + settings.BlastVisualDuration + .6f; while (Time.time < until) yield return null;
         Check(car.CurrentHealth == carBefore && GameObject.Find("HoverboardBlastSphere(Clone)") == null,
             "Maximum range detonates and cleans up without hitting distant targets");
         until = Time.time + .4f; while (Time.time < until) yield return null;

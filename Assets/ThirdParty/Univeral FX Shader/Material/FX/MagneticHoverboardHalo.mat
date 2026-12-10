@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_Name: MagneticHoverboardHalo
+  m_Shader: {fileID: 4800000, guid: 7419ed8b418c4a26b7cb122718a11272, type: 3}
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_CustomRenderQueue: 3001
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _PatternScale: 4.5
+    - _Speed: 0.45
+    - _VeinWidth: 0.09
+    - _Intensity: 1
+    - _PreviewTime: -1
+    - _HaloMode: 1
+    m_Colors:
+    - _CoreColor: {r: 0.015, g: 0.16, b: 0.28, a: 1}
+    - _VeinColor: {r: 0.4, g: 2.3, b: 3.2, a: 1}
+    - _RimColor: {r: 0.08, g: 1.2, b: 1.8, a: 1}

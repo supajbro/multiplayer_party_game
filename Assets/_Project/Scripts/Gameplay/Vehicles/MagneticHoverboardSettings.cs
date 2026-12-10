@@ -15,10 +15,20 @@ namespace CouchGuys.Gameplay.Vehicles
         [Min(1f)] public float BlastSpeed = 32f;
         [Min(1f)] public float BlastRange = 35f;
         [Min(.01f)] public float BlastProjectileRadius = .25f;
-        [Min(.05f)] public float BlastVisualDuration = .25f;
+        [Min(.05f), Tooltip("Lifetime of the expanding, damaging explosion, including its visual fade.")]
+        public float BlastVisualDuration = 1.8f;
+        [Min(.05f), Tooltip("Time to expand from projectile radius to the full AOE radius.")]
+        public float BlastGrowthDuration = .9f;
+        public GameObject BlastSmokePrefab;
+        [Min(.1f)] public float BlastSmokeLifetime = 6f;
         [Min(0f)] public float BlastKnockback = 8f;
         [Min(0f)] public float BlastUpwardForce = 3f;
         public LayerMask BlastHitMask = ~0;
+
+        [Header("Gun audio")]
+        public AudioSource ShotVoicePrefab;
+        public AudioClip[] ShotClips;
+        [Range(0f, 1f)] public float ShotVolume = .8f;
 
         [Header("Destruction")]
         public CouchGuys.Gameplay.Vehicles.VehicleDestructionSettings Destruction = new(24f, 14f, 15f);

@@ -1,0 +1,4 @@
+PASS: runtime C# compilation using Unity Roslyn and project assembly references.
+PASS: smoke prefab internal file IDs and root; nonlooping play-on-awake; no scripts/colliders.
+PASS: saved smoke, audio voice, and all five clip references in armed board settings.
+BLOCKED: Unity batch gameplay/render checks: no valid Unity Editor license (exit 198).

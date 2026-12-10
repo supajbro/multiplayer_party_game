@@ -1,0 +1,5 @@
+Reference: existing PlayerDebugMenu immediate-mode layout; Couch Guys navy/cream palette.
+Implementation: Performance tab, local top-left FPS toggle, unscaled quarter-second sampling, safe-area placement. Saved settings on Prefabs/Players/Player.prefab.
+Validation: Unity Roslyn compiler using project Assembly-CSharp response file succeeded, with two existing third-party warnings. Prefab file IDs and component binding checked. git diff --check passed for changed files.
+Blocked: graphics-enabled Unity 6000.3.11f1 -batchmode exited with code 198: No valid Unity Editor license found. Licensing also reported com.unity.editor.headless was not found.
+Runtime checks and rendered visual passes 1-3 are unfinished. No screenshots were produced; no visual approval claimed.

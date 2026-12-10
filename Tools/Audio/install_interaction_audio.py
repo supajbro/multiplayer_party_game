@@ -76,21 +76,21 @@ MonoBehaviour:
   m_Name: InteractionAudioSettings
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Feedback.InteractionAudioSettings
   VoicePrefab: {{fileID: 11400000, guid: {voice_id}, type: 3}}
-  MasterVolume: 0.8
+  MasterVolume: 1
   MaximumVoices: 40
   FadeSeconds: 0.09
   Cues:
 """
         for index, spec in enumerate(PALETTE[:39]):
             name = spec[0]
-            volume = .24 if name in LOOPS else .5
-            if name == "Hit": volume = .18
-            if name == "Elimination": volume = .32
+            volume = .48 if name in LOOPS else .9
+            if name == "Hit": volume = .32
+            if name == "Elimination": volume = .58
             body += f"""  - Id: {index}
     Clip: {{fileID: 8300000, guid: {guid(name)}, type: 3}}
     Volume: {volume}
     PitchVariation: {0 if name in LOOPS or index == 38 else .04}
-    MinimumDistance: 1.5
+    MinimumDistance: 6
     MaximumDistance: 22
 """
         settings.write_text(body)

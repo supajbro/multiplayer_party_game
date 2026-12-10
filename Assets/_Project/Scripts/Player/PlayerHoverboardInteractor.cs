@@ -89,17 +89,22 @@ namespace CouchGuys.Player
             if (!IsOwner || m_input == null) return;
             if (TryGetComponent(out PlayerHealth h) && (!h.IsAlive || h.IsKnockedDown)) return;
             MagneticHoverboardController current = CurrentBoard;
-            if (current != null && current.CanShoot && m_input.isActiveAndEnabled &&
-                m_input.VehicleShootHeld && Time.timeScale > 0f && Time.time >= m_nextWeaponRequest)
-            {
-                // Retry held fire at a low fixed rate; server cooldown remains authoritative under network jitter.
-                m_nextWeaponRequest = Time.time + Mathf.Clamp(current.Settings.BlastCooldown, .05f, .1f);
-                RequestBoardShotServerRpc();
-            }
-            if (current != null && Time.unscaledTime >= m_nextInput)
+            bool wantsFire = current != null && current.CanShoot && m_input.isActiveAndEnabled &&
+                m_input.VehicleShootHeld && Time.timeScale > 0f && Time.time >= m_nextWeaponRequest;
+            if (current != null && (Time.unscaledTime >= m_nextInput || wantsFire))
             {
                 m_nextInput = Time.unscaledTime + .05f;
-                SendInputServerRpc(m_input.VehicleMove);
+                // Ignore A/D, including their contribution to normalized diagonal input.
+                float throttle = m_input.isActiveAndEnabled ? Mathf.Sign(m_input.VehicleMove.y) : 0f;
+                if (Mathf.Abs(m_input.VehicleMove.y) < .001f) throttle = 0f;
+                Vector3 look = m_camera != null ? m_camera.transform.forward : current.transform.forward;
+                SendInputServerRpc(throttle, look);
+            }
+            if (wantsFire)
+            {
+                // Send aim first so a shot never uses the previous input sample's direction.
+                m_nextWeaponRequest = Time.time + Mathf.Clamp(current.Settings.BlastCooldown, .05f, .1f);
+                RequestBoardShotServerRpc();
             }
             if (Time.time < m_nextInteraction || !m_input.VehicleInteractPressedThisFrame) return;
             if (current != null)
@@ -114,9 +119,10 @@ namespace CouchGuys.Player
                 RequestInteractionServerRpc(m_nearby.NetworkObject, m_magnet);
             }
         }
-        [ServerRpc] private void SendInputServerRpc(Vector2 input)
+        [ServerRpc] private void SendInputServerRpc(float throttle, Vector3 lookDirection)
         {
-            if (TryGetComponent(out PlayerHealth h) && h.IsAlive && !h.IsKnockedDown) CurrentBoard?.SetInputServer(NetworkObject,input);
+            if (TryGetComponent(out PlayerHealth h) && h.IsAlive && !h.IsKnockedDown)
+                CurrentBoard?.SetLookInputServer(NetworkObject, throttle, lookDirection);
         }
         [ServerRpc] private void RequestBoardShotServerRpc()
         {

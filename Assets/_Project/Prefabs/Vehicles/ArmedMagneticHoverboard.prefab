@@ -2513,6 +2513,7 @@ Transform:
   - {fileID: 601711747993093065}
   - {fileID: 8519435896190369400}
   - {fileID: 6834431334412872367}
+  - {fileID: 918600000000000002}
   m_Father: {fileID: 2174303882502798041}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7092586782922412185
@@ -2741,7 +2742,6 @@ Transform:
   - {fileID: 8992444334703101662}
   - {fileID: 5348271475920702013}
   - {fileID: 5281704959131702235}
-  - {fileID: 918600000000000002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5620931697148140820
@@ -2895,6 +2895,10 @@ MonoBehaviour:
   m_settings: {fileID: 11400000, guid: 8cd95a8413bb4804d8a7434286ef8af1, type: 2}
   m_weaponMuzzle: {fileID: 6834431334412872367}
   m_weaponAuraTarget: {fileID: 918600000000000002}
+  m_weaponYawPivot: {fileID: 2174303882502798041}
+  m_weaponPitchPivot: {fileID: 1297366637494832830}
+  m_weaponLocalForward: {x: 0, y: 1, z: 0}
+  m_weaponElevationLimits: {x: -65, y: 45}
   m_body: {fileID: 2993538732292091657}
   m_engineAudio: {fileID: 1213643011681338295}
   m_visual: {fileID: 8551146107387650831}
@@ -3458,10 +3462,10 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 918600000000000001}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.36, z: 0.76}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071067}
+  m_LocalPosition: {x: 0, y: -0.00590000021, z: 0.000399997255}
+  m_LocalScale: {x: 0.01, y: 0.01, z: 0.01}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3278588803013860593}
+  m_Father: {fileID: 1297366637494832830}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

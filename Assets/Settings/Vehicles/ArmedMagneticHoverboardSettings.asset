@@ -20,7 +20,18 @@ MonoBehaviour:
   BlastSpeed: 32
   BlastRange: 35
   BlastProjectileRadius: 0.25
-  BlastVisualDuration: 0.25
+  BlastVisualDuration: 1.8
+  BlastGrowthDuration: 0.9
+  BlastSmokePrefab: {fileID: 100002, guid: 4cf5793a7e9544adbb42047fbde26ab5, type: 3}
+  BlastSmokeLifetime: 6
+  ShotVoicePrefab: {fileID: 8200000, guid: 8d6f218ffe3af513b0e594741f024229, type: 3}
+  ShotClips:
+  - {fileID: 8300000, guid: 313480cce0734ac4a85ddaea297dd1d0, type: 3}
+  - {fileID: 8300000, guid: 834a1f3d1baa2e1459ecb731c2b5cca7, type: 3}
+  - {fileID: 8300000, guid: 0c9accfd8d0675f41b7c64a0045f9c75, type: 3}
+  - {fileID: 8300000, guid: 1b4240e745e5b974a85b809e1f2a097c, type: 3}
+  - {fileID: 8300000, guid: 286ddb649224a674d9d5975d252b303b, type: 3}
+  ShotVolume: 0.8
   BlastKnockback: 8
   BlastUpwardForce: 3
   BlastHitMask:

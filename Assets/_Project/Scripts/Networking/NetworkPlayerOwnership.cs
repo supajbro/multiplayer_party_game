@@ -118,7 +118,7 @@ namespace CouchGuys.Networking
             m_pingMap = GetComponent<NeighbourhoodMap>();
             CacheCameraRigHierarchy();
             SetLocalControl(false);
-            gameObject.AddComponent<PlayerDebugMenu>();
+            if (GetComponent<PlayerDebugMenu>() == null) gameObject.AddComponent<PlayerDebugMenu>();
         }
 
         private float m_nextDebugActionTime;
