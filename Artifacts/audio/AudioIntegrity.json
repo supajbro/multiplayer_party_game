@@ -1,0 +1,251 @@
+{
+  "clips": [
+    {
+      "cue": "Grab",
+      "seconds": 0.22,
+      "peak": 0.72,
+      "rms": 0.173
+    },
+    {
+      "cue": "Release",
+      "seconds": 0.22,
+      "peak": 0.72,
+      "rms": 0.169
+    },
+    {
+      "cue": "CargoLoad",
+      "seconds": 0.45,
+      "peak": 0.72,
+      "rms": 0.096
+    },
+    {
+      "cue": "CargoUnload",
+      "seconds": 0.4,
+      "peak": 0.72,
+      "rms": 0.106
+    },
+    {
+      "cue": "CouchImpact",
+      "seconds": 0.38,
+      "peak": 0.72,
+      "rms": 0.127
+    },
+    {
+      "cue": "CouchDrag",
+      "seconds": 0.95,
+      "peak": 0.72,
+      "rms": 0.125
+    },
+    {
+      "cue": "Pickup",
+      "seconds": 0.3,
+      "peak": 0.72,
+      "rms": 0.125
+    },
+    {
+      "cue": "Equip",
+      "seconds": 0.18,
+      "peak": 0.72,
+      "rms": 0.127
+    },
+    {
+      "cue": "ReloadStart",
+      "seconds": 0.48,
+      "peak": 0.72,
+      "rms": 0.091
+    },
+    {
+      "cue": "ReloadComplete",
+      "seconds": 0.23,
+      "peak": 0.72,
+      "rms": 0.181
+    },
+    {
+      "cue": "ThrowCharge",
+      "seconds": 0.95,
+      "peak": 0.72,
+      "rms": 0.237
+    },
+    {
+      "cue": "ThrowReady",
+      "seconds": 0.25,
+      "peak": 0.72,
+      "rms": 0.131
+    },
+    {
+      "cue": "Throw",
+      "seconds": 0.35,
+      "peak": 0.72,
+      "rms": 0.128
+    },
+    {
+      "cue": "Drop",
+      "seconds": 0.22,
+      "peak": 0.72,
+      "rms": 0.135
+    },
+    {
+      "cue": "Shutdown",
+      "seconds": 0.7,
+      "peak": 0.72,
+      "rms": 0.121
+    },
+    {
+      "cue": "Reboot",
+      "seconds": 0.8,
+      "peak": 0.72,
+      "rms": 0.132
+    },
+    {
+      "cue": "Revive",
+      "seconds": 0.95,
+      "peak": 0.72,
+      "rms": 0.236
+    },
+    {
+      "cue": "Exhausted",
+      "seconds": 0.55,
+      "peak": 0.72,
+      "rms": 0.136
+    },
+    {
+      "cue": "Recharged",
+      "seconds": 0.35,
+      "peak": 0.72,
+      "rms": 0.121
+    },
+    {
+      "cue": "TruckEnter",
+      "seconds": 0.4,
+      "peak": 0.72,
+      "rms": 0.071
+    },
+    {
+      "cue": "TruckExit",
+      "seconds": 0.35,
+      "peak": 0.72,
+      "rms": 0.085
+    },
+    {
+      "cue": "BoardEnter",
+      "seconds": 0.3,
+      "peak": 0.72,
+      "rms": 0.189
+    },
+    {
+      "cue": "BoardExit",
+      "seconds": 0.28,
+      "peak": 0.72,
+      "rms": 0.188
+    },
+    {
+      "cue": "TrolleyGrab",
+      "seconds": 0.2,
+      "peak": 0.72,
+      "rms": 0.135
+    },
+    {
+      "cue": "TrolleyRelease",
+      "seconds": 0.2,
+      "peak": 0.72,
+      "rms": 0.17
+    },
+    {
+      "cue": "TrolleyRoll",
+      "seconds": 0.95,
+      "peak": 0.72,
+      "rms": 0.122
+    },
+    {
+      "cue": "GrappleAttach",
+      "seconds": 0.2,
+      "peak": 0.72,
+      "rms": 0.171
+    },
+    {
+      "cue": "GrapplePull",
+      "seconds": 0.95,
+      "peak": 0.72,
+      "rms": 0.351
+    },
+    {
+      "cue": "GrappleRelease",
+      "seconds": 0.3,
+      "peak": 0.72,
+      "rms": 0.169
+    },
+    {
+      "cue": "Depleted",
+      "seconds": 0.4,
+      "peak": 0.72,
+      "rms": 0.122
+    },
+    {
+      "cue": "RailgunCharge",
+      "seconds": 0.95,
+      "peak": 0.72,
+      "rms": 0.408
+    },
+    {
+      "cue": "RailgunBeam",
+      "seconds": 0.95,
+      "peak": 0.72,
+      "rms": 0.341
+    },
+    {
+      "cue": "Overheat",
+      "seconds": 0.6,
+      "peak": 0.72,
+      "rms": 0.079
+    },
+    {
+      "cue": "Cooled",
+      "seconds": 0.3,
+      "peak": 0.72,
+      "rms": 0.121
+    },
+    {
+      "cue": "Recycle",
+      "seconds": 0.7,
+      "peak": 0.72,
+      "rms": 0.09
+    },
+    {
+      "cue": "Emote",
+      "seconds": 0.6,
+      "peak": 0.72,
+      "rms": 0.142
+    },
+    {
+      "cue": "Hit",
+      "seconds": 0.075,
+      "peak": 0.72,
+      "rms": 0.175
+    },
+    {
+      "cue": "Elimination",
+      "seconds": 0.22,
+      "peak": 0.72,
+      "rms": 0.137
+    },
+    {
+      "cue": "UseTape",
+      "seconds": 1.0,
+      "peak": 0.72,
+      "rms": 0.085
+    },
+    {
+      "cue": "UseSpray",
+      "seconds": 2.0,
+      "peak": 0.72,
+      "rms": 0.102
+    },
+    {
+      "cue": "UseOil",
+      "seconds": 3.0,
+      "peak": 0.72,
+      "rms": 0.106
+    }
+  ],
+  "prefabComponents": 7
+}

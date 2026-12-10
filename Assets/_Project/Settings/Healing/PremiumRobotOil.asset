@@ -21,6 +21,6 @@ MonoBehaviour:
   m_pickupPrefab: {fileID: 9038228133753773361, guid: bedc26f8f31c76a42a4a4872d8f5c37e, type: 3}
   m_useEffectPrefab: {fileID: 5036190216102628874, guid: d6d59d158188e5c438141812c698b542, type: 3}
   m_healEffectPrefab: {fileID: 5036190216102628874, guid: d6d59d158188e5c438141812c698b542, type: 3}
-  m_useAudio: {fileID: 0}
+  m_useAudio: {fileID: 8300000, guid: 491cd41d7c99c00cccd4ea4571c16d36, type: 3}
   m_healAudio: {fileID: 8300000, guid: a44383899ca6cc34cad6b3f3d6cf1e52, type: 3}
   m_effectLifetime: 3

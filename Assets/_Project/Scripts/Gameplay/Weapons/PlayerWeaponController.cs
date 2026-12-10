@@ -517,6 +517,7 @@ namespace CouchGuys.Gameplay.Weapons
                 if (thrown) RecyclingBin.FindThrowTarget(this, healingPickup.transform.position)?.GuideThrowServer(healingPickup);
                 GetComponent<HealingItem>()?.CancelUseServer();
                 RemoveHealingItemServer(SelectedHotbarSlot);
+                PlayReleaseAudioServer(thrown, sled != null);
                 return true;
             }
             if (index == (int)PlayerWeaponType.Jetpack)
@@ -540,6 +541,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_reloadingIndex = -1;
             m_inventory[SelectedHotbarSlot] = -1;
             m_equippedIndex.Value = -1;
+            PlayReleaseAudioServer(thrown, sled != null);
             return true;
         }
 
@@ -1116,9 +1118,7 @@ namespace CouchGuys.Gameplay.Weapons
             Vector3 visualMuzzle = ValidIndex(weaponIndex) && m_muzzles[weaponIndex] != null
                 ? m_muzzles[weaponIndex].position
                 : muzzle;
-            if (weapon?.Type == PlayerWeaponType.GnomeRailgun)
-                m_audio?.PlayShot(PlayerWeaponType.RocketLauncher, visualMuzzle, m_muzzles[weaponIndex]);
-            else if (!IsOwner && weapon != null)
+            if (weapon?.Type != PlayerWeaponType.GnomeRailgun && !IsOwner && weapon != null)
                 m_audio?.PlayShot(weapon.Type == PlayerWeaponType.BalloonGun ? m_balloonSettings.ShotAudioProfile : weapon.Type, visualMuzzle, m_muzzles[weaponIndex]);
             m_effects?.PlayShot(weapon, visualMuzzle, ends, normals, surfaces, IsOwner);
             m_animationDriver?.PlayWeaponShot(weaponIndex == (int)PlayerWeaponType.GnomeRailgun ? PlayerWeaponType.Shotgun : weaponIndex == (int)PlayerWeaponType.BalloonGun ? PlayerWeaponType.Pistol : (PlayerWeaponType)weaponIndex);

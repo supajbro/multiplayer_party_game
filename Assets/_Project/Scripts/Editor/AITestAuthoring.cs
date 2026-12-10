@@ -75,7 +75,7 @@ namespace CouchGuys.Editor
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             var root = new GameObject("AI Test");
             var harness = root.AddComponent<AITestController>();
-            var cameraObject = new GameObject("AI Spectator Camera", typeof(Camera), typeof(AudioListener));
+            var cameraObject = new GameObject("AI Spectator Camera", typeof(Camera));
             cameraObject.tag = "MainCamera";
             cameraObject.transform.SetPositionAndRotation(new Vector3(0f, 18f, -16f), Quaternion.Euler(48f, 0f, 0f));
             var camera = cameraObject.GetComponent<Camera>();

@@ -969,7 +969,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2469967467043694959}
   - component: {fileID: 8952777447911154927}
-  - component: {fileID: 3832575144987782993}
   m_Layer: 0
   m_Name: PlayerCamera
   m_TagString: MainCamera
@@ -1043,14 +1042,6 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!81 &3832575144987782993
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3998525989419447857}
-  m_Enabled: 1
 --- !u!1 &4685397572135574142
 GameObject:
   m_ObjectHideFlags: 0
@@ -1083,6 +1074,7 @@ GameObject:
   - component: {fileID: 2227969494105059325}
   - component: {fileID: 181854210758931305}
   - component: {fileID: 8891246700000000003}
+  - component: {fileID: 8820100000000574142}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1456,7 +1448,6 @@ MonoBehaviour:
   m_playerController: {fileID: 8838137879562451796}
   m_cameraController: {fileID: 5897322035569012964}
   m_playerCamera: {fileID: 8952777447911154927}
-  m_audioListener: {fileID: 3832575144987782993}
   m_playerRenderer: {fileID: 1820246624749550475}
   m_colourPalette:
     m_colours:
@@ -3196,3 +3187,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7821314862522154539}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8820100000000574142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4685397572135574142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 463c6a6a021985a8d8c25b38899222ad, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Feedback.InteractionAudioPresenter
+  m_volume: 1
+  m_movementThreshold: 0.4
+  m_impactCooldown: 0.25

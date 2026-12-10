@@ -134,6 +134,7 @@ GameObject:
   - component: {fileID: 4815668596357522670}
   - component: {fileID: 1978864959115624518}
   - component: {fileID: 5023054157271541480}
+  - component: {fileID: 8820100000000179031}
   m_Layer: 0
   m_Name: ShoppingTrolley
   m_TagString: Untagged
@@ -687,3 +688,18 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -6036712237478174664, guid: 2c59d30e6b1f0a34ba0208067f33103b, type: 3}
   m_PrefabInstance: {fileID: 2131375092740550102}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8820100000000179031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4098952624751179031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 463c6a6a021985a8d8c25b38899222ad, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Feedback.InteractionAudioPresenter
+  m_volume: 1
+  m_movementThreshold: 0.4
+  m_impactCooldown: 0.25

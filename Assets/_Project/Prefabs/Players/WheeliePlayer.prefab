@@ -21247,7 +21247,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2732346062981174737}
   - component: {fileID: 851122285137664325}
-  - component: {fileID: 462060273744661727}
   - component: {fileID: 305443926920483025}
   m_Layer: 0
   m_Name: PlayerCamera
@@ -21322,14 +21321,6 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!81 &462060273744661727
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4410769416434332024}
-  m_Enabled: 1
 --- !u!114 &305443926920483025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25066,6 +25057,7 @@ GameObject:
   - component: {fileID: 6459176589812382388}
   - component: {fileID: 9046265428291235418}
   - component: {fileID: 8891246700000000003}
+  - component: {fileID: 8820100000000290234}
   m_Layer: 0
   m_Name: WheeliePlayer
   m_TagString: Untagged
@@ -25557,7 +25549,6 @@ MonoBehaviour:
   m_playerController: {fileID: 4124668951721248372}
   m_cameraController: {fileID: 2112332710392760352}
   m_playerCamera: {fileID: 851122285137664325}
-  m_audioListener: {fileID: 462060273744661727}
   m_playerRenderer: {fileID: 927682693021121827}
   m_colourPalette:
     m_colours:
@@ -29886,3 +29877,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2026244066439498237}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8820100000000290234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7368878130047290234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 463c6a6a021985a8d8c25b38899222ad, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Feedback.InteractionAudioPresenter
+  m_volume: 1
+  m_movementThreshold: 0.4
+  m_impactCooldown: 0.25

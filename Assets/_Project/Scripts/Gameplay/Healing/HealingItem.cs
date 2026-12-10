@@ -18,6 +18,7 @@ namespace CouchGuys.Gameplay.Healing
         private int m_usingSlot = -1;
         private float m_completeAt, m_nextGesture;
         private GameObject m_useEffect;
+        private CouchGuys.Feedback.InteractionAudioVoice m_useVoice;
         public bool IsUsing => m_usingId.Value >= 0;
 
         private void Awake()
@@ -31,10 +32,16 @@ namespace CouchGuys.Gameplay.Healing
         {
             m_usingId.OnChange -= OnUseChanged;
             if (m_useEffect != null) Destroy(m_useEffect);
+            if (m_useVoice != null) m_useVoice.Stop();
         }
         public override void OnStartServer() { base.OnStartServer(); m_usingId.Value = -1; }
         public override void OnStartClient() { base.OnStartClient(); PresentUse(m_usingId.Value); }
         public override void OnStopClient() { PresentUse(-1); base.OnStopClient(); }
+        private void OnDisable()
+        {
+            if (m_useVoice != null) m_useVoice.Stop();
+            m_useVoice = null;
+        }
 
         [ServerRpc]
         public void RequestUseServerRpc() => TryBeginUseServer();
@@ -87,11 +94,15 @@ namespace CouchGuys.Gameplay.Healing
         private void PresentUse(int id)
         {
             if (m_useEffect != null) Destroy(m_useEffect);
+            if (m_useVoice != null) m_useVoice.Stop();
+            m_useVoice = null;
             var settings = HealingItemCatalogue.Load()?.Find(id);
             m_animation?.SetHoldingItem(settings != null);
             if (settings == null) return;
             m_nextGesture = 0f;
-            m_useEffect = PlayEffect(settings.UseEffectPrefab, settings.UseAudio, settings.UseDuration + settings.EffectLifetime);
+            var anchor = m_effectAnchor != null ? m_effectAnchor : transform;
+            m_useVoice = CouchGuys.Feedback.InteractionAudioVoice.PlayClip(settings.UseAudio, anchor.position, anchor);
+            m_useEffect = PlayEffect(settings.UseEffectPrefab, null, settings.UseDuration + settings.EffectLifetime);
         }
         [ObserversRpc]
         private void PlayHealObserversRpc(int id)
@@ -102,7 +113,7 @@ namespace CouchGuys.Gameplay.Healing
         private GameObject PlayEffect(GameObject prefab, AudioClip clip, float lifetime)
         {
             Vector3 position = m_effectAnchor != null ? m_effectAnchor.position : transform.position + Vector3.up;
-            if (clip != null) AudioSource.PlayClipAtPoint(clip, position);
+            if (clip != null) CouchGuys.Feedback.InteractionAudioVoice.PlayClip(clip, position);
             if (prefab == null) return null;
             var effect = Instantiate(prefab, position, transform.rotation, transform);
             Destroy(effect, lifetime);

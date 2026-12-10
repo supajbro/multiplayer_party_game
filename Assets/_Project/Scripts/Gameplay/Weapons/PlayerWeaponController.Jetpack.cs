@@ -210,6 +210,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (slot >= 0) m_inventory[slot] = -1;
             if (JetpackSelected || m_equippedIndex.Value == (int)PlayerWeaponType.Jetpack) m_equippedIndex.Value = -1;
             m_jetpackFuel.Value = 0f;
+            PlayReleaseAudioServer(thrown, sled != null);
             return true;
         }
     }

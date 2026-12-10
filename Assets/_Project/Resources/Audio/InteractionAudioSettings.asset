@@ -1,0 +1,253 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12cab26a9bda640ff95873d9b0d259fb, type: 3}
+  m_Name: InteractionAudioSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Feedback.InteractionAudioSettings
+  VoicePrefab: {fileID: 11400000, guid: f39aae421b8b01d57688604ac63ceb72, type: 3}
+  MasterVolume: 0.8
+  MaximumVoices: 40
+  FadeSeconds: 0.09
+  Cues:
+  - Id: 0
+    Clip: {fileID: 8300000, guid: 073483531f32159a2e5362ad3254bc9a, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 1
+    Clip: {fileID: 8300000, guid: d72b2327dfe9ab385bac1753ac3adb14, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 2
+    Clip: {fileID: 8300000, guid: 967ca12d4a9bec36b55acf49e2adfbba, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 3
+    Clip: {fileID: 8300000, guid: 280bc7a0ccefac2f6ec52273050ef8de, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 4
+    Clip: {fileID: 8300000, guid: f95d1a41317a2874b9ae4424ff4a73e2, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 5
+    Clip: {fileID: 8300000, guid: c086f10e46154780b29bc5c34fb99d27, type: 3}
+    Volume: 0.24
+    PitchVariation: 0
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 6
+    Clip: {fileID: 8300000, guid: b982e4efeb02bb3449728fe380ca417f, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 7
+    Clip: {fileID: 8300000, guid: e9522fb6324f9efceb68e1301df0e9dc, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 8
+    Clip: {fileID: 8300000, guid: 03695e00e34f57c3dc04f07f631095e7, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 9
+    Clip: {fileID: 8300000, guid: 91a757c8d1effd283a422c0c0cd17338, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 10
+    Clip: {fileID: 8300000, guid: a3043806d693f0c425b6fe8bfdccd8e7, type: 3}
+    Volume: 0.24
+    PitchVariation: 0
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 11
+    Clip: {fileID: 8300000, guid: 9f77a808a545066c871303a58644f0a5, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 12
+    Clip: {fileID: 8300000, guid: 9359232be32dafe82d8c29dec09945d4, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 13
+    Clip: {fileID: 8300000, guid: 89ac32c7b04b7cee5e9a41152cd60d49, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 14
+    Clip: {fileID: 8300000, guid: 15dcafac81a36cfea9dcb79dcaaeb51a, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 15
+    Clip: {fileID: 8300000, guid: c837382f95d2053385e67dfca417f151, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 16
+    Clip: {fileID: 8300000, guid: 6ffad05f1fe6ac45de48ef1eb2a30707, type: 3}
+    Volume: 0.24
+    PitchVariation: 0
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 17
+    Clip: {fileID: 8300000, guid: 9e51fbf4fb01883da58a97d98f322f82, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 18
+    Clip: {fileID: 8300000, guid: edb90b389c2dfd4bc36d3850609b75d9, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 19
+    Clip: {fileID: 8300000, guid: 6c932d83bc0614fcf38d11af37e42b53, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 20
+    Clip: {fileID: 8300000, guid: 0aa949f4b3758286f0894c67034ef9d1, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 21
+    Clip: {fileID: 8300000, guid: 7cbf1dbb8909b9e55caa6b266a09ac2b, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 22
+    Clip: {fileID: 8300000, guid: ec132634c798614558256f5bf030e47e, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 23
+    Clip: {fileID: 8300000, guid: 8f30b9a686047e3eb6394580da3e70f1, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 24
+    Clip: {fileID: 8300000, guid: 20f52829cad18a5595f57f7c52118258, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 25
+    Clip: {fileID: 8300000, guid: 68e795afbe41e5b37b5b65ed3ec37d27, type: 3}
+    Volume: 0.24
+    PitchVariation: 0
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 26
+    Clip: {fileID: 8300000, guid: 2aaae84ec0eaea3586b975fcb3af0af7, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 27
+    Clip: {fileID: 8300000, guid: 897c623e0bcea47b0635b0f16458a488, type: 3}
+    Volume: 0.24
+    PitchVariation: 0
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 28
+    Clip: {fileID: 8300000, guid: 3ec5d332610954b974a7a0507147e9d5, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 29
+    Clip: {fileID: 8300000, guid: f5f5bc685837970cd8b5316b5193b628, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 30
+    Clip: {fileID: 8300000, guid: 3966a18d98df56239a9037b45899e1f8, type: 3}
+    Volume: 0.24
+    PitchVariation: 0
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 31
+    Clip: {fileID: 8300000, guid: 08a2dd80871c1533c9ceed4e43e961ef, type: 3}
+    Volume: 0.24
+    PitchVariation: 0
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 32
+    Clip: {fileID: 8300000, guid: 7083998ac0c04ac079ecc510b11d7f0e, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 33
+    Clip: {fileID: 8300000, guid: 383012f7270dcfe8b5cecc74aaf8f726, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 34
+    Clip: {fileID: 8300000, guid: a11156780a3f2dbd951c8a2cfd69df6b, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 35
+    Clip: {fileID: 8300000, guid: a5b0df2be11b9dafddc971591d020b34, type: 3}
+    Volume: 0.5
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 36
+    Clip: {fileID: 8300000, guid: b7c94eb0e279981d6bd3dd7a63565b5a, type: 3}
+    Volume: 0.18
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 37
+    Clip: {fileID: 8300000, guid: abb0fd14bb0b3ff3dcc2588a5e431a74, type: 3}
+    Volume: 0.32
+    PitchVariation: 0.04
+    MinimumDistance: 1.5
+    MaximumDistance: 22
+  - Id: 38
+    Clip: {fileID: 8300000, guid: 35d0e8d61a7bdfd21247b623cf56aadb, type: 3}
+    Volume: 0.5
+    PitchVariation: 0
+    MinimumDistance: 1.5
+    MaximumDistance: 22

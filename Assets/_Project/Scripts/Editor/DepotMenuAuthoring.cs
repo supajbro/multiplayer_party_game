@@ -164,6 +164,7 @@ namespace CouchGuys.Editor
             settingsRect.anchoredPosition = new Vector2(0, -10);
             controller.HintLabel = Text(safe, "Context hint", "Get your crew together.", 0, 1014, 1180, 40, 26);
             controller.InputPrompts = Text(safe, "Input prompts", "Arrow keys  Navigate     Enter  Confirm     Esc  Back", 0, 970, 1180, 40, 26);
+            controller.InputPrompts.gameObject.SetActive(false);
             controller.ConnectionLabel = Text(safe, "Connection status", "Connecting to Steam...", 1210, 916, 518, 104, 26, false, TextAlignmentOptions.BottomRight);
             // Footer anchors remain inside the safe area regardless of aspect ratio.
             Bottom(controller.HintLabel.rectTransform, 0, 0, 1180, 36);

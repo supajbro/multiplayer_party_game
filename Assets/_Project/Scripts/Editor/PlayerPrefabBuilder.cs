@@ -77,7 +77,6 @@ namespace CouchGuys.Editor
                 playerCamera.fieldOfView = 65f;
                 playerCamera.nearClipPlane = 0.1f;
                 playerCamera.farClipPlane = 1000f;
-                cameraObject.AddComponent<AudioListener>();
 
                 SetObjectReference(cameraController, "m_cameraTarget", cameraTarget.transform);
                 SetObjectReference(cameraController, "m_input", inputReader);
@@ -171,7 +170,6 @@ namespace CouchGuys.Editor
             SetObjectReference(ownership, "m_playerController", player.GetComponent<ThirdPersonPlayerController>());
             SetObjectReference(ownership, "m_cameraController", player.GetComponentInChildren<ThirdPersonCameraController>(true));
             SetObjectReference(ownership, "m_playerCamera", player.GetComponentInChildren<UnityEngine.Camera>(true));
-            SetObjectReference(ownership, "m_audioListener", player.GetComponentInChildren<AudioListener>(true));
             SetObjectReference(ownership, "m_playerRenderer", player.GetComponentInChildren<Renderer>(true));
 
             PlayerCouchCarrier couchCarrier = player.GetComponent<PlayerCouchCarrier>();

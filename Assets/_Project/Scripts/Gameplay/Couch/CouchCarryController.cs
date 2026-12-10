@@ -184,6 +184,9 @@ namespace CouchGuys.Gameplay.Couch
             ? m_settings.MaxCarryDistance
             : DefaultMaxCarryDistance;
         public int ActiveCarrierCount => CountActiveCarriers();
+        public bool HasRecentGroundContact => IsServerInitialized
+            ? Time.fixedTime - m_lastGroundContactTime <= Time.fixedDeltaTime * 1.5f
+            : m_dragDustGrounded.Value;
         public int MovingCarrierCount => m_movingCarrierCount.Value;
         public float CurrentCooperationEfficiency => m_cooperationEfficiency.Value;
         public Vector3 CurrentVelocity => IsServerInitialized && m_rigidbody != null
@@ -1965,6 +1968,7 @@ namespace CouchGuys.Gameplay.Couch
         private void PlayImpactReactionObserversRpc(float speed, Vector3 normal)
         {
             float amount = Mathf.InverseLerp(2.25f, MaximumImpactReactionSpeed, speed);
+            GetComponent<CouchGuys.Feedback.InteractionAudioPresenter>()?.CouchImpact(amount);
             Vector3 localNormal = transform.InverseTransformDirection(normal);
             m_visualImpulseEuler += new Vector3(
                 -localNormal.z * Mathf.Lerp(2f, 10f, amount),

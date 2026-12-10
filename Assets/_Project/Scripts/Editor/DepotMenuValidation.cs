@@ -70,7 +70,7 @@ namespace CouchGuys.Editor
                 menu.Logo.anchoredPosition = enter ? new Vector2(0, -72) : menu.HomeLogoPosition;
                 menu.Logo.sizeDelta = enter ? new Vector2(720, 382) : menu.HomeLogoSize;
                 menu.ScreenTitle.text = enter || page == menu.HomePage ? "" : page == menu.HostPage ? "HOST GAME" : page == menu.JoinPage ? "JOIN GAME" : page == menu.LobbyPage ? "YOUR CREW" : page == menu.CustomisePage ? "CUSTOMISE" : "SETTINGS";
-                menu.InputPrompts.gameObject.SetActive(!enter); menu.SettingsButton.gameObject.SetActive(page == menu.HomePage);
+                menu.InputPrompts.gameObject.SetActive(false); menu.SettingsButton.gameObject.SetActive(page == menu.HomePage);
                 menu.HintLabel.gameObject.SetActive(!enter);
                 menu.HintLabel.text = page == menu.CustomisePage ? "Choose your character. Changes save automatically." : "Get your crew together. There are couches to move.";
                 bool custom = page == menu.CustomisePage;

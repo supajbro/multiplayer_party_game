@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using CouchGuys.Gameplay.Delivery;
 using CouchGuys.UI;
 using CouchGuys.CameraSystem;
+using CouchGuys.Feedback;
 using CouchGuys.Input;
 using CouchGuys.Player;
 using FishNet.Connection;
@@ -74,7 +75,6 @@ namespace CouchGuys.Networking
         [SerializeField] private ThirdPersonCameraController m_cameraController;
         [SerializeField] private Camera m_playerCamera;
         public Camera PlayerCamera => m_playerCamera;
-        [SerializeField] private AudioListener m_audioListener;
 
         [Header("Temporary Player Identification")]
         [SerializeField] private Renderer m_playerRenderer;
@@ -265,6 +265,7 @@ namespace CouchGuys.Networking
 
         private void OnDestroy()
         {
+            PersistentAudioListener.Release(this);
             ClearPingPresentation();
             if (LocalPlayer == this) LocalPlayer = null;
             // A detached camera is no longer a child of the network Player, so it must be
@@ -357,7 +358,6 @@ namespace CouchGuys.Networking
             m_playerController ??= GetComponent<ThirdPersonPlayerController>();
             m_cameraController ??= GetComponentInChildren<ThirdPersonCameraController>(true);
             m_playerCamera ??= GetComponentInChildren<Camera>(true);
-            m_audioListener ??= GetComponentInChildren<AudioListener>(true);
             m_playerRenderer ??= GetComponentInChildren<Renderer>(true);
             m_playerRenderers = GetComponentsInChildren<Renderer>(true);
         }
@@ -428,10 +428,18 @@ namespace CouchGuys.Networking
                 }
             }
 
-            if (m_audioListener != null)
-            {
-                m_audioListener.enabled = isLocalOwner;
-            }
+            if (isLocalOwner && m_playerCamera != null)
+                PersistentAudioListener.Claim(this, m_playerCamera.transform);
+            else
+                PersistentAudioListener.Release(this);
+        }
+
+        private void OnDisable() => PersistentAudioListener.Release(this);
+
+        private void OnEnable()
+        {
+            if (IsClientInitialized && IsOwner && m_playerCamera != null)
+                PersistentAudioListener.Claim(this, m_playerCamera.transform);
         }
 
         private void ApplyIdentityColour()

@@ -1,0 +1,56 @@
+Isolated headless Unity audio import and lifecycle validation
+PASS: Resources settings reference a saved voice prefab
+PASS: Every cue has an Inspector entry
+PASS: Grab imports as a valid 44.1 kHz mono clip
+PASS: Release imports as a valid 44.1 kHz mono clip
+PASS: CargoLoad imports as a valid 44.1 kHz mono clip
+PASS: CargoUnload imports as a valid 44.1 kHz mono clip
+PASS: CouchImpact imports as a valid 44.1 kHz mono clip
+PASS: CouchDrag imports as a valid 44.1 kHz mono clip
+PASS: Pickup imports as a valid 44.1 kHz mono clip
+PASS: Equip imports as a valid 44.1 kHz mono clip
+PASS: ReloadStart imports as a valid 44.1 kHz mono clip
+PASS: ReloadComplete imports as a valid 44.1 kHz mono clip
+PASS: ThrowCharge imports as a valid 44.1 kHz mono clip
+PASS: ThrowReady imports as a valid 44.1 kHz mono clip
+PASS: Throw imports as a valid 44.1 kHz mono clip
+PASS: Drop imports as a valid 44.1 kHz mono clip
+PASS: Shutdown imports as a valid 44.1 kHz mono clip
+PASS: Reboot imports as a valid 44.1 kHz mono clip
+PASS: Revive imports as a valid 44.1 kHz mono clip
+PASS: Exhausted imports as a valid 44.1 kHz mono clip
+PASS: Recharged imports as a valid 44.1 kHz mono clip
+PASS: TruckEnter imports as a valid 44.1 kHz mono clip
+PASS: TruckExit imports as a valid 44.1 kHz mono clip
+PASS: BoardEnter imports as a valid 44.1 kHz mono clip
+PASS: BoardExit imports as a valid 44.1 kHz mono clip
+PASS: TrolleyGrab imports as a valid 44.1 kHz mono clip
+PASS: TrolleyRelease imports as a valid 44.1 kHz mono clip
+PASS: TrolleyRoll imports as a valid 44.1 kHz mono clip
+PASS: GrappleAttach imports as a valid 44.1 kHz mono clip
+PASS: GrapplePull imports as a valid 44.1 kHz mono clip
+PASS: GrappleRelease imports as a valid 44.1 kHz mono clip
+PASS: Depleted imports as a valid 44.1 kHz mono clip
+PASS: RailgunCharge imports as a valid 44.1 kHz mono clip
+PASS: RailgunBeam imports as a valid 44.1 kHz mono clip
+PASS: Overheat imports as a valid 44.1 kHz mono clip
+PASS: Cooled imports as a valid 44.1 kHz mono clip
+PASS: Recycle imports as a valid 44.1 kHz mono clip
+PASS: Emote imports as a valid 44.1 kHz mono clip
+PASS: Hit imports as a valid 44.1 kHz mono clip
+PASS: Elimination imports as a valid 44.1 kHz mono clip
+PASS: HealingUse imports as a valid 44.1 kHz mono clip
+PASS: Saved voice source is configured without autoplay or Doppler
+PASS: Owner feedback plays through a local voice
+PASS: World loop uses a saved spatial voice
+PASS: Repeated state updates reuse the same loop voice
+PASS: Charge pitch can rise with progress
+PASS: Cancellation clears the presenter's voice handle immediately
+PASS: Cancelled loop fades away and one-shot expires
+PASS: Destroying the actor cleans up its loop
+PASS: Serialized healing clips override the shared profile, even with no fallback clip
+PASS: Cancelling a healing use fades and destroys its sound voice
+PASS: Crowded interactions respect the global voice limit
+PASS: Inaudible distant world cues do not allocate voices
+PASS: Local feedback bypasses world-distance culling
+SUCCESS

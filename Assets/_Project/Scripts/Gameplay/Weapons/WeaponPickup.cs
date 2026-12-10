@@ -335,11 +335,13 @@ namespace CouchGuys.Gameplay.Weapons
             }
             if (m_jetpackRecoverySource != null)
             {
+                player.PlayPickupAudioServer();
                 m_jetpackRecoverySource.RecoverJetpackServer();
                 return true;
             }
             UnmountFromSledServer();
             Despawn(NetworkObject);
+            player.PlayPickupAudioServer();
             return true;
         }
     }

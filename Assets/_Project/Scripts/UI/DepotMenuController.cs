@@ -468,7 +468,7 @@ namespace CouchGuys.UI
             ScreenTitle.text = page == HomePage || page == EnterPage ? "" : page == HostPage ? (HostTitle == null ? "HOST GAME" : "") : page == JoinPage ? (JoinTitle != null ? "" : "JOIN GAME") :
                 page == LobbyPage ? (CrewView != null && CrewView.Title != null ? "" : "YOUR CREW") : page == CustomisePage ? (SelectionView != null ? "" : "CUSTOMISE") : "SETTINGS";
             SettingsButton.gameObject.SetActive(page == HomePage);
-            InputPrompts.gameObject.SetActive(page != EnterPage);
+            InputPrompts.gameObject.SetActive(false);
             HintLabel.gameObject.SetActive(page != EnterPage && !crew && !(page == JoinPage && JoinTitle != null));
             ConnectionLabel.gameObject.SetActive(!crew);
             if(page == CustomisePage && SelectionView != null) { HintLabel.gameObject.SetActive(false); ConnectionLabel.gameObject.SetActive(false); }

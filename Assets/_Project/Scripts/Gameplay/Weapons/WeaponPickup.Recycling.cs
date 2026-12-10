@@ -76,6 +76,7 @@ namespace CouchGuys.Gameplay.Weapons
                 !bin.Contains(RecyclingPosition) || (m_recycleTarget != null && m_recycleTarget != bin)) return false;
             m_claimed = true; // Atomic with pickup claims; multi-collider callbacks cannot pay twice.
             manager.AddCurrencyServer(reward);
+            manager.PlayRecyclingAudioServer(bin.EntryPoint);
             Despawn(NetworkObject);
             return true;
         }
