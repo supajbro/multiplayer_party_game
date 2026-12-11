@@ -211,6 +211,7 @@ namespace CouchGuys.Gameplay.Delivery
 
         private void Update()
         {
+            using var performanceScope = CouchGuys.Networking.PerformanceWorkload.Measure(CouchGuys.Networking.PerformanceWorkload.SystemId.DeliveryUpdate, Time.frameCount);
             if (IsServerInitialized) UpdateDeliveriesServer();
             if (IsServerInitialized)
             {
@@ -242,6 +243,7 @@ namespace CouchGuys.Gameplay.Delivery
 
         private void FixedUpdate()
         {
+            using var performanceScope = CouchGuys.Networking.PerformanceWorkload.Measure(CouchGuys.Networking.PerformanceWorkload.SystemId.DeliveryPhysics, Time.frameCount);
             if (!IsServerInitialized) return;
             for (int i = m_deliveries.Count - 1; i >= 0; i--)
             {

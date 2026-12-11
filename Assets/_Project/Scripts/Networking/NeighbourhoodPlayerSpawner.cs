@@ -313,6 +313,8 @@ namespace CouchGuys.Networking
 
         public bool TrySpawnDebugTeammateServer(NetworkPlayerOwnership requester, AITeammateRole role)
         {
+            using var performanceScope = PerformanceWorkload.Measure(PerformanceWorkload.SystemId.TeammateSpawn, Time.frameCount);
+            GamePerformanceRecorder.RecordEvent("teammate_spawn_requested", "Role: " + role);
             if (m_networkManager == null || !m_networkManager.IsServerStarted || requester == null ||
                 requester.NetworkManager != m_networkManager || !requester.IsSpawned ||
                 !requester.Owner.IsValid || !requester.CanUseDebugFeatures || GameplaySessionController.IsServerGameOver ||

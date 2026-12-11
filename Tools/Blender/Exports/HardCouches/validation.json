@@ -1,0 +1,125 @@
+{
+  "status": "PASS",
+  "tool": "Blender 4.5.4 LTS",
+  "checks": "FBX reimport; three descending LODs; finite vertices and UVs; valid mesh indices; one atlas material; metre-scale bounds; floor pivot; no missing linked textures",
+  "models": [
+    {
+      "file": "hard_couch_01_sovereign.fbx",
+      "lods": [
+        {
+          "name": "HC01_LOD0",
+          "triangles": 36000,
+          "dimensions_m": [
+            2.240000009536743,
+            0.7605425417423248,
+            1.2453464651352988
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "HC01_LOD1",
+          "triangles": 17280,
+          "dimensions_m": [
+            2.23990797996521,
+            0.760338693857193,
+            1.2446729237562977
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "HC01_LOD2",
+          "triangles": 7200,
+          "dimensions_m": [
+            2.239860773086548,
+            0.7602242231369019,
+            1.2455949963768944
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        }
+      ],
+      "missing_texture_files": []
+    },
+    {
+      "file": "hard_couch_02_pearl_atelier.fbx",
+      "lods": [
+        {
+          "name": "HC02_LOD0",
+          "triangles": 36000,
+          "dimensions_m": [
+            2.240000009536743,
+            1.1000091433525085,
+            0.8653982696982752
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "HC02_LOD1",
+          "triangles": 17280,
+          "dimensions_m": [
+            2.2397725582122803,
+            1.0985751748085022,
+            0.8653982696295266
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "HC02_LOD2",
+          "triangles": 7200,
+          "dimensions_m": [
+            2.2411086559295654,
+            1.1006193161010742,
+            0.8639129543444142
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        }
+      ],
+      "missing_texture_files": []
+    },
+    {
+      "file": "hard_couch_03_midnight_penthouse.fbx",
+      "lods": [
+        {
+          "name": "HC03_LOD0",
+          "triangles": 36000,
+          "dimensions_m": [
+            2.240000009536743,
+            0.7490132749080658,
+            0.8254017516593208
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "HC03_LOD1",
+          "triangles": 17280,
+          "dimensions_m": [
+            2.240000009536743,
+            0.7493112087249756,
+            0.8249101879700902
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        },
+        {
+          "name": "HC03_LOD2",
+          "triangles": 7199,
+          "dimensions_m": [
+            2.240000009536743,
+            0.7474758923053741,
+            0.8254673125848058
+          ],
+          "material_slots": 1,
+          "uv_layers": 1
+        }
+      ],
+      "missing_texture_files": []
+    }
+  ],
+  "unity_validation": "See Artifacts/HardCouches: explicit Unity batch prefab authoring, vehicle-fit renders and network validation."
+}

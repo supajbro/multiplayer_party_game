@@ -127,6 +127,7 @@ namespace CouchGuys.Player
 
         public void SetExternalControlPaused(bool paused)
         {
+            if (paused) ClearSledPlatform();
             m_externalControlPaused = paused;
             m_currentSpeed = 0f;
             m_verticalVelocity = 0f;
@@ -326,6 +327,7 @@ namespace CouchGuys.Player
 
         public void Teleport(Vector3 position, Quaternion rotation)
         {
+            ClearSledPlatform();
             GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.ResetTraversal();
             if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
             bool wasEnabled = m_characterController != null && m_characterController.enabled;
@@ -540,6 +542,7 @@ namespace CouchGuys.Player
 
         private void MoveWithExitRestriction(Vector3 displacement)
         {
+            displacement += ConsumeSledPlatformDisplacement();
             displacement += m_hoverboardDisplacement;
             m_hoverboardDisplacement = Vector3.zero;
             if(m_trolleyInteractor!=null)displacement+=m_trolleyInteractor.ConsumePlatformDisplacement();
@@ -554,6 +557,9 @@ namespace CouchGuys.Player
             }
             if (!CatapultInFlight && TryGetComponent(out PlayerCouchCarrier carrier))
                 displacement = carrier.ConstrainJetpackCarryDisplacement(displacement);
+            // Only contacts from this Move may carry the player on the next frame.
+            // Walking off, jumping and collisions with ordinary ground release the sled.
+            ClearSledPlatform();
             m_characterController.Move(displacement);
         }
 
@@ -595,6 +601,7 @@ namespace CouchGuys.Player
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
+            RecordSledPlatformContact(hit.collider, hit.normal);
             if (hit.normal.y > m_groundNormal.y)
             {
                 m_groundNormal = hit.normal;

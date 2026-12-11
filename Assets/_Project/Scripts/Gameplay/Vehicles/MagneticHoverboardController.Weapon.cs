@@ -73,7 +73,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private bool IgnoreWeaponCollider(Collider collider, NetworkObject shooter) =>
             collider == null || collider.transform.IsChildOf(transform) ||
-            (TryGetComponent(out HoverboardRaider raider) && raider.Owns(collider)) ||
+            (TryGetComponent(out HoverboardRaider raider) && !raider.IsCaptured && raider.Owns(collider)) ||
             (shooter != null && collider.transform.IsChildOf(shooter.transform)) ||
             !PedestrianController.IsBulletHit(collider);
 

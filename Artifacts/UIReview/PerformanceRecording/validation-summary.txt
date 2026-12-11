@@ -1,0 +1,9 @@
+Performance recorder validation
+PASS: standalone report-writer/workload tests (16 checks), including CSV locale, JSONL Unicode/escaping, known percentiles, inclusive hitch threshold, ZIP contents, unavailable values, bounded queue drops, byte limit, failed ZIP export, immediate stop, disabled timings and separation of Update/FixedUpdate frames.
+PASS: Unity 6000.3.11f1 isolated FishNet host integration (17 checks), including saved prefab, ownership restrictions, no automatic recording, start/repeated start, pause, menu closure, async ZIP export, frame CSV, annotations/warnings, no dropped data, included agent instructions, subsequent recording and disable cleanup.
+PASS: actual exported session JSON, 907 joined frame/system rows, 7 event JSON objects (including structured context and escaped Unicode note), ZIP CRC/integrity and all eight report files parsed with Python standard library.
+PASS: prefab file IDs are unique and the recorder component/GUID has exactly one root binding.
+PASS: Roslyn runtime/Editor helper compilation and runtime compilation with UNITY_EDITOR defines removed. Existing unrelated third-party/release warnings remain.
+PASS: git diff --check for changed task files.
+BLOCKED: graphics-enabled batch ScreenCapture produced no image. Required visual passes 1-3 and resolution sweep are unfinished. No interactive Editor was used.
+NOT MEASURED: representative gameplay recorder overhead versus a no-recording baseline, remote-client capture, GPU timings on supported builds, full standalone build/stamp packaging. This isolated batch run is functional evidence, not a gameplay performance benchmark.

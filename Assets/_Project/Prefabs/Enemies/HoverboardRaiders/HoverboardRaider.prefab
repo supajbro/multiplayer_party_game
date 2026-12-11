@@ -1656,6 +1656,7 @@ MonoBehaviour:
   m_switchDelay: 2
   m_stuckSeconds: 2
   m_turretReactionTime: 1
+  m_allowPlayerCapture: 1
 --- !u!1 &3325924600010234764
 GameObject:
   m_ObjectHideFlags: 0

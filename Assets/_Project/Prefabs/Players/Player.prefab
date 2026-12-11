@@ -43,6 +43,8 @@ GameObject:
   - component: {fileID: 8891246700000000003}
   - component: {fileID: 8820100000000100000}
   - component: {fileID: 8820100000000100001}
+  - component: {fileID: 8820100000000100002}
+  - component: {fileID: 8820100000000100003}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -17985,3 +17987,40 @@ MonoBehaviour:
   m_fpsRefreshInterval: 0.25
   m_fpsInset: {x: 20, y: 16}
   m_fpsFontSize: 24
+--- !u!114 &8820100000000100002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c134c14d4c24db99d2511483a116a56, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Networking.GamePerformanceRecorder
+  m_maxDurationSeconds: 300
+  m_maxFrames: 120000
+  m_maxOutputMegabytes: 128
+  m_hitchThresholdMs: 50
+  m_sourceRevision: unknown
+--- !u!114 &8820100000000100003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 679e4efb435643d89ae0b6a6f09aef2c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Networking.RuntimeVideoRecorder
+  m_resolutionHeight: 720
+  m_frameRate: 30
+  m_quality: 1
+  m_recordAudio: 1
+  m_recordPerformance: 0
+  m_maxDurationSeconds: 300
+  m_maxFileMegabytes: 1024
+  m_flipVertically: 0

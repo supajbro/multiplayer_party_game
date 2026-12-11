@@ -1,0 +1,13 @@
+Sled rider CharacterController regression checks
+PASS: Standing rider follows translation over repeated frames
+PASS: Rider follows rotation about an offset contact point
+PASS: Walking remains relative to the moving sled
+PASS: Vertical platform movement carries the rider
+PASS: Jump detaches instead of dragging the airborne player
+PASS: Walking off releases the sled
+PASS: Teleport clears the previous platform
+PASS: External vehicle control clears the platform
+PASS: Disabled or despawned sled releases the rider
+PASS: Side contact does not attach a rider
+PASS: A child cargo surface carries the rider with the sled
+PASS: 11 checks completed.

@@ -1,0 +1,1 @@
+1920x1080 batch-rendered current truck prefab and vehicle-mode player HUD. Neutral background, stationary truck, no active deliveries. Legacy IMGUI speed/health telemetry could not be captured in batch mode and is omitted. This is an isolated preview, not a live network session.

@@ -1,0 +1,65 @@
+[
+  {
+    "model": "hard_couch_01_sovereign",
+    "triangles": [
+      36000,
+      17280,
+      7200
+    ],
+    "dimensions_blender_xyz_m": [
+      2.240000009536743,
+      0.7605424523353577,
+      1.245346436426189
+    ],
+    "parts": 66,
+    "material_slots_per_lod": 1,
+    "floor_z": -2.5401041057193652e-05,
+    "lod_names": [
+      "HC01_LOD0",
+      "HC01_LOD1",
+      "HC01_LOD2"
+    ]
+  },
+  {
+    "model": "hard_couch_02_pearl_atelier",
+    "triangles": [
+      36000,
+      17280,
+      7200
+    ],
+    "dimensions_blender_xyz_m": [
+      2.240000009536743,
+      1.1000090837478638,
+      0.8653981685638428
+    ],
+    "parts": 53,
+    "material_slots_per_lod": 1,
+    "floor_z": 0.0,
+    "lod_names": [
+      "HC02_LOD0",
+      "HC02_LOD1",
+      "HC02_LOD2"
+    ]
+  },
+  {
+    "model": "hard_couch_03_midnight_penthouse",
+    "triangles": [
+      36000,
+      17280,
+      7199
+    ],
+    "dimensions_blender_xyz_m": [
+      2.240000009536743,
+      0.749013215303421,
+      0.8254017233848572
+    ],
+    "parts": 70,
+    "material_slots_per_lod": 1,
+    "floor_z": 0.0,
+    "lod_names": [
+      "HC03_LOD0",
+      "HC03_LOD1",
+      "HC03_LOD2"
+    ]
+  }
+]

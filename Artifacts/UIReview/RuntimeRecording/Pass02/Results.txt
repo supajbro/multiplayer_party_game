@@ -1,0 +1,13 @@
+Standalone release video validation
+PASS: Running a non-development standalone build
+PASS: Loopback host connected
+PASS: Uninitialized player cannot start recording
+PASS: Local ownership initialized
+PASS: Release debug restrictions preserved for ordinary player name
+PASS: Existing authorized release identity can access recording
+PASS: Player camera is active
+FAIL: Camera and GUI are rendering: camera=0, GUI=0
+System.Exception: Camera and GUI are rendering: camera=0, GUI=0
+  at RuntimeCaptureValidation.Check (System.Boolean passed, System.String message) [0x00032] in <c74ab2621cd045d297fe78dbe7e6a68a>:0 
+  at RuntimeCaptureValidation+<Probe>d__11.MoveNext () [0x00502] in <c74ab2621cd045d297fe78dbe7e6a68a>:0 
+  at RuntimeCaptureValidation+<Start>d__10.MoveNext () [0x00081] in <c74ab2621cd045d297fe78dbe7e6a68a>:0 

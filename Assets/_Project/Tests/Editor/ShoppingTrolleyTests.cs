@@ -13,7 +13,7 @@ namespace CouchGuys.Tests.Editor
 
         [TestCase(-.6f, 0f, -2f)]
         [TestCase(.4f, 1.2f, -1.8f)]
-        public void GrabPreservesPoseAndFollowsTrolleyFromThatPoint(float x, float y, float z)
+        public void GrabFacesTrolleyAndPreservesAttachmentPosition(float x, float y, float z)
         {
             var player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/_Project/Prefabs/Player.prefab"));
@@ -29,19 +29,20 @@ namespace CouchGuys.Tests.Editor
                 player.transform.SetPositionAndRotation(cart.transform.TransformPoint(localPosition),
                     cart.transform.rotation * localRotation);
                 Vector3 start = player.transform.position;
-                Quaternion startRotation = player.transform.rotation;
+                Quaternion facingTrolley = Quaternion.LookRotation(new Vector3(-x, 0f, -z));
                 typeof(PlayerShoppingTrolleyInteractor).GetMethod("CapturePushPose", Hidden)
                     .Invoke(interactor, new object[] { trolley });
                 var follow = typeof(PlayerShoppingTrolleyInteractor).GetMethod("ApplyPushPose", Hidden);
                 follow.Invoke(interactor, new object[] { trolley });
                 Assert.That(Vector3.Distance(player.transform.position, start), Is.LessThan(.0001f));
-                Assert.That(Quaternion.Angle(player.transform.rotation, startRotation), Is.LessThan(.01f));
+                Assert.That(Quaternion.Angle(player.transform.rotation, cart.transform.rotation * facingTrolley),
+                    Is.LessThan(.01f));
 
                 cart.transform.SetPositionAndRotation(new Vector3(12f, 3f, -3f), Quaternion.Euler(8f, 130f, 4f));
                 follow.Invoke(interactor, new object[] { trolley });
                 Assert.That(Vector3.Distance(player.transform.position, cart.transform.TransformPoint(localPosition)),
                     Is.LessThan(.0001f));
-                Assert.That(Quaternion.Angle(player.transform.rotation, cart.transform.rotation * localRotation),
+                Assert.That(Quaternion.Angle(player.transform.rotation, cart.transform.rotation * facingTrolley),
                     Is.LessThan(.01f));
             }
             finally

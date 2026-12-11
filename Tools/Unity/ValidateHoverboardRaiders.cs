@@ -174,6 +174,8 @@ public static class ValidateHoverboardRaiders
         Check(squad.Crew.All(n => !((ICouchCarrierServer)n).IsCarrierAvailable && !n.IsCarrying && n.CanAttack),
             "Mounted crew can attack players and cannot carry couches");
         Check(squad.Target == near, "Squad initially chooses the closest player");
+        Check(!squad.AllowsPlayerDriving && !board.TryMountServer(near.GetComponent<PlayerHoverboardInteractor>()),
+            "Players cannot claim a board while its original driver is alive");
         Vector3 start = board.transform.position;
         yield return Wait(2.5f);
         Check(Vector3.Distance(start, board.transform.position) > 2, "Enemy driver pursues the player using the physical board motor");
@@ -246,12 +248,25 @@ public static class ValidateHoverboardRaiders
             "Driver death stops pursuit and dismounts the surviving shooters");
         Check(squad.Crew.Where(n => n.GetComponent<ThiefHealth>().IsAlive).All(n => n.IsCombatOnly && !((ICouchCarrierServer)n).IsCarrierAvailable),
             "Dismounted survivors remain combat-only and cannot switch to theft");
+        yield return PlayerCaptureProbe(squad, near);
         var second = Squad(origin + Vector3.right * 25 + Vector3.up * .42f);
         second.Board.ApplyBulletDamageServer(100000, near);
         yield return Wait(.3f);
         Check(second.Board.IsDestroyed && second.Board.Driver == null && second.Crew.All(n => !n.IsRidingHoverboard),
             "Destroying the hoverboard releases all four independently living occupants");
         Check(second.Crew.All(n => n.GetComponent<ThiefHealth>().IsAlive), "Board destruction does not silently delete living crew");
+        Check(!second.AllowsPlayerDriving, "Destroyed raider boards cannot be captured");
+        var dismounted = Squad(origin + Vector3.right * 55 + Vector3.up * .42f);
+        Call(dismounted.Crew[0], "ReleaseHoverboardServer");
+        yield return Wait(.2f);
+        Check(dismounted.Crew[0].GetComponent<ThiefHealth>().IsAlive && !dismounted.AllowsPlayerDriving,
+            "An empty driver seat caused by dismounting does not unlock capture");
+        dismounted.Crew[0].GetComponent<ThiefHealth>().ApplyDamageServer(1000, Vector3.forward, 0, near);
+        yield return Wait(.2f);
+        Check(dismounted.AllowsPlayerDriving, "Killing the original driver on foot also unlocks their board");
+        Set(dismounted, "m_allowPlayerCapture", false);
+        Check(!dismounted.AllowsPlayerDriving, "Inspector capture setting can disable player takeover");
+        dismounted.DespawnSquadServer();
         var playerBoardObject = Object.Instantiate(AssetDatabase.LoadAssetAtPath<NetworkObject>("Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab"),
             origin - Vector3.right * 25 + Vector3.up * .42f, Quaternion.identity);
         host.ServerManager.Spawn(playerBoardObject);
@@ -264,7 +279,95 @@ public static class ValidateHoverboardRaiders
         host.ServerManager.Despawn(playerBoardObject); host.ServerManager.Despawn(regressionPlayer.NetworkObject);
         yield return SpawnerProbe(origin, near);
         squad.DespawnSquadServer(); second.DespawnSquadServer();
-        File.AppendAllText(Result, "COMPLETE: saved assets, combat-only behaviour, physical pursuit, damage aggro, weapons, late observer, individual deaths, board destruction and delivery budgets.\n");
+        File.AppendAllText(Result, "COMPLETE: saved assets, combat-only behaviour, physical pursuit, damage aggro, weapons, late observer, individual deaths, player capture, reciprocal combat, board destruction, delivery budgets and captured-vehicle cleanup.\n");
+    }
+
+    static IEnumerator MountPlayer(MagneticHoverboardController board, PlayerHealth player)
+    {
+        var capsule = player.GetComponent<CharacterController>(); capsule.enabled = false;
+        player.transform.position = board.MountPosition + board.transform.right * .8f;
+        capsule.enabled = true; player.GetComponent<NetworkTransform>().Teleport(); Physics.SyncTransforms();
+        var interactor = player.GetComponent<PlayerHoverboardInteractor>();
+        Set(interactor, "m_nextServerInteraction", 0f);
+        Call(interactor, "RequestInteractionServerRpc", board.NetworkObject, false);
+        yield return Wait(.3f);
+        if (board.Driver != player.NetworkObject || interactor.CurrentBoard != board)
+            File.AppendAllText(Result,$"MOUNT diagnostic: driver={board.Driver}, current={interactor.CurrentBoard}, canMount={interactor.CanMount}, speed={board.Speed}, range={board.IsInMountRange(player.transform.position)}, health={player.CurrentHealth}, owner={interactor.IsOwner}\n");
+        Check(board.Driver == player.NetworkObject && interactor.CurrentBoard == board,
+            "Normal player interaction mounts the unlocked raider board");
+    }
+
+    static IEnumerator PlayerCaptureProbe(HoverboardRaider squad, PlayerHealth player)
+    {
+        var board = squad.Board;
+        var crewWeapons = squad.Crew.Where(n => n != null && n.GetComponent<ThiefHealth>().IsAlive).Select(n => n.GetComponent<EnemyWeapon>()).ToArray();
+        foreach (var weapon in crewWeapons) weapon.enabled = false;
+        float remainingHealth = board.Health;
+        Check(squad.AllowsPlayerDriving && !squad.IsCaptured, "Driver death unlocks the board before any player claims it");
+        yield return MountPlayer(board, player);
+        Check(squad.IsCaptured && board.Health == remainingHealth, "Capture keeps the exact remaining vehicle health");
+        foreach (var weapon in crewWeapons) weapon.enabled = true;
+        var interactor = player.GetComponent<PlayerHoverboardInteractor>();
+        Set(interactor, "m_nextInput", Time.unscaledTime + 100f);
+        var command = new Vector2(.2f,.7f); board.SetInputServer(player.NetworkObject, command);
+        Call(squad, "Update");
+        Check(Get<Vector2>(board,"m_input") == command, "Enemy AI does not overwrite a captured vehicle's player input");
+        var body = board.GetComponent<Rigidbody>(); body.isKinematic = false;
+        Vector3 start = board.transform.position;
+        float driveUntil = Time.time + 1.6f;
+        while (Time.time < driveUntil) { board.SetInputServer(player.NetworkObject, command); yield return null; }
+        Check(Vector3.Distance(start, board.transform.position) > 1 &&
+            Vector3.Distance(player.transform.position, board.DriverAnchor.position) < .25f,
+            "Player drives and turns the captured board while remaining attached to its driver anchor");
+        body.isKinematic = true;
+        Check(squad.Crew.Where(n => n != null && n.GetComponent<ThiefHealth>().IsAlive)
+            .All(n => !n.IsRidingHoverboard && n.IsCombatOnly && n.CanAttack), "Surviving raiders stay hostile on foot after capture");
+
+        var shooter = squad.Crew[3].GetComponent<EnemyWeapon>();
+        var shootingSettings = Object.Instantiate(Get<ThiefSettings>(shooter,"m_settings"));
+        shootingSettings.Combat.MissChance = 0; shootingSettings.Combat.SpreadAngle = 0; Set(shooter,"m_settings",shootingSettings);
+        shooter.SetTargetServer(player);
+        Set(shooter,"m_aimDirection", (shooter.AttackAimPoint - (Vector3)Call(shooter,"GetMuzzlePosition")).normalized);
+        float before = board.Health; Call(shooter,"FireServer");
+        Check(board.Health < before, "Former crew gunfire can damage the captured hoverboard");
+
+        var victim = squad.Crew[2]; var victimHealth = victim.GetComponent<ThiefHealth>();
+        victim.enabled = false; victimHealth.enabled = false; victim.GetComponent<NavMeshAgent>().enabled = false;
+        var spot = board.WeaponOrigin + board.transform.forward * 7f; spot.y = 0;
+        victim.transform.position = spot; Physics.SyncTransforms();
+        var hurtbox = victim.GetComponent<Collider>();
+        Check(!(bool)Call(board,"IgnoreWeaponCollider",hurtbox,player.NetworkObject), "Captured turret no longer ignores the original crew's hurtboxes");
+        before = victimHealth.CurrentHealth;
+        board.SetLookInputServer(player.NetworkObject,0,(hurtbox.bounds.center-board.WeaponOrigin).normalized);
+        Set(board,"m_nextBlastTime",0f);
+        Check(board.TryShootServer(player.NetworkObject), "Player can aim and fire the captured front turret");
+        yield return Wait(1.2f);
+        Check(victimHealth.CurrentHealth < before, "Captured turret projectiles damage former crew");
+        victim.enabled = true; victimHealth.enabled = true;
+        var replica = remote.ClientManager.Objects.Spawned[board.ObjectId].GetComponent<HoverboardRaider>();
+        Check(replica.IsCaptured && replica.AllowsPlayerDriving && replica.Board.Driver != null,
+            "Connected observer receives player capture and driver state");
+
+        remote.ClientManager.StopConnection(); yield return Wait(.8f);
+        remote.ClientManager.StartConnection();
+        float until = Time.realtimeSinceStartup + 15;
+        while ((!remote.IsClientStarted || host.ServerManager.Clients.Count < 2) && Time.realtimeSinceStartup < until) yield return null;
+        Check(remote.IsClientOnlyStarted && host.ServerManager.Clients.Count == 2, "Late client reconnects after vehicle capture");
+        var connection = host.ServerManager.Clients.Values.First(c => c.ClientId != player.Owner.ClientId);
+        host.SceneManager.AddConnectionToScene(connection,SceneManager.GetActiveScene());
+        until = Time.realtimeSinceStartup + 10;
+        while (!remote.ClientManager.Objects.Spawned.ContainsKey(board.ObjectId) && Time.realtimeSinceStartup < until) yield return null;
+        yield return Wait(.6f);
+        replica = remote.ClientManager.Objects.Spawned[board.ObjectId].GetComponent<HoverboardRaider>();
+        var replicaPlayer = remote.ClientManager.Objects.Spawned[player.ObjectId].GetComponent<PlayerHoverboardInteractor>();
+        Check(replica.IsCaptured && replica.AllowsPlayerDriving && replicaPlayer.CurrentBoard == replica.Board,
+            "A client joining after capture reconstructs vehicle allegiance and player mount");
+        Set(interactor,"m_nextInput",0f); interactor.ReleaseServer(true);
+        yield return Wait(.5f);
+        Check(squad.IsCaptured && squad.AllowsPlayerDriving && board.Driver == null,
+            "Captured board stays available after dismount and original driver corpse despawn");
+        yield return MountPlayer(board,player); interactor.ReleaseServer(true);
+        Check(board.Driver == null && squad.IsCaptured, "Captured boards support normal repeated mounting and dismounting");
     }
 
     static void CaptureSquad(HoverboardRaider squad)
@@ -343,11 +446,24 @@ public static class ValidateHoverboardRaiders
         jobs.Collection.Add(new DeliveryInstance { Id = 103, TierIndex = 2, Status = DeliveryState.Transport, CouchObjectId = couch.ObjectId });
         yield return Wait(.6f); Call(spawner, "UpdateRaiderSpawning");
         Check(tracked.Contains(103) && Get<int>(tracked[103], "Total") == 1, "Simultaneous deliveries receive independent budgets");
+        var captured = Get<List<HoverboardRaider>>(tracked[103],"Boards")[0];
+        captured.Board.GetComponent<Rigidbody>().isKinematic = true;
+        captured.Crew[0].GetComponent<ThiefHealth>().ApplyDamageServer(1000,Vector3.forward,0,player);
+        yield return Wait(.2f);
+        yield return MountPlayer(captured.Board,player);
+        var capturedOccupants = Get<List<NetworkObject>>(tracked[103],"Occupants").ToArray();
         var occupants = Get<List<NetworkObject>>(runtime, "Occupants").ToArray();
         spawner.RemoveDeliveryEnemiesServer(102);
         Check(!tracked.Contains(102) && tracked.Contains(103) && occupants.All(o => o == null || !o.IsSpawned),
             "Delivery cleanup removes its board and all survivors without touching another delivery");
-        Call(spawner, "ClearRaidersServer"); Check(tracked.Count == 0, "Region cleanup removes every tracked squad");
+        spawner.RemoveDeliveryEnemiesServer(103);
+        Check(!tracked.Contains(103) && captured.IsSpawned && captured.Board.Driver == player.NetworkObject &&
+            capturedOccupants.All(o => o == null || !o.IsSpawned), "Delivery cleanup preserves the captured vehicle and its player while removing former crew");
+        player.GetComponent<PlayerHoverboardInteractor>().ReleaseServer(true);
+        yield return Wait(.2f);
+        Check(captured.IsSpawned && captured.AllowsPlayerDriving, "Captured vehicle also survives delivery cleanup when subsequently parked");
+        Call(spawner, "ClearRaidersServer"); Check(tracked.Count == 0 && !captured.IsSpawned,
+            "Region cleanup removes captured vehicles retained after their delivery ended");
         host.ServerManager.Despawn(couch); Object.Destroy(root);
     }
 }

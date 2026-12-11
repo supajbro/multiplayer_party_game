@@ -2,6 +2,8 @@
 
 Game view screenshots, continuous gameplay recording and frame-aligned gameplay bookmarks in the Unity Editor.
 
+This Couch Guys project also has a **Windows x64 standalone recorder** under **F2 > Recording**, including start/stop, game audio, bookmarks, optional performance diagnostics and output-directory buttons. It uses the project's Media Foundation backend instead of Unity Recorder. See [runtime recording documentation](../../Tools/NativeCapture/README.md). Copying this generic plugin folder alone does not include that project-specific native backend.
+
 ## Setup and shortcuts
 
 Open **Tools > Capture & Promote** and enter Play Mode. Keep the Game view rendering. Capture works with the plugin window closed.
@@ -68,9 +70,9 @@ CaptureHighlight.Mark("Delivery complete", HighlightPriority.Medium,
     category: "Delivery", description: "Delivered the final couch");
 ```
 
-The API safely ignores events outside an active recording and in standalone players. It creates no scene objects. **Accept gameplay events** enables/disables automatic markers. The same label/category is deduplicated for one second of video time by default. Set the cooldown to zero to retain every event. The automatic marker limit defaults to 10,000 per recording. Manual bookmarks bypass the automatic cooldown and limit.
+The API safely ignores events outside an active recording. An optional `CaptureHighlight.RuntimeReceiver` also supports standalone recording backends; it creates no scene objects. For the Editor backend, **Accept gameplay events** enables/disables automatic markers. The same label/category is deduplicated for one second of video time by default. Set the cooldown to zero to retain every event. The automatic marker limit defaults to 10,000 per recording. Manual bookmarks bypass the automatic cooldown and limit.
 
-Couch Guys hooks report rocket and vehicle explosion notifications, successful delivery commits, knockdown transitions and couch theft notifications. Toggle these through **Couch Guys > Capture > Enable Automatic Highlights**. Their adapter lives under `_Project` and uses optional Editor bindings. Delivery and theft notifications currently run on the host/server where those events already exist. Client-only recordings receive the existing replicated explosion/knockdown notifications. Additional client delivery/theft reporting would require a separate gameplay notification hook.
+Couch Guys hooks report rocket and vehicle explosion notifications, successful delivery commits, knockdown transitions and couch theft notifications. Toggle the Editor integration through **Couch Guys > Capture > Enable Automatic Highlights**. Their adapter lives under `_Project` and supports separate Editor/runtime receivers. Delivery and theft notifications currently run on the host/server where those events already exist. Client-only recordings receive the existing replicated explosion/knockdown notifications. Additional client delivery/theft reporting would require a separate gameplay notification hook.
 
 ### Metadata format and timing
 

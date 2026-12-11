@@ -44,23 +44,23 @@ public static class MediumCouchBatchValidation
             Check(data.FindProperty("m_mediumDeliveryVisuals").objectReferenceValue==Tier("Medium"),"Shared network couch references the saved Medium config");
             Check(Tier("Medium").CouchVisualCount==3 && Enumerable.Range(0,3).Select(Tier("Medium").GetCouchVisual).Distinct().Count()==3,
                 "Medium tier references all three distinct saved prefabs");
-            Check(Tier("Easy").CouchVisualCount==10 && Tier("Hard").CouchVisualCount==0,
-                "Easy retains ten visuals; Hard retains legacy models");
+            Check(Tier("Easy").CouchVisualCount==10 && Tier("Hard").CouchVisualCount==3,
+                "Easy retains ten visuals; Hard has its three luxury models");
             Check(data.FindProperty("m_modelPrefabs").arraySize==3 && couch.GetComponentsInChildren<CouchCarryPoint>(true).Length==4,
                 "Original models, four grab points and shared physics root are retained");
             foreach(var tier in new[]{DeliveryTier.Easy,DeliveryTier.Medium,DeliveryTier.Hard})
             {
                 object[] args={tier,0,0};typeof(CouchCarryController).GetMethod("GetModelVariantRange",Private).Invoke(couch,args);
                 int first=(int)args[1],count=(int)args[2];
-                Check(first==(tier==DeliveryTier.Easy?3:tier==DeliveryTier.Medium?13:0) && count==(tier==DeliveryTier.Easy?10:3),tier+" uses its own non-overlapping synchronized index range");
+                Check(first==(tier==DeliveryTier.Easy?3:tier==DeliveryTier.Medium?13:16) && count==(tier==DeliveryTier.Easy?10:3),tier+" uses its own non-overlapping synchronized index range");
                 for(int i=0;i<count;i++)
                 {
                     var resolved=(GameObject)typeof(CouchCarryController).GetMethod("ResolveModelVariant",Private).Invoke(couch,new object[]{first+i});
-                    Check(resolved!=null && (tier==DeliveryTier.Hard || resolved==Tier(tier.ToString()).GetCouchVisual(i)),tier+" resolves variant "+(first+i)+" to its serialized prefab");
+                    Check(resolved!=null && resolved==Tier(tier.ToString()).GetCouchVisual(i),tier+" resolves variant "+(first+i)+" to its serialized prefab");
                 }
             }
             Check(typeof(CouchCarryController).GetMethod("ResolveModelVariant",Private).Invoke(couch,new object[]{-1})==null &&
-                typeof(CouchCarryController).GetMethod("ResolveModelVariant",Private).Invoke(couch,new object[]{16})==null,"Invalid variant indices are rejected");
+                typeof(CouchCarryController).GetMethod("ResolveModelVariant",Private).Invoke(couch,new object[]{19})==null,"Invalid variant indices are rejected");
             SessionState.SetBool(Pending,true);SessionState.SetInt(ExitCode,0);EditorApplication.EnterPlaymode();
         }
         catch(Exception e){File.AppendAllText(Report,"FAIL: "+e+"\n");Debug.LogException(e);EditorApplication.Exit(1);}
@@ -157,7 +157,7 @@ public static class MediumCouchBatchValidation
             while((client.ModelVariantIndex!=first.ModelVariantIndex || Visual(client)?.name!=Visual(first)?.name) && Time.realtimeSinceStartup<until)yield return null;
             Check(client.ModelVariantIndex==first.ModelVariantIndex && Visual(client)?.name==Visual(first)?.name,
                 tier+" variant changes replicate live (host="+first.ModelVariantIndex+"/"+Visual(first)?.name+", client="+client.ModelVariantIndex+"/"+Visual(client)?.name+")");
-            Check(tier==DeliveryTier.Hard?first.ModelVariantIndex<3:tier==DeliveryTier.Easy?first.ModelVariantIndex>=3 && first.ModelVariantIndex<13:first.ModelVariantIndex>=13 && first.ModelVariantIndex<16,
+            Check(tier==DeliveryTier.Hard?first.ModelVariantIndex>=16 && first.ModelVariantIndex<19:tier==DeliveryTier.Easy?first.ModelVariantIndex>=3 && first.ModelVariantIndex<13:first.ModelVariantIndex>=13 && first.ModelVariantIndex<16,
                 tier+" selection stays isolated after switching between tiers");
         }
         File.AppendAllText(Report,"COMPLETE: prefab assets, tier pools, server random selection, bounds, concurrent identities, independent late join and live variant replication.\n");

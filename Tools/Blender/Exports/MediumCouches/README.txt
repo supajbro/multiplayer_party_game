@@ -55,7 +55,7 @@ components stay on the existing shared Couch.prefab, matching Easy deliveries.
 MediumDelivery.asset exposes the three prefabs as an Inspector-editable pool.
 The server randomly selects one per Medium delivery and synchronizes the
 variant index; clients and late joiners instantiate the same saved visual.
-Easy indices remain unchanged; Hard keeps the original models.
+Easy indices remain unchanged; Hard now uses its separate three-model luxury pool.
 Explicit missing-prefab authoring: CouchGuys.Editor.MediumCouchAuthoring.Author
 Never regenerates existing prefabs or runs on import/reload/entering Play mode.
 Unity batch validation reports: Artifacts/MediumCouches.

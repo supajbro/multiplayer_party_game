@@ -1,0 +1,48 @@
+HARD COUCH IMPLEMENTATION - FINAL VERIFICATION
+
+Implemented: Sovereign, Pearl Atelier, Midnight Penthouse.
+Saved prefabs: Assets/_Project/Prefabs/Couches/Hard/HardCouch_01..03.prefab.
+Random selection: HardDelivery.asset only; Easy and Medium pools preserved.
+Editable sources: ArtSource/Couches/Hard. No runtime mesh/hierarchy builder.
+
+RESULTS
+7/7 Unity EditMode couch asset/regression tests passed (EditModeTests.xml).
+255 Unity vehicle-fit assertions passed (VehicleFit.txt).
+Each model was placed in every saved slot on the delivery truck and sled,
+and on the thief getaway truck and couch-capable magnetic hoverboard.
+Solid-collider clearance, cargo-to-cargo separation, sled dock dimensions,
+and getaway truck shell/roof clearance passed. Weapon-only hoverboards keep
+their existing no-couch rule.
+
+FishNet headless host plus an independent late-joining client passed model,
+collision-envelope, grab-point and delivery-identity checks. 120 independent
+Hard rolls stayed in the Hard pool and produced counts 34 / 44 / 42.
+Live switches through Easy / Medium / Hard replicated correctly.
+See RuntimeValidation.txt. The isolated Editor emitted an unrelated Search
+index startup exception; the network probe completed and exited successfully.
+
+FBX reimport checks passed for all three exports and all nine LOD meshes:
+finite vertices/UVs, valid indices, unit-scale metre bounds, floor pivot,
+one material per LOD, descending triangle budgets and no missing textures.
+See Tools/Blender/Exports/HardCouches/validation.json.
+
+VISUAL REVIEW
+Pass01: first actual Unity renders and mixed full vehicle loads. Identified
+Sovereign arm/seat support gaps, crest backing gaps, overly coarse boucle,
+and camera labels showing the opposite side.
+Pass02: added full upholstery supports and continuous shaped arch shell,
+refined boucle/silk/wood atlas texture, corrected front/rear cameras and
+tighter framing. Expanded fit checks to every model in every mount.
+Pass03: disabled asynchronous shader compilation and warmed render variants
+to remove the first-render grayscale placeholder; inspected colored final
+models and loaded truck, sled and hoverboard renders.
+Final: added getaway truck shell/roof clearance assertions and cutaway
+renders so the couch remains visible inside the enclosed cargo body.
+Compared silhouettes, colors, materials and trim to Concepts/Couches/Hard;
+adapted the oversized concept widths to the existing vehicles' real docks.
+
+All authoring, rendering and Unity validation used non-interactive batch
+tools in an isolated project with the actual project sources and assets.
+The interactive Unity Editor was not opened or controlled. Mount-fit checks
+cover saved cargo poses; a complete neighbourhood driving playthrough and
+interactive loading-animation playthrough were not run.

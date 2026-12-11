@@ -97,6 +97,8 @@ namespace CaptureAndPromote
             if (IsRecording || stopping) return;
             try
             {
+                if (CaptureHighlight.RuntimeReceiver != null)
+                    throw new InvalidOperationException("Stop the in-game video recording before starting Unity Recorder.");
                 if (!EditorApplication.isPlaying || EditorApplication.isCompiling)
                     throw new InvalidOperationException("Enter Play Mode before recording.");
                 if (!RecorderAvailable)

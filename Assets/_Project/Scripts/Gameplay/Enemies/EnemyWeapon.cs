@@ -334,7 +334,7 @@ namespace CouchGuys.Gameplay.Enemies
         }
 
         private bool IsSquadCollider(Collider collider) => m_navigator != null && m_navigator.CombatSquad != null &&
-            m_navigator.CombatSquad.Owns(collider);
+            m_navigator.CombatSquad.IgnoresCrewWeaponCollider(collider);
 
         private bool CanShootTarget(Vector3 desired)
         {

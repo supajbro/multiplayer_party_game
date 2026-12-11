@@ -1,0 +1,21 @@
+Unity performance recording integration validation
+PASS: Recorder is saved on player prefab
+PASS: FishNet host connected
+PASS: Uninitialized/non-owner player cannot record
+PASS: Local player initialized and owned
+PASS: No automatic recording on spawn
+PASS: Local owner can start recording: Recording...
+PASS: Duplicate start is harmless
+PASS: Recorder advances while paused
+PASS: Closing menu preserves recording
+PASS: Stop exports ZIP asynchronously
+PASS: Per-frame CSV populated
+PASS: Annotation exported
+PASS: Warning exported
+PASS: Normal session has no dropped data
+PASS: Agent instructions included
+PASS: A fresh session can start after export
+PASS: Disable stops recording
+REPORT: C:/Users/Jaden/AppData/LocalLow/DefaultCompany/multiplayer_game\PerformanceRecordings\20261210-220603-366-0ee063ff
+BLOCKED: graphics-enabled batch ScreenCapture produced no image. Visual passes unfinished.
+COMPLETE

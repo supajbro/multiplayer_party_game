@@ -20,12 +20,13 @@ namespace CouchGuys.Gameplay.Enemies
             public readonly List<NetworkObject> Occupants = new();
         }
         private readonly Dictionary<int, RaiderDelivery> m_raiderDeliveries = new();
+        private readonly HashSet<HoverboardRaider> m_capturedRaiderBoards = new();
         private readonly List<int> m_finishedRaiderDeliveries = new();
         private float m_nextRaiderUpdate;
 
         private void UpdateRaiderSpawning()
         {
-            if (!IsServerStarted()) { m_raiderDeliveries.Clear(); return; }
+            if (!IsServerStarted()) { m_raiderDeliveries.Clear(); m_capturedRaiderBoards.Clear(); return; }
             if (m_deliveryManager == null || Time.time < m_nextRaiderUpdate) return;
             m_nextRaiderUpdate = Time.time + .5f;
             m_finishedRaiderDeliveries.Clear();
@@ -51,7 +52,7 @@ namespace CouchGuys.Gameplay.Enemies
                 runtime.CheckAt = Time.time + Mathf.Max(.1f, settings.SpawnCheckInterval);
                 int active = 0;
                 foreach (var board in runtime.Boards)
-                    if (board != null && board.IsSpawned && !board.Board.IsDestroyed && board.Board.Driver != null) active++;
+                    if (board != null && board.IsSpawned && !board.IsCaptured && !board.Board.IsDestroyed && board.Board.Driver != null) active++;
                 if (!settings.CanSpawn(runtime.Total, active, Random.value) ||
                     !TryFindRaiderSpawn(settings, job.Couch.transform.position, out var position, out var rotation)) continue;
                 var instance = Instantiate(settings.Prefab, position, rotation);
@@ -105,20 +106,27 @@ namespace CouchGuys.Gameplay.Enemies
             return false;
         }
 
-        private void RemoveDeliveryRaidersServer(int id)
+        private void RemoveDeliveryRaidersServer(int id, bool preserveCapturedBoards = true)
         {
             if (!m_raiderDeliveries.Remove(id, out var runtime) || !IsServerStarted()) return;
             foreach (var crew in runtime.Occupants)
                 if (crew != null && crew.IsSpawned) InstanceFinder.ServerManager.Despawn(crew);
             foreach (var board in runtime.Boards)
-                if (board != null && board.IsSpawned) board.DespawnSquadServer();
+            {
+                if (board == null || !board.IsSpawned) continue;
+                if (preserveCapturedBoards && board.IsCaptured) m_capturedRaiderBoards.Add(board);
+                else board.DespawnSquadServer();
+            }
         }
 
         private void ClearRaidersServer()
         {
             m_finishedRaiderDeliveries.Clear();
             m_finishedRaiderDeliveries.AddRange(m_raiderDeliveries.Keys);
-            foreach (int id in m_finishedRaiderDeliveries) RemoveDeliveryRaidersServer(id);
+            foreach (int id in m_finishedRaiderDeliveries) RemoveDeliveryRaidersServer(id, preserveCapturedBoards: false);
+            foreach (var board in m_capturedRaiderBoards)
+                if (board != null && board.IsSpawned) board.DespawnSquadServer();
+            m_capturedRaiderBoards.Clear();
             m_nextRaiderUpdate = 0;
         }
     }

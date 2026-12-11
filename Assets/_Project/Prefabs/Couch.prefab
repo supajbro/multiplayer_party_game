@@ -220,6 +220,7 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: e491c7b88b92ca04a93849f28ec6fd46, type: 3}
   m_easyDeliveryVisuals: {fileID: 11400000, guid: 1735b882beba4d4395630071f5d36936, type: 2}
   m_mediumDeliveryVisuals: {fileID: 11400000, guid: ba395954355a418980408f5673d159d8, type: 2}
+  m_hardDeliveryVisuals: {fileID: 11400000, guid: a51281a6e0c44a9ba28efdd4fb2cab67, type: 2}
   m_settings: {fileID: 11400000, guid: 4f1d13f1162045bca704bdd737c0039d, type: 2}
   m_sledSettings: {fileID: 0}
   m_dragDustPrefab: {fileID: 11400000, guid: 6c01dc2047924ee7bd97f5f49ce5311e, type: 3}

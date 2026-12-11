@@ -1,0 +1,63 @@
+{
+    "schemaVersion": 1,
+    "recordingId": "2e80e034e5404c3694e1660a11b7161b",
+    "recordingFilename": "Gameplay.mp4",
+    "startedAtUtc": "2026-12-11T02:30:41.1845302Z",
+    "endedAtUtc": "2026-12-11T02:30:44.2475352Z",
+    "state": "complete",
+    "stopReason": "Stopped by player",
+    "timebase": "real-time variable-frame-rate; timestamps are monotonic seconds since video start",
+    "encoder": "Windows Media Foundation H.264/AAC",
+    "frameReference": "Bookmarks use real-time timestampSeconds; frame is the last encoded frame observed at bookmark time.",
+    "width": 1280,
+    "height": 720,
+    "frameRate": 30,
+    "sampleRate": 48000,
+    "channels": 2,
+    "droppedVideoFrames": 0,
+    "droppedAudioBlocks": 0,
+    "frameCount": 86,
+    "audioSampleFrames": 147456,
+    "durationSeconds": 3.0627603,
+    "performanceClockOffsetSeconds": -0.0157073,
+    "editor": false,
+    "developmentBuild": false,
+    "unityVersion": "6000.3.11f1",
+    "buildGuid": "0a8150166a364547b7696452f68ab3f9",
+    "performanceReportDirectory": "C:/Users/Jaden/AppData/LocalLow/DefaultCompany/multiplayer_game\\PerformanceRecordings\\20261211-023041-186-9e029ecb",
+    "performanceReportFile": "PerformanceReport.zip",
+    "performanceError": "",
+    "error": "",
+    "highlights": [
+        {
+            "id": "bb869b93ffd6413d8781c8bd259b0718",
+            "label": "Release note: café, comma, \"quote\"",
+            "category": "Manual",
+            "priority": "Medium",
+            "description": "",
+            "source": "manual",
+            "timestampSeconds": 0.0352571,
+            "frame": 0
+        },
+        {
+            "id": "f4cb016fce87412f98569aeae1bb736a",
+            "label": "Validation incident",
+            "category": "Test",
+            "priority": "High",
+            "description": "",
+            "source": "gameplay",
+            "timestampSeconds": 0.0418241,
+            "frame": 0
+        },
+        {
+            "id": "e9c0b632cfb74293bfab4eea62a5cbb7",
+            "label": "Plugin runtime marker",
+            "category": "Gameplay",
+            "priority": "High",
+            "description": "",
+            "source": "gameplay",
+            "timestampSeconds": 0.0489078,
+            "frame": 0
+        }
+    ]
+}

@@ -143,10 +143,12 @@ namespace CouchGuys.Player
         {if(PushingTrolley==cart){m_push.Value=null;ApplyState();}}
         void CapturePushPose(ShoppingTrolleyController cart)
         {
-            // Keep the connection where it started, including the player's height.
-            // Replicate the offset so every peer follows the same attachment point.
+            // Keep the attachment position and height, but turn toward the trolley.
+            // Replicate the pose so every peer follows the same attachment point.
             m_pushLocalPosition.Value=cart.transform.InverseTransformPoint(transform.position);
-            m_pushLocalRotation.Value=Quaternion.Inverse(cart.transform.rotation)*transform.rotation;
+            Vector3 facing=-m_pushLocalPosition.Value;
+            facing.y=0f;
+            m_pushLocalRotation.Value=Quaternion.LookRotation(facing.sqrMagnitude>.0001f?facing:Vector3.forward,Vector3.up);
         }
         void ApplyPushPose(ShoppingTrolleyController cart)
         {

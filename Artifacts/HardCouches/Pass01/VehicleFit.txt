@@ -1,0 +1,34 @@
+PASS: HardCouch_01(Clone) vehicle envelope Center: (0.00, 0.62, 0.00), Extents: (1.12, 0.62, 0.38)
+PASS: HardCouch_02(Clone) vehicle envelope Center: (0.00, 0.43, 0.00), Extents: (1.12, 0.43, 0.55)
+PASS: HardCouch_03(Clone) vehicle envelope Center: (0.00, 0.41, 0.00), Extents: (1.12, 0.41, 0.37)
+MOUNT: Truck slot0 HardCouch_01(Clone): position=(-0.88, 1.23, -1.05), rotation=(0.00, 90.00, 0.00), mesh=Center: (-0.88, 1.85, -1.05), Extents: (0.38, 0.62, 1.12)
+MOUNT: Truck slot1 HardCouch_02(Clone): position=(0.88, 1.23, -1.05), rotation=(0.00, 90.00, 0.00), mesh=Center: (0.88, 1.66, -1.05), Extents: (0.55, 0.43, 1.12)
+MOUNT: Truck slot2 HardCouch_03(Clone): position=(-0.88, 1.23, -3.45), rotation=(0.00, 90.00, 0.00), mesh=Center: (-0.88, 1.64, -3.45), Extents: (0.37, 0.41, 1.12)
+MOUNT: Truck slot3 HardCouch_01(Clone): position=(0.88, 1.23, -3.45), rotation=(0.00, 90.00, 0.00), mesh=Center: (0.88, 1.85, -3.45), Extents: (0.38, 0.62, 1.12)
+PASS: Truck cargo slots 0/1 do not overlap
+PASS: Truck cargo slots 0/2 do not overlap
+PASS: Truck cargo slots 0/3 do not overlap
+PASS: Truck cargo slots 1/2 do not overlap
+PASS: Truck cargo slots 1/3 do not overlap
+PASS: Truck cargo slots 2/3 do not overlap
+GEOMETRY: ThiefGetawayTruck RearCargoDoor_Right_LOD0_Mesh Center: (-0.66, 2.95, -4.01), Extents: (0.64, 0.93, 0.13)
+GEOMETRY: ThiefGetawayTruck RearCargoDoor_Left_LOD0_Mesh Center: (0.66, 2.95, -4.01), Extents: (0.64, 0.93, 0.13)
+GEOMETRY: ThiefGetawayTruck CargoBody_LOD0_Mesh Center: (0.00, 2.67, -1.82), Extents: (1.65, 1.42, 2.36)
+GEOMETRY: ThiefGetawayTruck YellowCargoStraps_LOD0_Mesh Center: (0.01, 4.75, -1.82), Extents: (1.46, 0.64, 1.29)
+MOUNT: ThiefGetawayTruck slot0 HardCouch_01(Clone): position=(0.00, 1.99, -1.75), rotation=(0.00, 90.00, 0.00), mesh=Center: (0.00, 2.61, -1.75), Extents: (0.38, 0.62, 1.12)
+MOUNT: Sled slot0 HardCouch_01(Clone): position=(-1.28, 0.93, 0.88), rotation=(0.00, 0.00, 0.00), mesh=Center: (-1.28, 1.55, 0.88), Extents: (1.12, 0.62, 0.38)
+PASS: HardCouch_01(Clone) fits Sled dock 0 with clearance
+MOUNT: Sled slot1 HardCouch_02(Clone): position=(1.28, 0.93, 0.88), rotation=(0.00, 0.00, 0.00), mesh=Center: (1.28, 1.36, 0.88), Extents: (1.12, 0.43, 0.55)
+PASS: HardCouch_02(Clone) fits Sled dock 1 with clearance
+MOUNT: Sled slot2 HardCouch_03(Clone): position=(-1.28, 0.93, -0.88), rotation=(0.00, 0.00, 0.00), mesh=Center: (-1.28, 1.34, -0.88), Extents: (1.12, 0.41, 0.37)
+PASS: HardCouch_03(Clone) fits Sled dock 2 with clearance
+MOUNT: Sled slot3 HardCouch_01(Clone): position=(1.28, 0.93, -0.88), rotation=(0.00, 0.00, 0.00), mesh=Center: (1.28, 1.55, -0.88), Extents: (1.12, 0.62, 0.38)
+PASS: HardCouch_01(Clone) fits Sled dock 3 with clearance
+PASS: Sled cargo slots 0/1 do not overlap
+PASS: Sled cargo slots 0/2 do not overlap
+PASS: Sled cargo slots 0/3 do not overlap
+PASS: Sled cargo slots 1/2 do not overlap
+PASS: Sled cargo slots 1/3 do not overlap
+PASS: Sled cargo slots 2/3 do not overlap
+MOUNT: MagneticHoverboard slot0 HardCouch_01(Clone): position=(0.00, 0.84, -0.85), rotation=(0.00, 90.00, 0.00), mesh=Center: (0.00, 1.46, -0.85), Extents: (0.38, 0.62, 1.12)
+INFO: ArmedMagneticHoverboard does not allow couch mounting.

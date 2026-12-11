@@ -12,6 +12,12 @@ foreach($source in Get-ChildItem -LiteralPath (Join-Path $raiderRoot 'Assets/_Pr
  [IO.Directory]::CreateDirectory((Split-Path $target -Parent))|Out-Null
  Copy-Item -LiteralPath $source.FullName -Destination $target -Force
 }
+# Current gameplay recording types reference the optional CaptureAndPromote runtime assembly.
+foreach($source in Get-ChildItem -LiteralPath (Join-Path $raiderRoot 'Assets/CaptureAndPromote/Runtime') -File) {
+ $target=Join-Path $raiderStage $source.FullName.Substring($raiderRoot.Length+1)
+ [IO.Directory]::CreateDirectory((Split-Path $target -Parent))|Out-Null
+ Copy-Item -LiteralPath $source.FullName -Destination $target -Force
+}
 $raiderMap=@{}
 foreach($metaPath in (& rg --files Assets -g '*.meta')) {
  $full=Join-Path $raiderRoot $metaPath

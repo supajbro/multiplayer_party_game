@@ -48,6 +48,8 @@ namespace CouchGuys.Gameplay.Couch
         [SerializeField] private CouchGuys.Gameplay.Delivery.DeliveryTierConfig m_easyDeliveryVisuals;
         [Tooltip("Shared Medium delivery visual list. Uses the same server-selected variant index on every client.")]
         [SerializeField] private DeliveryTierConfig m_mediumDeliveryVisuals;
+        [Tooltip("Hard-only saved luxury couch visuals. The server synchronizes the selected index to every client.")]
+        [SerializeField] private DeliveryTierConfig m_hardDeliveryVisuals;
         [SerializeField] private CouchCarrySettings m_settings;
         [SerializeField] private SledSettings m_sledSettings;
 
@@ -138,6 +140,7 @@ namespace CouchGuys.Gameplay.Couch
         private BoxCollider m_visualCollider;
         private Bounds m_originalVisualColliderBounds;
         private Bounds m_originalCargoBounds;
+        private Vector3[] m_originalCarryPointPositions;
         private readonly RaycastHit[] m_stepHits = new RaycastHit[12];
         private readonly RaycastHit[] m_sledRecoveryHits = new RaycastHit[32];
         private readonly Collider[] m_sledRecoveryOverlaps = new Collider[32];
@@ -352,7 +355,7 @@ namespace CouchGuys.Gameplay.Couch
             }
         }
 
-        /// <summary>Selects the visual used by this couch. Carry points and physics stay on the shared root.</summary>
+        /// <summary>Selects the visual and its optional grab positions. Carry points and physics stay on the shared root.</summary>
         [Server]
         public void SelectRandomModelVariantServer(bool easyDelivery = false)
         {
@@ -387,6 +390,11 @@ namespace CouchGuys.Gameplay.Couch
                 first = legacyCount + easyCount;
                 count = mediumCount;
             }
+            else if (tier == DeliveryTier.Hard && m_hardDeliveryVisuals != null && m_hardDeliveryVisuals.CouchVisualCount > 0)
+            {
+                first = legacyCount + easyCount + mediumCount;
+                count = m_hardDeliveryVisuals.CouchVisualCount;
+            }
         }
 
         private void OnModelVariantChanged(int previousIndex, int nextIndex, bool asServer)
@@ -412,6 +420,7 @@ namespace CouchGuys.Gameplay.Couch
             m_modelInstance = Instantiate(prefab, modelRoot, false);
             m_modelInstance.name = prefab.name;
             var profile = prefab.GetComponent<CouchVisualBounds>();
+            ApplyGrabPointOverrides(profile);
             if (m_visualCollider != null)
             {
                 Bounds bounds = profile != null ? profile.CollisionBounds : m_originalVisualColliderBounds;
@@ -422,6 +431,30 @@ namespace CouchGuys.Gameplay.Couch
             m_appliedModelVariantIndex = selectedIndex;
         }
 
+        private void ApplyGrabPointOverrides(CouchVisualBounds profile)
+        {
+            if (m_carryPoints == null) return;
+            // Capture authored defaults once, before the first model applies overrides.
+            // Store parent-local positions so custom CarryPoints transforms are preserved.
+            if (m_originalCarryPointPositions == null)
+            {
+                m_originalCarryPointPositions = new Vector3[m_carryPoints.Length];
+                for (int i = 0; i < m_carryPoints.Length; i++)
+                    if (m_carryPoints[i] != null)
+                        m_originalCarryPointPositions[i] = m_carryPoints[i].transform.localPosition;
+            }
+
+            for (int i = 0; i < m_carryPoints.Length; i++)
+            {
+                var point = m_carryPoints[i];
+                if (point == null) continue;
+                if (profile != null && profile.TryGetGrabPosition(point.PointIndex, out Vector3 position))
+                    point.transform.position = transform.TransformPoint(position);
+                else
+                    point.transform.localPosition = m_originalCarryPointPositions[i];
+            }
+        }
+
         private GameObject ResolveModelVariant(int index)
         {
             int legacyCount = m_modelPrefabs != null ? m_modelPrefabs.Length : 0;
@@ -430,7 +463,10 @@ namespace CouchGuys.Gameplay.Couch
             index -= legacyCount;
             int easyCount = m_easyDeliveryVisuals != null ? m_easyDeliveryVisuals.CouchVisualCount : 0;
             if (index < easyCount) return m_easyDeliveryVisuals.GetCouchVisual(index);
-            return m_mediumDeliveryVisuals != null ? m_mediumDeliveryVisuals.GetCouchVisual(index - easyCount) : null;
+            index -= easyCount;
+            int mediumCount = m_mediumDeliveryVisuals != null ? m_mediumDeliveryVisuals.CouchVisualCount : 0;
+            if (index < mediumCount) return m_mediumDeliveryVisuals.GetCouchVisual(index);
+            return m_hardDeliveryVisuals != null ? m_hardDeliveryVisuals.GetCouchVisual(index - mediumCount) : null;
         }
 
         private void FixedUpdate()

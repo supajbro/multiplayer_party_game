@@ -96,6 +96,11 @@ namespace CouchGuys.Feedback
             FollowTarget();
         }
 
+        // Unity invokes listener filters on the mixer thread; the capture sink only copies
+        // into a bounded queue and never changes the buffer heard by the player.
+        private void OnAudioFilterRead(float[] data, int channels) =>
+            CouchGuys.Networking.RuntimeVideoRecorder.CaptureAudio(data, channels);
+
         private void FollowTarget() =>
             transform.SetPositionAndRotation(m_target.position, m_target.rotation);
 

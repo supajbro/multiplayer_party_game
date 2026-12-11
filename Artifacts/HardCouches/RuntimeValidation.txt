@@ -1,0 +1,72 @@
+Hard couch integration validation
+PASS: Network couch references Hard config
+PASS: Tier counts: Easy 10, Medium 3, Hard 3
+PASS: Hard contains all three distinct luxury prefabs
+PASS: Four saved carry points preserved
+PASS: Easy isolated synchronized range: 3 + 10
+PASS: Easy resolves only its own saved visual 0
+PASS: Easy resolves only its own saved visual 1
+PASS: Easy resolves only its own saved visual 2
+PASS: Easy resolves only its own saved visual 3
+PASS: Easy resolves only its own saved visual 4
+PASS: Easy resolves only its own saved visual 5
+PASS: Easy resolves only its own saved visual 6
+PASS: Easy resolves only its own saved visual 7
+PASS: Easy resolves only its own saved visual 8
+PASS: Easy resolves only its own saved visual 9
+PASS: Medium isolated synchronized range: 13 + 3
+PASS: Medium resolves only its own saved visual 0
+PASS: Medium resolves only its own saved visual 1
+PASS: Medium resolves only its own saved visual 2
+PASS: Hard isolated synchronized range: 16 + 3
+PASS: Hard resolves only its own saved visual 0
+PASS: Hard resolves only its own saved visual 1
+PASS: Hard resolves only its own saved visual 2
+PASS: Reject invalid index -1
+PASS: Reject invalid index 19
+PASS: Reject invalid index 99
+PASS: FishNet host started
+PASS: Random Hard selection reaches model 1
+PASS: Model 1 applies saved collider and preserves identity
+PASS: Authored grab position 0/0
+PASS: Model-specific grab point applied 0/0
+PASS: Authored grab position 0/1
+PASS: Model-specific grab point applied 0/1
+PASS: Authored grab position 0/2
+PASS: Model-specific grab point applied 0/2
+PASS: Authored grab position 0/3
+PASS: Model-specific grab point applied 0/3
+PASS: Random Hard selection reaches model 2
+PASS: Model 2 applies saved collider and preserves identity
+PASS: Authored grab position 1/0
+PASS: Model-specific grab point applied 1/0
+PASS: Authored grab position 1/1
+PASS: Model-specific grab point applied 1/1
+PASS: Authored grab position 1/2
+PASS: Model-specific grab point applied 1/2
+PASS: Authored grab position 1/3
+PASS: Model-specific grab point applied 1/3
+PASS: Random Hard selection reaches model 3
+PASS: Model 3 applies saved collider and preserves identity
+PASS: Authored grab position 2/0
+PASS: Model-specific grab point applied 2/0
+PASS: Authored grab position 2/1
+PASS: Model-specific grab point applied 2/1
+PASS: Authored grab position 2/2
+PASS: Model-specific grab point applied 2/2
+PASS: Authored grab position 2/3
+PASS: Model-specific grab point applied 2/3
+PASS: 120 independent random Hard deliveries stay in pool and reach all 3: 34/44/42
+PASS: Independent late client connected
+PASS: Late join model and identity match 901
+PASS: Late join collision bounds match 901
+PASS: Late join model and identity match 902
+PASS: Late join collision bounds match 902
+PASS: Late join model and identity match 903
+PASS: Late join collision bounds match 903
+PASS: Easy live selection replicates and stays isolated
+PASS: Medium live selection replicates and stays isolated
+PASS: Hard live selection replicates and stays isolated
+PASS: Medium live selection replicates and stays isolated
+PASS: Hard live selection replicates and stays isolated
+COMPLETE: Hard-only saved assets, server selection, collisions, grab positions, delivery identities, late join and live replication.

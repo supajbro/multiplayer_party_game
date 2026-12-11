@@ -30,7 +30,7 @@ namespace CouchGuys.Tests.Editor
             Assert.That(medium.CouchVisualCount, Is.EqualTo(3));
             Assert.That(Enumerable.Range(0, 3).Select(medium.GetCouchVisual).Distinct().Count(), Is.EqualTo(3));
             Assert.That(easy.CouchVisualCount, Is.EqualTo(10));
-            Assert.That(hard.CouchVisualCount, Is.Zero);
+            Assert.That(hard.CouchVisualCount, Is.EqualTo(3));
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var range = typeof(CouchCarryController).GetMethod("GetModelVariantRange", flags);
             var resolve = typeof(CouchCarryController).GetMethod("ResolveModelVariant", flags);
@@ -40,7 +40,8 @@ namespace CouchGuys.Tests.Editor
             Assert.That(count, Is.EqualTo(3));
             for (int i = 0; i < count; i++)
                 Assert.That(resolve.Invoke(couch, new object[] { first + i }), Is.SameAs(medium.GetCouchVisual(i)));
-            Assert.That(resolve.Invoke(couch, new object[] { first + count }), Is.Null);
+            Assert.That(resolve.Invoke(couch, new object[] { first + count }), Is.SameAs(hard.GetCouchVisual(0)));
+            Assert.That(resolve.Invoke(couch, new object[] { first + count + hard.CouchVisualCount }), Is.Null);
         }
     }
 }

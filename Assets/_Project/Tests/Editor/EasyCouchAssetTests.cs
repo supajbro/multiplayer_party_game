@@ -30,7 +30,9 @@ namespace CouchGuys.Tests.Editor
             foreach (string name in new[] { "Hard" })
             {
                 var other = AssetDatabase.LoadAssetAtPath<DeliveryTierConfig>($"Assets/_Project/Settings/Delivery/{name}Delivery.asset");
-                Assert.That(other.CouchVisualCount, Is.Zero);
+                Assert.That(other.CouchVisualCount, Is.EqualTo(3));
+                Assert.That(Enumerable.Range(0, other.CouchVisualCount).Select(other.GetCouchVisual)
+                    .Intersect(Enumerable.Range(0, tier.CouchVisualCount).Select(tier.GetCouchVisual)), Is.Empty);
             }
         }
     }

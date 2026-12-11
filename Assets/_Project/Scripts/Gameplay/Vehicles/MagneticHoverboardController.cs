@@ -56,7 +56,7 @@ namespace CouchGuys.Gameplay.Vehicles
         public NetworkObject Driver => m_driver.Value;
         public bool HasThiefDriver => Driver != null && Driver.TryGetComponent<ThiefNavigator>(out _);
         internal bool HasPlayerDriver => Driver != null && Driver.TryGetComponent<PlayerHoverboardInteractor>(out _);
-        internal bool AllowsPlayerDriving => !TryGetComponent<HoverboardRaider>(out _);
+        internal bool AllowsPlayerDriving => !TryGetComponent(out HoverboardRaider raider) || raider.AllowsPlayerDriving;
         internal Vector3 CombatAimPoint => m_chassisCollider != null ? m_chassisCollider.bounds.center : transform.position;
         public CouchCarryController Couch => m_couch.Value != null ? m_couch.Value.GetComponent<CouchCarryController>() : null;
         public Transform CouchAnchor => m_couchAnchor;
@@ -197,6 +197,7 @@ namespace CouchGuys.Gameplay.Vehicles
             if (!IsServerInitialized || IsDestroyed || player == null || Driver != null || !player.CanMount || Speed > m_settings.MagnetMaximumSpeed ||
                 !IsInMountRange(player.transform.position)) return false;
             m_driver.Value = player.NetworkObject;
+            if (TryGetComponent(out HoverboardRaider raider)) raider.NotifyPlayerMountedServer();
             ResetWeaponLook();
             m_input = Vector2.zero; m_lastInput = Time.time;
             return true;

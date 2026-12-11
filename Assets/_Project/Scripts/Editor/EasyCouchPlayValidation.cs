@@ -140,8 +140,9 @@ namespace CouchGuys.Editor
             var first = couches[0]; first.SelectRandomModelVariantServer(false);
             float until = Time.time + .5f; while (Time.time < until) yield return null;
             var firstReplica = s_remote.ClientManager.Objects.Spawned[first.ObjectId].GetComponent<CouchCarryController>();
-            Check(first.ModelVariantIndex < 3 && firstReplica.ModelVariantIndex == first.ModelVariantIndex &&
-                first.GetComponent<BoxCollider>().size == new Vector3(2.1f,.9f,.9f), "Legacy selection keeps original models and restores original collider on both peers");
+            Check(first.ModelVariantIndex >= 16 && first.ModelVariantIndex < 19 && firstReplica.ModelVariantIndex == first.ModelVariantIndex &&
+                Vector3.Distance(first.GetComponent<BoxCollider>().size, Visual(first).GetComponent<CouchVisualBounds>().CollisionBounds.size) < .001f,
+                "Hard selection switches to its luxury pool and applies its saved collision bounds on both peers");
             first.SelectRandomModelVariantServer(true);
             until = Time.time + .5f; while (Time.time < until) yield return null;
             Check(firstReplica.ModelVariantIndex == first.ModelVariantIndex && Visual(firstReplica).name == Visual(first).name,

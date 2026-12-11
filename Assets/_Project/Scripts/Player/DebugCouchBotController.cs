@@ -193,6 +193,7 @@ namespace CouchGuys.Player
 
         private void Update()
         {
+            using var performanceScope = CouchGuys.Networking.PerformanceWorkload.Measure(CouchGuys.Networking.PerformanceWorkload.SystemId.TeammateAI, Time.frameCount);
             if (!CanSimulate())
             {
                 return;

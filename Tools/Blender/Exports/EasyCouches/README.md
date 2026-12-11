@@ -17,7 +17,7 @@ The numbered Blender contact sheet is `easy_couches_contact_sheet.png`.
 
 The existing `Couch.prefab` remains the only networked gameplay couch. Its original three-model list, carry points, settings, Rigidbody, NetworkTransform, stamina and interaction components are preserved. The ten prefabs are visual assets instantiated by the existing visual-selection path; they are not standalone pickups or additional network spawnables.
 
-For each Easy delivery, the server independently chooses a uniformly random entry in the Easy configuration. Its index is synchronised by the existing FishNet SyncVar, including late joining clients. Legacy indices remain reserved for the original models. Medium and Hard continue using that original pool. Easy collision profiles are applied as gameplay state; legacy selection restores the original collider and cargo bounds.
+For each Easy delivery, the server independently chooses a uniformly random entry in the Easy configuration. Its index is synchronised by the existing FishNet SyncVar, including late joining clients. Legacy indices remain reserved for the original models. Medium and Hard now use their own separate saved visual pools. Each selected visual applies its saved collision profile as gameplay state; legacy selection restores the original collider and cargo bounds.
 
 No prefab hierarchy is constructed at runtime. No authoring tool regenerates assets on import, script reload or Play. The explicit authoring menu creates missing assets and preserves existing prefab/material Inspector customisations.
 

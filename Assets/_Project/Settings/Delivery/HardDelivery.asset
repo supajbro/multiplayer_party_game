@@ -17,7 +17,10 @@ MonoBehaviour:
   m_description: Haul the couch to a mansion at the far end of the neighbourhood.
   m_icon: {fileID: 0}
   m_colour: {r: 0.82, g: 0.23, b: 0.27, a: 1}
-  m_couchVisualPrefabs: []
+  m_couchVisualPrefabs:
+  - {fileID: 2059967416389503911, guid: 883cdadfeac730f48a7fe104b12a100c, type: 3}
+  - {fileID: 15606263938082592, guid: 9c391ea27ffb1f946aca5d3c4fd01b39, type: 3}
+  - {fileID: 1533186842759950500, guid: aca3e5096eef3e344a8771d35a217c6b, type: 3}
   m_purchasePrice: 2000
   m_reward: 14000
   m_baseDeliveryTime: 75

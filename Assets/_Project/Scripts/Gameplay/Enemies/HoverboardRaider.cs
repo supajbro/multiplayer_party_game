@@ -4,6 +4,7 @@ using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Player;
 using FishNet;
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -27,6 +28,11 @@ namespace CouchGuys.Gameplay.Enemies
         [SerializeField, Min(0)] private float m_switchDelay = 2f;
         [SerializeField, Min(.1f)] private float m_stuckSeconds = 2f;
         [SerializeField, Min(.1f)] private float m_turretReactionTime = 1f;
+        [Header("Player capture")]
+        [SerializeField, Tooltip("Players can drive this board after its original enemy driver is killed. Capture preserves its remaining health.")]
+        private bool m_allowPlayerCapture = true;
+        private readonly SyncVar<bool> m_driverDefeated = new();
+        private readonly SyncVar<bool> m_captured = new();
         private MagneticHoverboardController m_board;
         private readonly List<ThiefNavigator> m_crew = new(4);
         private readonly List<DamageRecord> m_damage = new();
@@ -39,6 +45,8 @@ namespace CouchGuys.Gameplay.Enemies
         public PlayerHealth Target { get; private set; }
         public MagneticHoverboardController Board => m_board != null ? m_board : m_board = GetComponent<MagneticHoverboardController>();
         public IReadOnlyList<ThiefNavigator> Crew => m_crew;
+        public bool IsCaptured => m_captured.Value;
+        public bool AllowsPlayerDriving => m_allowPlayerCapture && m_driverDefeated.Value && !Board.IsDestroyed;
         public Transform GetAnchor(int seat) => seat == 0 ? Board.DriverAnchor :
             seat > 0 && seat <= m_passengerAnchors.Length ? m_passengerAnchors[seat - 1] : null;
 
@@ -52,9 +60,23 @@ namespace CouchGuys.Gameplay.Enemies
             return navigator != null && navigator.CombatSquad == this;
         }
 
+        // Former crewmates remain allies to one another, but the captured vehicle becomes a valid target.
+        public bool IgnoresCrewWeaponCollider(Collider collider) => Owns(collider) &&
+            (!IsCaptured || !collider.transform.IsChildOf(transform));
+
+        [Server]
+        internal void NotifyPlayerMountedServer()
+        {
+            if (!AllowsPlayerDriving || !Board.HasPlayerDriver) return;
+            m_captured.Value = true;
+            ReleaseCrewServer();
+        }
+
         public override void OnStartServer()
         {
             base.OnStartServer();
+            m_driverDefeated.Value = false;
+            m_captured.Value = false;
             m_progressPosition = transform.position;
             m_stuckSince = Time.time;
         }
@@ -124,6 +146,11 @@ namespace CouchGuys.Gameplay.Enemies
         private void Update()
         {
             if (!IsServerInitialized) return;
+            // Losing a seat to knockback/grappling is not a kill. Track the original driver's health,
+            // including when they were dismounted, and retain this state after their corpse despawns.
+            if (!m_driverDefeated.Value && m_crew.Count > 0 && m_crew[0] != null &&
+                m_crew[0].TryGetComponent(out ThiefHealth originalDriver) && !originalDriver.IsAlive)
+                m_driverDefeated.Value = true;
             if (Time.time >= m_nextTarget || Target == null || !Target.IsEnemyTargetable)
             {
                 m_nextTarget = Time.time + Mathf.Max(.1f, m_targetRefreshInterval);
@@ -136,6 +163,8 @@ namespace CouchGuys.Gameplay.Enemies
                     m_reactionUntil = Time.time + m_turretReactionTime;
                 }
             }
+            // Player input owns steering and firing permanently after capture, including after dismounts.
+            if (IsCaptured) return;
             if (Board.IsDestroyed || !HasLivingDriver())
             {
                 ReleaseCrewServer();

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Passed" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.1002154">
+  <test-suite type="TestSuite" id="1000" name="multiplayer_game" fullname="multiplayer_game" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.100215" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1011" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Jaden/Documents/MyUnityProjects/multiplayer_party_game/Temp/MediumCouchesAuthoring/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.091988" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14296" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1012" name="CouchGuys" fullname="CouchGuys" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.091004" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1013" name="Tests" fullname="CouchGuys.Tests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.090411" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1014" name="Editor" fullname="CouchGuys.Tests.Editor" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.089778" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="EasyCouchAssetTests" fullname="CouchGuys.Tests.Editor.EasyCouchAssetTests" classname="CouchGuys.Tests.Editor.EasyCouchAssetTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.048459" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="EasyVisualsHaveValidMaterialsLodsAndCollisionProfiles" fullname="CouchGuys.Tests.Editor.EasyCouchAssetTests.EasyVisualsHaveValidMaterialsLodsAndCollisionProfiles" methodname="EasyVisualsHaveValidMaterialsLodsAndCollisionProfiles" classname="CouchGuys.Tests.Editor.EasyCouchAssetTests" runstate="Runnable" seed="1980523639" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.021038" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PASS: shared network couch retains original three models, four grab points and Easy config reference.
+PASS: EasyCouch_01: bounds (2.12, 1.42, 0.99), triangles 6140/2946/1228, 3 LODs, valid Toon materials.
+PASS: EasyCouch_02: bounds (2.12, 1.42, 0.99), triangles 4708/2258/940, 3 LODs, valid Toon materials.
+PASS: EasyCouch_03: bounds (2.12, 1.41, 0.99), triangles 8196/3934/1638, 3 LODs, valid Toon materials.
+PASS: EasyCouch_04: bounds (2.12, 1.42, 0.99), triangles 4708/2258/940, 3 LODs, valid Toon materials.
+PASS: EasyCouch_05: bounds (2.12, 1.55, 1.01), triangles 9398/4466/1808, 3 LODs, valid Toon materials.
+PASS: EasyCouch_06: bounds (2.22, 1.42, 1.08), triangles 5856/2810/1170, 3 LODs, valid Toon materials.
+PASS: EasyCouch_07: bounds (2.12, 1.42, 0.99), triangles 5604/2688/1120, 3 LODs, valid Toon materials.
+PASS: EasyCouch_08: bounds (2.12, 1.42, 1.01), triangles 8740/4194/1748, 3 LODs, valid Toon materials.
+PASS: EasyCouch_09: bounds (2.12, 1.42, 0.99), triangles 6056/2906/1210, 3 LODs, valid Toon materials.
+PASS: EasyCouch_10: bounds (2.12, 1.42, 1.01), triangles 7868/3775/1572, 3 LODs, valid Toon materials.
+PASS: Medium and Hard visual pools remain separate from Easy.
+]]></output>
+              </test-case>
+              <test-case id="1003" name="SharedGameplayAndDifficultyPoolsRetainTheirConfiguredReferences" fullname="CouchGuys.Tests.Editor.EasyCouchAssetTests.SharedGameplayAndDifficultyPoolsRetainTheirConfiguredReferences" methodname="SharedGameplayAndDifficultyPoolsRetainTheirConfiguredReferences" classname="CouchGuys.Tests.Editor.EasyCouchAssetTests" runstate="Runnable" seed="484137099" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.011102" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1004" name="HardCouchAssetTests" fullname="CouchGuys.Tests.Editor.HardCouchAssetTests" classname="CouchGuys.Tests.Editor.HardCouchAssetTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.032308" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1006" name="EveryHardCouchFitsTheActualSledDockAndHasReachableGrabPositions" fullname="CouchGuys.Tests.Editor.HardCouchAssetTests.EveryHardCouchFitsTheActualSledDockAndHasReachableGrabPositions" methodname="EveryHardCouchFitsTheActualSledDockAndHasReachableGrabPositions" classname="CouchGuys.Tests.Editor.HardCouchAssetTests" runstate="Runnable" seed="987116445" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.006173" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="HardSelectionIsSerializedAndDisjointFromEasyAndMedium" fullname="CouchGuys.Tests.Editor.HardCouchAssetTests.HardSelectionIsSerializedAndDisjointFromEasyAndMedium" methodname="HardSelectionIsSerializedAndDisjointFromEasyAndMedium" classname="CouchGuys.Tests.Editor.HardCouchAssetTests" runstate="Runnable" seed="923704183" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.002087" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="LuxuryAssetsHaveValidLodsMaterialsAndEditableBounds" fullname="CouchGuys.Tests.Editor.HardCouchAssetTests.LuxuryAssetsHaveValidLodsMaterialsAndEditableBounds" methodname="LuxuryAssetsHaveValidLodsMaterialsAndEditableBounds" classname="CouchGuys.Tests.Editor.HardCouchAssetTests" runstate="Runnable" seed="2110893428" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.020923" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PASS: HardCouch_01: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.62, 0.00), Extents: (1.12, 0.62, 0.38), matching editable collision profile.
+PASS: HardCouch_02: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.43, 0.00), Extents: (1.12, 0.43, 0.55), matching editable collision profile.
+PASS: HardCouch_03: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.41, 0.00), Extents: (1.12, 0.41, 0.37), matching editable collision profile.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1008" name="MediumCouchAssetTests" fullname="CouchGuys.Tests.Editor.MediumCouchAssetTests" classname="CouchGuys.Tests.Editor.MediumCouchAssetTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.006605" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1010" name="MediumSelectionResolvesOnlyItsSavedPrefabsAndPreservesOtherTiers" fullname="CouchGuys.Tests.Editor.MediumCouchAssetTests.MediumSelectionResolvesOnlyItsSavedPrefabsAndPreservesOtherTiers" methodname="MediumSelectionResolvesOnlyItsSavedPrefabsAndPreservesOtherTiers" classname="CouchGuys.Tests.Editor.MediumCouchAssetTests" runstate="Runnable" seed="1346988656" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.001063" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="MediumVisualsHaveValidMaterialsLodsAndCollisionProfiles" fullname="CouchGuys.Tests.Editor.MediumCouchAssetTests.MediumVisualsHaveValidMaterialsLodsAndCollisionProfiles" methodname="MediumVisualsHaveValidMaterialsLodsAndCollisionProfiles" classname="CouchGuys.Tests.Editor.MediumCouchAssetTests" runstate="Runnable" seed="1296750421" result="Passed" start-time="2026-12-10 20:59:03Z" end-time="2026-12-10 20:59:03Z" duration="0.003857" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[PASS: MediumCouch_01: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.65, 0.03), Extents: (1.38, 0.65, 0.57), matching editable collision profile.
+PASS: MediumCouch_02: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.65, 0.30), Extents: (1.38, 0.65, 0.82), matching editable collision profile.
+PASS: MediumCouch_03: three descending LODs, one Toon atlas material, bounds Center: (0.00, 0.67, 0.02), Extents: (1.35, 0.67, 0.54), matching editable collision profile.
+Saving results to: C:/Users/Jaden/AppData/LocalLow/DefaultCompany/multiplayer_game\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

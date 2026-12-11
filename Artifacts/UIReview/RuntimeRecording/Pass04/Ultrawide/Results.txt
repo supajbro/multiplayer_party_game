@@ -1,0 +1,20 @@
+Standalone release video validation
+PASS: Running a non-development standalone build
+PASS: Loopback host connected
+PASS: Uninitialized player cannot start recording
+PASS: Local ownership initialized
+PASS: Release debug restrictions preserved for ordinary player name
+PASS: Existing authorized release identity can access recording
+PASS: Player camera is active
+PASS: Camera and GUI are rendering: camera=151, GUI=229
+PASS: Runtime screen/audio capture starts: Recording video — F10 adds a bookmark
+PASS: Repeated start preserves one session
+PASS: Recording survives menu closure and paused time scale
+PASS: MP4 finalization completes
+PASS: Video metadata complete: 
+PASS: Video frames and mixed game audio captured
+PASS: Manual, project-event and plugin bookmarks exported
+PASS: Accompanying performance report saved alongside MP4
+PASS: A second video-only session starts
+PASS: Disabled recorder still finalizes its video and metadata
+COMPLETE

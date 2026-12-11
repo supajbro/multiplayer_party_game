@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &15606263938082592
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2581433678287359467}
+  - component: {fileID: 7353848759390212221}
+  - component: {fileID: 4669254566054754478}
+  m_Layer: 0
+  m_Name: HardCouch_02
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2581433678287359467
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 15606263938082592}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1571810784625481354}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &7353848759390212221
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 15606263938082592}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: -0.000046133995, y: 0.43269908, z: 0.00072166324}
+  m_Size: 2.2411087
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.55
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 103761301657447779}
+  - screenRelativeHeight: 0.25
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3449124777151772630}
+  - screenRelativeHeight: 0.065
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 8980289644188304103}
+  m_Enabled: 1
+--- !u!114 &4669254566054754478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 15606263938082592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6233e22f5cc7a314fb5abf4ae42d9331, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Couch.CouchVisualBounds
+  m_collisionBounds:
+    m_Center: {x: 0, y: 0.43269908, z: -0.00007414818}
+    m_Extent: {x: 1.12, y: 0.43269908, z: 0.55000454}
+  m_overrideGrabPoints: 1
+  m_frontLeftGrabPosition: {x: -0.784, y: 0.30288935, z: -0.6150787}
+  m_frontRightGrabPosition: {x: 0.784, y: 0.30288935, z: -0.6150787}
+  m_rearLeftGrabPosition: {x: -0.784, y: 0.30288935, z: 0.6149304}
+  m_rearRightGrabPosition: {x: 0.784, y: 0.30288935, z: 0.6149304}
+--- !u!1001 &1322519978402361697
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2581433678287359467}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+      propertyPath: m_Name
+      value: hard_couch_02_pearl_atelier
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 4742473837712756890, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+--- !u!23 &103761301657447779 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1380963186038987778, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+  m_PrefabInstance: {fileID: 1322519978402361697}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1571810784625481354 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+  m_PrefabInstance: {fileID: 1322519978402361697}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3449124777151772630 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -4789780117752215881, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+  m_PrefabInstance: {fileID: 1322519978402361697}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8980289644188304103 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1226407141499128954, guid: 4f0f556d069d5f5eaac786e7e7be4ec5, type: 3}
+  m_PrefabInstance: {fileID: 1322519978402361697}
+  m_PrefabAsset: {fileID: 0}

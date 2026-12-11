@@ -1,0 +1,5 @@
+Reference: existing PlayerDebugMenu immediate-mode UI; Couch Guys navy/cream identity.
+Unity 6000.3.11f1, graphics-enabled non-interactive batch with Direct3D 11 / RTX 3060 Ti.
+ScreenCapture.CaptureScreenshot requested while the Performance tab was selected and recording. No PNG was produced by the batch Editor. No rendered visual approval is claimed.
+Required visual passes 1-3 and resolution sweep are unfinished because this capture path did not render an image. No interactive Unity Editor was opened or controlled.
+Functional host integration checks passed; these do not substitute for screenshots.
