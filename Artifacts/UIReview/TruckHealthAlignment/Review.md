@@ -1,0 +1,21 @@
+# Truck health alignment correction
+
+Updated the existing saved PlayerWeaponHud truck component to match the user's gameplay screenshot feedback. No existing player HUD position, minimap setting, ammo rule, input prompt or truck hide-list entry was changed.
+
+The track now shares the housing's exact centre. Its rim is 390 x 54, inner track 386 x 50 and fill area 382 x 46 canvas units. The fill remains a fixed full-size quad. The existing PlayerStatusBar component controls the existing HealthCapsuleFill material, including its animated wave, gradient, edge treatment and health colour response. Player and truck use separate, lifecycle-managed instances of that same material; no shared material asset or shader source was modified.
+
+CRITICAL now sits entirely above the border, in a 240 x 44 dark warning backing. Its lower edge is 12 canvas units above the housing. The backing, triangle and text are saved children and remain Inspector-editable. They disappear at normal health. There is no truck image, title, percentage or other telemetry.
+
+| Pass | Actual Unity evidence | Findings / action |
+| --- | --- | --- |
+| 1 | [Normal](Pass01/TruckHud-Centered01-Normal.png), [critical on bright](Pass01/TruckHud-Centered01-Critical-Bright.png) | Corrected the low, thin fill to a centred, taller track and reused the player-health shader/controller. Warning moved above the shell. Coral text had weak contrast against a bright backdrop, so add a small navy backing and centre the warning group. |
+| 2 | [Critical on bright](Pass02/TruckHud-Centered02-Critical-Bright.png) | Backing restores warning readability; bar remains centred. Shader identity, independent player/truck material state, full-width geometry and health-state checks pass. No remaining layout defect found; proceed with a targeted resolution and animation audit. |
+| 3 | [Normal with saved truck](Pass03/Truck-Healthy.png), [critical with saved truck](Pass03/Truck-Rendered.png), [later wave phase](Pass03/Truck-Healthy-WaveLater.png) | Audit confirms the normal and critical layouts over the saved truck in batch Play mode. Wave highlight changes between the two healthy captures and matches the player-health effect. [720p](Pass03/TruckHud-Centered03-Critical-720p.png) and [4:3 empty health](Pass03/TruckHud-Centered03-Critical-4x3.png) have no clipping; ultrawide and 1080p captures also pass. This pass is an edge-state/animation audit, not a fabricated corrective iteration. |
+
+Unity 6000.3.11f1 batch compile/capture succeeded. The final suite records 350 passing assertions across seven state/resolution fixtures, including exact world-space centring, warning entirely above the housing, shader identity, independent material values, health thresholds, zero/full clamping, mounting visibility/restoration and viewport framing. The source asset validator confirms all previously existing HUD blocks and bindings remain unchanged aside from the previously authorized additive root/view references. No new file-ID collisions or missing local references were found. git diff --check passed.
+
+The shader animation captures use a fixed simulation delta in the isolated batch fixture for repeatable phase separation. No gameplay time setting or production shader was changed. Saved source assets were refreshed into Temp/RailgunGameplay; staged assets were not copied back. The interactive Unity Editor was not controlled. A stale batch compiler-worker conflict was resolved by restarting only this task's batch process.
+
+Limits: the 3D preview uses the real truck/HUD prefabs with synthetic road/ground and no active delivery rows; the minimap remains in its authored inactive fixture state. It is not a live multiplayer or busy-neighbourhood validation. Controller gameplay, large-text settings and performance profiling were not run. Full live gameplay visual validation remains outstanding for those cases.
+
+Reproduce using the existing staging/capture workflow with TRUCK_HUD_PASS=Centered03 and execute method ReviewTruckHealthHud.Run. It performs the fixture suite and then the batch Play mode normal/critical/wave captures. A graphics-capable Unity license and the cached stage are required; do not use -nographics or -quit.

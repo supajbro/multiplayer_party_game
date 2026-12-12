@@ -24,6 +24,7 @@ namespace CouchGuys.Gameplay.Weapons
         private VehicleHud m_vehicleHud;
         private PlayerTruckInteractor m_truck;
         private PlayerHoverboardInteractor m_hoverboard;
+        private TruckController m_healthTruck;
         private PlayerWeaponController m_weapons;
         private PlayerHealth m_health;
         private PlayerStamina m_stamina;
@@ -129,6 +130,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_stamina.StaminaChanged += OnStaminaChanged;
             OnHealthChanged(m_health.CurrentHealth, m_health.MaximumHealth);
             OnStaminaChanged(m_stamina.CurrentStamina, m_stamina.MaximumStamina);
+            OnTruckHealthChanged();
         }
 
         private void ResolveWorldReferences()
@@ -295,8 +297,15 @@ namespace CouchGuys.Gameplay.Weapons
         private void LateUpdate()
         {
             if (!m_hudBuilt) return;
-            m_view.PresentVehicleMode((m_truck != null && m_truck.CurrentTruck != null) ||
-                (m_hoverboard != null && m_hoverboard.IsMounted));
+            TruckController truck = m_truck != null && m_truck.CurrentTruck != null ? m_truck.CurrentTruck : null;
+            m_view.PresentVehicleMode(truck != null || (m_hoverboard != null && m_hoverboard.IsMounted), truck != null);
+            if (!ReferenceEquals(truck, m_healthTruck))
+            {
+                if (!ReferenceEquals(m_healthTruck, null)) m_healthTruck.HealthChanged -= OnTruckHealthChanged;
+                m_healthTruck = truck;
+                if (truck != null) truck.HealthChanged += OnTruckHealthChanged;
+                OnTruckHealthChanged();
+            }
             var dispatcher = DispatcherMenuController.Active;
             bool hideForDispatcher = dispatcher != null && dispatcher.Owner == m_carrier;
             if (hideForDispatcher && !m_hiddenForDispatcher)
@@ -322,8 +331,18 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void OnDisable() => ReleaseHud();
 
+        private void OnTruckHealthChanged()
+        {
+            if (m_view == null) return;
+            bool mounted = m_healthTruck != null;
+            m_view.PresentTruckHealth(mounted, mounted ? m_healthTruck.HealthFraction : 0f,
+                mounted && m_healthTruck.Settings != null ? m_healthTruck.Settings.CriticalHealthThreshold : 0f);
+        }
+
         private void ReleaseHud()
         {
+            if (!ReferenceEquals(m_healthTruck, null)) m_healthTruck.HealthChanged -= OnTruckHealthChanged;
+            m_healthTruck = null;
             if (m_health != null) m_health.HealthChanged -= OnHealthChanged;
             if (m_stamina != null) m_stamina.StaminaChanged -= OnStaminaChanged;
             if (m_canvasRoot != null) Destroy(m_canvasRoot);

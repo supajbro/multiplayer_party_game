@@ -6,11 +6,15 @@ Concept-only deliverable, 12 December 2026. Five sequential imagegen passes, gen
 
 The supplied suburban truck screenshot governs gameplay context. `Artifacts/PlayerWeaponHud/PlayerWeaponHud-ActiveDeliveries.png` governs the existing HUD composition and ivory shell/navy visor/cyan lighting. `Artifacts/TruckUICurrent/TruckUI.png` documents the current vehicle visibility problem. Project Couch Guys design-system and game-ui-ux skills inform readability and hierarchy.
 
-Keep player health, currency, minimap, objective, active deliveries, weapon readout and interaction prompts visible in vehicle mode. Keep other state-dependent HUD behavior intact, including failure, reward and downed presentation when applicable. Hide only item hotbar/slots and player stamina. Truck telemetry becomes health only: icon, label, fill and percentage, with a health warning at critical values. No speed, fuel, seat display or vehicle-name panel.
+User correction after pass 5 supersedes the full-screen compositions below. Preserve the actual current PlayerWeaponHud layout, anchors, sizes, artwork and normal visibility rules exactly. Do not move the minimap or enable the ammo count. Add only truck health to the saved PlayerWeaponHud and hide only item hotbar/slots and player stamina while in the truck. Do not restyle or relabel player health or change the interaction prompt.
+
+Truck health contains only the fill track and a warning triangle with CRITICAL text at critical health. Omit the truck image, TRUCK HEALTH title and percentage entirely. No speed, fuel, seat display or vehicle-name panel. Preserve the ivory/navy/cyan housing of pass 5. The warning has the freed header space; it must not cover the fill.
+
+The revised [component-only normal and critical concept](Revision01/TruckHealth-States.png) is the current visual direction. It deliberately excludes other HUD elements to avoid implying layout or visibility changes. This is a magnified component sheet, not a proposed screen size. Normal and critical states reserve the same housing bounds; the warning is absent at normal health. Generated with the built-in imagegen tool, not Unity. Prompt is saved alongside the image.
 
 ## Iteration record and prompt directions
 
-Each pass preserves the previous composition except the targeted changes listed. The first prompt references the supplied screenshot and existing HUD captures; later prompts edit the immediately preceding generated concept. All prompts request a full landscape game concept, readable text, no annotations, no stamina/hotbar, no speed/fuel and preservation of all other pictured player HUD elements.
+Historical exploration only: these five full-screen concepts are superseded wherever they move or enable existing UI, add the PLAYER label, or include a truck icon/title/percentage. They are not authorization to change those elements. The first prompt references the supplied screenshot and existing HUD captures; later prompts edit the immediately preceding generated concept.
 
 | Pass | Image | Prompt direction / correction | Visual review |
 | --- | --- | --- | --- |
@@ -24,12 +28,12 @@ The generated scene and asset details drift slightly between passes; use existin
 
 ## Proposed saved-prefab integration
 
-Extend `Assets/_Project/Prefabs/UI/PlayerWeaponHud.prefab` and `PlayerWeaponHudView`; add an Inspector-editable TruckHealthPanel child in that saved prefab. Anchor bottom centre in the space freed by Hotbar, on the existing bottom HUD baseline, with the existing interaction prompt above. Use saved authored hierarchy and serialized references for shell, icon, fill, percentage, warning and settings. Keep the normal and critical outer bounds fixed.
+Extend `Assets/_Project/Prefabs/UI/PlayerWeaponHud.prefab` and `PlayerWeaponHudView`; add an Inspector-editable TruckHealthPanel child in that saved prefab. Place the new panel in available space without moving any existing HUD element. Use saved authored hierarchy and serialized references for shell, fill, warning and settings. Do not create an icon, title or percentage. Keep the normal and critical outer bounds fixed. Preserve current minimap placement and ammo visibility; the older generated full-screen layouts must not be copied.
 
 The current prefab m_hideInVehicle list includes HealthPanel, StaminaPanel, CurrencyPanel, Hotbar, WeaponPanel, DeliveryPanel, DeliveryDetail and DeliveryFailed. Limit that list to StaminaPanel and Hotbar. Preserve other state-dependent visibility and existing Inspector customization.
 
-Bind the truck-health view to the local player's CurrentTruck and initialize health on entry, update on health changes, and clear on exit or loss of the truck. Show the panel for both driver and passenger. Hoverboard mounting must not show truck health; preserve its intended item/stamina visibility rule separately where necessary. Reuse the actual truck's configured critical-health threshold rather than hardcoding the concept's 18% sample as a threshold.
+Bind the truck-health view to the local player's CurrentTruck and initialize health on entry, update on health changes, and clear on exit or loss of the truck. Show the panel for both driver and passenger. Keep hoverboard behavior unchanged; this task is scoped to trucks. Reuse the actual truck's configured critical-health threshold rather than hardcoding the concept's sample fill as a threshold.
 
-Retire VehicleHud's separate OnGUI telemetry drawing once the saved HUD binding works. Preserve its interaction-prompt priority and hold behavior. Do not hide weapon information merely because vehicle mode begins. Return the hotbar and stamina to their previous visibility on exit. No runtime hierarchy builder, automatic prefab rewrite or Editor interaction is needed.
+Retire VehicleHud's separate OnGUI truck telemetry drawing once the saved HUD binding works, as part of moving truck health into the saved player HUD. Preserve interaction-prompt priority, placement and hold behavior. Preserve existing ammo visibility rules exactly: do not enable the ammo count. Return the hotbar and stamina to their previous visibility on truck exit. No runtime hierarchy builder, automatic prefab rewrite or Editor interaction is needed.
 
 Future implementation requires batch-rendered Unity passes and resolution/state checks per `.agents/skills/couch-guys-ui/references/visual-validation.md`; the five concepts here do not satisfy that implementation gate.

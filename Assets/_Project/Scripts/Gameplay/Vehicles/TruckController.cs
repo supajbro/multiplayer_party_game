@@ -114,6 +114,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
 
         public TruckSettings Settings => m_settings;
+        public event System.Action HealthChanged;
         public float HornCooldown => Mathf.Max(0.1f, m_hornCooldown);
         public float Fuel => m_fuel.Value; public float Health => m_health.Value;
         public float FuelFraction => m_settings != null ? m_fuel.Value / m_settings.MaxFuel : 0f;
@@ -753,6 +754,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void OnHealthChanged(float previous, float next, bool asServer)
         {
+            HealthChanged?.Invoke();
             if (m_runtimeBodyMaterial == null || m_settings == null || m_destroyed.Value) return;
             float criticalProgress = Mathf.InverseLerp(
                 m_settings.CriticalHealthThreshold, 0f, HealthFraction);

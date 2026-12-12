@@ -59,10 +59,13 @@ public static class CapturePlayerWeaponHud
             foreach (var text in root.GetComponentsInChildren<TMPro.TMP_Text>())
             {
                 text.GetType().GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.Invoke(text, null);
+                // Preview scenes do not dispatch OnEnable when a saved inactive warning is shown.
+                text.GetType().GetMethod("OnEnable", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.Invoke(text, null);
+                text.SetText(text.text);
                 text.ForceMeshUpdate(true, true);
                 text.Rebuild(UnityEngine.UI.CanvasUpdate.PreRender);
                 if (!string.IsNullOrEmpty(text.text) && (text.mesh == null || text.textInfo.characterCount == 0))
-                    throw new System.Exception("No preview text geometry for " + text.name);
+                    throw new System.Exception("No preview text geometry for " + text.name + " text=" + text.text + " canvas=" + text.canvas + " font=" + text.font + " active=" + text.isActiveAndEnabled + " chars=" + text.textInfo.characterCount + " mesh=" + text.mesh);
             }
             Canvas.ForceUpdateCanvases();
             camera.Render();

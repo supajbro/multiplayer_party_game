@@ -11,36 +11,63 @@ namespace CouchGuys.Gameplay.Weapons
         public void PresentDeliverySuccess(int id, int reward) => m_deliveryReward?.Delivery(id, reward);
 
         [Header("Vehicle visibility")]
-        [Tooltip("Panels hidden while driving or riding. Deliveries and vehicle telemetry stay visible.")]
+        [Tooltip("Existing hoverboard visibility overrides. Trucks use the separate list below.")]
         [SerializeField] private CanvasGroup[] m_hideInVehicle;
+        [Tooltip("Only these panels hide in a truck. The existing vehicle list is retained for hoverboards.")]
+        [SerializeField] private CanvasGroup[] m_hideInTruck;
         private bool m_inVehicle;
+        private CanvasGroup[] m_hiddenVehiclePanels;
         private float[] m_previousAlphas;
         private bool[] m_previousInteractions, m_previousRaycasts;
 
-        public void PresentVehicleMode(bool mounted)
+        public void PresentVehicleMode(bool mounted, bool inTruck = true)
         {
-            if (mounted == m_inVehicle || m_hideInVehicle == null) return;
-            m_inVehicle = mounted;
-            if (mounted)
-            {
-                m_previousAlphas = new float[m_hideInVehicle.Length];
-                m_previousInteractions = new bool[m_hideInVehicle.Length];
-                m_previousRaycasts = new bool[m_hideInVehicle.Length];
-            }
-            for (int i = 0; i < m_hideInVehicle.Length; i++)
-            {
-                CanvasGroup panel = m_hideInVehicle[i];
-                if (panel == null) continue;
-                if (mounted)
+            CanvasGroup[] panels = inTruck ? m_hideInTruck : m_hideInVehicle;
+            if (mounted == m_inVehicle && (!mounted || panels == m_hiddenVehiclePanels)) return;
+            // Restore the previous mount's exact state before switching or leaving it.
+            if (m_inVehicle && m_hiddenVehiclePanels != null)
+                for (int i = 0; i < m_hiddenVehiclePanels.Length; i++)
                 {
-                    m_previousAlphas[i] = panel.alpha;
-                    m_previousInteractions[i] = panel.interactable;
-                    m_previousRaycasts[i] = panel.blocksRaycasts;
+                    CanvasGroup panel = m_hiddenVehiclePanels[i];
+                    if (panel == null) continue;
+                    panel.alpha = m_previousAlphas[i];
+                    panel.interactable = m_previousInteractions[i];
+                    panel.blocksRaycasts = m_previousRaycasts[i];
                 }
-                panel.alpha = mounted ? 0f : m_previousAlphas[i];
-                panel.interactable = !mounted && m_previousInteractions[i];
-                panel.blocksRaycasts = !mounted && m_previousRaycasts[i];
+            m_inVehicle = mounted;
+            m_hiddenVehiclePanels = mounted ? panels : null;
+            if (!mounted || panels == null) return;
+            m_previousAlphas = new float[panels.Length];
+            m_previousInteractions = new bool[panels.Length];
+            m_previousRaycasts = new bool[panels.Length];
+            for (int i = 0; i < panels.Length; i++)
+            {
+                CanvasGroup panel = panels[i];
+                if (panel == null) continue;
+                m_previousAlphas[i] = panel.alpha;
+                m_previousInteractions[i] = panel.interactable;
+                m_previousRaycasts[i] = panel.blocksRaycasts;
+                panel.alpha = 0f;
+                panel.interactable = false;
+                panel.blocksRaycasts = false;
             }
+        }
+
+        [Header("Truck health")]
+        [SerializeField] private GameObject m_truckHealthPanel;
+        [SerializeField] private PlayerStatusBar m_truckHealthBar;
+        [SerializeField] private GameObject m_truckCriticalWarning;
+
+        public void PresentTruckHealth(bool mounted, float fraction, float criticalThreshold)
+        {
+            if (m_truckHealthPanel == null) return;
+            if (m_truckHealthPanel.activeSelf != mounted) m_truckHealthPanel.SetActive(mounted);
+            if (!mounted) return;
+            fraction = Mathf.Clamp01(fraction);
+            bool critical = fraction <= Mathf.Clamp01(criticalThreshold);
+            if (m_truckHealthBar != null) m_truckHealthBar.SetValue(fraction);
+            if (m_truckCriticalWarning != null && m_truckCriticalWarning.activeSelf != critical)
+                m_truckCriticalWarning.SetActive(critical);
         }
 
         [SerializeField] public InteractionPromptView m_interactionPrompt;

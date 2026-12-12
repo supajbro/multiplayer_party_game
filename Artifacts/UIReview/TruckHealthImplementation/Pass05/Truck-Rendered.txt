@@ -1,0 +1,1 @@
+1920x1080 Unity batch play-mode render of the saved truck and PlayerWeaponHud prefabs. Synthetic ground/road, bright lighting, critical health fixture, ammo off. This is an isolated preview, not a live network session or a representative busy neighbourhood.
