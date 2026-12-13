@@ -1,0 +1,69 @@
+Mounted player server damage regression
+PASS: Saved player, truck and hoverboard prefabs load
+PASS: FishNet authoritative server starts
+PASS: Real network behaviours are server initialized
+PASS: Truck seat 0: replicated mount resolves
+PASS: Truck seat 0: blocks ordinary lethal damage without death, knockdown or respawn
+PASS: Truck seat 0: blocks full knockback damage without death, knockdown or respawn
+PASS: Truck seat 0: blocks explosion without death, knockdown or respawn
+PASS: Truck seat 0: blocks bat hit without death, knockdown or respawn
+PASS: Truck seat 0: blocks zero-damage bat launch without death, knockdown or respawn
+PASS: Truck seat 0: blocks vehicle collision without death, knockdown or respawn
+PASS: Truck seat 0: blocks zero-damage vehicle push without death, knockdown or respawn
+PASS: Truck seat 0: blocks forced dispatcher knockdown without death, knockdown or respawn
+PASS: Truck seat 0: no health-change feedback emitted
+PASS: Truck seat 0: enemy grapple cannot claim mounted player
+PASS: Truck seat 0: attacks do not eject occupant
+PASS: Truck seat 1: replicated mount resolves
+PASS: Truck seat 1: blocks ordinary lethal damage without death, knockdown or respawn
+PASS: Truck seat 1: blocks full knockback damage without death, knockdown or respawn
+PASS: Truck seat 1: blocks explosion without death, knockdown or respawn
+PASS: Truck seat 1: blocks bat hit without death, knockdown or respawn
+PASS: Truck seat 1: blocks zero-damage bat launch without death, knockdown or respawn
+PASS: Truck seat 1: blocks vehicle collision without death, knockdown or respawn
+PASS: Truck seat 1: blocks zero-damage vehicle push without death, knockdown or respawn
+PASS: Truck seat 1: blocks forced dispatcher knockdown without death, knockdown or respawn
+PASS: Truck seat 1: no health-change feedback emitted
+PASS: Truck seat 1: enemy grapple cannot claim mounted player
+PASS: Truck seat 1: attacks do not eject occupant
+PASS: Truck seat 2: replicated mount resolves
+PASS: Truck seat 2: blocks ordinary lethal damage without death, knockdown or respawn
+PASS: Truck seat 2: blocks full knockback damage without death, knockdown or respawn
+PASS: Truck seat 2: blocks explosion without death, knockdown or respawn
+PASS: Truck seat 2: blocks bat hit without death, knockdown or respawn
+PASS: Truck seat 2: blocks zero-damage bat launch without death, knockdown or respawn
+PASS: Truck seat 2: blocks vehicle collision without death, knockdown or respawn
+PASS: Truck seat 2: blocks zero-damage vehicle push without death, knockdown or respawn
+PASS: Truck seat 2: blocks forced dispatcher knockdown without death, knockdown or respawn
+PASS: Truck seat 2: no health-change feedback emitted
+PASS: Truck seat 2: enemy grapple cannot claim mounted player
+PASS: Truck seat 2: attacks do not eject occupant
+PASS: Truck seat 3: replicated mount resolves
+PASS: Truck seat 3: blocks ordinary lethal damage without death, knockdown or respawn
+PASS: Truck seat 3: blocks full knockback damage without death, knockdown or respawn
+PASS: Truck seat 3: blocks explosion without death, knockdown or respawn
+PASS: Truck seat 3: blocks bat hit without death, knockdown or respawn
+PASS: Truck seat 3: blocks zero-damage bat launch without death, knockdown or respawn
+PASS: Truck seat 3: blocks vehicle collision without death, knockdown or respawn
+PASS: Truck seat 3: blocks zero-damage vehicle push without death, knockdown or respawn
+PASS: Truck seat 3: blocks forced dispatcher knockdown without death, knockdown or respawn
+PASS: Truck seat 3: no health-change feedback emitted
+PASS: Truck seat 3: enemy grapple cannot claim mounted player
+PASS: Truck seat 3: attacks do not eject occupant
+PASS: Truck still takes damage while occupants remain protected
+PASS: Hoverboard replicated mount resolves
+PASS: Hoverboard driver: blocks ordinary lethal damage without death, knockdown or respawn
+PASS: Hoverboard driver: blocks full knockback damage without death, knockdown or respawn
+PASS: Hoverboard driver: blocks explosion without death, knockdown or respawn
+PASS: Hoverboard driver: blocks bat hit without death, knockdown or respawn
+PASS: Hoverboard driver: blocks zero-damage bat launch without death, knockdown or respawn
+PASS: Hoverboard driver: blocks vehicle collision without death, knockdown or respawn
+PASS: Hoverboard driver: blocks zero-damage vehicle push without death, knockdown or respawn
+PASS: Hoverboard driver: blocks forced dispatcher knockdown without death, knockdown or respawn
+PASS: Hoverboard driver: no health-change feedback emitted
+PASS: Hoverboard driver: enemy grapple cannot claim mounted player
+PASS: Board still takes damage without injuring or unmounting its driver
+PASS: Dismount immediately restores ordinary damage
+PASS: On-foot severe hits still knock down
+PASS: On-foot lethal hits still down the player
+SUCCESS

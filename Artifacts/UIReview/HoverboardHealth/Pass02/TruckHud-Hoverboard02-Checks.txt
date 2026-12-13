@@ -1,0 +1,350 @@
+PASS: Saved truck panel starts hidden
+PASS: Truck hide list is exactly hotbar and stamina
+PASS: Truck mode preserves InteractionPrompt
+PASS: Truck mode preserves Content
+PASS: Truck mode preserves MinimapFrame
+PASS: Truck mode preserves HealthPanel
+PASS: Truck mode preserves DeliveryPanel
+PASS: Truck mode preserves DeliveryDetail
+PASS: Truck mode preserves DeliveryFailed
+PASS: Truck mode preserves DownedPanel
+PASS: Truck mode preserves CurrencyPanel
+PASS: Truck mode preserves WeaponPanel
+PASS: Truck mode preserves AmmoText
+PASS: Truck mode preserves ExpandedMap
+PASS: Truck mode preserves Delivered Stamp
+PASS: Truck hides only designated groups
+PASS: Exit restores previous customized state
+PASS: Existing hoverboard visibility retained
+PASS: Hoverboard to truck restores InteractionPrompt
+PASS: Hoverboard to truck restores Content
+PASS: Hoverboard to truck restores MinimapFrame
+PASS: Hoverboard to truck restores HealthPanel
+PASS: Hoverboard to truck restores DeliveryPanel
+PASS: Hoverboard to truck restores DeliveryDetail
+PASS: Hoverboard to truck restores DeliveryFailed
+PASS: Hoverboard to truck restores DownedPanel
+PASS: Hoverboard to truck restores CurrencyPanel
+PASS: Hoverboard to truck restores WeaponPanel
+PASS: Hoverboard to truck restores AmmoText
+PASS: Hoverboard to truck restores ExpandedMap
+PASS: Hoverboard to truck restores Delivered Stamp
+PASS: Warning absent above configured threshold
+PASS: Warning shown at configured threshold
+PASS: Health clamps at zero
+PASS: Health clamps at full
+PASS: Truck panel clears on exit
+PASS: Health and critical state synchronized
+PASS: No truck title, percentage or numeric label
+PASS: Truck decoration cannot intercept gameplay input
+PASS: Truck uses the player health shader
+PASS: Truck and player health have independent material state
+PASS: Shader fill matches truck health
+PASS: Truck health does not change player shader fill
+PASS: Shader receives the full fixed track rather than a resized mesh
+PASS: Truck fill is centered in its housing
+PASS: Critical warning is entirely above the housing
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Saved truck panel starts hidden
+PASS: Truck hide list is exactly hotbar and stamina
+PASS: Truck mode preserves InteractionPrompt
+PASS: Truck mode preserves Content
+PASS: Truck mode preserves MinimapFrame
+PASS: Truck mode preserves HealthPanel
+PASS: Truck mode preserves DeliveryPanel
+PASS: Truck mode preserves DeliveryDetail
+PASS: Truck mode preserves DeliveryFailed
+PASS: Truck mode preserves DownedPanel
+PASS: Truck mode preserves CurrencyPanel
+PASS: Truck mode preserves WeaponPanel
+PASS: Truck mode preserves AmmoText
+PASS: Truck mode preserves ExpandedMap
+PASS: Truck mode preserves Delivered Stamp
+PASS: Truck hides only designated groups
+PASS: Exit restores previous customized state
+PASS: Existing hoverboard visibility retained
+PASS: Hoverboard to truck restores InteractionPrompt
+PASS: Hoverboard to truck restores Content
+PASS: Hoverboard to truck restores MinimapFrame
+PASS: Hoverboard to truck restores HealthPanel
+PASS: Hoverboard to truck restores DeliveryPanel
+PASS: Hoverboard to truck restores DeliveryDetail
+PASS: Hoverboard to truck restores DeliveryFailed
+PASS: Hoverboard to truck restores DownedPanel
+PASS: Hoverboard to truck restores CurrencyPanel
+PASS: Hoverboard to truck restores WeaponPanel
+PASS: Hoverboard to truck restores AmmoText
+PASS: Hoverboard to truck restores ExpandedMap
+PASS: Hoverboard to truck restores Delivered Stamp
+PASS: Warning absent above configured threshold
+PASS: Warning shown at configured threshold
+PASS: Health clamps at zero
+PASS: Health clamps at full
+PASS: Truck panel clears on exit
+PASS: Health and critical state synchronized
+PASS: No truck title, percentage or numeric label
+PASS: Truck decoration cannot intercept gameplay input
+PASS: Truck uses the player health shader
+PASS: Truck and player health have independent material state
+PASS: Shader fill matches truck health
+PASS: Truck health does not change player shader fill
+PASS: Shader receives the full fixed track rather than a resized mesh
+PASS: Truck fill is centered in its housing
+PASS: Critical warning is entirely above the housing
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Saved truck panel starts hidden
+PASS: Truck hide list is exactly hotbar and stamina
+PASS: Truck mode preserves InteractionPrompt
+PASS: Truck mode preserves Content
+PASS: Truck mode preserves MinimapFrame
+PASS: Truck mode preserves HealthPanel
+PASS: Truck mode preserves DeliveryPanel
+PASS: Truck mode preserves DeliveryDetail
+PASS: Truck mode preserves DeliveryFailed
+PASS: Truck mode preserves DownedPanel
+PASS: Truck mode preserves CurrencyPanel
+PASS: Truck mode preserves WeaponPanel
+PASS: Truck mode preserves AmmoText
+PASS: Truck mode preserves ExpandedMap
+PASS: Truck mode preserves Delivered Stamp
+PASS: Truck hides only designated groups
+PASS: Exit restores previous customized state
+PASS: Existing hoverboard visibility retained
+PASS: Hoverboard to truck restores InteractionPrompt
+PASS: Hoverboard to truck restores Content
+PASS: Hoverboard to truck restores MinimapFrame
+PASS: Hoverboard to truck restores HealthPanel
+PASS: Hoverboard to truck restores DeliveryPanel
+PASS: Hoverboard to truck restores DeliveryDetail
+PASS: Hoverboard to truck restores DeliveryFailed
+PASS: Hoverboard to truck restores DownedPanel
+PASS: Hoverboard to truck restores CurrencyPanel
+PASS: Hoverboard to truck restores WeaponPanel
+PASS: Hoverboard to truck restores AmmoText
+PASS: Hoverboard to truck restores ExpandedMap
+PASS: Hoverboard to truck restores Delivered Stamp
+PASS: Warning absent above configured threshold
+PASS: Warning shown at configured threshold
+PASS: Health clamps at zero
+PASS: Health clamps at full
+PASS: Truck panel clears on exit
+PASS: Health and critical state synchronized
+PASS: No truck title, percentage or numeric label
+PASS: Truck decoration cannot intercept gameplay input
+PASS: Truck uses the player health shader
+PASS: Truck and player health have independent material state
+PASS: Shader fill matches truck health
+PASS: Truck health does not change player shader fill
+PASS: Shader receives the full fixed track rather than a resized mesh
+PASS: Truck fill is centered in its housing
+PASS: Critical warning is entirely above the housing
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Saved truck panel starts hidden
+PASS: Truck hide list is exactly hotbar and stamina
+PASS: Truck mode preserves InteractionPrompt
+PASS: Truck mode preserves Content
+PASS: Truck mode preserves MinimapFrame
+PASS: Truck mode preserves HealthPanel
+PASS: Truck mode preserves DeliveryPanel
+PASS: Truck mode preserves DeliveryDetail
+PASS: Truck mode preserves DeliveryFailed
+PASS: Truck mode preserves DownedPanel
+PASS: Truck mode preserves CurrencyPanel
+PASS: Truck mode preserves WeaponPanel
+PASS: Truck mode preserves AmmoText
+PASS: Truck mode preserves ExpandedMap
+PASS: Truck mode preserves Delivered Stamp
+PASS: Truck hides only designated groups
+PASS: Exit restores previous customized state
+PASS: Existing hoverboard visibility retained
+PASS: Hoverboard to truck restores InteractionPrompt
+PASS: Hoverboard to truck restores Content
+PASS: Hoverboard to truck restores MinimapFrame
+PASS: Hoverboard to truck restores HealthPanel
+PASS: Hoverboard to truck restores DeliveryPanel
+PASS: Hoverboard to truck restores DeliveryDetail
+PASS: Hoverboard to truck restores DeliveryFailed
+PASS: Hoverboard to truck restores DownedPanel
+PASS: Hoverboard to truck restores CurrencyPanel
+PASS: Hoverboard to truck restores WeaponPanel
+PASS: Hoverboard to truck restores AmmoText
+PASS: Hoverboard to truck restores ExpandedMap
+PASS: Hoverboard to truck restores Delivered Stamp
+PASS: Warning absent above configured threshold
+PASS: Warning shown at configured threshold
+PASS: Health clamps at zero
+PASS: Health clamps at full
+PASS: Truck panel clears on exit
+PASS: Health and critical state synchronized
+PASS: No truck title, percentage or numeric label
+PASS: Truck decoration cannot intercept gameplay input
+PASS: Truck uses the player health shader
+PASS: Truck and player health have independent material state
+PASS: Shader fill matches truck health
+PASS: Truck health does not change player shader fill
+PASS: Shader receives the full fixed track rather than a resized mesh
+PASS: Truck fill is centered in its housing
+PASS: Critical warning is entirely above the housing
+PASS: Truck housing inside 1280x720
+PASS: Truck housing inside 1280x720
+PASS: Truck housing inside 1280x720
+PASS: Truck housing inside 1280x720
+PASS: Saved truck panel starts hidden
+PASS: Truck hide list is exactly hotbar and stamina
+PASS: Truck mode preserves InteractionPrompt
+PASS: Truck mode preserves Content
+PASS: Truck mode preserves MinimapFrame
+PASS: Truck mode preserves HealthPanel
+PASS: Truck mode preserves DeliveryPanel
+PASS: Truck mode preserves DeliveryDetail
+PASS: Truck mode preserves DeliveryFailed
+PASS: Truck mode preserves DownedPanel
+PASS: Truck mode preserves CurrencyPanel
+PASS: Truck mode preserves WeaponPanel
+PASS: Truck mode preserves AmmoText
+PASS: Truck mode preserves ExpandedMap
+PASS: Truck mode preserves Delivered Stamp
+PASS: Truck hides only designated groups
+PASS: Exit restores previous customized state
+PASS: Existing hoverboard visibility retained
+PASS: Hoverboard to truck restores InteractionPrompt
+PASS: Hoverboard to truck restores Content
+PASS: Hoverboard to truck restores MinimapFrame
+PASS: Hoverboard to truck restores HealthPanel
+PASS: Hoverboard to truck restores DeliveryPanel
+PASS: Hoverboard to truck restores DeliveryDetail
+PASS: Hoverboard to truck restores DeliveryFailed
+PASS: Hoverboard to truck restores DownedPanel
+PASS: Hoverboard to truck restores CurrencyPanel
+PASS: Hoverboard to truck restores WeaponPanel
+PASS: Hoverboard to truck restores AmmoText
+PASS: Hoverboard to truck restores ExpandedMap
+PASS: Hoverboard to truck restores Delivered Stamp
+PASS: Warning absent above configured threshold
+PASS: Warning shown at configured threshold
+PASS: Health clamps at zero
+PASS: Health clamps at full
+PASS: Truck panel clears on exit
+PASS: Health and critical state synchronized
+PASS: No truck title, percentage or numeric label
+PASS: Truck decoration cannot intercept gameplay input
+PASS: Truck uses the player health shader
+PASS: Truck and player health have independent material state
+PASS: Shader fill matches truck health
+PASS: Truck health does not change player shader fill
+PASS: Shader receives the full fixed track rather than a resized mesh
+PASS: Truck fill is centered in its housing
+PASS: Critical warning is entirely above the housing
+PASS: Truck housing inside 2560x1080
+PASS: Truck housing inside 2560x1080
+PASS: Truck housing inside 2560x1080
+PASS: Truck housing inside 2560x1080
+PASS: Saved truck panel starts hidden
+PASS: Truck hide list is exactly hotbar and stamina
+PASS: Truck mode preserves InteractionPrompt
+PASS: Truck mode preserves Content
+PASS: Truck mode preserves MinimapFrame
+PASS: Truck mode preserves HealthPanel
+PASS: Truck mode preserves DeliveryPanel
+PASS: Truck mode preserves DeliveryDetail
+PASS: Truck mode preserves DeliveryFailed
+PASS: Truck mode preserves DownedPanel
+PASS: Truck mode preserves CurrencyPanel
+PASS: Truck mode preserves WeaponPanel
+PASS: Truck mode preserves AmmoText
+PASS: Truck mode preserves ExpandedMap
+PASS: Truck mode preserves Delivered Stamp
+PASS: Truck hides only designated groups
+PASS: Exit restores previous customized state
+PASS: Existing hoverboard visibility retained
+PASS: Hoverboard to truck restores InteractionPrompt
+PASS: Hoverboard to truck restores Content
+PASS: Hoverboard to truck restores MinimapFrame
+PASS: Hoverboard to truck restores HealthPanel
+PASS: Hoverboard to truck restores DeliveryPanel
+PASS: Hoverboard to truck restores DeliveryDetail
+PASS: Hoverboard to truck restores DeliveryFailed
+PASS: Hoverboard to truck restores DownedPanel
+PASS: Hoverboard to truck restores CurrencyPanel
+PASS: Hoverboard to truck restores WeaponPanel
+PASS: Hoverboard to truck restores AmmoText
+PASS: Hoverboard to truck restores ExpandedMap
+PASS: Hoverboard to truck restores Delivered Stamp
+PASS: Warning absent above configured threshold
+PASS: Warning shown at configured threshold
+PASS: Health clamps at zero
+PASS: Health clamps at full
+PASS: Truck panel clears on exit
+PASS: Health and critical state synchronized
+PASS: No truck title, percentage or numeric label
+PASS: Truck decoration cannot intercept gameplay input
+PASS: Truck uses the player health shader
+PASS: Truck and player health have independent material state
+PASS: Shader fill matches truck health
+PASS: Truck health does not change player shader fill
+PASS: Shader receives the full fixed track rather than a resized mesh
+PASS: Truck fill is centered in its housing
+PASS: Critical warning is entirely above the housing
+PASS: Truck housing inside 1440x1080
+PASS: Truck housing inside 1440x1080
+PASS: Truck housing inside 1440x1080
+PASS: Truck housing inside 1440x1080
+PASS: Saved truck panel starts hidden
+PASS: Truck hide list is exactly hotbar and stamina
+PASS: Truck mode preserves InteractionPrompt
+PASS: Truck mode preserves Content
+PASS: Truck mode preserves MinimapFrame
+PASS: Truck mode preserves HealthPanel
+PASS: Truck mode preserves DeliveryPanel
+PASS: Truck mode preserves DeliveryDetail
+PASS: Truck mode preserves DeliveryFailed
+PASS: Truck mode preserves DownedPanel
+PASS: Truck mode preserves CurrencyPanel
+PASS: Truck mode preserves WeaponPanel
+PASS: Truck mode preserves AmmoText
+PASS: Truck mode preserves ExpandedMap
+PASS: Truck mode preserves Delivered Stamp
+PASS: Truck hides only designated groups
+PASS: Exit restores previous customized state
+PASS: Existing hoverboard visibility retained
+PASS: Hoverboard to truck restores InteractionPrompt
+PASS: Hoverboard to truck restores Content
+PASS: Hoverboard to truck restores MinimapFrame
+PASS: Hoverboard to truck restores HealthPanel
+PASS: Hoverboard to truck restores DeliveryPanel
+PASS: Hoverboard to truck restores DeliveryDetail
+PASS: Hoverboard to truck restores DeliveryFailed
+PASS: Hoverboard to truck restores DownedPanel
+PASS: Hoverboard to truck restores CurrencyPanel
+PASS: Hoverboard to truck restores WeaponPanel
+PASS: Hoverboard to truck restores AmmoText
+PASS: Hoverboard to truck restores ExpandedMap
+PASS: Hoverboard to truck restores Delivered Stamp
+PASS: Warning absent above configured threshold
+PASS: Warning shown at configured threshold
+PASS: Health clamps at zero
+PASS: Health clamps at full
+PASS: Truck panel clears on exit
+PASS: Health and critical state synchronized
+PASS: No truck title, percentage or numeric label
+PASS: Truck decoration cannot intercept gameplay input
+PASS: Truck uses the player health shader
+PASS: Truck and player health have independent material state
+PASS: Shader fill matches truck health
+PASS: Truck health does not change player shader fill
+PASS: Shader receives the full fixed track rather than a resized mesh
+PASS: Truck fill is centered in its housing
+PASS: Critical warning is entirely above the housing
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080
+PASS: Truck housing inside 1920x1080

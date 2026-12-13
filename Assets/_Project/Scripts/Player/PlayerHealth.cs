@@ -110,6 +110,9 @@ namespace CouchGuys.Player
             (m_carrier == null || !m_carrier.IsCarrying) && (m_truck == null || m_truck.CurrentTruck == null);
         public bool HasReviveInteraction => FindReviveTarget() != null;
         public bool IsKnockedDown => m_knockedDown.Value;
+        // Use replicated mount state for every damage/launch entry point, not local control pause.
+        private bool IsProtectedByVehicle => (m_truck != null && m_truck.CurrentTruck != null) ||
+            (m_hoverboard != null && m_hoverboard.IsMounted);
         public bool IsEnemyTargetable => isActiveAndEnabled && IsAlive && !IsKnockedDown &&
             !IsReturningToRing && !DepotSafeZone.Contains(transform.position) && NetworkObject != null && NetworkObject.IsSpawned;
         public bool IsReturningToRing => m_returningToRing.Value;
@@ -486,6 +489,7 @@ namespace CouchGuys.Player
         [Server]
         internal void ApplyDispatcherRetaliationServer(Vector3 direction, float force)
         {
+            if (IsProtectedByVehicle) return;
             ApplyDamageInternal(0f, direction, force, true, explicitUpwardForce: force * .45f,
                 allowPushWithoutDamage: true, directionalKnockback: true, explosionLaunch: true,
                 forceKnockdown: true);
@@ -506,7 +510,7 @@ namespace CouchGuys.Player
         {
             if ((!allowPushWithoutDamage && damage <= 0f) ||
                 (damage <= 0f && knockbackForce <= 0f && explicitUpwardForce <= 0f) ||
-                !IsAlive)
+                !IsAlive || IsProtectedByVehicle)
             {
                 return;
             }
@@ -582,7 +586,7 @@ namespace CouchGuys.Player
         [Server]
         internal bool TryClaimEnemyGrappleServer(float protectionDuration)
         {
-            if (!IsAlive || IsKnockedDown || !CanBeEnemyGrappled) return false;
+            if (!IsAlive || IsKnockedDown || IsProtectedByVehicle || !CanBeEnemyGrappled) return false;
             m_enemyGrappleAvailableAt = Time.time + Mathf.Max(1f, protectionDuration);
             return true;
         }
@@ -590,7 +594,7 @@ namespace CouchGuys.Player
         [Server]
         internal void ApplyEnemyGrappleThrowServer(Vector3 velocity, float duration, float drag)
         {
-            if (!IsAlive || IsKnockedDown) return;
+            if (!IsAlive || IsKnockedDown || IsProtectedByVehicle) return;
             GetComponent<PlayerCouchCarrier>()?.ReleaseForDamageServer();
             if (Owner.IsValid) ApplyEnemyGrappleThrowTargetRpc(Owner, velocity, duration, drag);
             else GetComponent<DebugCouchBotController>()?.ApplyEnemyGrappleThrowServer(velocity, drag);
@@ -599,7 +603,7 @@ namespace CouchGuys.Player
         [TargetRpc]
         private void ApplyEnemyGrappleThrowTargetRpc(NetworkConnection connection, Vector3 velocity, float duration, float drag)
         {
-            if (IsOwner && IsAlive && !IsKnockedDown)
+            if (IsOwner && IsAlive && !IsKnockedDown && !IsProtectedByVehicle)
                 m_playerController?.ApplyEnemyGrappleThrow(velocity, duration, drag);
         }
 
@@ -608,7 +612,7 @@ namespace CouchGuys.Player
         [Server]
         internal void ApplyGrappleFlickServer(Vector3 impulse, float maximumSpeed, float duration, float drag, float gravity)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || IsProtectedByVehicle) return;
             GetComponent<PlayerCouchCarrier>()?.ReleaseForDamageServer();
             if (Owner.IsValid) ApplyGrappleFlickTargetRpc(Owner, impulse, maximumSpeed, duration, drag, gravity);
             else GetComponent<DebugCouchBotController>()?.ApplyGrappleFlickServer(impulse, maximumSpeed, drag, gravity);
@@ -618,13 +622,13 @@ namespace CouchGuys.Player
         private void ApplyGrappleFlickTargetRpc(NetworkConnection connection, Vector3 impulse,
             float maximumSpeed, float duration, float drag, float gravity)
         {
-            if (IsOwner && IsAlive) m_playerController?.ApplyGrappleFlick(impulse, maximumSpeed, duration, drag, gravity);
+            if (IsOwner && IsAlive && !IsProtectedByVehicle) m_playerController?.ApplyGrappleFlick(impulse, maximumSpeed, duration, drag, gravity);
         }
 
         [Server]
         internal void ApplyGrapplePullServer(Vector3 direction, float acceleration, float speed, float deltaTime)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || IsProtectedByVehicle) return;
             if (Owner.IsValid) ApplyGrapplePullTargetRpc(Owner, direction, acceleration, speed, deltaTime);
             else GetComponent<DebugCouchBotController>()?.ApplyGrapplePullServer(direction, acceleration, speed, deltaTime);
         }
@@ -633,7 +637,7 @@ namespace CouchGuys.Player
         private void ApplyGrapplePullTargetRpc(NetworkConnection connection, Vector3 direction,
             float acceleration, float speed, float deltaTime)
         {
-            if (IsOwner && IsAlive) m_playerController?.ApplyGrapplePull(direction, acceleration, speed, deltaTime);
+            if (IsOwner && IsAlive && !IsProtectedByVehicle) m_playerController?.ApplyGrapplePull(direction, acceleration, speed, deltaTime);
         }
 
         [Server]
@@ -694,7 +698,7 @@ namespace CouchGuys.Player
         [TargetRpc]
         private void ApplyImpactTargetRpc(NetworkConnection connection, Vector3 impulse, bool vehicleImpact, bool explosionLaunch, bool batLaunch)
         {
-            if (IsOwner)
+            if (IsOwner && !IsProtectedByVehicle)
             {
                 if (batLaunch) m_playerController?.ApplyBatLaunch(impulse);
                 else if (explosionLaunch) m_playerController?.ApplyEnemyGrappleThrow(impulse, 1.25f, 2f);

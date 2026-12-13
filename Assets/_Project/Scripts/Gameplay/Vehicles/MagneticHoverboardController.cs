@@ -52,6 +52,8 @@ namespace CouchGuys.Gameplay.Vehicles
         private PhysicsMaterial m_contactMaterial;
         public MagneticHoverboardSettings Settings => m_settings;
         public float Health => m_health.Value;
+        public float HealthFraction => m_settings != null ? Mathf.Clamp01(Health / Mathf.Max(1f, m_settings.MaximumHealth)) : 0f;
+        public event System.Action HealthChanged;
         public bool IsDestroyed => m_destroyed.Value;
         public NetworkObject Driver => m_driver.Value;
         public bool HasThiefDriver => Driver != null && Driver.TryGetComponent<ThiefNavigator>(out _);
@@ -115,6 +117,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 m_couchAnchor.localRotation = Quaternion.Euler(m_settings.AttachmentRotationOffset);
             }
             m_couch.OnChange += OnCargoChanged;
+            m_health.OnChange += OnHealthChanged;
             m_destroyed.OnChange += OnDestroyedChanged;
         }
         private void OnEnable() => ActiveBoards.Add(this);
@@ -123,9 +126,12 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             ClearBlastVisuals();
             m_couch.OnChange -= OnCargoChanged;
+            m_health.OnChange -= OnHealthChanged;
             m_destroyed.OnChange -= OnDestroyedChanged;
             if (m_contactMaterial != null) Destroy(m_contactMaterial);
         }
+        private void OnHealthChanged(float previous, float next, bool asServer) => HealthChanged?.Invoke();
+
         private void OnCargoChanged(NetworkObject previous, NetworkObject next, bool asServer)
         {
             if (m_cargoCollider == null) return;

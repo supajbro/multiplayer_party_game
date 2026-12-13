@@ -11,9 +11,9 @@ namespace CouchGuys.Gameplay.Weapons
         public void PresentDeliverySuccess(int id, int reward) => m_deliveryReward?.Delivery(id, reward);
 
         [Header("Vehicle visibility")]
-        [Tooltip("Existing hoverboard visibility overrides. Trucks use the separate list below.")]
+        [Tooltip("Only stamina and item slots hide while mounted on a hoverboard.")]
         [SerializeField] private CanvasGroup[] m_hideInVehicle;
-        [Tooltip("Only these panels hide in a truck. The existing vehicle list is retained for hoverboards.")]
+        [Tooltip("Only stamina and item slots hide while in a truck.")]
         [SerializeField] private CanvasGroup[] m_hideInTruck;
         private bool m_inVehicle;
         private CanvasGroup[] m_hiddenVehiclePanels;
@@ -53,7 +53,7 @@ namespace CouchGuys.Gameplay.Weapons
             }
         }
 
-        [Header("Truck health")]
+        [Header("Mounted vehicle health (shared truck / hoverboard panel)")]
         [SerializeField] private GameObject m_truckHealthPanel;
         [SerializeField] private PlayerStatusBar m_truckHealthBar;
         [SerializeField] private GameObject m_truckCriticalWarning;
@@ -69,6 +69,9 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_truckCriticalWarning != null && m_truckCriticalWarning.activeSelf != critical)
                 m_truckCriticalWarning.SetActive(critical);
         }
+
+        public void PresentHoverboardHealth(bool mounted, float fraction, float criticalThreshold) =>
+            PresentTruckHealth(mounted, fraction, criticalThreshold);
 
         [SerializeField] public InteractionPromptView m_interactionPrompt;
         [SerializeField] public RectTransform m_minimapRoot;
