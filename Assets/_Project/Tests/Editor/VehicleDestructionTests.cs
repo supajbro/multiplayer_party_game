@@ -21,12 +21,28 @@ namespace CouchGuys.Tests.Editor
         [TestCase("Assets/_Project/Prefabs/Enemies/RogueCar.prefab")]
         [TestCase("Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab")]
         [TestCase("Assets/_Project/Prefabs/Vehicles/Flamecouch.prefab")]
+        [TestCase("Assets/_Project/Prefabs/Enemies/HoverboardRaiders/HoverboardRaider.prefab")]
         public void WreckUsesVehicleEffectSetAndServerTransform(string path)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var destruction = prefab.GetComponent<VehicleDestruction>();
             Assert.That(destruction, Is.Not.Null, path);
             var serialized = new SerializedObject(destruction);
+            var audio = serialized.FindProperty("m_explosionAudioPrefab").objectReferenceValue as AudioSource;
+            Assert.That(audio, Is.Not.Null, "Each vehicle must have a saved explosion audio voice.");
+            Assert.That(AssetDatabase.GetAssetPath(audio),
+                Is.EqualTo("Assets/_Project/Prefabs/Vehicles/VehicleExplosionAudio.prefab"));
+            Assert.That(audio.clip, Is.Not.Null);
+            Assert.That(audio.clip.name, Is.EqualTo("sfxmint-impact-explosion-40"));
+            Assert.That(audio.spatialBlend, Is.EqualTo(1f));
+            Assert.That(audio.rolloffMode, Is.EqualTo(AudioRolloffMode.Linear));
+            Assert.That(audio.minDistance, Is.EqualTo(5f));
+            Assert.That(audio.maxDistance, Is.EqualTo(80f));
+            Assert.That(audio.playOnAwake || audio.loop, Is.False);
+            Assert.That(audio.dopplerLevel, Is.Zero);
+            Vector2 pitch = serialized.FindProperty("m_explosionPitchRange").vector2Value;
+            Assert.That(pitch.x, Is.GreaterThan(0f));
+            Assert.That(pitch.y, Is.GreaterThan(pitch.x));
             var explosion = serialized.FindProperty("m_explosion").objectReferenceValue;
             Assert.That(AssetDatabase.GetAssetPath(explosion),
                 Is.EqualTo("Assets/_Project/Settings/Vehicles/VehicleExplosionVfx.asset"));

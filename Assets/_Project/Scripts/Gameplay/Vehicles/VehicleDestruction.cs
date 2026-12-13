@@ -11,6 +11,9 @@ namespace CouchGuys.Gameplay.Vehicles
     {
         [SerializeField] private ExplosionVfxSet m_explosion;
         [SerializeField, Min(.1f)] private float m_explosionRadius = 5f;
+        [Header("Explosion Audio")]
+        [SerializeField] private AudioSource m_explosionAudioPrefab;
+        [SerializeField] private Vector2 m_explosionPitchRange = new(.85f, 1.15f);
         private bool m_started;
         private float m_despawnAt;
 
@@ -37,7 +40,10 @@ namespace CouchGuys.Gameplay.Vehicles
             spin.y *= .35f;
             Launch(GetComponent<Rigidbody>(), settings,
                 new Vector3(horizontal.x, 0f, horizontal.y), spin.normalized);
-            ExplodeObserversRpc(transform.position, m_explosion != null ? m_explosion.ChooseIndex() : -1);
+            float minimumPitch = Mathf.Clamp(Mathf.Min(m_explosionPitchRange.x, m_explosionPitchRange.y), .1f, 3f);
+            float maximumPitch = Mathf.Clamp(Mathf.Max(m_explosionPitchRange.x, m_explosionPitchRange.y), minimumPitch, 3f);
+            ExplodeObserversRpc(transform.position, m_explosion != null ? m_explosion.ChooseIndex() : -1,
+                Random.Range(minimumPitch, maximumPitch));
         }
 
         internal static void Launch(Rigidbody body, VehicleDestructionSettings settings,
@@ -58,12 +64,24 @@ namespace CouchGuys.Gameplay.Vehicles
         }
 
         [ObserversRpc]
-        private void ExplodeObserversRpc(Vector3 position, int effectIndex)
+        private void ExplodeObserversRpc(Vector3 position, int effectIndex, float pitch)
         {
             CouchGuys.Integrations.CaptureAndPromoteEvents.Report("Vehicle explosion", "Explosion");
             GetComponent<VehicleAudioEmitter>()?.StopLocal();
+            PlayExplosionAudio(position, pitch);
             if (m_explosion != null)
                 m_explosion.Play(effectIndex, position + Vector3.up, m_explosionRadius);
+        }
+
+        private void PlayExplosionAudio(Vector3 position, float pitch)
+        {
+            if (m_explosionAudioPrefab == null || m_explosionAudioPrefab.clip == null) return;
+
+            // A detached saved voice keeps the blast at its origin and outlives the wreck.
+            AudioSource source = Instantiate(m_explosionAudioPrefab, position, Quaternion.identity);
+            source.pitch = Mathf.Clamp(pitch, .1f, 3f);
+            source.Play();
+            Destroy(source.gameObject, source.clip.length / source.pitch + .1f);
         }
 
         private void Update()
