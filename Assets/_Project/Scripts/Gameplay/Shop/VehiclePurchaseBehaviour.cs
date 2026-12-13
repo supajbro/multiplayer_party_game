@@ -12,6 +12,8 @@ namespace CouchGuys.Gameplay.Shop
         [SerializeField] private NetworkObject m_vehiclePrefab;
         [SerializeField, Tooltip("Minimum clear space for this vehicle. Zero uses the shop's default clearance.")]
         private Vector3 m_spawnClearanceSize;
+        [SerializeField, Tooltip("Allow a networked display vehicle without a driving controller.")]
+        private bool m_allowStationaryPrefab;
 
         public NetworkObject VehiclePrefab => m_vehiclePrefab;
 
@@ -21,7 +23,7 @@ namespace CouchGuys.Gameplay.Shop
             PlayerCouchCarrier player,
             out string unavailableReason)
         {
-            if (m_vehiclePrefab == null || (m_vehiclePrefab.GetComponent<TruckController>() == null &&
+            if (m_vehiclePrefab == null || (!m_allowStationaryPrefab && m_vehiclePrefab.GetComponent<TruckController>() == null &&
                 m_vehiclePrefab.GetComponent<MagneticHoverboardController>() == null))
             {
                 unavailableReason = "Vehicle is not configured";

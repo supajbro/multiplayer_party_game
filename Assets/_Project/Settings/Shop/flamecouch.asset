@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: flamecouch
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Shop.ShopItemDefinition
   m_itemId: flamecouch
-  m_displayName: Flamecouch
-  m_description: Four-seat hover supercar with supercharged speed and cyan hover
-    propulsion.
+  m_displayName: Flame Couch
+  m_description: Four-seat red leather flame couch with rear exhausts and cyan hover discs.
   m_price: 100000
   m_category: 0
-  m_icon: {fileID: 21300000, guid: b933ff01bfbda514cbb37fa2d5b68532, type: 3}
+  m_icon: {fileID: 21300000, guid: 91995565b2c1522780f80a2392babcf0, type: 3}
   m_purchaseBehaviour: {fileID: 11400000, guid: 889de150bb2d6f9409ade31bc1de6db4, type: 2}

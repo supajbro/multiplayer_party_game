@@ -1,0 +1,99 @@
+{
+  "LOD0": {
+    "triangles": 42724,
+    "mesh_count": 18,
+    "degenerate_faces": 0,
+    "bounds_m": [
+      [
+        -3.6733481884002686,
+        -1.3624999523162842,
+        0.11499999463558197
+      ],
+      [
+        3.6733481884002686,
+        1.4097157716751099,
+        2.986358165740967
+      ]
+    ],
+    "mirrored_vertex_max_distance_m": 0.0,
+    "mirrored_vertex_95pct_distance_m": 0.0,
+    "mirrored_surface_max_distance_m": 0.0,
+    "fbx_roundtrip_triangles": 42724
+  },
+  "LOD1": {
+    "triangles": 27940,
+    "mesh_count": 18,
+    "degenerate_faces": 0,
+    "bounds_m": [
+      [
+        -3.6730947494506836,
+        -1.3611841201782227,
+        0.11497123539447784
+      ],
+      [
+        3.6730947494506836,
+        1.4097157716751099,
+        2.986358165740967
+      ]
+    ],
+    "mirrored_vertex_max_distance_m": 0.0,
+    "mirrored_vertex_95pct_distance_m": 0.0,
+    "mirrored_surface_max_distance_m": 0.0,
+    "fbx_roundtrip_triangles": 27940
+  },
+  "LOD2": {
+    "triangles": 13088,
+    "mesh_count": 18,
+    "degenerate_faces": 0,
+    "bounds_m": [
+      [
+        -3.6750082969665527,
+        -1.3609046936035156,
+        0.11466696858406067
+      ],
+      [
+        3.6750082969665527,
+        1.4113256931304932,
+        2.9869801998138428
+      ]
+    ],
+    "mirrored_vertex_max_distance_m": 0.0,
+    "mirrored_vertex_95pct_distance_m": 0.0,
+    "mirrored_surface_max_distance_m": 0.0,
+    "fbx_roundtrip_triangles": 13088
+  },
+  "LOD3": {
+    "triangles": 4386,
+    "mesh_count": 18,
+    "degenerate_faces": 0,
+    "bounds_m": [
+      [
+        -3.6774206161499023,
+        -1.358170986175537,
+        0.11005948483943939
+      ],
+      [
+        3.6774206161499023,
+        1.416452169418335,
+        2.9874026775360107
+      ]
+    ],
+    "mirrored_vertex_max_distance_m": 0.0,
+    "mirrored_vertex_95pct_distance_m": 0.0,
+    "mirrored_surface_max_distance_m": 0.0,
+    "fbx_roundtrip_triangles": 4386
+  },
+  "robot_fit": {
+    "source": "Assets/_Project/Models/CouchGuy/CouchGuy_Redesigned.fbx",
+    "scale": 0.5,
+    "pose": "unarmed neutral with hover base resting on seat",
+    "width_m": 1.2050000429153442,
+    "depth_m": 0.7351152896881104,
+    "seat_pitch_m": 1.3054,
+    "adjacent_shoulder_clearance_m": 0.10039995708465566,
+    "seat_pad_width_m": 1.2519,
+    "seat_pad_depth_m": 1.38,
+    "outer_arm_inner_x_m": 2.6054500000000003,
+    "outer_robot_extent_x_m": 2.560600021457672
+  }
+}

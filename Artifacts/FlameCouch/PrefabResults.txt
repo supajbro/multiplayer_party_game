@@ -1,0 +1,1 @@
+PASS saved editable network prefab and instantiated it; four LODs, 72 renderers, five colliders, stationary rigidbody, four seat and exhaust markers; no movement behaviours.

@@ -1,0 +1,19 @@
+{
+  "triangles": [
+    42724,
+    27940,
+    13088,
+    4386
+  ],
+  "ratios": [
+    1.0,
+    0.654,
+    0.3063,
+    0.1027
+  ],
+  "seat_pitch_m": 1.3054000000000001,
+  "seat_surface_m": 1.15,
+  "material_count": 10,
+  "mesh_groups_per_lod": 18,
+  "axis": "Blender -Y front, Z up. FBX Unity +Z front, Y up."
+}

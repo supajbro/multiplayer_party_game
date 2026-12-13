@@ -1,0 +1,112 @@
+[
+  {
+    "name": "FC_RedLeather",
+    "color": [
+      0.58,
+      0.012,
+      0.022
+    ],
+    "metal": 0,
+    "rough": 0.4,
+    "emission": 0
+  },
+  {
+    "name": "FC_RedPiping",
+    "color": [
+      0.83,
+      0.026,
+      0.027
+    ],
+    "metal": 0,
+    "rough": 0.26,
+    "emission": 0
+  },
+  {
+    "name": "FC_FlameYellow",
+    "color": [
+      1,
+      0.57,
+      0.009
+    ],
+    "metal": 0,
+    "rough": 0.45,
+    "emission": 0
+  },
+  {
+    "name": "FC_FlameOrange",
+    "color": [
+      1,
+      0.13,
+      0.003
+    ],
+    "metal": 0,
+    "rough": 0.45,
+    "emission": 0
+  },
+  {
+    "name": "FC_BrushedAlloy",
+    "color": [
+      0.37,
+      0.38,
+      0.43
+    ],
+    "metal": 0.78,
+    "rough": 0.28,
+    "emission": 0
+  },
+  {
+    "name": "FC_ExhaustChrome",
+    "color": [
+      0.57,
+      0.64,
+      0.74
+    ],
+    "metal": 0.85,
+    "rough": 0.22,
+    "emission": 0
+  },
+  {
+    "name": "FC_Graphite",
+    "color": [
+      0.025,
+      0.031,
+      0.05
+    ],
+    "metal": 0.62,
+    "rough": 0.32,
+    "emission": 0
+  },
+  {
+    "name": "FC_NozzleInterior",
+    "color": [
+      0.009,
+      0.011,
+      0.018
+    ],
+    "metal": 0.2,
+    "rough": 0.65,
+    "emission": 0
+  },
+  {
+    "name": "FC_OrangeEmission",
+    "color": [
+      1,
+      0.19,
+      0.004
+    ],
+    "metal": 0.15,
+    "rough": 0.24,
+    "emission": 2.5
+  },
+  {
+    "name": "FC_CyanEmission",
+    "color": [
+      0.003,
+      0.66,
+      1
+    ],
+    "metal": 0.18,
+    "rough": 0.23,
+    "emission": 2.5
+  }
+]

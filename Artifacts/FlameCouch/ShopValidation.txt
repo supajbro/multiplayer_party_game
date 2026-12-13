@@ -1,0 +1,2 @@
+PASS new saved FishNet prefab instantiates; no movement components; kinematic physics; four LODs with expected model meshes and URP materials; shop thumbnail imports as sprite; purchase and both network registries reference the new prefab exactly once.
+Live multiplayer shop transaction was not playtested.

@@ -1,0 +1,121 @@
+Flame Couch headless Unity FBX import validation
+PASS LOD0 imported
+Mesh count=18; names=Body_LOD0,Emission_Orange_LOD0,Exhaust_01_LOD0,Exhaust_01_Emission_LOD0,Exhaust_02_LOD0,Exhaust_02_Emission_LOD0,Exhaust_03_LOD0,Exhaust_03_Emission_LOD0,Exhaust_04_LOD0,Exhaust_04_Emission_LOD0,Hover_01_LOD0,Hover_01_Emission_LOD0,Hover_02_LOD0,Hover_02_Emission_LOD0,Hover_03_LOD0,Hover_03_Emission_LOD0,Hover_04_LOD0,Hover_04_Emission_LOD0
+PASS LOD0 retains independent housings, discs and emissive meshes
+PASS LOD0 UVs present
+PASS LOD0 all materials resolve to URP/Lit
+PASS Seat_01 retained
+PASS Exhaust_01 retained
+PASS Seat_02 retained
+PASS Exhaust_02 retained
+PASS Seat_03 retained
+PASS Exhaust_03 retained
+PASS Seat_04 retained
+PASS Exhaust_04 retained
+PASS LOD0 triangles=42724, ratio=1.000
+Seat position=(1.96, 1.15, 0.25), forward=(0.00, 0.00, 1.00), up=(0.00, 1.00, 0.00)
+Exhaust_01 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_02 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_03 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_04 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+PASS metre scale and Unity Y-up seat height
+PASS seats face Unity +Z
+PASS seat markers face forward with Y up
+PASS seat spacing preserved
+PASS seat spacing preserved
+PASS seat spacing preserved
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS LOD1 imported
+Mesh count=18; names=Body_LOD1,Emission_Orange_LOD1,Exhaust_01_LOD1,Exhaust_01_Emission_LOD1,Exhaust_02_LOD1,Exhaust_02_Emission_LOD1,Exhaust_03_LOD1,Exhaust_03_Emission_LOD1,Exhaust_04_LOD1,Exhaust_04_Emission_LOD1,Hover_01_LOD1,Hover_01_Emission_LOD1,Hover_02_LOD1,Hover_02_Emission_LOD1,Hover_03_LOD1,Hover_03_Emission_LOD1,Hover_04_LOD1,Hover_04_Emission_LOD1
+PASS LOD1 retains independent housings, discs and emissive meshes
+PASS LOD1 UVs present
+PASS LOD1 all materials resolve to URP/Lit
+PASS Seat_01 retained
+PASS Exhaust_01 retained
+PASS Seat_02 retained
+PASS Exhaust_02 retained
+PASS Seat_03 retained
+PASS Exhaust_03 retained
+PASS Seat_04 retained
+PASS Exhaust_04 retained
+PASS LOD1 triangles=27940, ratio=0.654
+PASS LOD target ratio
+Seat position=(1.96, 1.15, 0.25), forward=(0.00, 0.00, 1.00), up=(0.00, 1.00, 0.00)
+Exhaust_01 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_02 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_03 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_04 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+PASS metre scale and Unity Y-up seat height
+PASS seats face Unity +Z
+PASS seat markers face forward with Y up
+PASS seat spacing preserved
+PASS seat spacing preserved
+PASS seat spacing preserved
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS LOD2 imported
+Mesh count=18; names=Body_LOD2,Emission_Orange_LOD2,Exhaust_01_LOD2,Exhaust_01_Emission_LOD2,Exhaust_02_LOD2,Exhaust_02_Emission_LOD2,Exhaust_03_LOD2,Exhaust_03_Emission_LOD2,Exhaust_04_LOD2,Exhaust_04_Emission_LOD2,Hover_01_LOD2,Hover_01_Emission_LOD2,Hover_02_LOD2,Hover_02_Emission_LOD2,Hover_03_LOD2,Hover_03_Emission_LOD2,Hover_04_LOD2,Hover_04_Emission_LOD2
+PASS LOD2 retains independent housings, discs and emissive meshes
+PASS LOD2 UVs present
+PASS LOD2 all materials resolve to URP/Lit
+PASS Seat_01 retained
+PASS Exhaust_01 retained
+PASS Seat_02 retained
+PASS Exhaust_02 retained
+PASS Seat_03 retained
+PASS Exhaust_03 retained
+PASS Seat_04 retained
+PASS Exhaust_04 retained
+PASS LOD2 triangles=13088, ratio=0.306
+PASS LOD target ratio
+Seat position=(1.96, 1.15, 0.25), forward=(0.00, 0.00, 1.00), up=(0.00, 1.00, 0.00)
+Exhaust_01 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_02 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_03 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_04 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+PASS metre scale and Unity Y-up seat height
+PASS seats face Unity +Z
+PASS seat markers face forward with Y up
+PASS seat spacing preserved
+PASS seat spacing preserved
+PASS seat spacing preserved
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS LOD3 imported
+Mesh count=18; names=Body_LOD3,Emission_Orange_LOD3,Exhaust_01_LOD3,Exhaust_01_Emission_LOD3,Exhaust_02_LOD3,Exhaust_02_Emission_LOD3,Exhaust_03_LOD3,Exhaust_03_Emission_LOD3,Exhaust_04_LOD3,Exhaust_04_Emission_LOD3,Hover_01_LOD3,Hover_01_Emission_LOD3,Hover_02_LOD3,Hover_02_Emission_LOD3,Hover_03_LOD3,Hover_03_Emission_LOD3,Hover_04_LOD3,Hover_04_Emission_LOD3
+PASS LOD3 retains independent housings, discs and emissive meshes
+PASS LOD3 UVs present
+PASS LOD3 all materials resolve to URP/Lit
+PASS Seat_01 retained
+PASS Exhaust_01 retained
+PASS Seat_02 retained
+PASS Exhaust_02 retained
+PASS Seat_03 retained
+PASS Exhaust_03 retained
+PASS Seat_04 retained
+PASS Exhaust_04 retained
+PASS LOD3 triangles=4386, ratio=0.103
+PASS LOD target ratio
+Seat position=(1.96, 1.15, 0.25), forward=(0.00, 0.00, 1.00), up=(0.00, 1.00, 0.00)
+Exhaust_01 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_02 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_03 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+Exhaust_04 forward=(0.00, 0.92, -0.40), up=(0.00, 0.40, 0.92)
+PASS metre scale and Unity Y-up seat height
+PASS seats face Unity +Z
+PASS seat markers face forward with Y up
+PASS seat spacing preserved
+PASS seat spacing preserved
+PASS seat spacing preserved
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+PASS exhaust +Z points out of nozzle
+ALL CHECKS PASSED

@@ -30,8 +30,10 @@ namespace CouchGuys.Tests.Editor
             Assert.That(catalogue.Items.Count(value => value == item), Is.EqualTo(1));
             Assert.That(item.PurchaseBehaviour, Is.TypeOf<VehiclePurchaseBehaviour>());
             var purchase = (VehiclePurchaseBehaviour)item.PurchaseBehaviour;
-            Assert.That(AssetDatabase.GetAssetPath(purchase.VehiclePrefab), Is.EqualTo(PrefabPath));
-            Assert.That(purchase.VehiclePrefab.GetComponent<TruckController>(), Is.Not.Null);
+            Assert.That(AssetDatabase.GetAssetPath(purchase.VehiclePrefab), Is.EqualTo("Assets/_Project/Prefabs/Vehicles/FlameCouchRide.prefab"));
+            Assert.That(purchase.VehiclePrefab.GetComponent<TruckController>(), Is.Null);
+            Assert.That(purchase.VehiclePrefab.GetComponent<Rigidbody>().isKinematic, Is.True);
+            Assert.That(new SerializedObject(purchase).FindProperty("m_allowStationaryPrefab").boolValue, Is.True);
             StringAssert.DoesNotContain("CouchGuys.Gameplay.Vehicles.VanController", File.ReadAllText(PrefabPath));
             var registry = AssetDatabase.LoadAssetAtPath<SinglePrefabObjects>(
                 "Assets/_Project/Settings/NetworkSpawnablePrefabs.asset");

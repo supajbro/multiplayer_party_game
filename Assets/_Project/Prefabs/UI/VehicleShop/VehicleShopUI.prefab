@@ -1361,9 +1361,9 @@ MonoBehaviour:
   - Title: Hover Truck
     MissingIcon: {fileID: 21300000, guid: 7599d603f93e97246a5dcc08a5cda190, type: 3}
     Summary: "4 seats \xB7 4 couch docks"
-  - Title: Flamecouch
+  - Title: Flame Couch
     MissingIcon: {fileID: 0}
-    Summary: "4 seats \xB7 Supercharged speed"
+    Summary: "4 seats \xB7 Flame finish"
   m_actionPadding: 16
   m_keyWidth: 124
 --- !u!1 &2989406024008392571
