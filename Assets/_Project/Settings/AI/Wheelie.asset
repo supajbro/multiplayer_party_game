@@ -93,8 +93,8 @@ MonoBehaviour:
     m_bulletLifetime: 0.75
     m_bulletSize: {x: 0.065, y: 0.065, z: 0.24}
     m_bulletColour: {r: 1, g: 0.72, b: 0.12, a: 1}
-    m_trailWidth: 0.025
-    m_trailColour: {r: 1, g: 0.55, b: 0.08, a: 0.85}
+    m_trailWidth: 0.012
+    m_trailColour: {r: 1, g: 0.72, b: 0.3, a: 0.5}
     m_muzzleFlashPrefab: {fileID: 6301096000011875867, guid: f0d8fc04360094146ae8ae6c9544e79d, type: 3}
     m_shellEjectionPrefab: {fileID: 3209749533127654787, guid: e0e80639c49404643a16dbe218a8498e, type: 3}
     m_recoilDistance: 0.035
@@ -127,8 +127,8 @@ MonoBehaviour:
     m_bulletLifetime: 0.65
     m_bulletSize: {x: 0.045, y: 0.045, z: 0.34}
     m_bulletColour: {r: 1, g: 0.72, b: 0.12, a: 1}
-    m_trailWidth: 0.018
-    m_trailColour: {r: 1, g: 0.55, b: 0.08, a: 0.85}
+    m_trailWidth: 0.009
+    m_trailColour: {r: 1, g: 0.72, b: 0.3, a: 0.4}
     m_muzzleFlashPrefab: {fileID: 5850378683262350347, guid: 4b194f7b64600f34f85f70ae86ee79eb, type: 3}
     m_shellEjectionPrefab: {fileID: 2801223375394254809, guid: eb76f7bf6cbf1504aa11dea57db5b169, type: 3}
     m_recoilDistance: 0.018
@@ -161,8 +161,8 @@ MonoBehaviour:
     m_bulletLifetime: 0.55
     m_bulletSize: {x: 0.055, y: 0.055, z: 0.055}
     m_bulletColour: {r: 1, g: 0.72, b: 0.12, a: 1}
-    m_trailWidth: 0.03
-    m_trailColour: {r: 1, g: 0.55, b: 0.08, a: 0.85}
+    m_trailWidth: 0.007
+    m_trailColour: {r: 1, g: 0.72, b: 0.3, a: 0.28}
     m_muzzleFlashPrefab: {fileID: 5713113514080594420, guid: 7b9e7ec0e45af1d4083090950b83d5f7, type: 3}
     m_shellEjectionPrefab: {fileID: 791735299363222671, guid: 35e12e48c2143fe4ab5dd36eb4459e6a, type: 3}
     m_recoilDistance: 0.075

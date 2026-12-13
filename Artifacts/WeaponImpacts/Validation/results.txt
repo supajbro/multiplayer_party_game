@@ -1,0 +1,5 @@
+PASS: URP materials, fades, saved lifetimes, shotgun grouping, enemy separation, world-space placement and pool reuse.
+PASS: all six muzzle/smoke/ejection prefabs are textured, transparent, fading and within their pool lifetimes.
+PASS: 10 saved effect prefabs retained existing file IDs; all effect GUID references resolve.
+PASS: four collision prefab roots use 3x scale; all three ejection renderers use meshes.
+PASS: complete runtime source compiled against project Unity/package references.

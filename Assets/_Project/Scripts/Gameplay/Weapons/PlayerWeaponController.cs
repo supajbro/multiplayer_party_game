@@ -978,10 +978,14 @@ namespace CouchGuys.Gameplay.Weapons
                 return WeaponImpactSurface.Metal;
             if (collider.GetComponentInParent<TrafficVehicleController>() != null)
                 return WeaponImpactSurface.Metal;
+            var authoredSurface = collider.GetComponentInParent<WeaponSurface>();
+            if (authoredSurface != null) return authoredSurface.Surface;
             if (collider is TerrainCollider || collider.GetComponentInParent<Terrain>() != null)
                 return WeaponImpactSurface.Terrain;
             string objectName = collider.name.ToLowerInvariant();
-            if (objectName.Contains("road") || objectName.Contains("ground") ||
+            if (objectName.Contains("road") || objectName.Contains("asphalt") || objectName.Contains("concrete"))
+                return WeaponImpactSurface.Wall;
+            if (objectName.Contains("ground") ||
                 objectName.Contains("grass") || objectName.Contains("terrain"))
                 return WeaponImpactSurface.Terrain;
             if (objectName.Contains("metal") || objectName.Contains("vehicle") ||

@@ -16,6 +16,9 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private GameObject m_metalImpactPrefab;
         [SerializeField] private GameObject m_enemyImpactPrefab;
         [SerializeField, Min(0.05f)] private float m_effectLifetime = 1.5f;
+        [SerializeField, Min(0f), Tooltip("Merge nearby shotgun environment impacts with similar normals. Damage and pellet flight are unchanged.")]
+        private float m_shotgunImpactSpacing = .4f;
+        [SerializeField, Range(.1f, 1f)] private float m_shotgunImpactScale = .65f;
 
         [Header("Camera Feedback")]
         [SerializeField] private Camera m_ownerCamera;
@@ -25,6 +28,7 @@ namespace CouchGuys.Gameplay.Weapons
         private readonly Dictionary<GameObject, Queue<GameObject>> m_pools = new();
         private readonly Dictionary<GameObject, GameObject> m_instancePrefabs = new();
         private readonly HashSet<GameObject> m_invalidProjectilePrefabs = new();
+        private readonly HashSet<GameObject> m_active = new();
         private Vector3 m_cameraBasePosition;
         private float m_shakeAmplitude;
         private float m_shakeSeed;
@@ -49,8 +53,21 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void OnDisable()
         {
+            StopAllCoroutines();
+            foreach (GameObject instance in new List<GameObject>(m_active)) Return(instance);
             if (m_ownerCamera != null) m_ownerCamera.transform.localPosition = m_cameraBasePosition;
             m_shakeAmplitude = 0f;
+        }
+
+        private void OnDestroy()
+        {
+            // Active effects are detached so moving the shooter cannot drag the hit or tracer.
+            foreach (GameObject instance in m_instancePrefabs.Keys)
+                if (instance != null)
+                {
+                    if (Application.isPlaying) Destroy(instance);
+                    else DestroyImmediate(instance);
+                }
         }
 
         public void PlayShot(WeaponDefinition weapon, Vector3 muzzle, Vector3[] ends,
@@ -73,21 +90,42 @@ namespace CouchGuys.Gameplay.Weapons
                 m_shakeSeed = Random.value * 100f;
             }
 
+            bool[] visibleImpacts = SelectVisibleImpacts(weapon, ends, normals, surfaces);
             for (int index = 0; index < ends.Length; index++)
             {
                 int capturedIndex = index;
                 WeaponProjectileVisual projectile = GetProjectile(weapon.BulletPrefab);
                 if (projectile == null)
                 {
-                    PlayImpact(weapon, ends, normals, surfaces, capturedIndex);
+                    if (visibleImpacts[capturedIndex]) PlayImpact(weapon, ends, normals, surfaces, capturedIndex);
                     continue;
                 }
                 projectile.Launch(muzzle, ends[index], weapon, completed =>
                 {
                     ReturnProjectile(completed);
-                    PlayImpact(weapon, ends, normals, surfaces, capturedIndex);
+                    if (visibleImpacts[capturedIndex]) PlayImpact(weapon, ends, normals, surfaces, capturedIndex);
                 });
             }
+        }
+
+        private bool[] SelectVisibleImpacts(WeaponDefinition weapon, Vector3[] ends, Vector3[] normals, byte[] surfaces)
+        {
+            var visible = new bool[ends.Length];
+            for (int i = 0; i < ends.Length; i++)
+            {
+                visible[i] = true;
+                if (weapon.Type != PlayerWeaponType.Shotgun || surfaces == null || i >= surfaces.Length ||
+                    normals == null || i >= normals.Length || surfaces[i] == (byte)WeaponImpactSurface.Enemy ||
+                    surfaces[i] == (byte)WeaponImpactSurface.None) continue;
+                for (int j = 0; j < i; j++)
+                {
+                    if (visible[j] && surfaces[j] == surfaces[i] &&
+                        Vector3.Dot(normals[j].normalized, normals[i].normalized) > .9f &&
+                        (ends[j] - ends[i]).sqrMagnitude < m_shotgunImpactSpacing * m_shotgunImpactSpacing)
+                    { visible[i] = false; break; }
+                }
+            }
+            return visible;
         }
 
         private WeaponProjectileVisual GetProjectile(GameObject prefab)
@@ -120,7 +158,7 @@ namespace CouchGuys.Gameplay.Weapons
             Vector3 normal = normals != null && index < normals.Length && normals[index].sqrMagnitude > 0.01f
                 ? normals[index].normalized : Vector3.up;
             SpawnTimedEffect(prefab, ends[index] + normal * 0.015f, normal,
-                Vector3.one * weapon.ImpactScale);
+                Vector3.one * weapon.ImpactScale * (weapon.Type == PlayerWeaponType.Shotgun ? m_shotgunImpactScale : 1f));
         }
 
         public void PlayMeleeImpact(Vector3 point, Vector3 normal) =>
@@ -140,13 +178,14 @@ namespace CouchGuys.Gameplay.Weapons
             GameObject instance = Get(prefab, InitialEffectPool);
             instance.transform.SetPositionAndRotation(position,
                 forward.sqrMagnitude > 0.001f ? Quaternion.LookRotation(forward, Vector3.up) : Quaternion.identity);
-            instance.transform.localScale = scale;
+            instance.transform.localScale = Vector3.Scale(scale, prefab.transform.localScale);
             foreach (ParticleSystem particles in instance.GetComponentsInChildren<ParticleSystem>(true))
             {
-                particles.Clear(true);
-                particles.Play(true);
+                particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+                particles.Play(false);
             }
-            StartCoroutine(ReturnAfter(instance, m_effectLifetime));
+            var timing = instance.GetComponent<WeaponEffectLifetime>();
+            StartCoroutine(ReturnAfter(instance, timing != null ? timing.Lifetime : m_effectLifetime));
         }
 
         private System.Collections.IEnumerator ReturnAfter(GameObject instance, float delay)
@@ -164,6 +203,8 @@ namespace CouchGuys.Gameplay.Weapons
                 for (int i = 0; i < warmCount; i++) pool.Enqueue(Create(prefab));
             }
             GameObject instance = pool.Count > 0 ? pool.Dequeue() : Create(prefab);
+            instance.transform.SetParent(null, true);
+            m_active.Add(instance);
             instance.SetActive(true);
             return instance;
         }
@@ -179,7 +220,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void Return(GameObject instance)
         {
-            if (instance == null || !m_instancePrefabs.TryGetValue(instance, out GameObject prefab)) return;
+            if (instance == null || !m_active.Remove(instance) || !m_instancePrefabs.TryGetValue(instance, out GameObject prefab)) return;
             instance.SetActive(false);
             instance.transform.SetParent(transform, false);
             m_pools[prefab].Enqueue(instance);

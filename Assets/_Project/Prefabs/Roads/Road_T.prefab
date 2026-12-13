@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9110120918175191189}
   - component: {fileID: 8745616685609840160}
+  - component: {fileID: 809770001}
   m_Layer: 0
   m_Name: Road_T
   m_TagString: Untagged
@@ -259,3 +260,17 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+
+--- !u!114 &809770001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 390435489318421988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70343931ea6d461383678d788c9b7109, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_surface: 2

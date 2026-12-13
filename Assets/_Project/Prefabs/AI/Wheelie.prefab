@@ -11277,6 +11277,8 @@ MonoBehaviour:
   m_metalImpactPrefab: {fileID: 4631034452001794509, guid: ea8431670ed92d24b96c7c4822f8eab1, type: 3}
   m_enemyImpactPrefab: {fileID: 1010076065151148806, guid: 8f4988eecb814e94d958abfa53c903d7, type: 3}
   m_effectLifetime: 1.5
+  m_shotgunImpactSpacing: 0.4
+  m_shotgunImpactScale: 0.65
   m_ownerCamera: {fileID: 0}
   m_shakeFrequency: 34
   m_shakeRecovery: 14
