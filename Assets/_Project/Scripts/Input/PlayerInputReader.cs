@@ -32,6 +32,7 @@ namespace CouchGuys.Input
         private InputAction m_teleportToDeliveryAction;
         private InputActionAsset m_runtimeInputActions;
         private bool m_gameplaySuppressed;
+        private bool m_scriptedRide;
         private bool m_emoteWheelOpen;
         private InputAction m_emoteAction;
         private int m_consumedInteractFrame = -1;
@@ -45,14 +46,15 @@ namespace CouchGuys.Input
             return true;
         }
         public bool GameplaySuppressionRequested => m_gameplaySuppressed;
+        public bool ScriptedRideActive => m_scriptedRide;
         private bool GameplaySuppressed => m_gameplaySuppressed || MenuBlocked || m_emoteWheelOpen;
-        public bool CanOpenEmoteWheel => isActiveAndEnabled && !GameplaySuppressed && Time.timeScale > 0f;
-        public bool CanContinueEmoteWheel => isActiveAndEnabled && !m_gameplaySuppressed && !MenuBlocked && Time.timeScale > 0f;
+        public bool CanOpenEmoteWheel => isActiveAndEnabled && (!m_gameplaySuppressed || m_scriptedRide) && !MenuBlocked && !m_emoteWheelOpen && Time.timeScale > 0f;
+        public bool CanContinueEmoteWheel => isActiveAndEnabled && (!m_gameplaySuppressed || m_scriptedRide) && !MenuBlocked && Time.timeScale > 0f;
         public bool EmotePressedThisFrame => m_emoteAction?.WasPressedThisFrame() ?? false;
         public bool EmoteHeld => m_emoteAction?.IsPressed() ?? false;
         public void SetEmoteWheelOpen(bool open) => m_emoteWheelOpen = open;
-        public bool EmoteInterruptedByInput => (m_moveAction?.ReadValue<Vector2>().sqrMagnitude ?? 0f) > .01f ||
-            (m_jumpAction?.IsPressed() ?? false) || (m_shootAction?.IsPressed() ?? false) ||
+        public bool EmoteInterruptedByInput => (!m_scriptedRide && ((m_moveAction?.ReadValue<Vector2>().sqrMagnitude ?? 0f) > .01f ||
+            (m_jumpAction?.IsPressed() ?? false))) || (m_shootAction?.IsPressed() ?? false) ||
             (m_interactAction?.IsPressed() ?? false) || (m_reloadAction?.WasPressedThisFrame() ?? false) ||
             (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false) ||
             (Keyboard.current?.qKey.wasPressedThisFrame ?? false) ||
@@ -71,7 +73,8 @@ namespace CouchGuys.Input
         public Vector2 VehicleMove => MenuBlocked ? Vector2.zero : m_moveAction?.ReadValue<Vector2>() ?? Vector2.zero;
         public bool CanDriveTrolley => isActiveAndEnabled && !GameplaySuppressed && Time.timeScale > 0f;
         /// <summary>Unfiltered look intent while seated in a vehicle.</summary>
-        public Vector2 VehicleLook => MenuBlocked ? Vector2.zero : m_lookAction?.ReadValue<Vector2>() ?? Vector2.zero;
+        public Vector2 VehicleLook => MenuBlocked || m_emoteWheelOpen ? Vector2.zero : m_lookAction?.ReadValue<Vector2>() ?? Vector2.zero;
+        public bool ScriptedRideJumpPressedThisFrame => m_scriptedRide && !MenuBlocked && !m_emoteWheelOpen && (m_jumpAction?.WasPressedThisFrame() ?? false);
         /// <summary>Unfiltered interact state used to support hold-to-enter/exit while player gameplay is suppressed.</summary>
         public bool VehicleInteractHeld => !MenuBlocked && (m_interactAction?.IsPressed() ?? false);
         public bool VehicleInteractPressedThisFrame => m_consumedInteractFrame != Time.frameCount && !MenuBlocked && (m_interactAction?.WasPressedThisFrame() ?? false);
@@ -142,6 +145,12 @@ namespace CouchGuys.Input
         public void SetGameplaySuppressed(bool suppressed)
         {
             m_gameplaySuppressed = suppressed;
+        }
+
+        public void SetScriptedRideActive(bool active)
+        {
+            m_scriptedRide = active;
+            m_gameplaySuppressed = active;
         }
 
         private void Awake()

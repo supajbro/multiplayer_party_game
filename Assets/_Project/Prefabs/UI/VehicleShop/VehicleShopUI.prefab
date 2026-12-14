@@ -1363,7 +1363,7 @@ MonoBehaviour:
     Summary: "4 seats \xB7 4 couch docks"
   - Title: Flame Couch
     MissingIcon: {fileID: 0}
-    Summary: "4 seats \xB7 Flame finish"
+    Summary: "4 seats \xB7 Automatic escape"
   m_actionPadding: 16
   m_keyWidth: 124
 --- !u!1 &2989406024008392571

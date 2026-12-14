@@ -1,0 +1,13 @@
+Flame Couch: real FishNet host plus three remote clients
+PASS four real connections: one host and three remote clients.
+PASS range validation and 3/4 occupancy do not permit departure.
+Camera diagnostic: cached=True, child count=0, target=CameraTarget (UnityEngine.Transform), owner=True
+PASS protected riders, passenger camera, networked seat hop and simultaneous looping emote.
+PASS garage departure, 3.01s road pause, acceleration to 65.0 m/s, hilltop stop synchronized to all clients.
+Late rider 0: mounted=True, seat=0, paused=True, capsule=False
+Late rider 1: mounted=True, seat=1, paused=True, capsule=False
+Late rider 2: mounted=True, seat=2, paused=True, capsule=False
+PASS reconnecting observer receives existing seated riders with their controls locked and colliders disabled.
+PASS arrival exit removes protection; despawn releases all remaining riders and controls.
+PASS disconnected session member no longer blocks departure of the remaining three.
+ALL PLAY CHECKS PASSED

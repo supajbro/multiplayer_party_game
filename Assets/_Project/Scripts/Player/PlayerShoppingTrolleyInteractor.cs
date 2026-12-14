@@ -30,7 +30,7 @@ namespace CouchGuys.Player
         public bool IsHealthy=>m_health==null || m_health.IsAlive&&!m_health.IsKnockedDown&&!m_health.HasReviveInteraction;
         public bool CanPush=>IsHealthy && !IsPushing && RidingTrolley==null && (m_carrier==null||!m_carrier.IsCarrying) && FreeOfVehicles();
         bool FreeOfVehicles()=>!(TryGetComponent(out PlayerHoverboardInteractor h)&&h.IsMounted) &&
-            !(TryGetComponent(out PlayerTruckInteractor t)&&t.CurrentTruck!=null) &&
+            !(TryGetComponent(out PlayerTruckInteractor t)&&(t.CurrentTruck!=null||t.CurrentFlameCouch!=null)) &&
             !CouchGuys.Networking.GameplaySessionController.IsServerGameOver;
         static ShoppingTrolleyController Resolve(NetworkObject o)=>o!=null&&o.IsSpawned&&o.gameObject.activeInHierarchy?o.GetComponent<ShoppingTrolleyController>():null;
         public Vector3 Feet=>transform.TransformPoint(m_capsule.center)-Vector3.up*(m_capsule.height*.5f);

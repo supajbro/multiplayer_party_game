@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f1ca25123830024ea75a433e99b3c01, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.ProceduralGeneration.UphillExitRestriction
-  m_allowedVehiclePrefab: {fileID: 5873252375396000528, guid: c81583f4afe8d854ea83fb3ab1808783, type: 3}
+  m_allowedVehiclePrefab: {fileID: 6895958400675365590, guid: 76d280ebece72d84f89f36677faa96ba, type: 3}
   m_playerSlideSpeed: 2.5
   m_vehicleSlideSpeed: 3
   m_initialClimbSpeed: 6

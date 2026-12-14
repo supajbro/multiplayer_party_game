@@ -23,6 +23,7 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             progress = m_interactor.HoldProgress;
             duration = 0f;
+            if (m_interactor.HasFlameCouchInteraction) { progress = 0f; return m_interactor.WorldInteractionPrompt; }
             if (TryGetComponent(out PlayerShoppingTrolleyInteractor trolley))
             { string prompt=trolley.InteractionPrompt; if(!string.IsNullOrEmpty(prompt)){progress=0;return prompt;} }
             if (TryGetComponent(out PlayerHoverboardInteractor hoverboard))

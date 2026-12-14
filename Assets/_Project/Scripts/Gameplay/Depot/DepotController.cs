@@ -344,6 +344,8 @@ namespace CouchGuys.Gameplay.Depot
 
         public Transform DeliveryNpcMarker => m_deliveryNpc;
         public Collider VehicleSpawnSurface => m_vehicleSpawnSurface;
+        public BoxCollider VehicleGarageSafetyVolume => m_vehicleGarageDoor?.SafetyVolume;
+        public bool IsVehicleGarageFullyOpen => m_vehicleGarageDoor != null && m_vehicleGarageDoor.Progress >= .99f;
         public Transform VehicleArrival => m_truckSpawnPoint != null ? m_truckSpawnPoint : m_vehicleArrival;
         public IReadOnlyList<Transform> VehicleFallbacks => m_vehicleFallbacks;
         public Transform CouchHiddenSpawn => m_couchHiddenSpawn;

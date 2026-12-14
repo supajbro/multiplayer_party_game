@@ -1,0 +1,177 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using CouchGuys.Gameplay.Depot;
+using CouchGuys.Gameplay.Shop;
+using CouchGuys.Gameplay.Vehicles;
+using CouchGuys.Input;
+using CouchGuys.ProceduralGeneration;
+using FishNet.Component.Transforming;
+using FishNet.Object;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace CouchGuys.Tests.Editor
+{
+    public sealed class FlameCouchRideTests
+    {
+        public const string PrefabPath = "Assets/_Project/Prefabs/Vehicles/FlameCouchRide.prefab";
+        public const string SettingsPath = "Assets/_Project/Settings/Vehicles/FlameCouchRideSettings.asset";
+
+        [Test]
+        public void SavedPurchaseUsesScriptedControllerSettingsAndFourIndividualSeatEntries()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var ride = prefab.GetComponent<FlameCouchController>();
+            Assert.That(ride.Settings, Is.SameAs(AssetDatabase.LoadAssetAtPath<FlameCouchSettings>(SettingsPath)));
+            Assert.That(ride.Settings.MainRoadPause, Is.EqualTo(3f));
+            Assert.That(ride.Settings.MaximumSpeed, Is.GreaterThan(ride.Settings.DepotSpeed * 5));
+            Assert.That(prefab.GetComponent<TruckController>(), Is.Null);
+            Assert.That(prefab.GetComponent<NetworkTransform>(), Is.Not.Null);
+            Assert.That(prefab.GetComponent<Rigidbody>().isKinematic, Is.True);
+            var registered = new SerializedObject(prefab.GetComponent<NetworkObject>()).FindProperty("NetworkBehaviours");
+            Assert.That(registered.arraySize, Is.EqualTo(2));
+            Assert.That(Enumerable.Range(0, 2).Select(i => registered.GetArrayElementAtIndex(i).objectReferenceValue), Does.Contain(ride));
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.That(ride.GetSeat(i), Is.Not.Null); Assert.That(ride.GetEntry(i), Is.Not.Null);
+                Assert.That(ride.GetSeat(i).forward.z, Is.GreaterThan(.99f));
+                Assert.That(ride.GetEntry(i).position.z, Is.GreaterThan(ride.GetSeat(i).position.z + 1));
+            }
+            var purchase = AssetDatabase.LoadAssetAtPath<VehiclePurchaseBehaviour>("Assets/_Project/Settings/Shop/flamecouch_purchase.asset");
+            Assert.That(purchase.VehiclePrefab, Is.SameAs(prefab.GetComponent<NetworkObject>()));
+            Assert.That(new SerializedObject(purchase).FindProperty("m_allowStationaryPrefab").boolValue, Is.False);
+            Assert.That(UphillExitRestrictionConfiguration.Load().Prefab.AllowsScriptedRide(ride), Is.True);
+        }
+
+        [TestCase(CardinalDirection.North)] [TestCase(CardinalDirection.East)]
+        [TestCase(CardinalDirection.South)] [TestCase(CardinalDirection.West)]
+        public void RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(CardinalDirection direction)
+        {
+            using (var fixture = FlameCouchRoadFixture.Create(direction, new Vector3(731, 8, -429)))
+            {
+                var settings = AssetDatabase.LoadAssetAtPath<FlameCouchSettings>(SettingsPath);
+                Vector3 start = fixture.Depot.VehicleArrival.position;
+                Assert.That(FlameCouchRoute.TryBuild(fixture.Generator, fixture.Depot, start, settings, out var route), Is.True);
+                route.Sample(0, out var first, out _); Assert.That(Vector3.Distance(start, first), Is.LessThan(.001f));
+                route.Sample(route.Length, out var end, out _);
+                Assert.That(Vector3.Distance(end, fixture.Generator.SummitExitPortal.WorldPosition + Vector3.up * settings.HoverClearance), Is.LessThan(.001f));
+                Assert.That(end.y, Is.GreaterThan(start.y + 70));
+                Assert.That(route.JoinDistance, Is.GreaterThan(1f));
+                for (float d = route.JoinDistance; d <= route.Length; d += 1.73f)
+                {
+                    route.Sample(d, out var point, out var forward);
+                    Assert.That(Mathf.Abs(fixture.Generator.WorldToMapLocal(point).x), Is.LessThan(.002f), "left the middle road");
+                    Assert.That(forward.sqrMagnitude, Is.EqualTo(1f).Within(.001f));
+                    Assert.That(float.IsNaN(point.y), Is.False);
+                }
+                Directory.CreateDirectory("Artifacts");
+                var door = fixture.Depot.VehicleGarageSafetyVolume;
+                File.AppendAllText("Artifacts/FlameCouchRouteInspection.txt", direction + " door=" + door.bounds +
+                    ", arrival=" + start + ", road=" + fixture.Generator.GeneratedStartingArea.RoadConnection.position +
+                    ", joinDistance=" + route.JoinDistance + ", total=" + route.Length + "\n");
+            }
+        }
+
+        [Test]
+        public void DepartureClearsTheSavedDepotWallsAndOpenGarage()
+        {
+            using (var fixture = FlameCouchRoadFixture.Create(CardinalDirection.North, new Vector3(1000, 0, 1000)))
+            {
+                var ride = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
+                try
+                {
+                    var settings = ride.GetComponent<FlameCouchController>().Settings;
+                    Assert.That(FlameCouchRoute.TryBuild(fixture.Generator, fixture.Depot, fixture.Depot.VehicleArrival.position, settings, out var route), Is.True);
+                    fixture.Depot.ApplyDoorStates(false, true, true); Physics.SyncTransforms();
+                    var walls = fixture.Depot.GetComponentsInChildren<Collider>().Where(c => c.enabled && !c.isTrigger).ToArray();
+                    float maximum = 0; string worst = "";
+                    Action<Vector3, Quaternion> inspect = (position, rotation) =>
+                    {
+                        foreach (var box in ride.GetComponents<BoxCollider>()) foreach (var wall in walls)
+                            if (Physics.ComputePenetration(box, position, rotation, wall, wall.transform.position, wall.transform.rotation, out _, out float depth) && depth > maximum)
+                            { maximum = depth; worst = wall.name + " at " + position; }
+                    };
+                    route.Sample(0, out var start, out _);
+                    for (int angle = 0; angle <= 90; angle += 2) inspect(start, Quaternion.Euler(0, angle, 0));
+                    for (float d = 0f; d <= route.JoinDistance; d += .25f)
+                    {
+                        route.Sample(d, out var position, out _); inspect(position, route.Rotation(d));
+                    }
+                    Directory.CreateDirectory("Artifacts"); File.WriteAllText("Artifacts/FlameCouchGarageClearance.txt", maximum + " " + worst);
+                    Assert.That(maximum, Is.LessThan(.08f), worst);
+                }
+                finally { Object.DestroyImmediate(ride); }
+            }
+        }
+
+        [Test]
+        public void MissingGeneratedRoadOrGarageDoesNotStartAnOffRoadShortcut()
+        {
+            Assert.That(FlameCouchRoute.TryBuild(null, null, Vector3.zero,
+                AssetDatabase.LoadAssetAtPath<FlameCouchSettings>(SettingsPath), out _), Is.False);
+            var empty = new FlameCouchRoute(); empty.Sample(100, out var position, out var forward);
+            Assert.That(position, Is.EqualTo(Vector3.zero)); Assert.That(forward, Is.EqualTo(Vector3.forward));
+        }
+
+        [Test]
+        public void RideInputKeepsEmotesAvailableWithoutRestoringNormalGameplayControls()
+        {
+            var go = new GameObject("Flame Couch input eligibility");
+            try
+            {
+                var input = go.AddComponent<PlayerInputReader>();
+                input.SetGameplaySuppressed(true); Assert.That(input.CanOpenEmoteWheel, Is.False);
+                input.SetScriptedRideActive(true);
+                Assert.That(input.GameplaySuppressionRequested, Is.True);
+                Assert.That(input.CanOpenEmoteWheel, Is.True); Assert.That(input.CanContinueEmoteWheel, Is.True);
+                input.SetEmoteWheelOpen(true); Assert.That(input.CanOpenEmoteWheel, Is.False);
+                input.SetEmoteWheelOpen(false); input.SetScriptedRideActive(false);
+                Assert.That(input.GameplaySuppressionRequested, Is.False);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+    }
+
+    // Generate the actual central-road elevation data without unrelated houses/scenery.
+    internal sealed class FlameCouchRoadFixture : IDisposable
+    {
+        internal GameObject Root;
+        internal NeighbourhoodGenerator Generator;
+        internal DepotController Depot;
+        const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        internal static FlameCouchRoadFixture Create(CardinalDirection direction, Vector3 offset)
+        {
+            var fixture = new FlameCouchRoadFixture { Root = new GameObject("Flame Couch road fixture") };
+            var depot = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/World/depot_02.prefab"), fixture.Root.transform);
+            var starting = depot.GetComponent<StartingArea>();
+            Vector3 desired = direction == CardinalDirection.North ? Vector3.forward : direction == CardinalDirection.South ? Vector3.back : direction == CardinalDirection.East ? Vector3.right : Vector3.left;
+            depot.transform.rotation = Quaternion.LookRotation(desired, Vector3.up) * Quaternion.Inverse(Quaternion.LookRotation(Vector3.ProjectOnPlane(starting.RoadConnection.forward, Vector3.up), Vector3.up));
+            depot.transform.position = offset; fixture.Depot = depot.GetComponent<DepotController>();
+            var generator = fixture.Root.AddComponent<NeighbourhoodGenerator>(); fixture.Generator = generator;
+            var type = typeof(NeighbourhoodGenerator);
+            type.GetMethod("ApplyRegionConfiguration", Hidden).Invoke(generator, new object[] { AssetDatabase.LoadAssetAtPath<RegionDefinition>("Assets/_Project/Settings/Regions/Region_Suburbs.asset") });
+            type.GetField("m_startDirection", Hidden).SetValue(generator, direction);
+            type.GetField("m_gridOrigin", Hidden).SetValue(generator, starting.RoadConnection.position);
+            type.GetField("m_generateOnStart", Hidden).SetValue(generator, false);
+            type.GetField("<GeneratedStartingArea>k__BackingField", Hidden).SetValue(generator, starting);
+            type.GetMethod("GenerateGuaranteedCentralRoad", Hidden).Invoke(generator, null);
+            type.GetMethod("GenerateUphillExitRoad", Hidden).Invoke(generator, null);
+            var coordinates = (List<GridCoordinate>)type.GetField("m_roadOrder", Hidden).GetValue(generator);
+            var roads = (List<GeneratedRoad>)generator.GeneratedRoads;
+            foreach (var coordinate in coordinates)
+            {
+                var go = new GameObject("Road " + coordinate); go.transform.SetParent(fixture.Root.transform);
+                go.transform.position = generator.GridToWorld(coordinate);
+                var road = go.AddComponent<GeneratedRoad>(); road.Initialise(coordinate, RoadConnections.None); roads.Add(road);
+            }
+            type.GetField("<IsGenerationReady>k__BackingField", Hidden).SetValue(generator, true);
+            Physics.SyncTransforms(); return fixture;
+        }
+        public void Dispose() { if (Root != null) Object.DestroyImmediate(Root); }
+    }
+}

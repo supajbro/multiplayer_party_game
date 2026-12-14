@@ -43,9 +43,9 @@ namespace CouchGuys.Tests.Editor
         public void SummitExitRequiresTheFlamecouch()
         {
             var truck = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Vehicles/Truck.prefab");
-            var flame = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Vehicles/Flamecouch.prefab");
+            var flame = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Vehicles/FlameCouchRide.prefab");
             Assert.That(UphillExitRestriction.AllowsExitVehicle(truck.GetComponent<TruckController>()), Is.False);
-            Assert.That(UphillExitRestriction.AllowsExitVehicle(flame.GetComponent<TruckController>()), Is.True);
+            Assert.That(UphillExitRestrictionConfiguration.Load().Prefab.AllowsScriptedRide(flame.GetComponent<FlameCouchController>()), Is.True);
         }
 
         [TestCase(CardinalDirection.North)]

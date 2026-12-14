@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b660e8b1534c528ca20be3772f235d1f, type: 3}
+  m_Name: FlameCouchRideSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.FlameCouchSettings
+  DepotSpeed: 2.5
+  DepotAcceleration: 1.5
+  Braking: 14
+  MainRoadPause: 3
+  MaximumSpeed: 65
+  Acceleration: 9
+  TurnDegreesPerSecond: 100
+  HoverClearance: 0.12
+  GarageInsideDistance: 5
+  GarageOutsideDistance: 6
+  RoadJoinDistance: 8
+  TurnRadius: 5
+  GarageYawOffset: 90
+  DepartureLocalWaypoints: []
+  InteractionRange: 2.4
+  InteractionCooldown: 0.3
+  SeatedRootOffset: {x: 0, y: 0, z: 0}
+  HopHeight: 0.75
+  HopDuration: 0.7
+  ExitClearance: 1.2
+  CameraDistance: 8
+  CameraHeight: 0.5
+  LookSensitivity: 0.12
+  MinimumPitch: -65
+  MaximumPitch: 70
+  CameraFollowSmoothing: 14
+  CameraRotationSmoothing: 18
+  CameraCollisionRadius: 0.25

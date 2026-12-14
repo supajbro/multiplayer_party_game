@@ -93,11 +93,12 @@ namespace CouchGuys.Player
         }
         private void OnDisable() { CloseWheel(); StopPresentation(); }
 
+        private bool RidingFlameCouch => m_truck != null && m_truck.CurrentFlameCouch != null;
         private bool Compatible => m_health != null && m_health.IsAlive && !m_health.IsKnockedDown &&
             !m_health.IsReturningToRing && !m_health.IsAiTeammate &&
             !(m_carrier != null && m_carrier.IsCarrying) &&
             !(m_truck != null && m_truck.CurrentTruck != null) && !(m_board != null && m_board.IsMounted) &&
-            !(m_motor != null && (m_motor.MovementLocked || m_motor.ExternalControlPaused)) &&
+            !(m_motor != null && (m_motor.MovementLocked || m_motor.ExternalControlPaused) && !RidingFlameCouch) &&
             !(m_weapons != null && m_weapons.EmoteIncompatibleAction) &&
             !(m_healing != null && m_healing.IsUsing) && !GameplaySessionController.IsServerGameOver;
 
@@ -106,7 +107,7 @@ namespace CouchGuys.Player
             if (IsServerInitialized && m_state.Value.Id != 0)
             {
                 EmoteDefinition definition = FindDefinition(m_state.Value.Id);
-                if (!Compatible || Vector3.Distance(transform.position, m_serverOrigin) > m_movementTolerance ||
+                if (!Compatible || !RidingFlameCouch && Vector3.Distance(transform.position, m_serverOrigin) > m_movementTolerance ||
                     definition == null || !definition.Loop && Age(m_state.Value) >= definition.Duration)
                     InterruptServer();
             }
@@ -115,7 +116,7 @@ namespace CouchGuys.Player
             {
                 bool interrupt = !Compatible || m_input.EmoteInterruptedByInput ||
                     !m_input.CanContinueEmoteWheel || !Application.isFocused ||
-                    IsEmoting && Vector3.Distance(transform.position, m_localOrigin) > m_movementTolerance;
+                    IsEmoting && !RidingFlameCouch && Vector3.Distance(transform.position, m_localOrigin) > m_movementTolerance;
                 if (interrupt)
                 {
                     CloseWheel();
@@ -169,7 +170,7 @@ namespace CouchGuys.Player
         private void RequestEmoteServerRpc(byte id)
         {
             if (!Compatible || FindDefinition(id) == null || Time.unscaledTime < m_nextStartAt ||
-                Vector3.Distance(transform.position, m_previousPosition) > m_movementTolerance) return;
+                !RidingFlameCouch && Vector3.Distance(transform.position, m_previousPosition) > m_movementTolerance) return;
             m_nextStartAt = Time.unscaledTime + .25f;
             m_serverOrigin = transform.position;
             m_state.Value = new EmoteState { Id = id, Sequence = m_state.Value.Sequence + 1, StartTick = TimeManager.Tick };

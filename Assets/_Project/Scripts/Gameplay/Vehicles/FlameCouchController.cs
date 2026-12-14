@@ -1,0 +1,189 @@
+using System.Collections.Generic;
+using CouchGuys.Gameplay.Depot;
+using CouchGuys.Networking;
+using CouchGuys.Player;
+using CouchGuys.ProceduralGeneration;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using UnityEngine;
+
+namespace CouchGuys.Gameplay.Vehicles
+{
+    public enum FlameCouchRidePhase : byte { Boarding, OpeningGarage, LeavingDepot, MainRoadPause, Climbing, Arrived }
+
+    /// <summary>Server-owned scripted escape. Passengers never supply steering or throttle.</summary>
+    [DisallowMultipleComponent, RequireComponent(typeof(NetworkObject), typeof(Rigidbody))]
+    public sealed class FlameCouchController : NetworkBehaviour
+    {
+        public static readonly List<FlameCouchController> ActiveCouches = new();
+        [SerializeField] private FlameCouchSettings m_settings;
+        [SerializeField] private Rigidbody m_body;
+        [SerializeField] private Transform[] m_seats = new Transform[4];
+        [SerializeField] private Transform[] m_entries = new Transform[4];
+        [SerializeField] private Transform m_cameraTarget;
+        private readonly SyncVar<FlameCouchRidePhase> m_phase = new();
+        private readonly SyncVar<NetworkObject> m_seat0 = new(), m_seat1 = new(), m_seat2 = new(), m_seat3 = new();
+        private readonly Dictionary<NetworkObject, float> m_interactionTimes = new();
+        private readonly HashSet<int> m_requiredOwners = new();
+        private readonly HashSet<int> m_seatedOwners = new();
+        private NeighbourhoodGenerator m_generator;
+        private DepotController m_depot;
+        private FlameCouchRoute m_route;
+        private float m_distance, m_speed, m_pauseRemaining, m_nextRouteAttempt;
+        public FlameCouchSettings Settings => m_settings;
+        public FlameCouchRidePhase Phase => m_phase.Value;
+        public bool CanBoard => Phase == FlameCouchRidePhase.Boarding || Phase == FlameCouchRidePhase.Arrived;
+        public bool CanLeave => CanBoard;
+        public Transform CameraTarget => m_cameraTarget != null ? m_cameraTarget : transform;
+        public float Speed => m_speed;
+        public int OccupiedSeatCount { get { int count = 0; for (int i = 0; i < 4; i++) if (GetOccupant(i) != null) count++; return count; } }
+        public Transform GetSeat(int index) => index >= 0 && m_seats != null && index < m_seats.Length ? m_seats[index] : null;
+        public Transform GetEntry(int index) => index >= 0 && m_entries != null && index < m_entries.Length ? m_entries[index] : null;
+        public NetworkObject GetOccupant(int index) => index >= 0 && index < 4 ? Occupant(index).Value : null;
+        private SyncVar<NetworkObject> Occupant(int index) => index == 0 ? m_seat0 : index == 1 ? m_seat1 : index == 2 ? m_seat2 : m_seat3;
+
+        internal void SetDepartureWorld(NeighbourhoodGenerator generator, DepotController depot)
+        {
+            m_generator = generator; m_depot = depot;
+        }
+
+        private void Awake() { m_body ??= GetComponent<Rigidbody>(); m_body.isKinematic = true; m_body.useGravity = false; }
+        private void OnEnable() { if (!ActiveCouches.Contains(this)) ActiveCouches.Add(this); }
+        private void OnDisable() => ActiveCouches.Remove(this);
+        public override void OnStartServer()
+        {
+            base.OnStartServer(); m_body.isKinematic = true; m_body.useGravity = false; m_phase.Value = FlameCouchRidePhase.Boarding;
+            m_distance = m_speed = m_nextRouteAttempt = 0f; m_route = null;
+            for (int i = 0; i < 4; i++) Occupant(i).Value = null;
+        }
+        public override void OnStopServer()
+        {
+            for (int i = 0; i < 4; i++)
+                if (GetOccupant(i) != null && GetOccupant(i).TryGetComponent(out PlayerTruckInteractor rider)) rider.ReleaseFlameCouchServer(this, true);
+            m_interactionTimes.Clear(); base.OnStopServer();
+        }
+
+        public int FindEntry(Vector3 position)
+        {
+            if (!CanBoard || m_settings == null) return -1;
+            int result = -1; float closest = m_settings.InteractionRange * m_settings.InteractionRange;
+            for (int i = 0; i < 4; i++)
+            {
+                var entry = GetEntry(i);
+                if (entry == null || GetSeat(i) == null || GetOccupant(i) != null) continue;
+                float d = (entry.position - position).sqrMagnitude;
+                if (d <= closest) { closest = d; result = i; }
+            }
+            return result;
+        }
+
+        [Server]
+        public bool TrySitServer(PlayerTruckInteractor player, int seat)
+        {
+            if (player == null || m_settings == null || !CanBoard || seat < 0 || seat >= 4 ||
+                GetSeat(seat) == null || GetEntry(seat) == null || GetOccupant(seat) != null ||
+                !player.CanSitOnFlameCouch || (player.transform.position - GetEntry(seat).position).sqrMagnitude > m_settings.InteractionRange * m_settings.InteractionRange) return false;
+            if (m_interactionTimes.TryGetValue(player.NetworkObject, out float next) && Time.time < next) return false;
+            for (int i = 0; i < 4; i++) if (GetOccupant(i) == player.NetworkObject) return false;
+            m_interactionTimes[player.NetworkObject] = Time.time + m_settings.InteractionCooldown;
+            Occupant(seat).Value = player.NetworkObject;
+            player.SitOnFlameCouchServer(this, seat);
+            return true;
+        }
+
+        [Server]
+        public void RemovePassengerServer(PlayerTruckInteractor player)
+        {
+            if (player == null) return;
+            for (int i = 0; i < 4; i++) if (GetOccupant(i) == player.NetworkObject) Occupant(i).Value = null;
+        }
+
+        public bool HasEverySessionPlayer()
+        {
+            m_requiredOwners.Clear(); m_seatedOwners.Clear();
+            if (!IsServerInitialized || ServerManager == null) return false;
+            // Include connected members still loading/spawning, rather than departing
+            // during the gap before their player NetworkObject becomes available.
+            foreach (var pair in ServerManager.Clients)
+            {
+                if (pair.Value != null && pair.Value.IsValid && pair.Value.IsActive) m_requiredOwners.Add(pair.Key);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                var occupant = GetOccupant(i);
+                if (occupant != null && occupant.IsSpawned && occupant.Owner != null && occupant.Owner.IsValid && occupant.Owner.IsActive)
+                    m_seatedOwners.Add(occupant.Owner.ClientId);
+            }
+            return m_requiredOwners.Count > 0 && m_requiredOwners.Count <= 4 && m_requiredOwners.SetEquals(m_seatedOwners);
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsServerInitialized || m_settings == null || GameplaySessionController.IsServerGameOver) return;
+            for (int i = 0; i < 4; i++)
+            {
+                var occupant = GetOccupant(i);
+                if (occupant != null && (!occupant.IsSpawned || occupant.Owner == null || !occupant.Owner.IsActive))
+                {
+                    if (occupant.TryGetComponent(out PlayerTruckInteractor rider)) rider.ReleaseFlameCouchServer(this, true);
+                    Occupant(i).Value = null;
+                }
+            }
+            if (Phase != FlameCouchRidePhase.Boarding && Phase != FlameCouchRidePhase.Arrived && OccupiedSeatCount == 0)
+            { m_speed = 0f; m_route = null; m_phase.Value = FlameCouchRidePhase.Boarding; return; }
+            if (Phase == FlameCouchRidePhase.Boarding)
+            {
+                if (!HasEverySessionPlayer()) return;
+                if (Time.time < m_nextRouteAttempt) return;
+                m_nextRouteAttempt = Time.time + .5f;
+                if (m_generator == null)
+                    foreach (var candidate in FindObjectsByType<NeighbourhoodGenerator>(FindObjectsSortMode.None))
+                        if (candidate.IsGenerationReady && candidate.HasSummitExit && candidate.GeneratedStartingArea != null)
+                        { m_generator = candidate; break; }
+                if (m_generator != null && m_generator.GeneratedStartingArea != null) m_depot = m_generator.GeneratedStartingArea.Depot;
+                if (!FlameCouchRoute.TryBuild(m_generator, m_depot, transform.position, m_settings, out m_route)) return;
+                m_distance = m_speed = 0f; m_phase.Value = FlameCouchRidePhase.OpeningGarage;
+            }
+            if (Phase == FlameCouchRidePhase.OpeningGarage || Phase == FlameCouchRidePhase.LeavingDepot)
+                m_depot?.HoldGarageDoorOpen();
+            if (Phase == FlameCouchRidePhase.OpeningGarage)
+            {
+                if (!HasEverySessionPlayer()) { m_phase.Value = FlameCouchRidePhase.Boarding; m_route = null; return; }
+                Quaternion departureRotation = m_route.Rotation(0f);
+                m_body.MoveRotation(Quaternion.RotateTowards(m_body.rotation, departureRotation, m_settings.TurnDegreesPerSecond * Time.fixedDeltaTime));
+                if (m_depot == null || !m_depot.IsVehicleGarageFullyOpen) return;
+                if (Quaternion.Angle(m_body.rotation, departureRotation) > 1f) return;
+                m_phase.Value = FlameCouchRidePhase.LeavingDepot;
+            }
+            if (Phase == FlameCouchRidePhase.MainRoadPause)
+            {
+                m_pauseRemaining -= Time.fixedDeltaTime;
+                if (m_pauseRemaining > 0f) return;
+                m_phase.Value = FlameCouchRidePhase.Climbing;
+            }
+            if (Phase != FlameCouchRidePhase.LeavingDepot && Phase != FlameCouchRidePhase.Climbing || m_route == null) return;
+            float end = Phase == FlameCouchRidePhase.LeavingDepot ? m_route.JoinDistance : m_route.Length;
+            float remaining = Mathf.Max(0f, end - m_distance);
+            float topSpeed = Phase == FlameCouchRidePhase.LeavingDepot ? m_settings.DepotSpeed : m_settings.MaximumSpeed;
+            float braking = Mathf.Max(.1f, m_settings.Braking);
+            float target = Mathf.Min(Mathf.Max(.1f, topSpeed), Mathf.Sqrt(2f * braking * remaining));
+            float acceleration = Phase == FlameCouchRidePhase.LeavingDepot ? m_settings.DepotAcceleration : m_settings.Acceleration;
+            float oldSpeed = m_speed;
+            m_speed = Mathf.MoveTowards(m_speed, target, Mathf.Max(.1f, target < m_speed ? braking : acceleration) * Time.fixedDeltaTime);
+            m_distance = Mathf.Min(end, m_distance + (oldSpeed + m_speed) * .5f * Time.fixedDeltaTime);
+            m_route.Sample(m_distance, out var position, out var direction);
+            m_body.MovePosition(position);
+            if (direction.sqrMagnitude > .001f) m_body.MoveRotation(Quaternion.RotateTowards(m_body.rotation,
+                m_route.Rotation(m_distance), m_settings.TurnDegreesPerSecond * Time.fixedDeltaTime));
+            if (end - m_distance > .005f) return;
+            m_distance = end; m_speed = 0f;
+            m_route.Sample(end, out position, out direction); m_body.MovePosition(position);
+            if (Phase == FlameCouchRidePhase.LeavingDepot)
+            {
+                m_pauseRemaining = Mathf.Max(0f, m_settings.MainRoadPause);
+                m_phase.Value = FlameCouchRidePhase.MainRoadPause;
+            }
+            else m_phase.Value = FlameCouchRidePhase.Arrived;
+        }
+    }
+}

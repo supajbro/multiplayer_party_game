@@ -128,7 +128,7 @@ namespace CouchGuys.Gameplay.Weapons
         public bool CanHandleWeaponServer => m_wheelieSettings == null && IsServerInitialized && m_health != null && m_health.IsAlive &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             !m_health.IsKnockedDown && !(m_couchCarrier != null && m_couchCarrier.IsCarrying) &&
-            !(TryGetComponent(out PlayerTruckInteractor truck) && truck.CurrentTruck != null);
+            !(TryGetComponent(out PlayerTruckInteractor truck) && (truck.CurrentTruck != null || truck.CurrentFlameCouch != null));
         public int SelectedHotbarSlot => Mathf.Clamp(m_selectedHotbarSlot.Value, 0, InventorySlotCount - 1);
         public int GetInventoryWeaponIndex(int slot) => slot >= 0 && slot < m_inventory.Count ? m_inventory[slot] : -1;
         public ReticleSettings CurrentReticleSettings => GetWeaponReticle(m_equippedIndex.Value);

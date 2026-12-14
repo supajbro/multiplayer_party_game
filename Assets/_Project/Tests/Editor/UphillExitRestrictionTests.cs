@@ -141,7 +141,7 @@ namespace CouchGuys.Tests.Editor
             var player = new GameObject("Slide reset test");
             try
             {
-                restriction.SendMessage("OnEnable");
+                typeof(UphillExitRestriction).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(restriction, null);
                 float limit = -2.5f;
                 player.transform.position = Vector3.back * 10f;
                 Assert.That(UphillExitRestriction.ConstrainPlayer(player.transform, Vector3.zero, .6f,
@@ -186,22 +186,21 @@ namespace CouchGuys.Tests.Editor
         {
             var restriction = Create(Vector3.zero, Vector3.forward);
             var flame = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/_Project/Prefabs/Vehicles/Flamecouch.prefab"));
+                "Assets/_Project/Prefabs/Vehicles/FlameCouchRide.prefab"));
             var truck = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/_Project/Prefabs/Vehicles/Truck.prefab"));
             try
             {
                 truck.name = "Flamecouch";
                 Assert.That(restriction.AllowsVehicle(truck.GetComponent<TruckController>()), Is.False);
-                Assert.That(restriction.AllowsVehicle(flame.GetComponent<TruckController>()), Is.True);
+                Assert.That(restriction.AllowsScriptedRide(flame.GetComponent<FlameCouchController>()), Is.True);
                 Assert.That(UphillExitRestriction.AllowsExitVehicle(truck.GetComponent<TruckController>()), Is.False);
-                Assert.That(UphillExitRestriction.AllowsExitVehicle(flame.GetComponent<TruckController>()), Is.True);
+                Assert.That(UphillExitRestrictionConfiguration.Load().Prefab.AllowsScriptedRide(flame.GetComponent<FlameCouchController>()), Is.True);
                 var body = flame.GetComponent<Rigidbody>();
                 body.position = new Vector3(0f, 40f, 100f);
-                body.linearVelocity = Vector3.forward * 12f;
                 Assert.That(restriction.ConstrainBody(body, .02f), Is.False);
                 Assert.That(body.position.z, Is.EqualTo(100f));
-                Assert.That(body.linearVelocity.z, Is.EqualTo(12f));
+                Assert.That(body.isKinematic, Is.True);
             }
             finally
             {
@@ -231,7 +230,7 @@ namespace CouchGuys.Tests.Editor
                 type.GetMethod("CreateUphillExitRestriction", flags).Invoke(generator, null);
                 var restriction = generated.GetComponentInChildren<UphillExitRestriction>();
                 Assert.That(restriction, Is.Not.Null);
-                restriction.SendMessage("OnEnable");
+                typeof(UphillExitRestriction).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(restriction, null);
                 Vector3 summit = generator.SummitExitPortal.WorldPosition;
                 Assert.That(restriction.IntersectsRoute(summit, summit, .6f), Is.True);
                 UphillExitRestriction.RemoveGenerator(generator);
@@ -251,7 +250,7 @@ namespace CouchGuys.Tests.Editor
                 float limit = float.PositiveInfinity;
                 Assert.That(restriction.ConstrainPlayerMotion(position, movement, .6f, .02f, ref limit, out var destination), Is.False);
                 Assert.That(destination, Is.EqualTo(position + movement));
-                restriction.SendMessage("OnEnable");
+                typeof(UphillExitRestriction).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(restriction, null);
                 UphillExitRestriction.RemoveGenerator(null);
                 Assert.That(restriction.IntersectsRoute(Vector3.forward, Vector3.forward * 100f, .6f), Is.False);
             }

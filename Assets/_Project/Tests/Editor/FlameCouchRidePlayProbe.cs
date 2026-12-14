@@ -1,0 +1,254 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using CouchGuys.Gameplay.Delivery;
+using CouchGuys.Gameplay.Vehicles;
+using CouchGuys.Input;
+using CouchGuys.Networking;
+using CouchGuys.Player;
+using CouchGuys.ProceduralGeneration;
+using FishNet.Component.Transforming;
+using FishNet.Managing;
+using FishNet.Managing.Object;
+using FishNet.Object;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace CouchGuys.Tests.Editor
+{
+    [InitializeOnLoad]
+    public static class FlameCouchRidePlayProbe
+    {
+        const string Pending = "FlameCouchRideProbe.Pending";
+        const string ManagerPath = "Assets/_Project/Prefabs/Testing/FlameCouchProbeManager.prefab";
+        const string PlayerPath = "Assets/_Project/Prefabs/Players/Player.prefab";
+        const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        static readonly List<NetworkManager> Managers = new();
+        static IEnumerator s_test;
+        static float s_resume, s_deadline;
+        static NetworkManager s_server;
+        static FlameCouchRoadFixture s_fixture;
+        static string Report => Path.GetFullPath("../../Artifacts/FlameCouch/RidePlayProbe.txt");
+        static FlameCouchRidePlayProbe() { if (SessionState.GetBool(Pending, false)) EditorApplication.update += Tick; }
+        public static void Run()
+        {
+            if (!Directory.GetCurrentDirectory().Contains(".utmp")) throw new Exception("Run this probe in the isolated validation project.");
+            File.WriteAllText(Report, "Flame Couch: real FishNet host plus three remote clients\n");
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // A saved test-only manager exercises the same replicated garage-door pipeline.
+            var go = new GameObject("Flame Couch probe delivery manager");
+            var network = go.AddComponent<NetworkObject>(); var delivery = go.AddComponent<DeliveryManager>();
+            go.GetComponent<NeighbourhoodGenerator>().enabled = false;
+            var data = new SerializedObject(network);var behaviours=data.FindProperty("NetworkBehaviours");behaviours.arraySize=1;behaviours.GetArrayElementAtIndex(0).objectReferenceValue=delivery;data.ApplyModifiedPropertiesWithoutUndo();
+            Directory.CreateDirectory(Path.GetDirectoryName(ManagerPath)); PrefabUtility.SaveAsPrefabAsset(go, ManagerPath); Object.DestroyImmediate(go);
+            SessionState.SetBool(Pending, true); EditorApplication.update -= Tick; EditorApplication.update += Tick; EditorApplication.EnterPlaymode();
+        }
+        static void Tick()
+        {
+            if (!EditorApplication.isPlaying || EditorApplication.isCompiling) return;
+            try
+            {
+                if (s_test == null) { SessionState.SetBool(Pending, false); s_deadline=Time.realtimeSinceStartup+160; s_test=Probe(); }
+                if (Time.realtimeSinceStartup > s_deadline) throw new Exception("Probe timed out.");
+                if (Time.realtimeSinceStartup < s_resume) return;
+                if (!s_test.MoveNext()) { Log("ALL PLAY CHECKS PASSED"); Finish(0); return; }
+                s_resume=s_test.Current is float t?t:0;
+            }
+            catch (Exception e) { Log("FAIL: "+e); Finish(1); }
+        }
+        static void Finish(int code)
+        {
+            EditorApplication.update -= Tick; Time.timeScale=1;
+            foreach(var manager in Managers)if(manager!=null){if(manager.IsClientStarted)manager.ClientManager.StopConnection();if(manager.IsServerStarted)manager.ServerManager.StopConnection(true);}
+            Managers.Clear(); s_test=null; EditorApplication.Exit(code);
+        }
+        static void Log(string text) => File.AppendAllText(Report,text+"\n");
+        static void Check(bool value,string message) { if(!value)throw new Exception(message); }
+        static object Call(object target,string method,params object[] args)=>target.GetType().GetMethod(method,Hidden).Invoke(target,args);
+        static void Set(object target,string field,object value)=>target.GetType().GetField(field,Hidden).SetValue(target,value);
+        static NetworkManager Manager(string name)
+        {
+            var parent=new GameObject(name);parent.SetActive(false);
+            var go=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Resources/SoloNetworkBootstrap.prefab"),parent.transform);
+            Object.DestroyImmediate(go.GetComponent<NeighbourhoodPlayerSpawner>());Object.DestroyImmediate(go.GetComponent<GameplaySessionController>());
+            var manager=go.GetComponent<NetworkManager>();var data=new SerializedObject(manager);
+            data.FindProperty("_persistence").intValue=(int)NetworkManager.PersistenceType.AllowMultiple;
+            data.FindProperty("_dontDestroyOnLoad").boolValue=false;data.ApplyModifiedPropertiesWithoutUndo();
+            var prefabs=ScriptableObject.CreateInstance<SinglePrefabObjects>();
+            prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(FlameCouchRideTests.PrefabPath));
+            prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(PlayerPath));
+            prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(ManagerPath));manager.SpawnablePrefabs=prefabs;
+            var transport=go.GetComponent<FishNet.Transporting.Tugboat.Tugboat>();var td=new SerializedObject(transport);td.FindProperty("_maximumClients").intValue=4;td.FindProperty("_port").intValue=22472;td.ApplyModifiedPropertiesWithoutUndo();
+            parent.SetActive(true);Managers.Add(manager);return manager;
+        }
+        static NetworkObject SpawnCouch(Vector3 position,Quaternion rotation)
+        {
+            var couch=Object.Instantiate(AssetDatabase.LoadAssetAtPath<NetworkObject>(FlameCouchRideTests.PrefabPath),position,rotation);
+            Call(couch.GetComponent<FlameCouchController>(),"SetDepartureWorld",s_fixture.Generator,s_fixture.Depot);
+            s_server.ServerManager.Spawn(couch);return couch;
+        }
+        static void TeleportCopies(NetworkObject source,Vector3 position)
+        {
+            source.GetComponent<ThirdPersonPlayerController>().Teleport(position,Quaternion.identity);
+            foreach(var manager in Managers)if(manager.IsClientStarted&&manager.ClientManager.Objects.Spawned.TryGetValue(source.ObjectId,out var copy))copy.GetComponent<ThirdPersonPlayerController>().Teleport(position,Quaternion.identity);
+        }
+        static IEnumerator Probe()
+        {
+            var fixture=FlameCouchRoadFixture.Create(CardinalDirection.North,new Vector3(3000,0,3000));s_fixture=fixture;fixture.Generator.enabled=false;
+            s_server=Manager("Flame Couch host");s_server.ServerManager.StartConnection();s_server.ClientManager.StartConnection();
+            var clients=new[]{s_server,Manager("Flame Couch remote 1"),Manager("Flame Couch remote 2"),Manager("Flame Couch remote 3")};
+            for(int i=1;i<4;i++)clients[i].ClientManager.StartConnection();
+            while(s_server.ServerManager.Clients.Count<4||clients.Any(c=>!c.IsClientStarted||!c.ClientManager.Connection.IsValid))yield return null;
+            Log("PASS four real connections: one host and three remote clients.");
+            var managerObject=Object.Instantiate(AssetDatabase.LoadAssetAtPath<NetworkObject>(ManagerPath));
+            Set(managerObject.GetComponent<DeliveryManager>(),"m_generator",fixture.Generator);Set(managerObject.GetComponent<DeliveryManager>(),"m_depot",fixture.Depot);
+            s_server.ServerManager.Spawn(managerObject);
+            var couchObject=SpawnCouch(fixture.Depot.VehicleArrival.position,fixture.Depot.VehicleArrival.rotation);var ride=couchObject.GetComponent<FlameCouchController>();
+            var players=new NetworkObject[4];var owners=new PlayerTruckInteractor[4];
+            var source=AssetDatabase.LoadAssetAtPath<NetworkObject>(PlayerPath);
+            for(int i=0;i<4;i++)
+            {
+                var connection=s_server.ServerManager.Clients[clients[i].ClientManager.Connection.ClientId];
+                players[i]=Object.Instantiate(source,fixture.Depot.VehicleArrival.position+Vector3.forward*15+Vector3.right*i*2,Quaternion.identity);
+                s_server.ServerManager.Spawn(players[i],connection);
+            }
+            while(clients.Where((c,i)=>!c.ClientManager.Objects.Spawned.ContainsKey(players[i].ObjectId)).Any())yield return null;
+            foreach(var manager in clients)foreach(var p in manager.ClientManager.Objects.Spawned.Values)
+                if(p!=null&&p.TryGetComponent(out ThirdPersonPlayerController motor))motor.enabled=false;
+            foreach(var p in players)p.GetComponent<ThirdPersonPlayerController>().enabled=false;
+            for(int i=0;i<4;i++)
+            {
+                owners[i]=clients[i].ClientManager.Objects.Spawned[players[i].ObjectId].GetComponent<PlayerTruckInteractor>();
+                owners[i].GetComponent<PlayerInputReader>().enabled=false;
+                Check(owners[i].IsOwner,"RPC player ownership mismatch");
+            }
+            yield return Time.realtimeSinceStartup+.3f;
+            Call(owners[0],"RequestFlameSeatServerRpc",clients[0].ClientManager.Objects.Spawned[couchObject.ObjectId],0);
+            yield return Time.realtimeSinceStartup+.3f;Check(ride.OccupiedSeatCount==0,"Out-of-range seat request accepted");
+            for(int i=0;i<3;i++)
+            {
+                TeleportCopies(players[i],ride.GetEntry(i).position);
+                Call(owners[i],"RequestFlameSeatServerRpc",clients[i].ClientManager.Objects.Spawned[couchObject.ObjectId],i);
+                yield return Time.realtimeSinceStartup+.25f;
+                Check(ride.GetOccupant(i)==players[i],"Remote seat RPC failed at seat "+i);
+            }
+            Vector3 parked=ride.transform.position;
+            yield return Time.realtimeSinceStartup+.7f;
+            Check(ride.Phase==FlameCouchRidePhase.Boarding&&!ride.HasEverySessionPlayer()&&Vector3.Distance(parked,ride.transform.position)<.01f,"Departed without the fourth connected player");
+            Log("PASS range validation and 3/4 occupancy do not permit departure.");
+            TeleportCopies(players[3],ride.GetEntry(0).position);Call(owners[3],"RequestFlameSeatServerRpc",clients[3].ClientManager.Objects.Spawned[couchObject.ObjectId],0);
+            yield return Time.realtimeSinceStartup+.3f;Check(ride.GetOccupant(0)==players[0]&&ride.OccupiedSeatCount==3,"Occupied seat was stolen");
+            TeleportCopies(players[3],ride.GetEntry(3).position);Call(owners[3],"RequestFlameSeatServerRpc",clients[3].ClientManager.Objects.Spawned[couchObject.ObjectId],3);
+            while(ride.Phase==FlameCouchRidePhase.Boarding||owners.Any(o=>o.CurrentFlameCouch==null))yield return null;
+            Check(ride.OccupiedSeatCount==4&&ride.HasEverySessionPlayer(),"Incorrect departure roster");
+            for(int i=0;i<4;i++)
+            {
+                var health=players[i].GetComponent<PlayerHealth>();float before=health.CurrentHealth;
+                health.ApplyDamageServer(10000,Vector3.forward,500);health.ApplyExplosionDamageServer(10000,Vector3.up,500,100);
+                Check(health.CurrentHealth==before&&!health.IsKnockedDown,"Seated rider was damaged or launched");
+            }
+            Check(owners[1].GetComponent<ThirdPersonPlayerController>().ExternalControlPaused,"Owner movement was not paused");
+            owners[1].GetComponent<PlayerInputReader>().enabled=true;
+            Check(owners[1].GetComponent<PlayerInputReader>().CanOpenEmoteWheel,"Ride blocks emote wheel");
+            owners[1].GetComponent<PlayerInputReader>().enabled=false;
+            var camera=(CouchGuys.CameraSystem.ThirdPersonCameraController)typeof(PlayerTruckInteractor).GetField("m_cameraController",Hidden).GetValue(owners[1]);
+            Log("Camera diagnostic: cached="+(camera!=null)+", child count="+owners[1].GetComponentsInChildren<CouchGuys.CameraSystem.ThirdPersonCameraController>(true).Length+", target="+(camera!=null?typeof(CouchGuys.CameraSystem.ThirdPersonCameraController).GetField("m_vehicleTarget",Hidden).GetValue(camera):null)+", owner="+owners[1].IsOwner);
+            Check(camera!=null&&typeof(CouchGuys.CameraSystem.ThirdPersonCameraController).GetField("m_vehicleTarget",Hidden).GetValue(camera)!=null,"Orbit camera not following couch");
+            var emote=owners[1].GetComponent<PlayerEmoteController>();byte loop=Enumerable.Range(1,6).Select(i=>(byte)i).First(i=>emote.FindDefinition(i)!=null&&emote.FindDefinition(i).Loop);
+            Call(emote,"RequestEmoteServerRpc",loop);Call(owners[1],"RequestFlameHopServerRpc");
+            float peak=0,hopUntil=Time.realtimeSinceStartup+1.2f;
+            while(Time.realtimeSinceStartup<hopUntil)
+            {
+                var current=owners[1].CurrentFlameCouch;
+                if(current!=null)peak=Mathf.Max(peak,owners[1].transform.position.y-current.GetSeat(1).position.y);
+                yield return null;
+            }
+            Check(peak>.35f&&peak<ride.Settings.HopHeight+.15f,"Seat hop did not rise and remain bounded: "+peak);
+            Check(Mathf.Abs(owners[1].transform.position.y-owners[1].CurrentFlameCouch.GetSeat(1).position.y)<.06f,"Hop did not return to the same seat");
+            Check(emote.IsEmoting&&players[1].GetComponent<PlayerEmoteController>().IsEmoting,"Hop or vehicle motion interrupted emote");
+            Log("PASS protected riders, passenger camera, networked seat hop and simultaneous looping emote.");
+            Call(owners[0],"RequestFlameExitServerRpc");yield return Time.realtimeSinceStartup+.3f;
+            Check(ride.OccupiedSeatCount==4,"Passenger exited while departing");
+            Time.timeScale=2f;
+            bool sawPause=false,sawClimb=false,protectedOutsideDepot=false;float pauseStart=0,pauseDuration=0,slowMax=0,fastMax=0;
+            while(ride.Phase!=FlameCouchRidePhase.Arrived)
+            {
+                if(ride.Phase==FlameCouchRidePhase.LeavingDepot)slowMax=Mathf.Max(slowMax,ride.Speed);
+                if(ride.Phase==FlameCouchRidePhase.MainRoadPause&&!sawPause){sawPause=true;pauseStart=Time.time;}
+                if(ride.Phase==FlameCouchRidePhase.Climbing)
+                {
+                    if(!sawClimb){sawClimb=true;pauseDuration=Time.time-pauseStart;}
+                    fastMax=Mathf.Max(fastMax,ride.Speed);
+                    Check(Mathf.Abs(fixture.Generator.WorldToMapLocal(ride.transform.position).x)<.1f,"Ride left the main-road centreline");
+                    if(!protectedOutsideDepot&&!CouchGuys.Gameplay.Depot.DepotSafeZone.Contains(players[1].transform.position))
+                    {
+                        for(int i=0;i<4;i++)
+                        {
+                            var h=players[i].GetComponent<PlayerHealth>();float hp=h.CurrentHealth;
+                            h.ApplyDamageServer(10000,Vector3.forward,500);h.ApplyExplosionDamageServer(10000,Vector3.up,500,100);
+                            Check(h.CurrentHealth==hp&&!h.IsKnockedDown,"Rider was not invincible outside the depot");
+                        }
+                        protectedOutsideDepot=true;
+                    }
+                }
+                yield return null;
+            }
+            Time.timeScale=1;
+            Check(sawPause&&sawClimb&&pauseDuration>=ride.Settings.MainRoadPause-.08f,"Missing or too-short main-road pause: "+pauseDuration);
+            Check(protectedOutsideDepot,"Did not validate protection outside depot safe zone");
+            Check(slowMax<=ride.Settings.DepotSpeed+.05f&&fastMax>ride.Settings.DepotSpeed*5,"Incorrect slow departure / fast acceleration: "+slowMax+" / "+fastMax);
+            Vector3 summit=fixture.Generator.SummitExitPortal.WorldPosition+Vector3.up*ride.Settings.HoverClearance;
+            Check(Vector3.Distance(ride.transform.position,summit)<.04f&&ride.Speed==0,"Did not stop exactly at summit");
+            yield return Time.realtimeSinceStartup+1;
+            foreach(var client in clients)
+            {
+                var copy=client.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponent<FlameCouchController>();
+                Check(copy.Phase==FlameCouchRidePhase.Arrived&&Vector3.Distance(copy.transform.position,summit)<.15f,"Remote couch did not synchronize its final stop");
+            }
+            Check(emote.IsEmoting,"Scripted travel cancelled the rider's emote");
+            Log("PASS garage departure, "+pauseDuration.ToString("F2")+"s road pause, acceleration to "+fastMax.ToString("F1")+" m/s, hilltop stop synchronized to all clients.");
+            clients[3].ClientManager.StopConnection();
+            while(s_server.ServerManager.Clients.Count>3)yield return null;
+            clients[3].ClientManager.StartConnection();
+            while(!clients[3].IsClientStarted||!clients[3].ClientManager.Connection.IsValid||s_server.ServerManager.Clients.Count<4||!clients[3].ClientManager.Objects.Spawned.ContainsKey(couchObject.ObjectId))yield return null;
+            yield return Time.realtimeSinceStartup+.5f;
+            for(int i=0;i<3;i++)
+            {
+                Check(clients[3].ClientManager.Objects.Spawned.TryGetValue(players[i].ObjectId,out var latePlayer),"Late observer missed rider");
+                var late=latePlayer.GetComponent<PlayerTruckInteractor>();
+                Log("Late rider "+i+": mounted="+(late.CurrentFlameCouch!=null)+", seat="+late.FlameCouchSeatIndex+", paused="+latePlayer.GetComponent<ThirdPersonPlayerController>().ExternalControlPaused+", capsule="+latePlayer.GetComponent<CharacterController>().enabled);
+                Check(late.CurrentFlameCouch!=null&&latePlayer.GetComponent<ThirdPersonPlayerController>().ExternalControlPaused&&!latePlayer.GetComponent<CharacterController>().enabled,"Late observer lost a seated rider's presentation");
+            }
+            players[3]=Object.Instantiate(source,summit+Vector3.forward*7,Quaternion.identity);
+            s_server.ServerManager.Spawn(players[3],s_server.ServerManager.Clients[clients[3].ClientManager.Connection.ClientId]);
+            while(!clients[3].ClientManager.Objects.Spawned.ContainsKey(players[3].ObjectId))yield return null;
+            owners[3]=clients[3].ClientManager.Objects.Spawned[players[3].ObjectId].GetComponent<PlayerTruckInteractor>();
+            owners[3].GetComponent<PlayerInputReader>().enabled=false;
+            foreach(var manager in clients)foreach(var p in manager.ClientManager.Objects.Spawned.Values)
+                if(p!=null&&p.TryGetComponent(out ThirdPersonPlayerController motor))motor.enabled=false;
+            players[3].GetComponent<ThirdPersonPlayerController>().enabled=false;
+            Log("PASS reconnecting observer receives existing seated riders with their controls locked and colliders disabled.");
+            var pad=GameObject.CreatePrimitive(PrimitiveType.Cube);pad.name="Probe summit landing surface";pad.transform.position=summit-Vector3.up*(ride.Settings.HoverClearance+.1f);pad.transform.localScale=new Vector3(25,.2f,25);Physics.SyncTransforms();
+            Call(owners[0],"RequestFlameExitServerRpc");yield return Time.realtimeSinceStartup+.5f;
+            Check(owners[0].CurrentFlameCouch==null&&!owners[0].GetComponent<ThirdPersonPlayerController>().ExternalControlPaused,"Arrival exit did not restore controls");
+            float previous=players[0].GetComponent<PlayerHealth>().CurrentHealth;players[0].GetComponent<PlayerHealth>().ApplyDamageServer(5,Vector3.forward,0);
+            Check(players[0].GetComponent<PlayerHealth>().CurrentHealth<previous,"Invulnerability survived dismount");
+            s_server.ServerManager.Despawn(couchObject);yield return Time.realtimeSinceStartup+.5f;
+            Check(owners.All(o=>o.CurrentFlameCouch==null&&!o.GetComponent<ThirdPersonPlayerController>().ExternalControlPaused),"Despawn left a rider attached");
+            Log("PASS arrival exit removes protection; despawn releases all remaining riders and controls.");
+            var second=SpawnCouch(fixture.Depot.VehicleArrival.position,fixture.Depot.VehicleArrival.rotation);var ride2=second.GetComponent<FlameCouchController>();
+            yield return Time.realtimeSinceStartup+.3f;
+            for(int i=0;i<3;i++){TeleportCopies(players[i],ride2.GetEntry(i).position);Call(owners[i],"RequestFlameSeatServerRpc",clients[i].ClientManager.Objects.Spawned[second.ObjectId],i);yield return Time.realtimeSinceStartup+.3f;}
+            Check(ride2.Phase==FlameCouchRidePhase.Boarding,"Missing connected fourth player was ignored");
+            clients[3].ClientManager.StopConnection();
+            while(s_server.ServerManager.Clients.Count>3||ride2.Phase==FlameCouchRidePhase.Boarding)yield return null;
+            Check(ride2.OccupiedSeatCount==3,"Disconnect changed remaining occupants");
+            s_server.ServerManager.Despawn(second);Log("PASS disconnected session member no longer blocks departure of the remaining three.");
+        }
+    }
+}

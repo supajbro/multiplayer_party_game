@@ -75,6 +75,10 @@ namespace CouchGuys.ProceduralGeneration
             return configuration != null && configuration.Prefab != null && configuration.Prefab.AllowsVehicle(truck);
         }
 
+        public bool AllowsScriptedRide(FlameCouchController couch) => couch != null &&
+            m_allowedVehiclePrefab != null && couch.NetworkObject != null && m_allowedVehiclePrefab.AssetPathHash != 0 &&
+            couch.NetworkObject.AssetPathHash == m_allowedVehiclePrefab.AssetPathHash;
+
         private Vector3 LocalPlanar(Vector3 position)
         {
             Vector3 offset = position - m_start;
@@ -160,6 +164,7 @@ namespace CouchGuys.ProceduralGeneration
 
         public bool ConstrainBody(Rigidbody body, float deltaTime)
         {
+            if (body.TryGetComponent(out FlameCouchController couch) && AllowsScriptedRide(couch)) return false;
             if (body.TryGetComponent(out TruckController truck) && AllowsVehicle(truck))
             {
                 if (deltaTime > 0f && truck.IsServerInitialized && !truck.IsDestroyed && !truck.IsBatLaunched)
@@ -239,6 +244,7 @@ namespace CouchGuys.ProceduralGeneration
         {
             body = networkObject.GetComponent<Rigidbody>();
             return body != null && (networkObject.TryGetComponent<TruckController>(out _) ||
+                networkObject.TryGetComponent<FlameCouchController>(out _) ||
                 networkObject.TryGetComponent<MagneticHoverboardController>(out _) ||
                 networkObject.TryGetComponent<SledController>(out _) || networkObject.TryGetComponent<TrafficVehicleController>(out _));
         }

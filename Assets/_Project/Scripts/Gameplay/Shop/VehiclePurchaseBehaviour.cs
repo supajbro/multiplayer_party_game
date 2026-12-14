@@ -24,7 +24,7 @@ namespace CouchGuys.Gameplay.Shop
             out string unavailableReason)
         {
             if (m_vehiclePrefab == null || (!m_allowStationaryPrefab && m_vehiclePrefab.GetComponent<TruckController>() == null &&
-                m_vehiclePrefab.GetComponent<MagneticHoverboardController>() == null))
+                m_vehiclePrefab.GetComponent<MagneticHoverboardController>() == null && m_vehiclePrefab.GetComponent<FlameCouchController>() == null))
             {
                 unavailableReason = "Vehicle is not configured";
                 return false;

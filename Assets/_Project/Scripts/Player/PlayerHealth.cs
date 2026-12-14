@@ -111,7 +111,7 @@ namespace CouchGuys.Player
         public bool HasReviveInteraction => FindReviveTarget() != null;
         public bool IsKnockedDown => m_knockedDown.Value;
         // Use replicated mount state for every damage/launch entry point, not local control pause.
-        private bool IsProtectedByVehicle => (m_truck != null && m_truck.CurrentTruck != null) ||
+        private bool IsProtectedByVehicle => (m_truck != null && (m_truck.CurrentTruck != null || m_truck.CurrentFlameCouch != null)) ||
             (m_hoverboard != null && m_hoverboard.IsMounted);
         public bool IsEnemyTargetable => isActiveAndEnabled && IsAlive && !IsKnockedDown &&
             !IsReturningToRing && !DepotSafeZone.Contains(transform.position) && NetworkObject != null && NetworkObject.IsSpawned;
@@ -672,7 +672,7 @@ namespace CouchGuys.Player
         }
         private bool CanUseFountain => isActiveAndEnabled && IsAlive && !IsKnockedDown &&
             !IsReturningToRing && m_playerController != null && !m_playerController.ExternalControlPaused &&
-            (m_truck == null || m_truck.CurrentTruck == null) && (m_hoverboard == null || !m_hoverboard.IsMounted);
+            (m_truck == null || m_truck.CurrentTruck == null && m_truck.CurrentFlameCouch == null) && (m_hoverboard == null || !m_hoverboard.IsMounted);
 
         [TargetRpc]
         private void LaunchFromFountainTargetRpc(NetworkConnection connection, float height, float cooldown)

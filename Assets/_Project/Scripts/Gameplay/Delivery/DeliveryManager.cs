@@ -502,6 +502,8 @@ namespace CouchGuys.Gameplay.Delivery
                 return false;
             }
 
+            if (vehicle.TryGetComponent(out FlameCouchController flameCouch))
+                flameCouch.SetDepartureWorld(m_generator, m_depot);
             Spawn(vehicle);
             m_vehicleGarageDoorOpen.Value = true;
             failureReason = string.Empty;

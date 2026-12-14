@@ -1,0 +1,12 @@
+North door=Center: (738.50, 10.50, -419.00), Extents: (3.50, 2.55, 2.25), arrival=(738.50, 8.18, -432.50), road=(738.50, 8.00, -409.00), joinDistance=33.50021, total=710.593
+East door=Center: (741.00, 10.50, -436.50), Extents: (2.25, 2.55, 3.50), arrival=(727.50, 8.18, -436.50), road=(751.00, 8.00, -436.50), joinDistance=33.50021, total=710.593
+South door=Center: (738.50, 5.50, -439.00), Extents: (3.50, 2.55, 2.25), arrival=(738.50, 7.82, -425.50), road=(738.50, 8.00, -449.00), joinDistance=33.51965, total=710.6124
+West door=Center: (721.00, 10.50, -421.50), Extents: (2.25, 2.55, 3.50), arrival=(734.50, 8.18, -421.50), road=(711.00, 8.00, -421.50), joinDistance=33.50021, total=710.593
+North door=Center: (738.50, 10.50, -419.00), Extents: (3.50, 2.55, 2.25), arrival=(738.50, 8.18, -432.50), road=(738.50, 8.00, -409.00), joinDistance=33.50021, total=710.593
+East door=Center: (741.00, 10.50, -436.50), Extents: (2.25, 2.55, 3.50), arrival=(727.50, 8.18, -436.50), road=(751.00, 8.00, -436.50), joinDistance=33.50021, total=710.593
+South door=Center: (723.50, 10.50, -439.00), Extents: (3.50, 2.55, 2.25), arrival=(723.50, 8.18, -425.50), road=(723.50, 8.00, -449.00), joinDistance=33.50021, total=710.593
+West door=Center: (721.00, 10.50, -421.50), Extents: (2.25, 2.55, 3.50), arrival=(734.50, 8.18, -421.50), road=(711.00, 8.00, -421.50), joinDistance=33.50021, total=710.593
+North door=Center: (738.50, 10.50, -419.00), Extents: (3.50, 2.55, 2.25), arrival=(738.50, 8.18, -432.50), road=(738.50, 8.00, -409.00), joinDistance=33.50021, total=710.593
+East door=Center: (741.00, 10.50, -436.50), Extents: (2.25, 2.55, 3.50), arrival=(727.50, 8.18, -436.50), road=(751.00, 8.00, -436.50), joinDistance=33.50021, total=710.593
+South door=Center: (723.50, 10.50, -439.00), Extents: (3.50, 2.55, 2.25), arrival=(723.50, 8.18, -425.50), road=(723.50, 8.00, -449.00), joinDistance=33.50021, total=710.593
+West door=Center: (721.00, 10.50, -421.50), Extents: (2.25, 2.55, 3.50), arrival=(734.50, 8.18, -421.50), road=(711.00, 8.00, -421.50), joinDistance=33.50021, total=710.593
