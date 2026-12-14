@@ -31,6 +31,8 @@ MonoBehaviour:
   HopHeight: 0.75
   HopDuration: 0.7
   ExitClearance: 1.2
+  IdleSmokeRate: 4
+  MaximumSmokeRate: 80
   CameraDistance: 8
   CameraHeight: 0.5
   LookSensitivity: 0.12

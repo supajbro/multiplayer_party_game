@@ -13,7 +13,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
     /// <summary>Server-owned scripted escape. Passengers never supply steering or throttle.</summary>
     [DisallowMultipleComponent, RequireComponent(typeof(NetworkObject), typeof(Rigidbody))]
-    public sealed class FlameCouchController : NetworkBehaviour
+    public sealed partial class FlameCouchController : NetworkBehaviour
     {
         public static readonly List<FlameCouchController> ActiveCouches = new();
         [SerializeField] private FlameCouchSettings m_settings;
@@ -23,6 +23,9 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField] private Transform[] m_seats = new Transform[4];
         [SerializeField] private Transform[] m_entries = new Transform[4];
         [SerializeField] private Transform m_cameraTarget;
+        [SerializeField] private ParticleSystem[] m_exhaustSmoke = new ParticleSystem[4];
+        [SerializeField] private LayerMask m_vehicleCollisionLayers = ~0;
+        private readonly SyncVar<float> m_smokeSpeed = new(new SyncTypeSettings(.1f));
         private readonly SyncVar<FlameCouchRidePhase> m_phase = new();
         private readonly SyncVar<NetworkObject> m_seat0 = new(), m_seat1 = new(), m_seat2 = new(), m_seat3 = new();
         private readonly Dictionary<NetworkObject, float> m_interactionTimes = new();
@@ -53,6 +56,7 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             m_body ??= GetComponent<Rigidbody>(); m_body.isKinematic = true; m_body.useGravity = false;
             m_body.interpolation = RigidbodyInterpolation.None;
+            m_impactBoxes = GetComponents<BoxCollider>();
         }
         private void OnEnable() { if (!ActiveCouches.Contains(this)) ActiveCouches.Add(this); }
         private void OnDisable() => ActiveCouches.Remove(this);
@@ -61,6 +65,7 @@ namespace CouchGuys.Gameplay.Vehicles
             base.OnStartServer(); m_body.isKinematic = true; m_body.useGravity = false; m_phase.Value = FlameCouchRidePhase.Boarding;
             m_body.interpolation = m_interpolateOnServer ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
             m_distance = m_speed = m_nextRouteAttempt = 0f; m_route = null;
+            m_smokeSpeed.Value = 0f;
             for (int i = 0; i < 4; i++) Occupant(i).Value = null;
         }
         public override void OnStopServer()
@@ -138,7 +143,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 }
             }
             if (Phase != FlameCouchRidePhase.Boarding && Phase != FlameCouchRidePhase.Arrived && OccupiedSeatCount == 0)
-            { m_speed = 0f; m_route = null; m_phase.Value = FlameCouchRidePhase.Boarding; return; }
+            { m_speed = 0f; m_smokeSpeed.Value = 0f; m_route = null; m_phase.Value = FlameCouchRidePhase.Boarding; return; }
             if (Phase == FlameCouchRidePhase.Boarding)
             {
                 if (!HasEverySessionPlayer()) return;
@@ -180,11 +185,14 @@ namespace CouchGuys.Gameplay.Vehicles
             m_speed = Mathf.MoveTowards(m_speed, target, Mathf.Max(.1f, target < m_speed ? braking : acceleration) * Time.fixedDeltaTime);
             m_distance = Mathf.Min(end, m_distance + (oldSpeed + m_speed) * .5f * Time.fixedDeltaTime);
             m_route.Sample(m_distance, out var position, out var direction);
+            m_smokeSpeed.Value = m_speed;
+            SweepVehiclesServer(position);
             m_body.MovePosition(position);
             if (direction.sqrMagnitude > .001f) m_body.MoveRotation(Quaternion.RotateTowards(m_body.rotation,
                 m_route.Rotation(m_distance), m_settings.TurnDegreesPerSecond * Time.fixedDeltaTime));
             if (end - m_distance > .005f) return;
             m_distance = end; m_speed = 0f;
+            m_smokeSpeed.Value = 0f;
             m_route.Sample(end, out position, out direction); m_body.MovePosition(position);
             if (Phase == FlameCouchRidePhase.LeavingDepot)
             {
@@ -192,6 +200,20 @@ namespace CouchGuys.Gameplay.Vehicles
                 m_phase.Value = FlameCouchRidePhase.MainRoadPause;
             }
             else m_phase.Value = FlameCouchRidePhase.Arrived;
+        }
+
+        private void Update()
+        {
+            if (!IsClientInitialized || m_settings == null) return;
+            float rate = Mathf.Lerp(m_settings.IdleSmokeRate, m_settings.MaximumSmokeRate,
+                Mathf.Clamp01(m_smokeSpeed.Value / Mathf.Max(.1f, m_settings.MaximumSpeed)));
+            foreach (var smoke in m_exhaustSmoke)
+            {
+                if (smoke == null) continue;
+                var emission = smoke.emission; emission.rateOverTime = rate;
+                if (rate > 0f && !smoke.isPlaying) smoke.Play(false);
+                else if (rate <= 0f && smoke.isPlaying) smoke.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            }
         }
     }
 }

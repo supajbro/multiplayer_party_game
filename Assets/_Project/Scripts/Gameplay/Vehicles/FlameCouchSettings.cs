@@ -29,6 +29,10 @@ namespace CouchGuys.Gameplay.Vehicles
         [Min(.1f)] public float HopDuration = .7f;
         [Min(0f)] public float ExitClearance = 1.2f;
 
+        [Header("Exhaust Smoke (particles per second, per pipe)")]
+        [Min(0f)] public float IdleSmokeRate = 4f;
+        [Min(0f)] public float MaximumSmokeRate = 80f;
+
         [Header("Passenger Camera")]
         [Min(.1f)] public float CameraDistance = 8f;
         public float CameraHeight = .5f;

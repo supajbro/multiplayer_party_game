@@ -1,10 +1,12 @@
 Flame Couch: real FishNet host plus three remote clients
 PASS four real connections: one host and three remote clients.
+PASS server swept impacts blow out parked traffic cars, trucks and hoverboards through their normal destruction flow; stationary couch does no impact damage.
 PASS range validation and 3/4 occupancy do not permit departure.
 PASS host physics interpolation, remote network smoothing only, and seated rider world-position/rotation synchronization suspended.
 Camera diagnostic: cached=True, child count=0, target=CameraTarget (UnityEngine.Transform), owner=True
 PASS protected riders, passenger camera, networked seat hop and simultaneous looping emote.
-PASS garage departure, 3.02s road pause, acceleration to 65.0 m/s, hilltop stop synchronized to all clients.
+PASS four idle exhaust plumes and increased high-speed emission on all clients.
+PASS garage departure, 3.03s road pause, acceleration to 65.0 m/s, hilltop stop synchronized to all clients.
 Late rider 0: mounted=True, seat=0, paused=True, capsule=False
 Late rider 1: mounted=True, seat=1, paused=True, capsule=False
 Late rider 2: mounted=True, seat=2, paused=True, capsule=False

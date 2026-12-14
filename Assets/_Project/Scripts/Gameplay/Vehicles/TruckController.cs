@@ -706,6 +706,9 @@ namespace CouchGuys.Gameplay.Vehicles
         }
 
         [Server]
+        internal void DestroyByFlameCouchServer() => ApplyDamageServer(m_health.Value);
+
+        [Server]
         public void ApplyBulletDamageServer(float rawDamage)
         {
             if (rawDamage > 0f && !IsDestroyed) ApplyDamageServer(rawDamage * m_settings.BulletDamageMultiplier);

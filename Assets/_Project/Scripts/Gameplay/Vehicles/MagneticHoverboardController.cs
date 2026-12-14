@@ -621,6 +621,9 @@ namespace CouchGuys.Gameplay.Vehicles
         }
 
         [Server]
+        internal void DestroyByFlameCouchServer() => ApplyDamageServer(m_health.Value);
+
+        [Server]
         private void ApplyDamageServer(float damage)
         {
             if (!IsServerInitialized || IsDestroyed || damage <= 0f) return;

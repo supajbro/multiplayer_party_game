@@ -448,6 +448,14 @@ namespace CouchGuys.Gameplay.Traffic
         }
 
         [Server]
+        internal void DestroyByFlameCouchServer()
+        {
+            if (IsDestroyed) return;
+            m_health.Value = 0f;
+            DestroyVehicleServer();
+        }
+
+        [Server]
         private void DestroyVehicleServer(bool damageCharacters = true)
         {
             if (m_destroyed.Value) return;

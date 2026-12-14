@@ -83,6 +83,8 @@ namespace CouchGuys.Tests.Editor
             prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(FlameCouchRideTests.PrefabPath));
             prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(PlayerPath));
             prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(ManagerPath));manager.SpawnablePrefabs=prefabs;
+            foreach (var path in new[] { "TrafficCar", "Truck", "MagneticHoverboard" })
+                prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>($"Assets/_Project/Prefabs/Vehicles/{path}.prefab"));
             var transport=go.GetComponent<FishNet.Transporting.Tugboat.Tugboat>();var td=new SerializedObject(transport);td.FindProperty("_maximumClients").intValue=4;td.FindProperty("_port").intValue=22472;td.ApplyModifiedPropertiesWithoutUndo();
             parent.SetActive(true);Managers.Add(manager);return manager;
         }
@@ -91,6 +93,36 @@ namespace CouchGuys.Tests.Editor
             var couch=Object.Instantiate(AssetDatabase.LoadAssetAtPath<NetworkObject>(FlameCouchRideTests.PrefabPath),position,rotation);
             Call(couch.GetComponent<FlameCouchController>(),"SetDepartureWorld",s_fixture.Generator,s_fixture.Depot);
             s_server.ServerManager.Spawn(couch);return couch;
+        }
+
+        static void CheckVehicleBlowouts()
+        {
+            var couch = SpawnCouch(new Vector3(1500, 200, 1500), Quaternion.identity);
+            var controller = couch.GetComponent<FlameCouchController>();
+            var phase = typeof(FlameCouchController).GetField("m_phase", Hidden).GetValue(controller);
+            phase.GetType().GetProperty("Value").SetValue(phase, FlameCouchRidePhase.Climbing);
+            Set(controller, "m_speed", 65f);
+            foreach (var path in new[] { "TrafficCar", "Truck", "MagneticHoverboard" })
+            {
+                var source = AssetDatabase.LoadAssetAtPath<NetworkObject>($"Assets/_Project/Prefabs/Vehicles/{path}.prefab");
+                var obstacle = Object.Instantiate(source, couch.transform.position + Vector3.forward * 10, Quaternion.identity);
+                s_server.ServerManager.Spawn(obstacle);
+                var body = obstacle.GetComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false;
+                Physics.SyncTransforms();
+                // A stationary couch must not explode something merely nearby.
+                Set(controller, "m_speed", 0f); Call(controller, "SweepVehiclesServer", couch.transform.position + Vector3.forward * 20);
+                var victim = (Component)obstacle.GetComponent<CouchGuys.Gameplay.Traffic.TrafficVehicleController>() ??
+                    (Component)obstacle.GetComponent<TruckController>() ?? obstacle.GetComponent<MagneticHoverboardController>();
+                Check(!(bool)victim.GetType().GetProperty("IsDestroyed").GetValue(victim), "Parked couch destroyed " + path);
+                // Sweep crosses the entire obstacle without ending inside it.
+                Set(controller, "m_speed", 65f); Call(controller, "SweepVehiclesServer", couch.transform.position + Vector3.forward * 20);
+                Check((bool)victim.GetType().GetProperty("IsDestroyed").GetValue(victim), "Swept impact missed " + path);
+                Check(!body.isKinematic && body.useGravity, "Impact bypassed shared explosion/wreck launch for " + path);
+                Call(controller, "SweepVehiclesServer", couch.transform.position + Vector3.forward * 20);
+                s_server.ServerManager.Despawn(obstacle);
+            }
+            s_server.ServerManager.Despawn(couch);
+            Log("PASS server swept impacts blow out parked traffic cars, trucks and hoverboards through their normal destruction flow; stationary couch does no impact damage.");
         }
         static void TeleportCopies(NetworkObject source,Vector3 position)
         {
@@ -105,6 +137,7 @@ namespace CouchGuys.Tests.Editor
             for(int i=1;i<4;i++)clients[i].ClientManager.StartConnection();
             while(s_server.ServerManager.Clients.Count<4||clients.Any(c=>!c.IsClientStarted||!c.ClientManager.Connection.IsValid))yield return null;
             Log("PASS four real connections: one host and three remote clients.");
+            CheckVehicleBlowouts();
             var managerObject=Object.Instantiate(AssetDatabase.LoadAssetAtPath<NetworkObject>(ManagerPath));
             Set(managerObject.GetComponent<DeliveryManager>(),"m_generator",fixture.Generator);Set(managerObject.GetComponent<DeliveryManager>(),"m_depot",fixture.Depot);
             s_server.ServerManager.Spawn(managerObject);
@@ -141,6 +174,11 @@ namespace CouchGuys.Tests.Editor
             yield return Time.realtimeSinceStartup+.7f;
             Check(ride.Phase==FlameCouchRidePhase.Boarding&&!ride.HasEverySessionPlayer()&&Vector3.Distance(parked,ride.transform.position)<.01f,"Departed without the fourth connected player");
             Log("PASS range validation and 3/4 occupancy do not permit departure.");
+            foreach (var client in clients)
+            {
+                var smoke = client.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<ParticleSystem>(true);
+                Check(smoke.Length == 4 && smoke.All(p => p.isPlaying && Mathf.Abs(p.emission.rateOverTime.constant - ride.Settings.IdleSmokeRate) < .01f), "Missing four idle smoke plumes on a client");
+            }
             TeleportCopies(players[3],ride.GetEntry(0).position);Call(owners[3],"RequestFlameSeatServerRpc",clients[3].ClientManager.Objects.Spawned[couchObject.ObjectId],0);
             yield return Time.realtimeSinceStartup+.3f;Check(ride.GetOccupant(0)==players[0]&&ride.OccupiedSeatCount==3,"Occupied seat was stolen");
             TeleportCopies(players[3],ride.GetEntry(3).position);Call(owners[3],"RequestFlameSeatServerRpc",clients[3].ClientManager.Objects.Spawned[couchObject.ObjectId],3);
@@ -191,6 +229,7 @@ namespace CouchGuys.Tests.Editor
             Check(ride.OccupiedSeatCount==4,"Passenger exited while departing");
             Time.timeScale=2f;
             bool sawPause=false,sawClimb=false,protectedOutsideDepot=false;float pauseStart=0,pauseDuration=0,slowMax=0,fastMax=0;
+            var sawFastSmoke = new bool[clients.Length];
             while(ride.Phase!=FlameCouchRidePhase.Arrived)
             {
                 if(ride.Phase==FlameCouchRidePhase.LeavingDepot)
@@ -204,6 +243,11 @@ namespace CouchGuys.Tests.Editor
                 {
                     if(!sawClimb){sawClimb=true;pauseDuration=Time.time-pauseStart;}
                     fastMax=Mathf.Max(fastMax,ride.Speed);
+                    for (int i = 0; i < clients.Length; i++)
+                    {
+                        var smoke = clients[i].ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<ParticleSystem>(true);
+                        if (smoke.Length == 4 && smoke.All(p => p.isPlaying && p.emission.rateOverTime.constant > ride.Settings.MaximumSmokeRate * .75f)) sawFastSmoke[i] = true;
+                    }
                     Check(Mathf.Abs(fixture.Generator.WorldToMapLocal(ride.transform.position).x)<.1f,"Ride left the main-road centreline");
                     if(!protectedOutsideDepot&&!CouchGuys.Gameplay.Depot.DepotSafeZone.Contains(players[1].transform.position))
                     {
@@ -221,6 +265,8 @@ namespace CouchGuys.Tests.Editor
             Time.timeScale=1;
             Check(sawPause&&sawClimb&&pauseDuration>=ride.Settings.MainRoadPause-.08f,"Missing or too-short main-road pause: "+pauseDuration);
             Check(protectedOutsideDepot,"Did not validate protection outside depot safe zone");
+            Check(sawFastSmoke.All(value => value), "Faster smoke emission did not replicate to every client");
+            Log("PASS four idle exhaust plumes and increased high-speed emission on all clients.");
             Check(slowMax<=ride.Settings.DepotSpeed+.05f&&fastMax>ride.Settings.DepotSpeed*5,"Incorrect slow departure / fast acceleration: "+slowMax+" / "+fastMax);
             Vector3 summit=fixture.Generator.SummitExitPortal.WorldPosition+Vector3.up*ride.Settings.HoverClearance;
             // Rigidbody presentation intentionally trails physics by one fixed step.

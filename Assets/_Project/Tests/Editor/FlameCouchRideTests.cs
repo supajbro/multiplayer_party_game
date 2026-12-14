@@ -151,6 +151,26 @@ namespace CouchGuys.Tests.Editor
         }
 
         [Test]
+        public void SavedSmokeUsesFourPipeMarkersAndExistingSmokeMaterial()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var references = new SerializedObject(prefab.GetComponent<FlameCouchController>()).FindProperty("m_exhaustSmoke");
+            Assert.That(references.arraySize, Is.EqualTo(4));
+            var original = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Equipment/Jetpack/JetpackSmoke.prefab").GetComponentInChildren<ParticleSystemRenderer>(true).sharedMaterial;
+            for (int i = 0; i < 4; i++)
+            {
+                var smoke = (ParticleSystem)references.GetArrayElementAtIndex(i).objectReferenceValue;
+                Assert.That(smoke, Is.Not.Null);
+                Assert.That(smoke.transform.parent.name, Is.EqualTo($"Exhaust_{i+1:00}"));
+                Assert.That(smoke.transform.localPosition, Is.EqualTo(Vector3.zero));
+                Assert.That(smoke.transform.localRotation, Is.EqualTo(Quaternion.identity));
+                Assert.That(smoke.main.simulationSpace, Is.EqualTo(ParticleSystemSimulationSpace.World));
+                Assert.That(smoke.main.loop, Is.True);
+                Assert.That(smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial, Is.EqualTo(original));
+            }
+        }
+
+        [Test]
         public void PassengerCameraKeepsItsOffsetAcrossUnevenVehicleSteps()
         {
             var target = new GameObject("Moving couch camera target");
