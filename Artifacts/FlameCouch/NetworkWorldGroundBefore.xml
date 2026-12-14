@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-14 06:15:04Z" end-time="2026-12-14 06:15:43Z" duration="38.9659838">
+  <test-suite type="TestSuite" id="1000" name="multiplayer_game" fullname="multiplayer_game" runstate="Runnable" testcasecount="504" result="Failed" site="Child" start-time="2026-12-14 06:15:04Z" end-time="2026-12-14 06:15:43Z" duration="38.965984" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1586" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Jaden/Documents/MyUnityProjects/multiplayer_party_game/.utmp/vehicle-combat-validation/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="462" result="Failed" site="Child" start-time="2026-12-14 06:15:04Z" end-time="2026-12-14 06:15:43Z" duration="38.945552" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="58264" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1587" name="CouchGuys" fullname="CouchGuys" runstate="Runnable" testcasecount="462" result="Failed" site="Child" start-time="2026-12-14 06:15:04Z" end-time="2026-12-14 06:15:43Z" duration="38.935161" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1588" name="Tests" fullname="CouchGuys.Tests" runstate="Runnable" testcasecount="462" result="Failed" site="Child" start-time="2026-12-14 06:15:04Z" end-time="2026-12-14 06:15:43Z" duration="38.921297" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1589" name="Editor" fullname="CouchGuys.Tests.Editor" runstate="Runnable" testcasecount="462" result="Failed" site="Child" start-time="2026-12-14 06:15:04Z" end-time="2026-12-14 06:15:43Z" duration="38.908597" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1162" name="FlameCouchRideTests" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" testcasecount="16" result="Failed" site="Child" start-time="2026-12-14 06:15:04Z" end-time="2026-12-14 06:15:43Z" duration="38.882631" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1172" name="RealGeneratedTerrainUnderNetworkWorldRemainsValidSpawnGround" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.RealGeneratedTerrainUnderNetworkWorldRemainsValidSpawnGround" methodname="RealGeneratedTerrainUnderNetworkWorldRemainsValidSpawnGround" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="1535461253" result="Failed" start-time="2026-12-14 06:15:04Z" end-time="2026-12-14 06:15:43Z" duration="38.860659" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Generated terrain is world geometry even when its owning world root is networked
+  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at CouchGuys.Tests.Editor.FlameCouchRideTests.RealGeneratedTerrainUnderNetworkWorldRemainsValidSpawnGround () [0x001e3] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\vehicle-combat-validation\Assets\_Project\Tests\Editor\FlameCouchRideTests.cs:179
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Assign the saved grass field prefab in SuburbsGrassSettings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Generated neighbourhood border is missing scenery or protection on one or more perimeter edges.
+Generated Suburbs seed 12345 failed validation; retrying with deterministic repair seed 1369960302 (2/3).
+Assign the saved grass field prefab in SuburbsGrassSettings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Generated neighbourhood border is missing scenery or protection on one or more perimeter edges.
+Generated Suburbs seed 1369960302 failed validation; retrying with deterministic repair seed -259822950 (3/3).
+Assign the saved grass field prefab in SuburbsGrassSettings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Assign a saved Barrier Prefab in region Containment settings.
+Generated neighbourhood border is missing scenery or protection on one or more perimeter edges.
+Generated Suburbs seed -259822950 failed validation after 3 attempts and will not be exposed to gameplay.
+Saving results to: C:/Users/Jaden/AppData/LocalLow/DefaultCompany/multiplayer_game\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

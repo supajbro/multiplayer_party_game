@@ -11,7 +11,7 @@ for src in (ROOT/'Assets').rglob('*'):
   dst=STAGE/src.relative_to(ROOT);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
   meta=Path(str(src)+'.meta')
   if meta.exists():shutil.copy2(meta,str(dst)+'.meta')
-for rel in ['Assets/_Project/Scripts','Assets/_Project/Tests','Assets/_Project/Models/FlameCouch','Assets/_Project/Settings/Vehicles','Assets/_Project/Settings/Regions','Assets/_Project/Art/UI/VehicleShop','Assets/_Project/Prefabs/Vehicles/VFX','Assets/_Project/Prefabs/Equipment/Jetpack']:
+for rel in ['Assets/_Project/Scripts','Assets/_Project/Tests','Assets/_Project/Models/FlameCouch','Assets/_Project/Settings/Vehicles','Assets/_Project/Settings/Regions','Assets/_Project/Art/UI/VehicleShop','Assets/_Project/Prefabs/Vehicles/VFX','Assets/_Project/Prefabs/Equipment/Jetpack','Assets/_Project/Prefabs/Enemies','Assets/_Project/Settings/Thieves']:
  shutil.copytree(ROOT/rel,STAGE/rel,dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.blend','*.blend1','*.blend.meta','Review','Review.meta'))
 for rel in ['Assets/_Project/Prefabs/Player.prefab','Assets/_Project/Prefabs/Players/Player.prefab','Assets/_Project/Resources/SoloNetworkBootstrap.prefab','Assets/_Project/Prefabs/Vehicles/FlameCouchRide.prefab','Assets/_Project/Prefabs/World/depot_02.prefab','Assets/_Project/Prefabs/World/UphillExitRestriction.prefab','Assets/_Project/Settings/Shop/flamecouch_purchase.asset','Assets/_Project/Settings/Shop/flamecouch.asset','Assets/_Project/Settings/NetworkSpawnablePrefabs.asset','Assets/DefaultPrefabObjects.asset']:
  for suffix in ['', '.meta']:

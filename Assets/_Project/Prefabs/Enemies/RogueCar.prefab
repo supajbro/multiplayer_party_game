@@ -54,6 +54,7 @@ GameObject:
   - component: {fileID: 770000000000000001}
   - component: {fileID: 90155999123456789}
   - component: {fileID: 710000000000000001}
+  - component: {fileID: 4574049727460677977}
   m_Layer: 0
   m_Name: RogueCar
   m_TagString: Untagged
@@ -225,7 +226,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 26b716c41e9b56b4baafaf13a523ba2e, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: FishNet.Runtime::FishNet.Object.NetworkObject
   _localLevelOfDetailCalculationType: 0
   _useLevelOfDetail: 0
@@ -265,6 +266,7 @@ MonoBehaviour:
   - {fileID: 208991203557030093}
   - {fileID: 90155999123456789}
   - {fileID: 710000000000000001}
+  - {fileID: 4574049727460677977}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -286,7 +288,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a2836e36774ca1c4bbbee976e17b649c, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: FishNet.Runtime::FishNet.Component.Transforming.NetworkTransform
   _componentIndexCache: 0
   _addedNetworkObject: {fileID: 4087385694241014534}
@@ -332,7 +334,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fd6cae945eed47c08f3220a237c635ca, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Traffic.TrafficVehicleController
   _componentIndexCache: 1
   _addedNetworkObject: {fileID: 4087385694241014534}
@@ -661,7 +663,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8468c78c72d3491582c4c5a003273d41, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: 
   m_engineClip: {fileID: 8300000, guid: 80f7b7bca45b47cfac5a88e8c7727d4e, type: 3}
   m_splatClip: {fileID: 8300000, guid: a15d1d70eef3413ab7dfe68dbcbf5ea7, type: 3}
@@ -669,6 +671,58 @@ MonoBehaviour:
   m_engineVolume: 0.65
   m_minDistance: 3
   m_maxDistance: 30
+  m_engineLoopSource: {fileID: 0}
+  m_enginePitchBySpeed:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.75
+      inSlope: 0
+      outSlope: 0.6
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1.35
+      inSlope: 0.6
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  m_engineVolumeBySpeed:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.2
+      inSlope: 0
+      outSlope: 0.8
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0.8
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  m_engineInterpolationSpeed: 8
+  m_accelerationPitchBoost: 0.12
+  m_accelerationVolumeBoost: 0.18
 --- !u!114 &770000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -679,7 +733,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2afbb4e575574395a5db49ec35bc16fb, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Enemies.RogueCar
   m_settings: {fileID: 11400000, guid: fdfa3cf4eb7a4772815f6c8c0625fc9a, type: 2}
   m_telegraph: {fileID: 710000000000000001}
@@ -693,7 +747,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c6bf479f07b44ef4ab4a160e1146a66c, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.VehicleDestruction
   _componentIndexCache: 2
   _addedNetworkObject: {fileID: 4087385694241014534}
@@ -2344,7 +2398,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: .8
+  m_Volume: 0.8
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -2473,7 +2527,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: .8
+  m_Volume: 0.8
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -3529,3 +3583,334 @@ MonoBehaviour:
   m_pulseScale: 0.18
   m_directionLength: 4
   m_arrivalAudibleDistance: 35
+--- !u!114 &4574049727460677977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4713296498847513284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94b38730ad9c5ef2ac5d495d4a7db8ec, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.FlameCouchAmbushMember
+  _componentIndexCache: 4
+  _addedNetworkObject: {fileID: 4087385694241014534}
+  _networkObjectCache: {fileID: 4087385694241014534}
+  m_renderers:
+  - {fileID: 4936560186185083209}
+  - {fileID: 458115317316301318}
+  - {fileID: 1705884503195413564}
+  - {fileID: 1177934209968793281}
+  - {fileID: 9110064989128855253}
+  - {fileID: 6887265333288494521}
+  - {fileID: 3294448680252966445}
+  - {fileID: 6653048122979466769}
+  - {fileID: 6553219871109789823}
+  - {fileID: 76027805467406264}
+  - {fileID: 6646681537644224517}
+  - {fileID: 5473160261159407156}
+  - {fileID: 8684558132429798924}
+  - {fileID: 6625007385256394109}
+  - {fileID: 2750796813265441316}
+  - {fileID: 4111305593433480810}
+  - {fileID: 5713387222061737127}
+  - {fileID: 2653464975027465227}
+  - {fileID: 4511411883343818153}
+  - {fileID: 4218533406783465141}
+  - {fileID: 4069292341703899305}
+  - {fileID: 817489662573775111}
+  - {fileID: 2568158074512468033}
+  - {fileID: 6038372938015167278}
+  - {fileID: 5731609108282851117}
+  - {fileID: 6347339366678208354}
+  - {fileID: 7283117734989738351}
+  - {fileID: 9167113556163150831}
+  - {fileID: 8332611007251146637}
+  - {fileID: 7847283540449082860}
+  - {fileID: 8160379592106983190}
+  - {fileID: 1536383730381948848}
+  - {fileID: 8538967424503687504}
+  - {fileID: 7808377190535898847}
+  - {fileID: 1351130497480955310}
+  - {fileID: 5683138438529498454}
+  - {fileID: 8945041225476342460}
+  - {fileID: 1192387020849682739}
+  - {fileID: 4371504089625355609}
+  - {fileID: 1875268350681984607}
+  - {fileID: 3027933219110548015}
+  - {fileID: 5399506024436603602}
+  - {fileID: 579054954728082835}
+  - {fileID: 5592585687778532697}
+  - {fileID: 1072087867643653862}
+  - {fileID: 352880911407088946}
+  - {fileID: 1519820976223369910}
+  - {fileID: 3522146513659840201}
+  - {fileID: 2600948293909667422}
+  - {fileID: 3302996519266509978}
+  - {fileID: 3334836517028169199}
+  - {fileID: 7668186375136854554}
+  - {fileID: 3194290513097500503}
+  - {fileID: 4857719068004088636}
+  - {fileID: 1654249012602958851}
+  - {fileID: 2655147964821417866}
+  - {fileID: 2804326940607387202}
+  - {fileID: 5366299485483151879}
+  - {fileID: 7527588189974987177}
+  - {fileID: 8785150265575993938}
+  - {fileID: 4712767299922424963}
+  - {fileID: 5732387045278448534}
+  - {fileID: 3224705358844369273}
+  - {fileID: 2411455594945833741}
+  - {fileID: 5295298250554302534}
+  - {fileID: 6143890722442284336}
+  - {fileID: 5118071843768979339}
+  - {fileID: 5798751416486856385}
+  - {fileID: 6594391818914306298}
+  - {fileID: 5701780034428896495}
+  - {fileID: 1895885294129922410}
+  - {fileID: 4328180097008096679}
+  - {fileID: 6770428854576307946}
+  - {fileID: 7868539883522823567}
+  - {fileID: 8094795186287814045}
+  - {fileID: 9186193960305456050}
+  - {fileID: 738423398765424459}
+  - {fileID: 276420507986218832}
+  - {fileID: 1594223588207939711}
+  - {fileID: 7546216420196283176}
+  - {fileID: 5240620936970653157}
+  - {fileID: 4500418549777942223}
+  - {fileID: 4640469666572665771}
+  - {fileID: 1932068537810578687}
+  - {fileID: 1101038451827494395}
+  - {fileID: 595706486151083250}
+  - {fileID: 4341319495625025234}
+  - {fileID: 5542841527330928422}
+  - {fileID: 1594033462482575389}
+  - {fileID: 9191605708367862219}
+  - {fileID: 2748075969370945473}
+  - {fileID: 2454245950632416200}
+  - {fileID: 9069111005670376893}
+  - {fileID: 983917142233387113}
+  - {fileID: 7266453318924320444}
+  - {fileID: 1347329179220894803}
+  - {fileID: 620907489168146725}
+  - {fileID: 6859968925335135493}
+  - {fileID: 2943201292022230807}
+  - {fileID: 2817586300183651453}
+  - {fileID: 1347126567311285802}
+  - {fileID: 4964572828864586914}
+  - {fileID: 1751918512785286535}
+  - {fileID: 2246567119127321364}
+  - {fileID: 8467902448033740770}
+  - {fileID: 6372703652623580070}
+  - {fileID: 7759962942326926885}
+  - {fileID: 7849788606602718415}
+  - {fileID: 6199628159068195337}
+  - {fileID: 3488456498670694773}
+  - {fileID: 7661534870128748161}
+  - {fileID: 5096601069116932989}
+  - {fileID: 7556161340170217708}
+  - {fileID: 4105643475345456197}
+  - {fileID: 8813413563901570669}
+  - {fileID: 3619574982721149610}
+  - {fileID: 1005243822184238669}
+  - {fileID: 4709900044748828893}
+  - {fileID: 6212495582083010404}
+  - {fileID: 9125780506809124220}
+  - {fileID: 4802838080014427374}
+  - {fileID: 7479657260299018255}
+  - {fileID: 120581343386067060}
+  - {fileID: 5862657983656000272}
+  - {fileID: 7776295825012030164}
+  - {fileID: 3423201735100268656}
+  - {fileID: 6481151092336440502}
+  - {fileID: 8465160816363558681}
+  - {fileID: 7332485842795966568}
+  - {fileID: 4099368657014967180}
+  - {fileID: 989418211100656481}
+  - {fileID: 1187352212148305394}
+  - {fileID: 4787751009867641551}
+  - {fileID: 7005562185109161970}
+  - {fileID: 8030024117639438777}
+  - {fileID: 4065200310708769677}
+  - {fileID: 1874082632402212815}
+  - {fileID: 3341815156281012821}
+  - {fileID: 5710448062454106707}
+  - {fileID: 1711378971561875901}
+  - {fileID: 8062739821050344083}
+  - {fileID: 7196813041218401177}
+  - {fileID: 7746125200807953961}
+  - {fileID: 4461350676849168210}
+  - {fileID: 4110369251339447591}
+  - {fileID: 2583734297675204680}
+  - {fileID: 2848012070130977005}
+  - {fileID: 7764762740268126766}
+  - {fileID: 3186230101557892461}
+  - {fileID: 3870555180704152549}
+  - {fileID: 5207053473340133018}
+  - {fileID: 261749416270260255}
+  - {fileID: 8700016887343120046}
+  - {fileID: 1686040932666469396}
+  - {fileID: 5058119027601638061}
+  - {fileID: 2253917752499349375}
+  - {fileID: 3881058187519784762}
+  - {fileID: 6433596000796200371}
+  - {fileID: 3625546622741805699}
+  - {fileID: 4512797660286893590}
+  - {fileID: 2940774949069618025}
+  - {fileID: 1304878286916382916}
+  - {fileID: 2004061736150917648}
+  - {fileID: 6728158477038963658}
+  - {fileID: 7002232257228831160}
+  - {fileID: 9208984685462034535}
+  - {fileID: 1771498464507181319}
+  - {fileID: 1423769479943169026}
+  - {fileID: 948964812489606644}
+  - {fileID: 4158704046917165160}
+  - {fileID: 370472591434220265}
+  - {fileID: 3127973636798972019}
+  - {fileID: 6615732672088764282}
+  - {fileID: 5675249109375200008}
+  - {fileID: 6701817265682595815}
+  - {fileID: 6307712603313566100}
+  - {fileID: 8983661398421631694}
+  - {fileID: 3224429190346824891}
+  - {fileID: 5929149957352329656}
+  - {fileID: 4318081515545751818}
+  - {fileID: 4390620505339877041}
+  - {fileID: 3629271031984541621}
+  - {fileID: 1993153157733787347}
+  - {fileID: 5895550169531698871}
+  - {fileID: 6231563361592454272}
+  - {fileID: 6902910816804210257}
+  - {fileID: 8763213079616200155}
+  - {fileID: 6023922940718082578}
+  - {fileID: 8718678368150861668}
+  - {fileID: 3719092580925758766}
+  - {fileID: 2070020620901125302}
+  - {fileID: 6677648821253792949}
+  - {fileID: 3528748251630124120}
+  - {fileID: 2547835073501438579}
+  - {fileID: 8709062406620655295}
+  - {fileID: 2539593084106535245}
+  - {fileID: 1536578232057030229}
+  - {fileID: 8176488539983704543}
+  - {fileID: 8259419366955344301}
+  - {fileID: 7597805452870265836}
+  - {fileID: 7205321145240863283}
+  - {fileID: 255424928130808060}
+  - {fileID: 5283656473970461862}
+  - {fileID: 2701956918577462565}
+  - {fileID: 8075342246234834508}
+  - {fileID: 39397005702017659}
+  - {fileID: 2947651133263709225}
+  - {fileID: 4553706405159052176}
+  - {fileID: 490112425093717009}
+  - {fileID: 7344561962758987653}
+  - {fileID: 7634452176758650074}
+  - {fileID: 1239856170523309615}
+  - {fileID: 6207771300072553235}
+  - {fileID: 999344714775953166}
+  - {fileID: 1619928227585624308}
+  - {fileID: 6777182775335716692}
+  - {fileID: 6961946494773832655}
+  - {fileID: 2992075134917113094}
+  - {fileID: 3549329597547273388}
+  - {fileID: 686639469703098174}
+  - {fileID: 4042346852521264903}
+  - {fileID: 5751967306624027871}
+  - {fileID: 216300894601865387}
+  - {fileID: 7569547195191478618}
+  - {fileID: 4260444743224638787}
+  - {fileID: 3738438127896362048}
+  - {fileID: 3470186795135859505}
+  - {fileID: 97777567592764860}
+  - {fileID: 134059753713850487}
+  - {fileID: 6282752689330206201}
+  - {fileID: 4819398163700772067}
+  - {fileID: 7632174999989690470}
+  - {fileID: 2687268217844557253}
+  - {fileID: 93067500037813477}
+  - {fileID: 7842657762740560651}
+  - {fileID: 7638474603372111618}
+  - {fileID: 2511461324246458254}
+  - {fileID: 3826122600025432983}
+  - {fileID: 7947744552032884194}
+  - {fileID: 195994761043011581}
+  - {fileID: 5851990973840843890}
+  - {fileID: 7301460140436095929}
+  - {fileID: 3274089719936681912}
+  - {fileID: 118839774033365179}
+  - {fileID: 1678263589530084767}
+  - {fileID: 8262915288626290395}
+  - {fileID: 3493567158007673935}
+  - {fileID: 4342838028392754750}
+  - {fileID: 5671483233152152932}
+  - {fileID: 6215065829179968823}
+  - {fileID: 4180159294289401971}
+  - {fileID: 8851707799233983115}
+  - {fileID: 152467619725375393}
+  - {fileID: 6355694629464225708}
+  - {fileID: 6397525421095177782}
+  - {fileID: 1120533559742025814}
+  - {fileID: 1728332336914890625}
+  - {fileID: 5100423440713728629}
+  - {fileID: 1249598308974219459}
+  - {fileID: 4051858229104402856}
+  - {fileID: 5808825858665511393}
+  - {fileID: 1669242291049682146}
+  - {fileID: 6276993632560468265}
+  - {fileID: 5987976227916643836}
+  - {fileID: 3091982316791867114}
+  - {fileID: 7110325910128409545}
+  - {fileID: 3106597658407089883}
+  - {fileID: 8408315947237902202}
+  - {fileID: 7670738510949073521}
+  - {fileID: 315210327587003033}
+  - {fileID: 1953107558246781900}
+  - {fileID: 7145296474518735503}
+  - {fileID: 4996792448648433859}
+  - {fileID: 7428292963441674901}
+  - {fileID: 6605705430943306217}
+  - {fileID: 8258211778044594759}
+  - {fileID: 7006763971917558166}
+  - {fileID: 7973100628333009220}
+  - {fileID: 5467494132143843035}
+  - {fileID: 4629406105522783963}
+  - {fileID: 6645079578327150457}
+  - {fileID: 1045605085369362994}
+  - {fileID: 920355263263423930}
+  - {fileID: 7260849044869593632}
+  - {fileID: 1454789051675513990}
+  - {fileID: 8328017830976468127}
+  - {fileID: 2707840083391622987}
+  - {fileID: 3498877813308966652}
+  - {fileID: 9114548573431399157}
+  - {fileID: 6643118727663981610}
+  - {fileID: 7352678998174397592}
+  - {fileID: 6869902243056827469}
+  - {fileID: 8239552554782257782}
+  - {fileID: 504960502686236553}
+  - {fileID: 2541766983963386888}
+  - {fileID: 5785725308130651447}
+  - {fileID: 8244900480598734279}
+  - {fileID: 928483037391806183}
+  - {fileID: 7749524996223515074}
+  - {fileID: 8421507546891043191}
+  - {fileID: 822452790777502818}
+  - {fileID: 1001974956711411593}
+  - {fileID: 1089014313426455091}
+  - {fileID: 3902372485669193103}
+  - {fileID: 666366689788526388}
+  - {fileID: 9212369944525033161}
+  - {fileID: 710000000000000029}
+  - {fileID: 710000000000000033}
+  - {fileID: 710000000000000047}
+  - {fileID: 710000000000000051}
+  - {fileID: 710000000000000017}
+  - {fileID: 710000000000000021}
+  - {fileID: 710000000000000025}
+  - {fileID: 710000000000000039}
+  - {fileID: 710000000000000043}

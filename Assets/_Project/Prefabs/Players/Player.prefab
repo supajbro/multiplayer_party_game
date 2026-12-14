@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 8820100000000100001}
   - component: {fileID: 8820100000000100002}
   - component: {fileID: 8820100000000100003}
+  - component: {fileID: 887760000001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -18026,3 +18027,17 @@ MonoBehaviour:
   m_maxDurationSeconds: 300
   m_maxFileMegabytes: 1024
   m_flipVertically: 0
+
+--- !u!114 &887760000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d80f4a2d14d24b1085595ca2cc26243b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Player.PlayerSpeedBoost
+  m_settings: {fileID: 11400000, guid: cecf81f2609a4cdd8bab753c2a9fe794, type: 2}

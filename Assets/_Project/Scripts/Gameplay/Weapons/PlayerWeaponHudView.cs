@@ -6,6 +6,17 @@ namespace CouchGuys.Gameplay.Weapons
 {
     public sealed class PlayerWeaponHudView : MonoBehaviour
     {
+        [Header("Speed boost")]
+        [SerializeField] private GameObject m_speedBoostPanel;
+        [SerializeField] private Image m_speedBoostFill;
+        public void PresentSpeedBoost(float fraction)
+        {
+            if (m_speedBoostPanel == null) return;
+            bool visible = fraction > 0f;
+            if (m_speedBoostPanel.activeSelf != visible) m_speedBoostPanel.SetActive(visible);
+            if (m_speedBoostFill != null) m_speedBoostFill.fillAmount = Mathf.Clamp01(fraction);
+        }
+
         [Header("Delivery completion")]
         [SerializeField] private CouchGuys.Feedback.DeliveryRewardView m_deliveryReward;
         public void PresentDeliverySuccess(int id, int reward) => m_deliveryReward?.Delivery(id, reward);

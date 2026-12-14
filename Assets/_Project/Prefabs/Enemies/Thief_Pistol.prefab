@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 1512817484687679622}
   - component: {fileID: 859010020030040051}
   - component: {fileID: 467305012469641312}
+  - component: {fileID: 520080322051223085}
   m_Layer: 0
   m_Name: Thief_Pistol
   m_TagString: Untagged
@@ -92,6 +93,7 @@ MonoBehaviour:
   - {fileID: 4844808922651434457}
   - {fileID: 6428441084481991781}
   - {fileID: 3510916381192600324}
+  - {fileID: 520080322051223085}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
   RuntimeParentNetworkBehaviour: {fileID: 0}
@@ -210,6 +212,7 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 2162281211134036330}
   _networkObjectCache: {fileID: 2162281211134036330}
   m_settings: {fileID: 11400000, guid: 5293ffe021b64af9a4f7ce306ae131f6, type: 2}
+  m_combatOnly: 0
   m_agent: {fileID: 6984351324654476776}
 --- !u!114 &6428441084481991781
 MonoBehaviour:
@@ -230,6 +233,50 @@ MonoBehaviour:
   m_muzzle: {fileID: 1458469268647472244}
   m_heldWeaponRenderers:
   - {fileID: 5050885902617263040}
+  m_rocketWeapon:
+    m_type: 0
+    m_displayName: Weapon
+    m_automatic: 0
+    m_fireInterval: 0.3
+    m_range: 40
+    m_pellets: 1
+    m_spreadDegrees: 1
+    m_damagePerPellet: 20
+    m_minimumDamageMultiplier: 1
+    m_falloffStart: 0.5
+    m_recoil: 5
+    m_magazineCapacity: 12
+    m_startingReserve: 60
+    m_reloadDuration: 1.25
+    m_knockback: 3
+    m_reticleSettings: {fileID: 0}
+    m_pullForce: 45
+    m_pullSpeed: 12
+    m_chargeTime: 2.5
+    m_energyCapacity: 100
+    m_energyPerShot: 20
+    m_heatPerShot: 36
+    m_maximumHeat: 100
+    m_coolingRate: 18
+    m_overheatRecoveryFraction: 0.35
+    m_explosionDamage: 80
+    m_explosionRadius: 5
+    m_projectileCollisionRadius: 0.09
+    m_explosionUpwardForce: 10
+    m_bulletPrefab: {fileID: 0}
+    m_bulletSpeed: 70
+    m_bulletLifetime: 1
+    m_bulletSize: {x: 0.07, y: 0.07, z: 0.28}
+    m_bulletColour: {r: 1, g: 0.72, b: 0.12, a: 1}
+    m_trailWidth: 0.025
+    m_trailColour: {r: 1, g: 0.55, b: 0.08, a: 0.85}
+    m_muzzleFlashPrefab: {fileID: 0}
+    m_shellEjectionPrefab: {fileID: 0}
+    m_recoilDistance: 0.035
+    m_cameraShake: 0.04
+    m_impactScale: 1
+  m_rocketTargetInterval: 0.25
+  m_telegraph: {fileID: 0}
 --- !u!114 &3510916381192600324
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -249,7 +296,11 @@ MonoBehaviour:
   m_agent: {fileID: 6984351324654476776}
   m_collider: {fileID: 270697794739547846}
   m_ragdoll: {fileID: 3546930789502306469}
+  m_groundSupportDistance: 0.15
+  m_airborneFlipSpeed: {x: 7, y: 11}
   m_groundedRecoveryDuration: 2.5
+  m_recoveryFallbackDelay: 1.25
+  m_recoverySearchRadius: 4
   m_navigationSurfaceTolerance: 0.35
   m_damageRagdollImpulseScale: 0.2
 --- !u!114 &1512817484687679622
@@ -2365,7 +2416,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a8c227d1ae87a944db1dd6944c500795, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Pedestrians.PedestrianRagdoll
   m_animator: {fileID: 2869617047751260689}
   m_bones:
@@ -3194,3 +3245,26 @@ CharacterJoint:
   m_EnablePreprocessing: 1
   m_MassScale: 1
   m_ConnectedMassScale: 1
+--- !u!114 &520080322051223085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2569576030818965973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94b38730ad9c5ef2ac5d495d4a7db8ec, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.FlameCouchAmbushMember
+  _componentIndexCache: 4
+  _addedNetworkObject: {fileID: 2162281211134036330}
+  _networkObjectCache: {fileID: 2162281211134036330}
+  m_renderers:
+  - {fileID: 508430953451146633}
+  - {fileID: 5050885902617263040}
+--- !u!137 &508430953451146633 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -6225147610790251320, guid: b5159812eaa74a9db03dd683984cec29, type: 3}
+  m_PrefabInstance: {fileID: 3356758941038901569}
+  m_PrefabAsset: {fileID: 0}

@@ -19,6 +19,12 @@ namespace CouchGuys.Gameplay.Enemies
         [SerializeField] private ThiefSettings m_settings;
         [SerializeField, Tooltip("Hunts players exclusively, including after dismounting. Never steals or follows couches.")]
         private bool m_combatOnly;
+        private FlameCouchController m_escapeCouch;
+        internal void SetEscapeAmbushServer(FlameCouchController couch)
+        {
+            m_escapeCouch = couch;
+            m_combatOnly = true;
+        }
         public bool IsCombatOnly => m_combatOnly;
         [SerializeField] private NavMeshAgent m_agent;
         private float m_pathRefreshInterval => m_settings != null
@@ -276,6 +282,18 @@ namespace CouchGuys.Gameplay.Enemies
 
             if (m_combatOnly)
             {
+                if (m_escapeCouch != null && m_escapeCouch.IsSpawned)
+                {
+                    PlayerHealth passenger = null;
+                    for (int i = 0; i < 4; i++)
+                        if (m_escapeCouch.GetOccupant(i) != null && m_escapeCouch.GetOccupant(i).TryGetComponent(out PlayerHealth candidate) && candidate.IsEnemyTargetable)
+                        { passenger = candidate; break; }
+                    // Wait for the couch to leave the depot safety zone, then engage
+                    // its passengers rather than unrelated delivery couches.
+                    if (passenger != null) UpdateFightObjective(passenger);
+                    else m_weapon?.SetTargetServer(null);
+                    return;
+                }
                 if (!UpdateDepartureServer()) UpdateFightObjective(CombatSquad != null ? CombatSquad.Target : GetClosestLivingTarget());
                 return;
             }

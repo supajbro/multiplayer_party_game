@@ -63,6 +63,9 @@ namespace CouchGuys.Player
         private Gameplay.Weapons.PlayerWeaponController m_jetpackInventory;
         private bool m_jetpackWasFlying;
         private CharacterController m_characterController;
+        private PlayerSpeedBoost m_speedBoost;
+        private float BoostSpeed => m_speedBoost != null ? m_speedBoost.SpeedMultiplier : 1f;
+        private float BoostJump => m_speedBoost != null ? m_speedBoost.JumpHeightMultiplier : 1f;
         private float m_currentSpeed;
         private float m_verticalVelocity;
         private float m_rotationVelocity;
@@ -357,6 +360,7 @@ namespace CouchGuys.Player
             m_trolleyInteractor=GetComponent<PlayerShoppingTrolleyInteractor>();
             m_hoverboardInteractor=GetComponent<PlayerHoverboardInteractor>();
             m_characterController = GetComponent<CharacterController>();
+            m_speedBoost = GetComponent<PlayerSpeedBoost>();
             m_jetpackInventory = GetComponent<Gameplay.Weapons.PlayerWeaponController>();
 
             if (m_input == null)
@@ -433,7 +437,7 @@ namespace CouchGuys.Player
 
             if (!m_fountainTakeoffPending && !m_movementLocked && IsGrounded && m_input.JumpPressedThisFrame)
             {
-                m_verticalVelocity = Mathf.Sqrt(m_jumpHeight * -2f * m_gravity);
+                m_verticalVelocity = Mathf.Sqrt(m_jumpHeight * BoostJump * -2f * m_gravity);
                 GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.Takeoff();
                 if (m_jumpAudioSource != null && m_jumpClip != null)
                 {
@@ -465,7 +469,7 @@ namespace CouchGuys.Player
             float topSpeed = IsSprinting ? m_runSpeed : m_walkSpeed;
             Vector3 intendedMoveDirection = CalculateCameraRelativeDirection(moveInput);
             float uphillMultiplier = CalculateUphillSpeedMultiplier(intendedMoveDirection);
-            float targetSpeed = topSpeed * inputMagnitude * m_externalSpeedMultiplier * uphillMultiplier;
+            float targetSpeed = topSpeed * inputMagnitude * m_externalSpeedMultiplier * uphillMultiplier * BoostSpeed;
             if (m_worldGrappleActive) targetSpeed = 0f;
             m_currentSpeed = Mathf.MoveTowards(m_currentSpeed, targetSpeed, m_speedChangeRate * Time.deltaTime);
 

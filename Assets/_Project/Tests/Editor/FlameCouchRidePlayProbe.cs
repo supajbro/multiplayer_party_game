@@ -33,6 +33,7 @@ namespace CouchGuys.Tests.Editor
         static float s_resume, s_deadline;
         static NetworkManager s_server;
         static FlameCouchRoadFixture s_fixture;
+        static UnityEngine.AI.NavMeshDataInstance s_ambushNavigation;
         static string Report => Path.GetFullPath("../../Artifacts/FlameCouch/RidePlayProbe.txt");
         static FlameCouchRidePlayProbe() { if (SessionState.GetBool(Pending, false)) EditorApplication.update += Tick; }
         public static void Run()
@@ -53,6 +54,16 @@ namespace CouchGuys.Tests.Editor
             if (!EditorApplication.isPlaying || EditorApplication.isCompiling) return;
             try
             {
+                // These clients share one test scene. Their visual replicas must
+                // not physically push server cars as if they were extra vehicles.
+                foreach (var manager in Managers)
+                    if (manager != null && manager != s_server && manager.IsClientStarted)
+                        foreach (var copy in manager.ClientManager.Objects.Spawned.Values)
+                            if (copy != null && !copy.IsServerInitialized)
+                            {
+                                foreach (var collider in copy.GetComponentsInChildren<Collider>()) collider.enabled = false;
+                                foreach (var obstacle in copy.GetComponentsInChildren<UnityEngine.AI.NavMeshObstacle>()) obstacle.enabled = false;
+                            }
                 if (s_test == null) { SessionState.SetBool(Pending, false); s_deadline=Time.realtimeSinceStartup+160; s_test=Probe(); }
                 if (Time.realtimeSinceStartup > s_deadline) throw new Exception("Probe timed out.");
                 if (Time.realtimeSinceStartup < s_resume) return;
@@ -65,6 +76,7 @@ namespace CouchGuys.Tests.Editor
         {
             EditorApplication.update -= Tick; Time.timeScale=1;
             foreach(var manager in Managers)if(manager!=null){if(manager.IsClientStarted)manager.ClientManager.StopConnection();if(manager.IsServerStarted)manager.ServerManager.StopConnection(true);}
+            if (s_ambushNavigation.valid) s_ambushNavigation.Remove();
             Managers.Clear(); s_test=null; EditorApplication.Exit(code);
         }
         static void Log(string text) => File.AppendAllText(Report,text+"\n");
@@ -85,6 +97,8 @@ namespace CouchGuys.Tests.Editor
             prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(ManagerPath));manager.SpawnablePrefabs=prefabs;
             foreach (var path in new[] { "TrafficCar", "Truck", "MagneticHoverboard" })
                 prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>($"Assets/_Project/Prefabs/Vehicles/{path}.prefab"));
+            foreach (var path in new[] { "RogueCar", "Thief_Pistol", "Thief_AssaultRifle" })
+                prefabs.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>($"Assets/_Project/Prefabs/Enemies/{path}.prefab"));
             var transport=go.GetComponent<FishNet.Transporting.Tugboat.Tugboat>();var td=new SerializedObject(transport);td.FindProperty("_maximumClients").intValue=4;td.FindProperty("_port").intValue=22472;td.ApplyModifiedPropertiesWithoutUndo();
             parent.SetActive(true);Managers.Add(manager);return manager;
         }
@@ -132,6 +146,28 @@ namespace CouchGuys.Tests.Editor
         static IEnumerator Probe()
         {
             var fixture=FlameCouchRoadFixture.Create(CardinalDirection.North,new Vector3(3000,0,3000));s_fixture=fixture;fixture.Generator.enabled=false;
+            // Match production ownership: generated collision lives beneath the
+            // delivery/world NetworkObject, rather than an unnetworked scene root.
+            fixture.Root.AddComponent<NetworkObject>();
+            var routeSettings = AssetDatabase.LoadAssetAtPath<FlameCouchSettings>(FlameCouchRideTests.SettingsPath);
+            Check(FlameCouchRoute.TryBuild(fixture.Generator, fixture.Depot, fixture.Depot.VehicleArrival.position, routeSettings, out var fixtureRoute), "Missing ambush road fixture");
+            fixtureRoute.Sample(fixtureRoute.JoinDistance, out var merge, out _);
+            var navSettings = UnityEngine.AI.NavMesh.GetSettingsByIndex(0);
+            var navSources = new List<UnityEngine.AI.NavMeshBuildSource>();
+            for (float d = 0f; d < fixtureRoute.Length; d += 15f)
+            {
+                fixtureRoute.Sample(d, out var start, out _); fixtureRoute.Sample(Mathf.Min(d+15f,fixtureRoute.Length), out var end, out _);
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Cube); ground.name = "Escape terrain collision fixture";
+                ground.transform.SetParent(fixture.Root.transform, true);
+                var heading = end-start; if (heading.sqrMagnitude < .01f) continue;
+                ground.transform.SetPositionAndRotation((start+end)*.5f-Vector3.up*(routeSettings.HoverClearance+.1f),Quaternion.LookRotation(heading,Vector3.up));
+                ground.transform.localScale = new Vector3(180,.2f,heading.magnitude+2f);
+                navSources.Add(new UnityEngine.AI.NavMeshBuildSource { shape = UnityEngine.AI.NavMeshBuildSourceShape.Box,
+                    transform = Matrix4x4.TRS(ground.transform.position,ground.transform.rotation,Vector3.one),size=ground.transform.localScale,area=0 });
+            }
+            var navData = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(navSettings, navSources,
+                new Bounds(merge + Vector3.forward * 350, new Vector3(300, 400, 1000)), Vector3.zero, Quaternion.identity);
+            Check(navData != null, "Ambush NavMesh failed to bake"); s_ambushNavigation = UnityEngine.AI.NavMesh.AddNavMeshData(navData);
             s_server=Manager("Flame Couch host");s_server.ServerManager.StartConnection();s_server.ClientManager.StartConnection();
             var clients=new[]{s_server,Manager("Flame Couch remote 1"),Manager("Flame Couch remote 2"),Manager("Flame Couch remote 3")};
             for(int i=1;i<4;i++)clients[i].ClientManager.StartConnection();
@@ -174,6 +210,7 @@ namespace CouchGuys.Tests.Editor
             yield return Time.realtimeSinceStartup+.7f;
             Check(ride.Phase==FlameCouchRidePhase.Boarding&&!ride.HasEverySessionPlayer()&&Vector3.Distance(parked,ride.transform.position)<.01f,"Departed without the fourth connected player");
             Log("PASS range validation and 3/4 occupancy do not permit departure.");
+            Check(!(bool)typeof(FlameCouchController).GetField("m_ambushStarted",Hidden).GetValue(ride) && (int)typeof(FlameCouchController).GetProperty("AmbushEnemyCount",Hidden).GetValue(ride)==0, "Ambush spawned before every member boarded");
             foreach (var client in clients)
                 Check(client.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>().All(a => !a.isPlaying && a.volume == 0f), "Parked couch played engine audio");
             foreach (var client in clients)
@@ -247,6 +284,8 @@ namespace CouchGuys.Tests.Editor
             bool sawPause=false,sawClimb=false,protectedOutsideDepot=false;float pauseStart=0,pauseDuration=0,slowMax=0,fastMax=0;
             var sawFastSmoke = new bool[clients.Length];
             var sawFastAudio = new bool[clients.Length]; bool sawSilentRoadPause = false;
+            List<NetworkObject> ambush = null; bool sawAmbushBlowout = false;
+            float closestRogue = float.PositiveInfinity;
             while(ride.Phase!=FlameCouchRidePhase.Arrived)
             {
                 if(ride.Phase==FlameCouchRidePhase.LeavingDepot)
@@ -256,6 +295,20 @@ namespace CouchGuys.Tests.Editor
                     Check(Vector3.Distance(ride.transform.localScale,Vector3.one*.94f)<.001f,"Departure changed couch scale");
                 }
                 if(ride.Phase==FlameCouchRidePhase.MainRoadPause&&!sawPause){sawPause=true;pauseStart=Time.time;}
+                if (ambush == null) ambush = new List<NetworkObject>();
+                foreach (var spawned in (List<NetworkObject>)typeof(FlameCouchController).GetField("m_ambushEnemies",Hidden).GetValue(ride))
+                    if (!ambush.Contains(spawned))
+                    {
+                        ambush.Add(spawned);
+                        Check((bool)Call(ride,"IsOffEveryRoad",spawned.transform.position,0f),"Enemy spawned on a road");
+                    }
+                Check((int)typeof(FlameCouchController).GetProperty("AmbushEnemyCount",Hidden).GetValue(ride)<=18,"Ambush exceeded active cap");
+                if (ambush != null) foreach (var enemy in ambush)
+                    if (enemy != null && enemy.TryGetComponent(out CouchGuys.Gameplay.Traffic.TrafficVehicleController rogue))
+                    {
+                        closestRogue = Mathf.Min(closestRogue, Vector3.Distance(enemy.transform.position, ride.transform.position));
+                        if (rogue.IsDestroyed) sawAmbushBlowout = true;
+                    }
                 if (ride.Phase == FlameCouchRidePhase.MainRoadPause && Time.time - pauseStart > 1.2f)
                     sawSilentRoadPause = clients.All(c => c.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>().All(a => !a.isPlaying && a.volume <= .001f));
                 if(ride.Phase==FlameCouchRidePhase.Climbing)
@@ -288,6 +341,18 @@ namespace CouchGuys.Tests.Editor
             Check(protectedOutsideDepot,"Did not validate protection outside depot safe zone");
             Check(sawFastSmoke.All(value => value), "Faster smoke emission did not replicate to every client");
             Check(sawFastAudio.All(value => value) && sawSilentRoadPause, "Engine loops did not increase pitch/volume with speed or stop for the road pause");
+            Check(ambush != null && ambush.All(e => e == null || !e.IsSpawned), "Escape enemies survived summit cleanup");
+            int totalAmbush=(int)typeof(FlameCouchController).GetProperty("AmbushTotalSpawned",Hidden).GetValue(ride);
+            int fastAmbush=(int)typeof(FlameCouchController).GetProperty("AmbushFastSpawned",Hidden).GetValue(ride);
+            Check(totalAmbush>18 && fastAmbush>0,"Encounter did not replenish during high-speed escape: total="+totalAmbush+", fast="+fastAmbush);
+            Log("PASS continuous off-road ambush: "+totalAmbush+" total actors, "+fastAmbush+" spawned at high speed; active count capped and all cleaned up at summit.");
+            Check(sawAmbushBlowout, "No attacking rogue car exploded during the escape; closest=" + closestRogue);
+            foreach (var player in players)
+            {
+                var health = player.GetComponent<PlayerHealth>();
+                Check(health.CurrentHealth == health.MaximumHealth && !health.IsKnockedDown, "Ambush damaged a seated player");
+            }
+            Log("PASS attacking rogues blow out during escape, all four passengers stay protected, and summit arrival cleans up the encounter.");
             Log("PASS both requested engine loops play while moving, increase pitch and volume at speed on all clients, and fade out for the road pause.");
             Log("PASS four idle exhaust plumes and increased high-speed emission on all clients.");
             Check(slowMax<=ride.Settings.DepotSpeed+.05f&&fastMax>ride.Settings.DepotSpeed*5,"Incorrect slow departure / fast acceleration: "+slowMax+" / "+fastMax);
@@ -307,6 +372,39 @@ namespace CouchGuys.Tests.Editor
             }
             Check(emote.IsEmoting,"Scripted travel cancelled the rider's emote");
             Log("PASS garage departure, "+pauseDuration.ToString("F2")+"s road pause, acceleration to "+fastMax.ToString("F1")+" m/s, hilltop stop synchronized to all clients.");
+            var cameras = owners.Select(o => (Camera)typeof(PlayerTruckInteractor).GetField("m_playerCamera",Hidden).GetValue(o)).ToArray();
+            var cameraControllers = owners.Select(o => (CouchGuys.CameraSystem.ThirdPersonCameraController)typeof(PlayerTruckInteractor).GetField("m_cameraController",Hidden).GetValue(o)).ToArray();
+            var cameraPositions = cameras.Select(c => c.transform.position).ToArray();
+            var cameraRotations = cameras.Select(c => c.transform.rotation).ToArray();
+            var cameraEnabled = cameraControllers.Select(c => c.enabled).ToArray();
+            var lateEnemy = Object.Instantiate(AssetDatabase.LoadAssetAtPath<NetworkObject>("Assets/_Project/Prefabs/Enemies/RogueCar.prefab"), summit + Vector3.forward*15+Vector3.up, Quaternion.identity);
+            lateEnemy.GetComponent<CouchGuys.Gameplay.Enemies.RogueCar>().enabled=false;
+            lateEnemy.GetComponent<CouchGuys.Gameplay.Traffic.TrafficVehicleController>().enabled=false;
+            lateEnemy.GetComponent<Rigidbody>().isKinematic=true; lateEnemy.GetComponent<Rigidbody>().useGravity=false;
+            for(int i=0;i<4;i++)
+            {
+                cameraControllers[i].enabled=false;
+                cameras[i].transform.SetPositionAndRotation(summit-Vector3.forward*8+Vector3.up*4,Quaternion.LookRotation(Vector3.forward*23-Vector3.up*2));
+            }
+            Call(lateEnemy.GetComponent<FlameCouchAmbushMember>(),"PrepareEscapeSpawn"); s_server.ServerManager.Spawn(lateEnemy);
+            yield return Time.realtimeSinceStartup+.4f;
+            foreach(var client in clients)
+            {
+                var guard=client.ClientManager.Objects.Spawned[lateEnemy.ObjectId].GetComponent<FlameCouchAmbushMember>();
+                Check((bool)typeof(FlameCouchAmbushMember).GetField("m_waitingForHiddenView",Hidden).GetValue(guard),"Late visible arrival bypassed the client reveal guard");
+                var renderers=(Renderer[])typeof(FlameCouchAmbushMember).GetField("m_renderers",Hidden).GetValue(guard);
+                Check(renderers.Length>0&&renderers.All(r=>!r.enabled),"Visible arrival flashed enemy geometry");
+            }
+            foreach(var c in cameras)c.transform.rotation=Quaternion.LookRotation(Vector3.back);
+            yield return Time.realtimeSinceStartup+.2f;
+            foreach(var client in clients)
+            {
+                var guard=client.ClientManager.Objects.Spawned[lateEnemy.ObjectId].GetComponent<FlameCouchAmbushMember>();
+                Check(!(bool)typeof(FlameCouchAmbushMember).GetField("m_waitingForHiddenView",Hidden).GetValue(guard),"Off-screen arrival did not reveal its saved renderers");
+            }
+            s_server.ServerManager.Despawn(lateEnemy);
+            for(int i=0;i<4;i++){cameras[i].transform.SetPositionAndRotation(cameraPositions[i],cameraRotations[i]);cameraControllers[i].enabled=cameraEnabled[i];}
+            Log("PASS delayed visible spawns stay hidden on every client and reveal only after all local views turn away.");
             clients[3].ClientManager.StopConnection();
             while(s_server.ServerManager.Clients.Count>3)yield return null;
             clients[3].ClientManager.StartConnection();
@@ -349,7 +447,18 @@ namespace CouchGuys.Tests.Editor
             clients[3].ClientManager.StopConnection();
             while(s_server.ServerManager.Clients.Count>3||ride2.Phase==FlameCouchRidePhase.Boarding)yield return null;
             Check(ride2.OccupiedSeatCount==3,"Disconnect changed remaining occupants");
-            s_server.ServerManager.Despawn(second);Log("PASS disconnected session member no longer blocks departure of the remaining three.");
+            Log("PASS disconnected session member no longer blocks departure of the remaining three.");
+            while (ride2.Phase != FlameCouchRidePhase.LeavingDepot) yield return null;
+            for (int i=0;i<3;i++) players[i].GetComponent<PlayerTruckInteractor>().ReleaseFlameCouchServer(ride2,true);
+            yield return Time.realtimeSinceStartup+.5f;
+            Check(ride2.Phase==FlameCouchRidePhase.Boarding && !(bool)typeof(FlameCouchController).GetField("m_ambushStarted",Hidden).GetValue(ride2),"Abandoned encounter stayed active without a route");
+            TeleportCopies(players[0],ride2.GetEntry(0).position);
+            Call(owners[0],"RequestFlameSeatServerRpc",clients[0].ClientManager.Objects.Spawned[second.ObjectId],0);
+            yield return Time.realtimeSinceStartup+.3f;
+            Check(ride2.OccupiedSeatCount==1 && ride2.Phase==FlameCouchRidePhase.Boarding &&
+                (int)typeof(FlameCouchController).GetProperty("AmbushEnemyCount",Hidden).GetValue(ride2)==0,"Partial reboarding restarted the abandoned ambush");
+            Log("PASS abandonment stops continuous spawning; partial reboarding waits for the full session again.");
+            s_server.ServerManager.Despawn(second);
         }
     }
 }

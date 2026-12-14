@@ -1,4 +1,6 @@
 using UnityEngine;
+using FishNet.Object;
+using CouchGuys.Gameplay.Enemies;
 
 namespace CouchGuys.Gameplay.Vehicles
 {
@@ -28,6 +30,24 @@ namespace CouchGuys.Gameplay.Vehicles
         [Min(0f)] public float HopHeight = .75f;
         [Min(.1f)] public float HopDuration = .7f;
         [Min(0f)] public float ExitClearance = 1.2f;
+
+        [Header("Suburbs Escape Ambush")]
+        public bool EnableAmbush = true;
+        public NetworkObject[] AmbushThiefPrefabs;
+        public NetworkObject AmbushRogueCarPrefab;
+        public RogueCarSettings AmbushRogueCarSettings;
+        [Range(0, 24), Tooltip("Maximum active thieves; replacements keep spawning throughout the ride.")] public int AmbushThiefCount = 12;
+        [Range(0, 12), Tooltip("Maximum active rogue cars.")] public int AmbushCarCount = 6;
+        [Min(.1f), Tooltip("Game seconds between thief waves.")] public float AmbushThiefInterval = .6f;
+        [Min(.1f)] public float AmbushCarInterval = 1.8f;
+        [Range(1, 6)] public int AmbushThievesPerWave = 3;
+        [Min(1f)] public float AmbushRoadClearance = 3f;
+        [Min(1f)] public float AmbushSideSpread = 24f;
+        [Min(1f)] public float AmbushMinimumDistance = 24f;
+        [Min(1f)] public float AmbushForwardLead = 35f;
+        [Min(1f)] public float AmbushRecycleDistance = 100f;
+        [Min(1f)] public float AmbushEnemyLifetime = 22f;
+        [Range(4, 40)] public int AmbushSpawnAttempts = 20;
 
         [Header("Exhaust Smoke (particles per second, per pipe)")]
         [Min(0f)] public float IdleSmokeRate = 4f;

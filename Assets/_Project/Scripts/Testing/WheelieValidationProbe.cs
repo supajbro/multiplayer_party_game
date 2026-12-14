@@ -29,7 +29,7 @@ namespace CouchGuys.Testing
         private int m_requested;
         private float m_nextRequest;
         private bool m_sawHealth, m_sawDeath, m_sawCombat, m_sawReload, m_sawMovement;
-        private bool m_sawRewardCube, m_sawRewardSquad;
+        private bool m_sawRewardCube, m_sawSpeedBoost;
         private float m_nextRemoteReport;
         private readonly Dictionary<int, Vector3> m_firstPositions = new();
         private Transform m_pinnedHostile;
@@ -42,7 +42,7 @@ namespace CouchGuys.Testing
         private IEnumerator Start()
         {
             m_clientOnly = Environment.GetCommandLineArgs().Contains("--wheelie-client");
-            WheelieSquadReward.ClientSpawned += OnRewardCubeClientSpawned;
+            SpeedBoostOrb.ClientSpawned += OnRewardCubeClientSpawned;
             m_report = Path.Combine(Application.dataPath, "..", m_clientOnly ? "WheelieClientValidation.txt" : "WheelieHostValidation.txt");
             File.WriteAllText(m_report, "Wheelie " + (m_clientOnly ? "remote client" : "host") + " validation\n");
             UnityEngine.Random.InitState(3701);
@@ -163,7 +163,7 @@ namespace CouchGuys.Testing
 
         private void ObserveRemote()
         {
-            m_sawRewardCube |= FindObjectsByType<WheelieSquadReward>(FindObjectsSortMode.None).Any(c => c.IsClientInitialized && c.IsSpawned);
+            m_sawRewardCube |= FindObjectsByType<SpeedBoostOrb>(FindObjectsSortMode.None).Any(c => c.IsClientInitialized && c.IsSpawned);
             var wheels = FindObjectsByType<WheelieController>(FindObjectsSortMode.None);
             foreach (var wheel in wheels)
             {
@@ -182,77 +182,32 @@ namespace CouchGuys.Testing
             }
             bool ownSquads = wheels.Count(w => w.IsSpawned && w.AssignedPlayer != null &&
                 w.AssignedPlayer.Owner.IsLocalClient) == 8;
-            m_sawRewardSquad |= wheels.Count(w => w.IsSpawned && w.AssignedPlayer != null && !w.AssignedPlayer.Owner.IsLocalClient) >= 8;
+            m_sawSpeedBoost |= FindObjectsByType<PlayerSpeedBoost>(FindObjectsSortMode.None).Any(b => b.IsSpawned && b.Remaining > 0f);
             if (Time.realtimeSinceStartup >= m_nextRemoteReport)
             {
                 m_nextRemoteReport = Time.realtimeSinceStartup + 5f;
-                Log($"Remote: ownSquads={ownSquads}, cube={m_sawRewardCube}, rewardSquad={m_sawRewardSquad}, health={m_sawHealth}, death={m_sawDeath}, combat={m_sawCombat}, reload={m_sawReload}, moved={m_sawMovement}.");
+                Log($"Remote: ownSquads={ownSquads}, cube={m_sawRewardCube}, rewardSquad={m_sawSpeedBoost}, health={m_sawHealth}, death={m_sawDeath}, combat={m_sawCombat}, reload={m_sawReload}, moved={m_sawMovement}.");
             }
-            if (ownSquads && m_sawHealth && m_sawDeath && m_sawCombat && m_sawReload && m_sawMovement && m_sawRewardCube && m_sawRewardSquad)
-                Finish(true, "Two owned squads; server-only AI; reward cube and awarded squad, assignment, weapons, health, movement, combat, reload and death replicated.");
+            if (ownSquads && m_sawHealth && m_sawDeath && m_sawCombat && m_sawReload && m_sawMovement && m_sawRewardCube && m_sawSpeedBoost)
+                Finish(true, "Two owned squads; server-only AI; speed orb and timed movement boost, assignment, weapons, health, movement, combat, reload and death replicated.");
         }
         private void OnRewardCubeClientSpawned() { if (m_clientOnly) m_sawRewardCube = true; }
-        private void OnDestroy() => WheelieSquadReward.ClientSpawned -= OnRewardCubeClientSpawned;
+        private void OnDestroy() => SpeedBoostOrb.ClientSpawned -= OnRewardCubeClientSpawned;
 
         private IEnumerator ExercisePillowReward(PlayerHealth leader)
         {
             if (!Check(m_rewardPillow != null, "Saved pillow reward fixture exists.")) yield break;
-            var initial = WheelieController.Instances.ToArray();
-            float checkInterval = m_rewardPillow.SpawnCheckInterval;
-            float deadline = Time.time + checkInterval * 3f;
-            while (m_rewardPillow.ActiveCube == null && Time.time < deadline) yield return null;
-            var cube = m_rewardPillow.ActiveCube;
-            if (!Check(cube != null && m_leaders.Values.All(player =>
-                Vector3.Distance(player.transform.position, m_rewardPillow.transform.position) > 5f),
-                "Pillow spawns a cube while both players are away.")) yield break;
-
-            yield return new WaitForSeconds(checkInterval * 2f);
-            if (!Check(m_rewardPillow.ActiveCube == cube &&
-                FindObjectsByType<WheelieSquadReward>(FindObjectsSortMode.None).Count(reward => reward.IsSpawned) == 1,
-                "Repeated checks leave exactly one active cube on the pillow.")) yield break;
-
-            bool rejectedAi = !cube.TryCollectServer(initial[0].GetComponent<Collider>());
-            var capsule = leader.GetComponent<CharacterController>();
-            var motor = leader.GetComponent<ThirdPersonPlayerController>();
-            Vector3 returnPosition = leader.transform.position;
-            Vector3 capsuleCenterOffset = Vector3.Scale(capsule.center, capsule.transform.lossyScale);
-            Vector3 pickupPosition = cube.transform.position;
-            motor.Teleport(pickupPosition - capsuleCenterOffset, Quaternion.identity);
-            deadline = Time.time + 2f;
-            while (cube != null && Time.time < deadline) yield return null;
-            var awarded = WheelieController.Instances.Where(w => !initial.Contains(w)).ToArray();
-            if (!Check(cube == null && rejectedAi && awarded.Length == m_settings.SquadSize &&
-                awarded.All(w => w.AssignedPlayer == leader.NetworkObject),
-                $"Cube trigger awards one squad to the collecting player and rejects AI (aiRejected={rejectedAi}, awarded={awarded.Length}).")) yield break;
-            var agents = awarded.Select(w => w.GetComponent<NavMeshAgent>()).ToArray();
-            if (!Check(awarded.All(w => Mathf.Abs(w.transform.position.y - pickupPosition.y) < .1f) &&
-                agents.All(agent => !agent.enabled), "Reward members spawn at pickup height with navigation suspended.")) yield break;
-
-            var lowestHeight = awarded.Select(w => w.transform.position.y).ToArray();
-            var bounced = new bool[awarded.Length];
-            deadline = Time.time + 2f;
-            while (!bounced.All(value => value) && Time.time < deadline)
-            {
-                for (int i = 0; i < awarded.Length; i++)
-                {
-                    float height = awarded[i].transform.position.y;
-                    lowestHeight[i] = Mathf.Min(lowestHeight[i], height);
-                    bounced[i] |= !agents[i].enabled && pickupPosition.y - lowestHeight[i] > .5f && height - lowestHeight[i] > .5f;
-                }
-                yield return null;
-            }
-            if (!Check(bounced.All(value => value), "Every reward member falls and rebounds from the pillow.")) yield break;
-
-            motor.Teleport(returnPosition, Quaternion.identity);
-            deadline = Time.time + 6f;
-            while (agents.Any(agent => !agent.enabled || !agent.isOnNavMesh) && Time.time < deadline) yield return null;
-            if (!Check(agents.All(agent => agent.enabled && agent.isOnNavMesh),
-                "Reward members follow the collecting player off the pillow and resume navigation.")) yield break;
-            deadline = Time.time + checkInterval * 3f;
-            while (m_rewardPillow.ActiveCube == null && Time.time < deadline) yield return null;
-            Check(m_rewardPillow.ActiveCube != null && WheelieController.Instances.Count == initial.Length + m_settings.SquadSize,
-                "An empty pillow can spawn another cube after collection.");
+            float deadline = Time.time + m_rewardPillow.SpawnCheckInterval * 3f;
+            while (m_rewardPillow.ActiveOrb == null && Time.time < deadline) yield return null;
+            var orb = m_rewardPillow.ActiveOrb;
+            if (!Check(orb != null, "Pillow spawns the replacement speed orb.")) yield break;
+            var boost = leader.GetComponent<PlayerSpeedBoost>();
+            if (!Check(boost != null && orb.TryCollectServer(leader.GetComponent<Collider>()), "Human collects speed orb.")) yield break;
+            Check(boost.Remaining > 0f && boost.SpeedMultiplier == 2f && boost.JumpHeightMultiplier == 2f,
+                "Replacement reward grants timed double speed and jump height.");
+            yield return null;
         }
+
         private bool Check(bool condition, string detail)
         { if (condition) { Log("PASS: " + detail); return true; } Finish(false, detail); return false; }
         private void Log(string message) => File.AppendAllText(m_report, message + "\n");

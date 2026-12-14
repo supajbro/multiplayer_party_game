@@ -25058,6 +25058,7 @@ GameObject:
   - component: {fileID: 9046265428291235418}
   - component: {fileID: 8891246700000000003}
   - component: {fileID: 8820100000000290234}
+  - component: {fileID: 887760000001}
   m_Layer: 0
   m_Name: WheeliePlayer
   m_TagString: Untagged
@@ -29894,3 +29895,17 @@ MonoBehaviour:
   m_volume: 1
   m_movementThreshold: 0.4
   m_impactCooldown: 0.25
+
+--- !u!114 &887760000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7368878130047290234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d80f4a2d14d24b1085595ca2cc26243b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Player.PlayerSpeedBoost
+  m_settings: {fileID: 11400000, guid: cecf81f2609a4cdd8bab753c2a9fe794, type: 2}

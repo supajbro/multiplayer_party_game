@@ -41,3 +41,21 @@ MonoBehaviour:
   CameraFollowSmoothing: 14
   CameraRotationSmoothing: 18
   CameraCollisionRadius: 0.25
+  EnableAmbush: 1
+  AmbushThiefPrefabs:
+  - {fileID: 2162281211134036330, guid: 15f4a3c81ca067149bea94c098f945bf, type: 3}
+  - {fileID: 980282007809714520, guid: b873da89227f65c4dbce24e0c5bba24a, type: 3}
+  AmbushRogueCarPrefab: {fileID: 4087385694241014534, guid: e8f0471caf8f46e6a9947cb30711b277, type: 3}
+  AmbushRogueCarSettings: {fileID: 11400000, guid: 7d4bd45e24ac534ebb9cbc17e698444c, type: 2}
+  AmbushThiefCount: 12
+  AmbushCarCount: 6
+  AmbushThiefInterval: 0.6
+  AmbushCarInterval: 1.8
+  AmbushThievesPerWave: 3
+  AmbushRoadClearance: 3
+  AmbushSideSpread: 24
+  AmbushMinimumDistance: 24
+  AmbushForwardLead: 35
+  AmbushRecycleDistance: 100
+  AmbushEnemyLifetime: 22
+  AmbushSpawnAttempts: 20

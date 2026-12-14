@@ -1,4 +1,5 @@
 using CouchGuys.Gameplay.Traffic;
+using CouchGuys.Gameplay.Enemies;
 using UnityEngine;
 
 namespace CouchGuys.Gameplay.Vehicles
@@ -53,7 +54,12 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void HitVehicleServer(Collider hit)
         {
-            if (!CanDestroyObstacles || hit == null || hit.transform.IsChildOf(transform)) return;
+            if (hit == null || hit.transform.IsChildOf(transform)) return;
+            // Attacking rogues also explode if they ram the couch during its
+            // deliberate main-road pause, when the couch itself has zero speed.
+            bool rogueRamDuringPause = IsServerInitialized && Phase == FlameCouchRidePhase.MainRoadPause &&
+                hit.GetComponentInParent<RogueCar>() != null;
+            if (!CanDestroyObstacles && !rogueRamDuringPause) return;
             var car = hit.GetComponentInParent<TrafficVehicleController>();
             if (car != null) { if (!car.IsDestroyed) car.DestroyByFlameCouchServer(); return; }
             var truck = hit.GetComponentInParent<TruckController>();

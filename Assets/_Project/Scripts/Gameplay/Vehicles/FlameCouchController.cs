@@ -58,6 +58,7 @@ namespace CouchGuys.Gameplay.Vehicles
             m_body ??= GetComponent<Rigidbody>(); m_body.isKinematic = true; m_body.useGravity = false;
             m_body.interpolation = RigidbodyInterpolation.None;
             m_impactBoxes = GetComponents<BoxCollider>();
+            m_ambushPath = new UnityEngine.AI.NavMeshPath();
         }
         private void OnEnable() { if (!ActiveCouches.Contains(this)) ActiveCouches.Add(this); }
         private void OnDisable() => ActiveCouches.Remove(this);
@@ -67,10 +68,12 @@ namespace CouchGuys.Gameplay.Vehicles
             m_body.interpolation = m_interpolateOnServer ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
             m_distance = m_speed = m_nextRouteAttempt = 0f; m_route = null;
             m_smokeSpeed.Value = 0f;
+            ResetAmbushServer();
             for (int i = 0; i < 4; i++) Occupant(i).Value = null;
         }
         public override void OnStopServer()
         {
+            ClearAmbushServer();
             m_body.interpolation = RigidbodyInterpolation.None;
             for (int i = 0; i < 4; i++)
                 if (GetOccupant(i) != null && GetOccupant(i).TryGetComponent(out PlayerTruckInteractor rider)) rider.ReleaseFlameCouchServer(this, true);
@@ -139,7 +142,9 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void FixedUpdate()
         {
-            if (!IsServerInitialized || m_settings == null || GameplaySessionController.IsServerGameOver) return;
+            if (!IsServerInitialized || m_settings == null) return;
+            UpdateAmbushServer();
+            if (GameplaySessionController.IsServerGameOver) return;
             for (int i = 0; i < 4; i++)
             {
                 var occupant = GetOccupant(i);
@@ -174,6 +179,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 if (m_depot == null || !m_depot.IsVehicleGarageFullyOpen) return;
                 if (Quaternion.Angle(m_body.rotation, departureRotation) > 1f) return;
                 m_phase.Value = FlameCouchRidePhase.LeavingDepot;
+                BeginAmbushServer();
             }
             if (Phase == FlameCouchRidePhase.MainRoadPause)
             {
@@ -206,7 +212,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 m_pauseRemaining = Mathf.Max(0f, m_settings.MainRoadPause);
                 m_phase.Value = FlameCouchRidePhase.MainRoadPause;
             }
-            else m_phase.Value = FlameCouchRidePhase.Arrived;
+            else { m_phase.Value = FlameCouchRidePhase.Arrived; ClearAmbushServer(); }
         }
 
         private void Update()

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.2896543">
+  <test-suite type="TestSuite" id="1000" name="multiplayer_game" fullname="multiplayer_game" runstate="Runnable" testcasecount="503" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.289654" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1585" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Jaden/Documents/MyUnityProjects/multiplayer_party_game/.utmp/speed-boost-validation/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="461" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.264822" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="20520" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1586" name="CouchGuys" fullname="CouchGuys" runstate="Runnable" testcasecount="461" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.248318" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1587" name="Tests" fullname="CouchGuys.Tests" runstate="Runnable" testcasecount="461" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.231908" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1588" name="Editor" fullname="CouchGuys.Tests.Editor" runstate="Runnable" testcasecount="461" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.213428" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1402" name="SpeedBoostTests" fullname="CouchGuys.Tests.Editor.SpeedBoostTests" classname="CouchGuys.Tests.Editor.SpeedBoostTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.188516" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1408" name="ClientCountdownExpiresAndRestoresBothMultipliersWithoutChangingBaseMovement" fullname="CouchGuys.Tests.Editor.SpeedBoostTests.ClientCountdownExpiresAndRestoresBothMultipliersWithoutChangingBaseMovement" methodname="ClientCountdownExpiresAndRestoresBothMultipliersWithoutChangingBaseMovement" classname="CouchGuys.Tests.Editor.SpeedBoostTests" runstate="Runnable" seed="821566955" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.016332" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1407" name="HumanPlayerPrefabsShareThreeMinuteBoostSettings" fullname="CouchGuys.Tests.Editor.SpeedBoostTests.HumanPlayerPrefabsShareThreeMinuteBoostSettings" classname="CouchGuys.Tests.Editor.SpeedBoostTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.006905" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1404" name="HumanPlayerPrefabsShareThreeMinuteBoostSettings(&quot;Player&quot;)" fullname="CouchGuys.Tests.Editor.SpeedBoostTests.HumanPlayerPrefabsShareThreeMinuteBoostSettings(&quot;Player&quot;)" methodname="HumanPlayerPrefabsShareThreeMinuteBoostSettings" classname="CouchGuys.Tests.Editor.SpeedBoostTests" runstate="Runnable" seed="1196930015" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.002862" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1405" name="HumanPlayerPrefabsShareThreeMinuteBoostSettings(&quot;Players/Player&quot;)" fullname="CouchGuys.Tests.Editor.SpeedBoostTests.HumanPlayerPrefabsShareThreeMinuteBoostSettings(&quot;Players/Player&quot;)" methodname="HumanPlayerPrefabsShareThreeMinuteBoostSettings" classname="CouchGuys.Tests.Editor.SpeedBoostTests" runstate="Runnable" seed="625543714" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.000194" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1406" name="HumanPlayerPrefabsShareThreeMinuteBoostSettings(&quot;Players/WheeliePlayer&quot;)" fullname="CouchGuys.Tests.Editor.SpeedBoostTests.HumanPlayerPrefabsShareThreeMinuteBoostSettings(&quot;Players/WheeliePlayer&quot;)" methodname="HumanPlayerPrefabsShareThreeMinuteBoostSettings" classname="CouchGuys.Tests.Editor.SpeedBoostTests" runstate="Runnable" seed="1204450835" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.000151" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1409" name="SavedHudUsesRadialFillAndHidesAfterExpiry" fullname="CouchGuys.Tests.Editor.SpeedBoostTests.SavedHudUsesRadialFillAndHidesAfterExpiry" methodname="SavedHudUsesRadialFillAndHidesAfterExpiry" classname="CouchGuys.Tests.Editor.SpeedBoostTests" runstate="Runnable" seed="1006642105" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.104364" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1403" name="SharedCargoAveragesBoostsAcrossAttachedCarriers" fullname="CouchGuys.Tests.Editor.SpeedBoostTests.SharedCargoAveragesBoostsAcrossAttachedCarriers" methodname="SharedCargoAveragesBoostsAcrossAttachedCarriers" classname="CouchGuys.Tests.Editor.SpeedBoostTests" runstate="Runnable" seed="1408836927" result="Passed" start-time="2026-12-14 06:19:00Z" end-time="2026-12-14 06:19:00Z" duration="0.043691" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Jaden/AppData/LocalLow/DefaultCompany/multiplayer_game\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

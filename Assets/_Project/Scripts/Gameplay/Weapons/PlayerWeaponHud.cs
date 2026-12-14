@@ -29,6 +29,7 @@ namespace CouchGuys.Gameplay.Weapons
         private PlayerWeaponController m_weapons;
         private PlayerHealth m_health;
         private PlayerStamina m_stamina;
+        private PlayerSpeedBoost m_speedBoost;
         private DeliveryManager m_delivery;
         private SuburbsChapterManager m_chapter;
         private GameObject m_canvasRoot;
@@ -59,6 +60,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_weapons = GetComponent<PlayerWeaponController>();
             m_health = GetComponent<PlayerHealth>();
             m_stamina = GetComponent<PlayerStamina>();
+            m_speedBoost = GetComponent<PlayerSpeedBoost>();
             m_carrier = GetComponent<PlayerCouchCarrier>();
         }
 
@@ -71,6 +73,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_view.m_staminaBar.SetValue(m_staminaTarget);
 
             RefreshWeapons();
+            m_view.PresentSpeedBoost(m_speedBoost != null ? m_speedBoost.Fraction : 0f);
             if (m_view.m_downedPanel != null)
             {
                 bool canBeRevived = false;

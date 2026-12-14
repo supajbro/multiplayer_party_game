@@ -521,7 +521,7 @@ namespace CouchGuys.Gameplay.Couch
                 MinimumConflictEfficiency,
                 1f,
                 cooperationEfficiency);
-            float configuredSpeed = carrierCount > 0 ? GetConfiguredMoveSpeed(carrierCount) : 0f;
+            float configuredSpeed = carrierCount > 0 ? GetConfiguredMoveSpeed(carrierCount) * GetCarrierBoostMultiplier() : 0f;
             // Average the bonus across all attached carriers; it never stacks per player.
             if (m_settings != null)
                 configuredSpeed *= m_settings.GetSprintSpeedMultiplier(sprintingCarrierCount, carrierCount);
@@ -1584,6 +1584,19 @@ namespace CouchGuys.Gameplay.Couch
                 Vector3.ProjectOnPlane(horizontalForce, Vector3.up));
         }
 
+        // Shared cargo uses the average attached carrier bonus, like sprint cooperation.
+        private float GetCarrierBoostMultiplier()
+        {
+            float total = 0f; int count = 0;
+            foreach (var carrier in m_serverOccupants)
+            {
+                if (carrier == null) continue;
+                total += carrier is PlayerCouchCarrier player && player.TryGetComponent(out PlayerSpeedBoost boost) ? boost.SpeedMultiplier : 1f;
+                count++;
+            }
+            return count > 0 ? total / count : 1f;
+        }
+
         private float GetConfiguredMoveSpeed(int carrierCount)
         {
             int clampedCount = Mathf.Clamp(carrierCount, 1, MaximumCarryPoints);
@@ -1597,7 +1610,7 @@ namespace CouchGuys.Gameplay.Couch
             int carrierCount = IsServerInitialized
                 ? CountServerCarriers()
                 : ActiveCarrierCount;
-            return carrierCount > 0 ? GetConfiguredMoveSpeed(carrierCount) : 0f;
+            return carrierCount > 0 ? GetConfiguredMoveSpeed(carrierCount) * GetCarrierBoostMultiplier() : 0f;
         }
 
         private static float SelectAccelerationLimit(Vector3 currentVelocity, Vector3 desiredVelocity)

@@ -17,6 +17,7 @@ namespace CouchGuys.Player
         private bool m_flameApplied, m_flameExitPending;
         private NetworkTransform m_flameNetworkTransform;
         private float m_nextFlameHop;
+        private float m_nextFlameViewReport;
         private readonly Collider[] m_flameExitHits = new Collider[32];
         public FlameCouchController CurrentFlameCouch
         {
@@ -73,6 +74,13 @@ namespace CouchGuys.Player
             var current = CurrentFlameCouch;
             if (current != null)
             {
+                if (m_playerCamera != null && Time.unscaledTime >= m_nextFlameViewReport)
+                {
+                    m_nextFlameViewReport = Time.unscaledTime + .1f;
+                    var eye = m_playerCamera.transform;
+                    ReportFlameViewServerRpc(eye.position, eye.rotation, m_playerCamera.fieldOfView,
+                        m_playerCamera.aspect, m_playerCamera.farClipPlane);
+                }
                 HasFlameCouchInteraction = true;
                 m_nearbyTruck = null; m_holdProgress = 0f;
                 m_worldInteractionPrompt = current.CanLeave ? "Press E to leave Flame Couch" :
@@ -105,6 +113,12 @@ namespace CouchGuys.Player
                 RequestFlameSeatServerRpc(nearby.NetworkObject, seat);
             }
             return true;
+        }
+
+        [ServerRpc]
+        private void ReportFlameViewServerRpc(Vector3 position, Quaternion rotation, float fieldOfView, float aspect, float farClip)
+        {
+            CurrentFlameCouch?.ReportAmbushViewServer(this, position, rotation, fieldOfView, aspect, farClip);
         }
 
         [ServerRpc]

@@ -1,0 +1,7 @@
+Real FishNet host and remote client speed-orb probe
+PASS: Remote-owned human collects on server and receives both 2x multipliers
+PASS: Boost replicates to actual remote owner
+PASS: Recollection refreshes duration without stacking
+PASS: Server and remote owner restore normal movement at expiry
+PASS: Collected orb despawns
+ALL NETWORK CHECKS PASSED

@@ -151,6 +151,91 @@ namespace CouchGuys.Tests.Editor
         }
 
         [Test]
+        public void RealGeneratedTerrainUnderNetworkWorldRemainsValidSpawnGround()
+        {
+            var world = new GameObject("Networked suburbs ground regression");
+            var couch = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
+            try
+            {
+                var network = world.AddComponent<NetworkObject>();
+                var generator = world.AddComponent<NeighbourhoodGenerator>();
+                generator.ConfigureDecorative(AssetDatabase.LoadAssetAtPath<RegionDefinition>("Assets/_Project/Settings/Regions/Region_Suburbs.asset"));
+                generator.Generate(12345);
+                Assert.That(generator.GeneratedTerrain, Is.Not.Null);
+                var terrain = generator.GeneratedTerrain.GetComponent<MeshCollider>();
+                Assert.That(terrain.GetComponentInParent<NetworkObject>(), Is.SameAs(network));
+                // Keep real generated terrain, remove roofs/props from this ground-filter
+                // regression so it measures the networked world ownership distinction.
+                foreach (var collider in world.GetComponentsInChildren<Collider>(true)) collider.enabled = collider == terrain;
+                Physics.SyncTransforms();
+                var vertices = terrain.sharedMesh.vertices; var triangles = terrain.sharedMesh.triangles;
+                Vector3 sample = terrain.transform.TransformPoint((vertices[triangles[0]] + vertices[triangles[1]] + vertices[triangles[2]]) / 3f);
+                Assert.That(Physics.Raycast(sample + Vector3.up * 10f, Vector3.down, out var actualHit, 20f), Is.True);
+                Assert.That(actualHit.collider, Is.SameAs(terrain));
+                var args = new object[] { sample, Vector3.zero };
+                bool found = (bool)typeof(FlameCouchController).GetMethod("TryGround", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(couch.GetComponent<FlameCouchController>(), args);
+                Directory.CreateDirectory("Artifacts");
+                File.WriteAllText("Artifacts/FlameCouchNetworkWorldGround.txt", "Actual generated terrain under world NetworkObject: " + found + ", hit=" + args[1]);
+                Assert.That(found, Is.True, "Generated terrain is world geometry even when its owning world root is networked");
+            }
+            finally { Object.DestroyImmediate(couch); Object.DestroyImmediate(world); }
+        }
+
+        [Test]
+        public void SpawnVisibilityChecksBoundsAndOcclusionAcrossDifferentViews()
+        {
+            var type = typeof(FlameCouchController).Assembly.GetType("CouchGuys.Gameplay.Vehicles.FlameCouchSpawnVisibility");
+            var frustum = type.GetMethod("Frustum", BindingFlags.Static | BindingFlags.NonPublic);
+            var visible = type.GetMethod("IsVisible", BindingFlags.Static | BindingFlags.NonPublic);
+            Vector3 eye = new Vector3(10000, 500, 10000);
+            var planes = (Plane[])frustum.Invoke(null, new object[] { eye, Quaternion.identity, 60f, 1.777f, 500f, 0f });
+            var front = new Bounds(eye + Vector3.forward * 20f, Vector3.one * 2f);
+            var rear = new Bounds(eye - Vector3.forward * 20f, Vector3.one * 2f);
+            Assert.That((bool)visible.Invoke(null, new object[] { front, eye, planes }), Is.True);
+            Assert.That((bool)visible.Invoke(null, new object[] { rear, eye, planes }), Is.False);
+            var rearPlanes = (Plane[])frustum.Invoke(null, new object[] { eye, Quaternion.Euler(0,180,0), 60f, 1.777f, 500f, 0f });
+            Assert.That((bool)visible.Invoke(null, new object[] { rear, eye, rearPlanes }), Is.True, "Another player looking backwards must veto a rear spawn");
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var networkWorld = new GameObject("Networked world occlusion regression");
+            networkWorld.AddComponent<NetworkObject>(); networkWorld.AddComponent<NeighbourhoodGenerator>();
+            try
+            {
+                wall.transform.position = eye + Vector3.forward * 10f; wall.transform.localScale = new Vector3(20,20,1); Physics.SyncTransforms();
+                Assert.That((bool)visible.Invoke(null, new object[] { front, eye, planes }), Is.False);
+                wall.GetComponent<Renderer>().enabled = false;
+                Assert.That((bool)visible.Invoke(null, new object[] { front, eye, planes }), Is.True, "Invisible collision cannot hide a spawn");
+                wall.GetComponent<Renderer>().enabled = true;
+                wall.transform.SetParent(networkWorld.transform, true); Physics.SyncTransforms();
+                Assert.That((bool)visible.Invoke(null, new object[] { front, eye, planes }), Is.False, "Opaque scenery under the networked world still occludes");
+                var actor = new GameObject("Spawned actor is not scenery"); actor.transform.SetParent(networkWorld.transform); actor.AddComponent<NetworkObject>();
+                wall.transform.SetParent(actor.transform, true); Physics.SyncTransforms();
+                Assert.That((bool)visible.Invoke(null, new object[] { front, eye, planes }), Is.True, "An actor's own NetworkObject must not become an occluder merely because it lives under the world");
+                wall.transform.SetParent(networkWorld.transform, true);
+                wall.transform.localScale = new Vector3(.2f,20,1); Physics.SyncTransforms();
+                Assert.That((bool)visible.Invoke(null, new object[] { front, eye, planes }), Is.True, "A narrow occluder hiding only the centre cannot hide the whole enemy");
+            }
+            finally { Object.DestroyImmediate(wall); Object.DestroyImmediate(networkWorld); }
+        }
+
+        [Test]
+        public void AmbushSettingsUseRegisteredExistingEnemyPrefabs()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<FlameCouchSettings>(SettingsPath);
+            Assert.That(settings.EnableAmbush, Is.True);
+            Assert.That(settings.AmbushThiefCount, Is.EqualTo(12)); Assert.That(settings.AmbushCarCount, Is.EqualTo(6));
+            Assert.That(settings.AmbushThiefPrefabs.Length, Is.GreaterThan(0));
+            foreach (var thief in settings.AmbushThiefPrefabs)
+            {
+                Assert.That(thief.GetComponent<CouchGuys.Gameplay.Enemies.ThiefNavigator>(), Is.Not.Null);
+                Assert.That(thief.GetComponent<CouchGuys.Gameplay.Enemies.EnemyWeapon>(), Is.Not.Null);
+                Assert.That(thief.GetComponent<FlameCouchAmbushMember>(), Is.Not.Null);
+            }
+            Assert.That(settings.AmbushRogueCarPrefab.GetComponent<CouchGuys.Gameplay.Enemies.RogueCar>(), Is.Not.Null);
+            Assert.That(settings.AmbushRogueCarSettings.PlayerCollisionDamage, Is.Zero);
+            Assert.That(settings.AmbushRogueCarSettings.PlayerKnockbackForce, Is.Zero);
+        }
+
+        [Test]
         public void SavedEngineLoopsUseBothRequestedSoundsAndSpeedResponse()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);

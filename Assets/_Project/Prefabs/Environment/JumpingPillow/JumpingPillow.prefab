@@ -261,10 +261,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81aaa81f541bdd949bd20bd32ab9ad30, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.ProceduralGeneration.JumpingPillowRewards
+  m_orbPrefab: {fileID: 674077478599912704, guid: e6640e8c22cd434f899198fa2e584183, type: 3}
   m_rewardsEnabled: 1
-  m_cubePrefab: {fileID: 674077478599912704, guid: 5830865bf3a04674a9de79a43db8711a, type: 3}
-  m_spawnChancePercent: 5
-  m_spawnCheckInterval: 15
+  m_spawnChancePercent: 25
+  m_spawnCheckInterval: 10
   m_spawnHeightAboveSurface: 2.5
   m_horizontalSpawnRadius: 1.5
   m_cubeClearance: 0.4

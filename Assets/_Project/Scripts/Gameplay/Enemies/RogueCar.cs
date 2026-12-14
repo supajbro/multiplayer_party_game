@@ -61,6 +61,8 @@ namespace CouchGuys.Gameplay.Enemies
         internal static Component GetMountedVehicle(PlayerHealth player)
         {
             if (player == null) return null;
+            if (player.TryGetComponent(out PlayerTruckInteractor passenger) && passenger.CurrentFlameCouch != null)
+                return passenger.CurrentFlameCouch;
             if (player.TryGetComponent(out PlayerHoverboardInteractor rider) &&
                 rider.CurrentBoard is MagneticHoverboardController board && !board.IsDestroyed)
                 return board;

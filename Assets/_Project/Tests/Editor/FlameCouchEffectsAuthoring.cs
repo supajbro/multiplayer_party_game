@@ -12,6 +12,36 @@ namespace CouchGuys.Tests.Editor
     public static class FlameCouchEffectsAuthoring
     {
         public const string SmokePath = "Assets/_Project/Prefabs/Vehicles/VFX/FlameCouchExhaustSmoke.prefab";
+        public static void AuthorAmbushGuards()
+        {
+            if (!Directory.GetCurrentDirectory().Contains(".utmp")) throw new Exception("Use isolated project.");
+            foreach (var name in new[] { "Thief_Pistol", "Thief_AssaultRifle", "RogueCar" })
+            {
+                string path = $"Assets/_Project/Prefabs/Enemies/{name}.prefab";
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    if (root.GetComponent<FlameCouchAmbushMember>() != null) throw new Exception("Visibility guard already authored; preserve Inspector settings.");
+                    var guard = root.AddComponent<FlameCouchAmbushMember>();
+                    var data = new SerializedObject(guard); var renderers = data.FindProperty("m_renderers");
+                    var meshes = root.GetComponentsInChildren<Renderer>(true).Where(r => r is MeshRenderer || r is SkinnedMeshRenderer).ToArray();
+                    renderers.arraySize = meshes.Length;
+                    for (int i = 0; i < meshes.Length; i++) renderers.GetArrayElementAtIndex(i).objectReferenceValue = meshes[i];
+                    var network = root.GetComponent<FishNet.Object.NetworkObject>();
+                    var networkData = new SerializedObject(network); var behaviours = networkData.FindProperty("NetworkBehaviours");
+                    int index = behaviours.arraySize; behaviours.arraySize++;
+                    behaviours.GetArrayElementAtIndex(index).objectReferenceValue = guard;
+                    data.FindProperty("_componentIndexCache").intValue = index;
+                    data.FindProperty("_addedNetworkObject").objectReferenceValue = network;
+                    data.FindProperty("_networkObjectCache").objectReferenceValue = network;
+                    data.ApplyModifiedPropertiesWithoutUndo(); networkData.ApplyModifiedPropertiesWithoutUndo();
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+            AssetDatabase.SaveAssets(); EditorApplication.Exit(0);
+        }
+
         public static void AuthorAudio()
         {
             if (!Directory.GetCurrentDirectory().Contains(".utmp")) throw new Exception("Use isolated project.");
