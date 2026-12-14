@@ -24,6 +24,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField] private Transform[] m_entries = new Transform[4];
         [SerializeField] private Transform m_cameraTarget;
         [SerializeField] private ParticleSystem[] m_exhaustSmoke = new ParticleSystem[4];
+        [SerializeField] private VehicleAudioEmitter[] m_engineAudio = new VehicleAudioEmitter[2];
         [SerializeField] private LayerMask m_vehicleCollisionLayers = ~0;
         private readonly SyncVar<float> m_smokeSpeed = new(new SyncTypeSettings(.1f));
         private readonly SyncVar<FlameCouchRidePhase> m_phase = new();
@@ -74,6 +75,12 @@ namespace CouchGuys.Gameplay.Vehicles
             for (int i = 0; i < 4; i++)
                 if (GetOccupant(i) != null && GetOccupant(i).TryGetComponent(out PlayerTruckInteractor rider)) rider.ReleaseFlameCouchServer(this, true);
             m_interactionTimes.Clear(); base.OnStopServer();
+        }
+
+        public override void OnStopClient()
+        {
+            foreach (var audio in m_engineAudio) if (audio != null) audio.StopLocal();
+            base.OnStopClient();
         }
 
         public int FindEntry(Vector3 position)
@@ -205,8 +212,13 @@ namespace CouchGuys.Gameplay.Vehicles
         private void Update()
         {
             if (!IsClientInitialized || m_settings == null) return;
+            float speedFraction = Mathf.Clamp01(m_smokeSpeed.Value / Mathf.Max(.1f, m_settings.MaximumSpeed));
+            bool moving = m_smokeSpeed.Value > .05f &&
+                (Phase == FlameCouchRidePhase.LeavingDepot || Phase == FlameCouchRidePhase.Climbing);
+            foreach (var audio in m_engineAudio)
+                if (audio != null) audio.UpdateEngineLoop(moving, speedFraction, Time.deltaTime);
             float rate = Mathf.Lerp(m_settings.IdleSmokeRate, m_settings.MaximumSmokeRate,
-                Mathf.Clamp01(m_smokeSpeed.Value / Mathf.Max(.1f, m_settings.MaximumSpeed)));
+                speedFraction);
             foreach (var smoke in m_exhaustSmoke)
             {
                 if (smoke == null) continue;

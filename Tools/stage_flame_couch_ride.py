@@ -18,6 +18,15 @@ for rel in ['Assets/_Project/Prefabs/Player.prefab','Assets/_Project/Prefabs/Pla
   src=ROOT/(rel+suffix);dst=STAGE/(rel+suffix);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
 print(STAGE)
 
+for clip in ['spaceEngine_003.ogg', 'freesound_community-thrusters_loopwav-14699.mp3']:
+ for suffix in ['', '.meta']:
+  rel='Assets/_Project/Audio/Engine/'+clip+suffix
+  dst=STAGE/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/rel,dst)
+
+for rel in ['Assets/_Project/Resources/PersistentAudio.asset', 'Assets/_Project/Prefabs/Audio/PersistentAudioListener.prefab']:
+ for suffix in ['', '.meta']:
+  dst=STAGE/(rel+suffix);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/(rel+suffix),dst)
+
 # Dependencies used by the exhaust smoke and vehicle impact probe.
 for rel in ['Assets/_Project/Prefabs/Vehicles/TrafficCar.prefab','Assets/_Project/Prefabs/Vehicles/Truck.prefab','Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab','Assets/_Project/Materials/Equipment/JetpackSmoke.mat','Assets/_Project/Shaders/JetpackSmoke.shader','Assets/ThirdParty/JMO Assets/WarFX/Desktop/Textures/Smoke/WFX_T_SmokeLoopAlpha.tga']:
  for suffix in ['', '.meta']:

@@ -12,6 +12,42 @@ namespace CouchGuys.Tests.Editor
     public static class FlameCouchEffectsAuthoring
     {
         public const string SmokePath = "Assets/_Project/Prefabs/Vehicles/VFX/FlameCouchExhaustSmoke.prefab";
+        public static void AuthorAudio()
+        {
+            if (!Directory.GetCurrentDirectory().Contains(".utmp")) throw new Exception("Use isolated project.");
+            var root = PrefabUtility.LoadPrefabContents(FlameCouchRideTests.PrefabPath);
+            try
+            {
+                var controller = new SerializedObject(root.GetComponent<FlameCouchController>());
+                var emitters = controller.FindProperty("m_engineAudio");
+                if (emitters.arraySize > 0 && emitters.GetArrayElementAtIndex(0).objectReferenceValue != null)
+                    throw new Exception("Audio already configured; preserve saved Inspector customizations.");
+                string[] clips = { "spaceEngine_003.ogg", "freesound_community-thrusters_loopwav-14699.mp3" };
+                emitters.arraySize = 2;
+                for (int i = 0; i < 2; i++)
+                {
+                    var child = new GameObject(i == 0 ? "SpaceEngineLoop" : "ThrustersLoop"); child.transform.SetParent(root.transform, false);
+                    child.transform.localPosition = new Vector3(0f, 1f, -.7f);
+                    var source = child.AddComponent<AudioSource>();
+                    source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Engine/" + clips[i]);
+                    if (source.clip == null) throw new Exception("Missing audio clip " + clips[i]);
+                    source.loop = true; source.playOnAwake = false; source.volume = 0f;
+                    source.spatialBlend = 1f; source.dopplerLevel = 0f; source.minDistance = 4f; source.maxDistance = 65f;
+                    source.rolloffMode = AudioRolloffMode.Logarithmic;
+                    var emitter = child.AddComponent<VehicleAudioEmitter>(); var data = new SerializedObject(emitter);
+                    data.FindProperty("m_engineLoopSource").objectReferenceValue = source;
+                    data.FindProperty("m_enginePitchBySpeed").animationCurveValue = AnimationCurve.Linear(0f, i == 0 ? .8f : .75f, 1f, i == 0 ? 1.45f : 1.25f);
+                    data.FindProperty("m_engineVolumeBySpeed").animationCurveValue = AnimationCurve.Linear(0f, i == 0 ? .16f : .08f, 1f, i == 0 ? .65f : .5f);
+                    data.ApplyModifiedPropertiesWithoutUndo();
+                    emitters.GetArrayElementAtIndex(i).objectReferenceValue = emitter;
+                }
+                controller.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, FlameCouchRideTests.PrefabPath); AssetDatabase.SaveAssets();
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            EditorApplication.Exit(0);
+        }
+
         public static void RenderReview()
         {
             if (!Directory.GetCurrentDirectory().Contains(".utmp")) throw new Exception("Use isolated project.");

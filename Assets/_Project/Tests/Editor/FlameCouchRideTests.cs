@@ -151,6 +151,30 @@ namespace CouchGuys.Tests.Editor
         }
 
         [Test]
+        public void SavedEngineLoopsUseBothRequestedSoundsAndSpeedResponse()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var emitters = new SerializedObject(prefab.GetComponent<FlameCouchController>()).FindProperty("m_engineAudio");
+            Assert.That(emitters.arraySize, Is.EqualTo(2));
+            string[] clips = { "spaceEngine_003", "freesound_community-thrusters_loopwav-14699" };
+            for (int i = 0; i < 2; i++)
+            {
+                var emitter = (VehicleAudioEmitter)emitters.GetArrayElementAtIndex(i).objectReferenceValue;
+                Assert.That(emitter, Is.Not.Null);
+                var data = new SerializedObject(emitter);
+                var voice = (AudioSource)data.FindProperty("m_engineLoopSource").objectReferenceValue;
+                Assert.That(voice.clip.name, Is.EqualTo(clips[i]));
+                Assert.That(voice.loop, Is.True); Assert.That(voice.playOnAwake, Is.False);
+                Assert.That(voice.spatialBlend, Is.EqualTo(1f)); Assert.That(voice.dopplerLevel, Is.Zero);
+                foreach (var property in new[] { "m_enginePitchBySpeed", "m_engineVolumeBySpeed" })
+                {
+                    var curve = data.FindProperty(property).animationCurveValue;
+                    Assert.That(curve.Evaluate(1f), Is.GreaterThan(curve.Evaluate(.1f)));
+                }
+            }
+        }
+
+        [Test]
         public void SavedSmokeUsesFourPipeMarkersAndExistingSmokeMaterial()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);

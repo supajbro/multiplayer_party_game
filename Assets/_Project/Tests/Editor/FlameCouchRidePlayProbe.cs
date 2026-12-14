@@ -175,6 +175,8 @@ namespace CouchGuys.Tests.Editor
             Check(ride.Phase==FlameCouchRidePhase.Boarding&&!ride.HasEverySessionPlayer()&&Vector3.Distance(parked,ride.transform.position)<.01f,"Departed without the fourth connected player");
             Log("PASS range validation and 3/4 occupancy do not permit departure.");
             foreach (var client in clients)
+                Check(client.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>().All(a => !a.isPlaying && a.volume == 0f), "Parked couch played engine audio");
+            foreach (var client in clients)
             {
                 var smoke = client.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<ParticleSystem>(true);
                 Check(smoke.Length == 4 && smoke.All(p => p.isPlaying && Mathf.Abs(p.emission.rateOverTime.constant - ride.Settings.IdleSmokeRate) < .01f), "Missing four idle smoke plumes on a client");
@@ -182,7 +184,13 @@ namespace CouchGuys.Tests.Editor
             TeleportCopies(players[3],ride.GetEntry(0).position);Call(owners[3],"RequestFlameSeatServerRpc",clients[3].ClientManager.Objects.Spawned[couchObject.ObjectId],0);
             yield return Time.realtimeSinceStartup+.3f;Check(ride.GetOccupant(0)==players[0]&&ride.OccupiedSeatCount==3,"Occupied seat was stolen");
             TeleportCopies(players[3],ride.GetEntry(3).position);Call(owners[3],"RequestFlameSeatServerRpc",clients[3].ClientManager.Objects.Spawned[couchObject.ObjectId],3);
-            while(ride.Phase==FlameCouchRidePhase.Boarding||owners.Any(o=>o.CurrentFlameCouch==null))yield return null;
+            float boardingDeadline = Time.realtimeSinceStartup + 10f;
+            while(ride.Phase==FlameCouchRidePhase.Boarding||owners.Any(o=>o.CurrentFlameCouch==null))
+            {
+                Check(Time.realtimeSinceStartup < boardingDeadline, "Boarding stalled: phase=" + ride.Phase + ", occupants=" + ride.OccupiedSeatCount +
+                    ", ready=" + ride.HasEverySessionPlayer() + ", riders=" + string.Join(",", owners.Select(o => o.CurrentFlameCouch != null)));
+                yield return null;
+            }
             Check(ride.OccupiedSeatCount==4&&ride.HasEverySessionPlayer(),"Incorrect departure roster");
             Check(ride.GetComponent<Rigidbody>().interpolation==RigidbodyInterpolation.Interpolate,"Host couch is not interpolated");
             foreach (var client in clients)
@@ -225,11 +233,20 @@ namespace CouchGuys.Tests.Editor
             Check(Mathf.Abs(owners[1].transform.position.y-owners[1].CurrentFlameCouch.GetSeat(1).position.y)<.06f,"Hop did not return to the same seat");
             Check(emote.IsEmoting&&players[1].GetComponent<PlayerEmoteController>().IsEmoting,"Hop or vehicle motion interrupted emote");
             Log("PASS protected riders, passenger camera, networked seat hop and simultaneous looping emote.");
+            var slowAudioPitch = new float[clients.Length, 2];
+            var slowAudioVolume = new float[clients.Length, 2];
+            for (int i = 0; i < clients.Length; i++)
+            {
+                var voices = clients[i].ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>();
+                Check(voices.Length == 2 && voices.All(a => a.isPlaying), "Moving couch did not start both engine loops");
+                for (int j = 0; j < 2; j++) { slowAudioPitch[i,j] = voices[j].pitch; slowAudioVolume[i,j] = voices[j].volume; }
+            }
             Call(owners[0],"RequestFlameExitServerRpc");yield return Time.realtimeSinceStartup+.3f;
             Check(ride.OccupiedSeatCount==4,"Passenger exited while departing");
             Time.timeScale=2f;
             bool sawPause=false,sawClimb=false,protectedOutsideDepot=false;float pauseStart=0,pauseDuration=0,slowMax=0,fastMax=0;
             var sawFastSmoke = new bool[clients.Length];
+            var sawFastAudio = new bool[clients.Length]; bool sawSilentRoadPause = false;
             while(ride.Phase!=FlameCouchRidePhase.Arrived)
             {
                 if(ride.Phase==FlameCouchRidePhase.LeavingDepot)
@@ -239,6 +256,8 @@ namespace CouchGuys.Tests.Editor
                     Check(Vector3.Distance(ride.transform.localScale,Vector3.one*.94f)<.001f,"Departure changed couch scale");
                 }
                 if(ride.Phase==FlameCouchRidePhase.MainRoadPause&&!sawPause){sawPause=true;pauseStart=Time.time;}
+                if (ride.Phase == FlameCouchRidePhase.MainRoadPause && Time.time - pauseStart > 1.2f)
+                    sawSilentRoadPause = clients.All(c => c.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>().All(a => !a.isPlaying && a.volume <= .001f));
                 if(ride.Phase==FlameCouchRidePhase.Climbing)
                 {
                     if(!sawClimb){sawClimb=true;pauseDuration=Time.time-pauseStart;}
@@ -247,6 +266,8 @@ namespace CouchGuys.Tests.Editor
                     {
                         var smoke = clients[i].ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<ParticleSystem>(true);
                         if (smoke.Length == 4 && smoke.All(p => p.isPlaying && p.emission.rateOverTime.constant > ride.Settings.MaximumSmokeRate * .75f)) sawFastSmoke[i] = true;
+                        var voices = clients[i].ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>();
+                        if (voices.Length == 2 && Enumerable.Range(0, 2).All(j => voices[j].isPlaying && voices[j].pitch > slowAudioPitch[i,j] + .1f && voices[j].volume > slowAudioVolume[i,j] + .05f)) sawFastAudio[i] = true;
                     }
                     Check(Mathf.Abs(fixture.Generator.WorldToMapLocal(ride.transform.position).x)<.1f,"Ride left the main-road centreline");
                     if(!protectedOutsideDepot&&!CouchGuys.Gameplay.Depot.DepotSafeZone.Contains(players[1].transform.position))
@@ -266,6 +287,8 @@ namespace CouchGuys.Tests.Editor
             Check(sawPause&&sawClimb&&pauseDuration>=ride.Settings.MainRoadPause-.08f,"Missing or too-short main-road pause: "+pauseDuration);
             Check(protectedOutsideDepot,"Did not validate protection outside depot safe zone");
             Check(sawFastSmoke.All(value => value), "Faster smoke emission did not replicate to every client");
+            Check(sawFastAudio.All(value => value) && sawSilentRoadPause, "Engine loops did not increase pitch/volume with speed or stop for the road pause");
+            Log("PASS both requested engine loops play while moving, increase pitch and volume at speed on all clients, and fade out for the road pause.");
             Log("PASS four idle exhaust plumes and increased high-speed emission on all clients.");
             Check(slowMax<=ride.Settings.DepotSpeed+.05f&&fastMax>ride.Settings.DepotSpeed*5,"Incorrect slow departure / fast acceleration: "+slowMax+" / "+fastMax);
             Vector3 summit=fixture.Generator.SummitExitPortal.WorldPosition+Vector3.up*ride.Settings.HoverClearance;
@@ -275,6 +298,7 @@ namespace CouchGuys.Tests.Editor
             Check(Vector3.Distance(ride.GetComponent<Rigidbody>().position,summit)<.04f,"Physics body did not stop at summit");
             Check(Vector3.Distance(ride.transform.position,summit)<.04f&&ride.Speed==0,"Did not stop exactly at summit");
             yield return Time.realtimeSinceStartup+1;
+            Check(clients.All(c => c.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>().All(a => !a.isPlaying && a.volume <= .001f)), "Engine loops kept playing at the summit");
             foreach(var client in clients)
             {
                 var copy=client.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponent<FlameCouchController>();
