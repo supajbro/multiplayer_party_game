@@ -36,7 +36,6 @@ MonoBehaviour:
   GarageOutsideDistance: 6
   RoadJoinDistance: 8
   TurnRadius: 5
-  GarageYawOffset: 90
   DepartureLocalWaypoints: []
   InteractionRange: 2.4
   InteractionCooldown: 0.3
@@ -71,7 +70,8 @@ for i in range(1,5):
  seats.append(re.search(r'- component: \{fileID: (\d+)',b)[1])
 controller='90011001';nt='90011002';camera='90011101';entries=[str(90011201+i*10) for i in range(4)]
 data=data.replace(go,go.replace('  m_Layer:',f'  - component: {{fileID: {nt}}}\n  - component: {{fileID: {controller}}}\n  m_Layer:',1))
-data=data.replace(roottr,roottr.replace('  m_Father:', ''.join(f'  - {{fileID: {t}}}\n' for t in [camera]+entries)+'  m_Father:',1))
+root_updated=roottr.replace('  m_LocalScale: {x: 1, y: 1, z: 1}','  m_LocalScale: {x: 0.94, y: 0.94, z: 0.94}')
+data=data.replace(roottr,root_updated.replace('  m_Father:', ''.join(f'  - {{fileID: {t}}}\n' for t in [camera]+entries)+'  m_Father:',1))
 data=data.replace(net,net.replace('  NetworkBehaviours: []',f'  NetworkBehaviours:\n  - {{fileID: {nt}}}\n  - {{fileID: {controller}}}'))
 old=(ROOT/'Assets/_Project/Prefabs/Vehicles/Flamecouch.prefab').read_text()
 ntblock=next(b for b in re.split(r'(?=--- !u!)',old) if 'FishNet.Component.Transforming.NetworkTransform' in b)
@@ -98,6 +98,7 @@ MonoBehaviour:
   _networkObjectCache: {{fileID: {netid}}}
   m_settings: {{fileID: 11400000, guid: {guid('settings-asset')}, type: 2}}
   m_body: {{fileID: {rbid}}}
+  m_interpolateOnServer: 1
   m_seats:
 '''+''.join(f'  - {{fileID: {t}}}\n' for t in seats)+'  m_entries:\n'+''.join(f'  - {{fileID: {t}}}\n' for t in entries)+f'  m_cameraTarget: {{fileID: {camera}}}\n'
 def empty(name,trid,pos):

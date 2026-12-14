@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="28" result="Passed" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-14 03:20:52Z" end-time="2026-12-14 03:20:54Z" duration="1.8399996">
+  <test-suite type="TestSuite" id="1000" name="multiplayer_game" fullname="multiplayer_game" runstate="Runnable" testcasecount="493" result="Passed" start-time="2026-12-14 03:20:52Z" end-time="2026-12-14 03:20:54Z" duration="1.840000" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1573" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Jaden/Documents/MyUnityProjects/multiplayer_party_game/.utmp/vehicle-combat-validation/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="451" result="Passed" start-time="2026-12-14 03:20:52Z" end-time="2026-12-14 03:20:54Z" duration="1.813444" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10684" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1574" name="CouchGuys" fullname="CouchGuys" runstate="Runnable" testcasecount="451" result="Passed" start-time="2026-12-14 03:20:52Z" end-time="2026-12-14 03:20:54Z" duration="1.801473" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1575" name="Tests" fullname="CouchGuys.Tests" runstate="Runnable" testcasecount="451" result="Passed" start-time="2026-12-14 03:20:52Z" end-time="2026-12-14 03:20:54Z" duration="1.792858" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1576" name="Editor" fullname="CouchGuys.Tests.Editor" runstate="Runnable" testcasecount="451" result="Passed" start-time="2026-12-14 03:20:52Z" end-time="2026-12-14 03:20:54Z" duration="1.782913" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1162" name="FlameCouchRideTests" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-14 03:20:53Z" end-time="2026-12-14 03:20:54Z" duration="1.347748" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1169" name="DepartureClearsTheSavedDepotWallsAndOpenGarage" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.DepartureClearsTheSavedDepotWallsAndOpenGarage" methodname="DepartureClearsTheSavedDepotWallsAndOpenGarage" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="1003447617" result="Passed" start-time="2026-12-14 03:20:53Z" end-time="2026-12-14 03:20:54Z" duration="0.991327" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1170" name="GarageHeightOnlySegmentsNeverTipTheCouch" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.GarageHeightOnlySegmentsNeverTipTheCouch" methodname="GarageHeightOnlySegmentsNeverTipTheCouch" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="431503793" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.000522" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1173" name="MissingGeneratedRoadOrGarageDoesNotStartAnOffRoadShortcut" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.MissingGeneratedRoadOrGarageDoesNotStartAnOffRoadShortcut" methodname="MissingGeneratedRoadOrGarageDoesNotStartAnOffRoadShortcut" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="401893772" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.004989" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1172" name="PassengerCameraKeepsItsOffsetAcrossUnevenVehicleSteps" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.PassengerCameraKeepsItsOffsetAcrossUnevenVehicleSteps" methodname="PassengerCameraKeepsItsOffsetAcrossUnevenVehicleSteps" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="614430806" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.004069" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1174" name="RideInputKeepsEmotesAvailableWithoutRestoringNormalGameplayControls" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.RideInputKeepsEmotesAvailableWithoutRestoringNormalGameplayControls" methodname="RideInputKeepsEmotesAvailableWithoutRestoringNormalGameplayControls" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="2136155005" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.001345" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1168" name="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.115453" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1164" name="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(North)" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(North)" methodname="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="1233359148" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.028672" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1165" name="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(East)" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(East)" methodname="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="582914940" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.025967" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1166" name="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(South)" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(South)" methodname="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="828551417" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.024351" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1167" name="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(West)" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(West)" methodname="RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="1092472444" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.026910" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1163" name="SavedPurchaseUsesScriptedControllerSettingsAndFourIndividualSeatEntries" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.SavedPurchaseUsesScriptedControllerSettingsAndFourIndividualSeatEntries" methodname="SavedPurchaseUsesScriptedControllerSettingsAndFourIndividualSeatEntries" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="2090856797" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.017743" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1171" name="ScaledCouchStillFitsFourNormalSizeRobots" fullname="CouchGuys.Tests.Editor.FlameCouchRideTests.ScaledCouchStillFitsFourNormalSizeRobots" methodname="ScaledCouchStillFitsFourNormalSizeRobots" classname="CouchGuys.Tests.Editor.FlameCouchRideTests" runstate="Runnable" seed="338072886" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.185600" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1175" name="FlamecouchVehicleTests" fullname="CouchGuys.Tests.Editor.FlamecouchVehicleTests" classname="CouchGuys.Tests.Editor.FlamecouchVehicleTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.188637" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1176" name="CataloguePurchasesTheRegisteredFlamecouchForOneHundredThousand" fullname="CouchGuys.Tests.Editor.FlamecouchVehicleTests.CataloguePurchasesTheRegisteredFlamecouchForOneHundredThousand" methodname="CataloguePurchasesTheRegisteredFlamecouchForOneHundredThousand" classname="CouchGuys.Tests.Editor.FlamecouchVehicleTests" runstate="Runnable" seed="1934135307" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.040381" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1177" name="FourHoverSeatsHaveIndividualEntriesAndRegularPassengerCameras" fullname="CouchGuys.Tests.Editor.FlamecouchVehicleTests.FourHoverSeatsHaveIndividualEntriesAndRegularPassengerCameras" methodname="FourHoverSeatsHaveIndividualEntriesAndRegularPassengerCameras" classname="CouchGuys.Tests.Editor.FlamecouchVehicleTests" runstate="Runnable" seed="2064777142" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.053869" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1178" name="SavedDepotHasSpaceForTheFlamecouchPurchase" fullname="CouchGuys.Tests.Editor.FlamecouchVehicleTests.SavedDepotHasSpaceForTheFlamecouchPurchase" methodname="SavedDepotHasSpaceForTheFlamecouchPurchase" classname="CouchGuys.Tests.Editor.FlamecouchVehicleTests" runstate="Runnable" seed="1085904994" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.079893" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1179" name="WiderVehicleClearanceRejectsAnObstacleOutsideTheDefaultFootprint" fullname="CouchGuys.Tests.Editor.FlamecouchVehicleTests.WiderVehicleClearanceRejectsAnObstacleOutsideTheDefaultFootprint" methodname="WiderVehicleClearanceRejectsAnObstacleOutsideTheDefaultFootprint" classname="CouchGuys.Tests.Editor.FlamecouchVehicleTests" runstate="Runnable" seed="1023642177" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.005164" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1398" name="SuburbsProgressionTests" fullname="CouchGuys.Tests.Editor.SuburbsProgressionTests" classname="CouchGuys.Tests.Editor.SuburbsProgressionTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.010409" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1400" name="SummitExitRequiresTheFlamecouch" fullname="CouchGuys.Tests.Editor.SuburbsProgressionTests.SummitExitRequiresTheFlamecouch" methodname="SummitExitRequiresTheFlamecouch" classname="CouchGuys.Tests.Editor.SuburbsProgressionTests" runstate="Runnable" seed="2003192801" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.001566" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1538" name="UphillExitRestrictionTests" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.159467" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1548" name="CrossTrafficBelowTheEntranceKeepsMoving" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.CrossTrafficBelowTheEntranceKeepsMoving" methodname="CrossTrafficBelowTheEntranceKeepsMoving" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="1361075250" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.004391" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1550" name="GeneratorInstantiatesTheSavedRestrictionForItsSummitRoute" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.GeneratorInstantiatesTheSavedRestrictionForItsSummitRoute" methodname="GeneratorInstantiatesTheSavedRestrictionForItsSummitRoute" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="1362514264" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.002617" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1543" name="InitialClimbTurnsIntoASlowSlideWithoutSnapping" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.InitialClimbTurnsIntoASlowSlideWithoutSnapping" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.102345" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1539" name="InitialClimbTurnsIntoASlowSlideWithoutSnapping(0.0f)" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.InitialClimbTurnsIntoASlowSlideWithoutSnapping(0.0f)" methodname="InitialClimbTurnsIntoASlowSlideWithoutSnapping" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="2078498034" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.035592" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1540" name="InitialClimbTurnsIntoASlowSlideWithoutSnapping(90.0f)" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.InitialClimbTurnsIntoASlowSlideWithoutSnapping(90.0f)" methodname="InitialClimbTurnsIntoASlowSlideWithoutSnapping" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="563170396" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.013648" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1541" name="InitialClimbTurnsIntoASlowSlideWithoutSnapping(180.0f)" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.InitialClimbTurnsIntoASlowSlideWithoutSnapping(180.0f)" methodname="InitialClimbTurnsIntoASlowSlideWithoutSnapping" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="48482594" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.003015" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1542" name="InitialClimbTurnsIntoASlowSlideWithoutSnapping(270.0f)" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.InitialClimbTurnsIntoASlowSlideWithoutSnapping(270.0f)" methodname="InitialClimbTurnsIntoASlowSlideWithoutSnapping" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="1924086129" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.045141" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1547" name="LeavingTheRouteRestoresTractionForTheNextClimb" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.LeavingTheRouteRestoresTractionForTheNextClimb" methodname="LeavingTheRouteRestoresTractionForTheNextClimb" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="1004378841" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.001769" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1546" name="LongFramesAndReentryHigherUpCannotSkipTheSlipperySection" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.LongFramesAndReentryHigherUpCannotSkipTheSlipperySection" methodname="LongFramesAndReentryHigherUpCannotSkipTheSlipperySection" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="746555407" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.001154" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1549" name="OnlyTheSavedFlamecouchIdentityIsExempt" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.OnlyTheSavedFlamecouchIdentityIsExempt" methodname="OnlyTheSavedFlamecouchIdentityIsExempt" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="2063629112" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.010518" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1544" name="PlacementHighOnHillSlidesLocallyWithoutSnappingToEntrance" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.PlacementHighOnHillSlidesLocallyWithoutSnappingToEntrance" methodname="PlacementHighOnHillSlidesLocallyWithoutSnappingToEntrance" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="1270079764" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.002547" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1551" name="StreetsOutsideTheExitRemainAccessibleAndClearedRoutesStopRestricting" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.StreetsOutsideTheExitRemainAccessibleAndClearedRoutesStopRestricting" methodname="StreetsOutsideTheExitRemainAccessibleAndClearedRoutesStopRestricting" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="2106792078" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.000779" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1545" name="VehicleTractionGraduallyTurnsIntoDownhillVelocity" fullname="CouchGuys.Tests.Editor.UphillExitRestrictionTests.VehicleTractionGraduallyTurnsIntoDownhillVelocity" methodname="VehicleTractionGraduallyTurnsIntoDownhillVelocity" classname="CouchGuys.Tests.Editor.UphillExitRestrictionTests" runstate="Runnable" seed="531964602" result="Passed" start-time="2026-12-14 03:20:54Z" end-time="2026-12-14 03:20:54Z" duration="0.005129" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Jaden/AppData/LocalLow/DefaultCompany/multiplayer_game\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

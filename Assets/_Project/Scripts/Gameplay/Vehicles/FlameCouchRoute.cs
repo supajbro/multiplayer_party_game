@@ -11,8 +11,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private readonly List<Vector3> m_points = new();
         private readonly List<float> m_distances = new();
         public float JoinDistance { get; private set; }
-        public float GarageClearDistance { get; private set; }
-        private float m_garageYawOffset;
+        private Vector3 m_departureForward = Vector3.forward;
         public float Length => m_distances.Count > 0 ? m_distances[m_distances.Count - 1] : 0f;
         public IReadOnlyList<Vector3> Points => m_points;
 
@@ -34,10 +33,11 @@ namespace CouchGuys.Gameplay.Vehicles
         public Quaternion Rotation(float distance)
         {
             Sample(distance, out _, out var forward);
-            float blend = JoinDistance - GarageClearDistance < .001f ? (distance >= JoinDistance ? 1f : 0f) :
-                Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(GarageClearDistance, JoinDistance, distance));
-            float yaw = Mathf.Lerp(m_garageYawOffset, 0f, blend);
-            return Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(0f, yaw, 0f);
+            // Garage floor/marker height differences must never pitch or roll the couch.
+            // Follow road grade only after joining the main road.
+            if (distance <= JoinDistance + .001f) forward = Vector3.ProjectOnPlane(forward, Vector3.up);
+            if (forward.sqrMagnitude < .000001f) forward = m_departureForward;
+            return Quaternion.LookRotation(forward.normalized, Vector3.up);
         }
 
         public void Sample(float distance, out Vector3 position, out Vector3 forward)
@@ -77,7 +77,7 @@ namespace CouchGuys.Gameplay.Vehicles
             int join = 0;
             while (join < spine.Count - 2 && generator.WorldToMapLocal(spine[join]).z < settings.RoadJoinDistance) join++;
             Vector3 roadForward = (spine[join + 1] - spine[join]).normalized;
-            var result = new FlameCouchRoute { m_garageYawOffset = settings.GarageYawOffset }; result.Add(start);
+            var result = new FlameCouchRoute { m_departureForward = Vector3.ProjectOnPlane(roadForward, Vector3.up).normalized }; result.Add(start);
             Vector3 outside, outward;
             if (settings.DepartureLocalWaypoints != null && settings.DepartureLocalWaypoints.Length > 0)
             {
@@ -102,7 +102,6 @@ namespace CouchGuys.Gameplay.Vehicles
                 result.Add(inside); result.Add(centre); result.Add(outside);
             }
             Vector3 end = spine[join];
-            result.GarageClearDistance = result.Length;
             float radius = Mathf.Min(settings.TurnRadius, Vector3.Distance(outside, end) * .45f);
             Vector3 p1 = outside + outward * radius, p2 = end - roadForward * radius;
             int steps = Mathf.Max(8, Mathf.CeilToInt(Vector3.Distance(outside, end)));

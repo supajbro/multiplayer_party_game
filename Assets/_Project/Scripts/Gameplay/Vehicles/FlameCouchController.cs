@@ -18,6 +18,8 @@ namespace CouchGuys.Gameplay.Vehicles
         public static readonly List<FlameCouchController> ActiveCouches = new();
         [SerializeField] private FlameCouchSettings m_settings;
         [SerializeField] private Rigidbody m_body;
+        [Tooltip("Smooth the authoritative physics pose between fixed steps. Remote clients use NetworkTransform smoothing instead.")]
+        [SerializeField] private bool m_interpolateOnServer = true;
         [SerializeField] private Transform[] m_seats = new Transform[4];
         [SerializeField] private Transform[] m_entries = new Transform[4];
         [SerializeField] private Transform m_cameraTarget;
@@ -47,17 +49,23 @@ namespace CouchGuys.Gameplay.Vehicles
             m_generator = generator; m_depot = depot;
         }
 
-        private void Awake() { m_body ??= GetComponent<Rigidbody>(); m_body.isKinematic = true; m_body.useGravity = false; }
+        private void Awake()
+        {
+            m_body ??= GetComponent<Rigidbody>(); m_body.isKinematic = true; m_body.useGravity = false;
+            m_body.interpolation = RigidbodyInterpolation.None;
+        }
         private void OnEnable() { if (!ActiveCouches.Contains(this)) ActiveCouches.Add(this); }
         private void OnDisable() => ActiveCouches.Remove(this);
         public override void OnStartServer()
         {
             base.OnStartServer(); m_body.isKinematic = true; m_body.useGravity = false; m_phase.Value = FlameCouchRidePhase.Boarding;
+            m_body.interpolation = m_interpolateOnServer ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
             m_distance = m_speed = m_nextRouteAttempt = 0f; m_route = null;
             for (int i = 0; i < 4; i++) Occupant(i).Value = null;
         }
         public override void OnStopServer()
         {
+            m_body.interpolation = RigidbodyInterpolation.None;
             for (int i = 0; i < 4; i++)
                 if (GetOccupant(i) != null && GetOccupant(i).TryGetComponent(out PlayerTruckInteractor rider)) rider.ReleaseFlameCouchServer(this, true);
             m_interactionTimes.Clear(); base.OnStopServer();

@@ -86,6 +86,7 @@ namespace CouchGuys.CameraSystem
         private Bounds m_playerVisualBounds;
         private bool m_hasPlayerVisualBounds;
         private Transform m_vehicleTarget;
+        private bool m_compensateVehicleTranslation;
         private float m_vehicleDistance;
         private float m_vehicleHeight;
         private float m_vehicleLookSensitivity;
@@ -200,9 +201,11 @@ namespace CouchGuys.CameraSystem
             float collisionRadius,
             float shoulderOffset = 0f,
             bool alignToTarget = false,
-            float initialPitch = 12f)
+            float initialPitch = 12f,
+            bool compensateTranslation = false)
         {
             m_vehicleTarget = target;
+            m_compensateVehicleTranslation = compensateTranslation;
             m_vehicleDistance = Mathf.Max(0.1f, distance);
             m_vehicleHeight = height;
             m_vehicleLookSensitivity = Mathf.Max(0f, lookSensitivity);
@@ -439,6 +442,9 @@ namespace CouchGuys.CameraSystem
             Quaternion desiredRotation = Quaternion.Euler(m_pitch, m_yaw, 0f);
             Vector3 direction = desiredRotation * Vector3.back;
             pivot += desiredRotation * Vector3.right * m_vehicleShoulderOffset;
+            // Carry the detached rig with the presented couch before smoothing orbit
+            // changes. Otherwise a fast vehicle repeatedly catches up to its camera.
+            if (m_compensateVehicleTranslation) CompensateForTargetMovement(pivot);
             float clearDistance = m_vehicleDistance;
             int hitCount = Physics.SphereCastNonAlloc(
                 pivot, m_vehicleCollisionRadius, direction, m_collisionHits, m_vehicleDistance,

@@ -1,4 +1,5 @@
 using CouchGuys.Gameplay.Vehicles;
+using FishNet.Component.Transforming;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace CouchGuys.Player
         private readonly SyncVar<uint> m_flameHopTick = new(uint.MaxValue);
         private FlameCouchController m_appliedFlameCouch;
         private bool m_flameApplied, m_flameExitPending;
+        private NetworkTransform m_flameNetworkTransform;
         private float m_nextFlameHop;
         private readonly Collider[] m_flameExitHits = new Collider[32];
         public FlameCouchController CurrentFlameCouch
@@ -40,6 +42,7 @@ namespace CouchGuys.Player
 
         private void InitializeFlameCouch()
         {
+            m_flameNetworkTransform = GetComponent<NetworkTransform>();
             m_flameCouch.OnChange += FlameCouchChanged;
             m_flameCouchId.OnChange += FlameCouchIdChanged;
             m_flameSeat.OnChange += FlameSeatChanged;
@@ -209,6 +212,13 @@ namespace CouchGuys.Player
                 (!IsOwner || m_input == null || m_input.ScriptedRideActive);
             if (seated && m_flameApplied && m_appliedFlameCouch == couch && controlsMatch || !seated && !m_flameApplied) return;
             m_flameApplied = seated; m_appliedFlameCouch = couch;
+            // Seat state supplies the pose on every peer. Independent world-space
+            // packets describe an older couch pose and must not also move the rider.
+            if (m_flameNetworkTransform != null)
+            {
+                m_flameNetworkTransform.SetSynchronizePosition(!seated);
+                m_flameNetworkTransform.SetSynchronizeRotation(!seated);
+            }
             m_controller?.SetExternalControlPaused(seated);
             if (m_characterController != null) m_characterController.enabled = !seated;
             m_animationDriver?.SetVehicleSeated(seated, false);
@@ -219,7 +229,8 @@ namespace CouchGuys.Player
             {
                 var s = couch.Settings;
                 m_cameraController?.FollowVehicle(couch.CameraTarget, s.CameraDistance, s.CameraHeight, s.LookSensitivity,
-                    s.MinimumPitch, s.MaximumPitch, s.CameraFollowSmoothing, s.CameraRotationSmoothing, s.CameraCollisionRadius);
+                    s.MinimumPitch, s.MaximumPitch, s.CameraFollowSmoothing, s.CameraRotationSmoothing, s.CameraCollisionRadius,
+                    compensateTranslation: true);
             }
             else
             {

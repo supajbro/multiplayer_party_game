@@ -24,7 +24,6 @@ MonoBehaviour:
   GarageOutsideDistance: 6
   RoadJoinDistance: 8
   TurnRadius: 5
-  GarageYawOffset: 90
   DepartureLocalWaypoints: []
   InteractionRange: 2.4
   InteractionCooldown: 0.3

@@ -408,7 +408,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.94, y: 0.94, z: 0.94}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2755571314557922176}
@@ -7551,6 +7551,7 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 6895958400675365590}
   m_settings: {fileID: 11400000, guid: 7980967465a151e78518375f7ec0ac8d, type: 2}
   m_body: {fileID: 5631226962854214946}
+  m_interpolateOnServer: 1
   m_seats:
   - {fileID: 1772934574859438374}
   - {fileID: 3417275297741286773}

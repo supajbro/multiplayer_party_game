@@ -33,6 +33,7 @@ namespace CouchGuys.Tests.Editor
             Assert.That(prefab.GetComponent<TruckController>(), Is.Null);
             Assert.That(prefab.GetComponent<NetworkTransform>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<Rigidbody>().isKinematic, Is.True);
+            Assert.That(prefab.transform.localScale, Is.EqualTo(Vector3.one * .94f));
             var registered = new SerializedObject(prefab.GetComponent<NetworkObject>()).FindProperty("NetworkBehaviours");
             Assert.That(registered.arraySize, Is.EqualTo(2));
             Assert.That(Enumerable.Range(0, 2).Select(i => registered.GetArrayElementAtIndex(i).objectReferenceValue), Does.Contain(ride));
@@ -96,17 +97,81 @@ namespace CouchGuys.Tests.Editor
                             if (Physics.ComputePenetration(box, position, rotation, wall, wall.transform.position, wall.transform.rotation, out _, out float depth) && depth > maximum)
                             { maximum = depth; worst = wall.name + " at " + position; }
                     };
-                    route.Sample(0, out var start, out _);
-                    for (int angle = 0; angle <= 90; angle += 2) inspect(start, Quaternion.Euler(0, angle, 0));
                     for (float d = 0f; d <= route.JoinDistance; d += .25f)
                     {
-                        route.Sample(d, out var position, out _); inspect(position, route.Rotation(d));
+                        route.Sample(d, out var position, out var forward); var rotation = route.Rotation(d);
+                        Assert.That(Vector3.Dot(rotation * Vector3.up, Vector3.up), Is.GreaterThan(.9999f), "departure tilted the couch");
+                        var planar = Vector3.ProjectOnPlane(forward, Vector3.up);
+                        if (planar.sqrMagnitude > .000001f)
+                            Assert.That(Vector3.Dot(rotation * Vector3.forward, planar.normalized), Is.GreaterThan(.9999f), "departure turned the couch sideways");
+                        inspect(position, rotation);
                     }
                     Directory.CreateDirectory("Artifacts"); File.WriteAllText("Artifacts/FlameCouchGarageClearance.txt", maximum + " " + worst);
                     Assert.That(maximum, Is.LessThan(.08f), worst);
                 }
                 finally { Object.DestroyImmediate(ride); }
             }
+        }
+
+        [Test]
+        public void GarageHeightOnlySegmentsNeverTipTheCouch()
+        {
+            var route = new FlameCouchRoute();
+            route.Add(new Vector3(0, .18f, 0)); route.Add(new Vector3(0, .12f, 0)); route.Add(new Vector3(0, .12f, 10)); route.MarkRoadJoin();
+            foreach (float d in new[] { 0f, .02f, .05f, .1f, 5f })
+            {
+                Assert.That(Vector3.Dot(route.Rotation(d) * Vector3.up, Vector3.up), Is.GreaterThan(.9999f));
+                Assert.That(Vector3.Dot(route.Rotation(d) * Vector3.forward, Vector3.forward), Is.GreaterThan(.9999f));
+            }
+        }
+
+        [Test]
+        public void ScaledCouchStillFitsFourNormalSizeRobots()
+        {
+            var couch = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
+            var robot = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Players/Player.prefab"));
+            try
+            {
+                string[] prefixes = { "Head", "Face", "Ear", "Neck", "Torso", "Chest", "Shoulder", "UpperArm", "Forearm", "Hand", "Elbow", "Hover", "Wrist", "Palm", "Finger", "Thumb" };
+                var renderers = robot.GetComponentsInChildren<Renderer>(true).Where(r =>
+                    r.gameObject.activeInHierarchy && (r is MeshRenderer || r is SkinnedMeshRenderer) && prefixes.Any(p => r.name.StartsWith(p)) && !r.name.Contains("Weapon")).ToArray();
+                Assert.That(renderers.Length, Is.GreaterThan(0));
+                Physics.SyncTransforms();
+                var bounds = renderers[0].bounds; foreach (var r in renderers.Skip(1)) bounds.Encapsulate(r.bounds);
+                Assert.That(bounds.size.x, Is.InRange(1.1f, 1.3f), "Measure actual gameplay-size geometry, not stale renderer bounds");
+                var ride = couch.GetComponent<FlameCouchController>();
+                float pitch = Vector3.Distance(ride.GetSeat(0).position, ride.GetSeat(1).position);
+                float sideClearance = 2.60545f * couch.transform.localScale.x - (pitch * 1.5f + bounds.size.x * .5f);
+                Directory.CreateDirectory("Artifacts");
+                File.WriteAllText("Artifacts/FlameCouchScaledRobotFit.txt", "Robot width=" + bounds.size.x + ", seat pitch=" + pitch + ", adjacent clearance=" + (pitch - bounds.size.x) + ", outer-arm clearance=" + sideClearance);
+                Assert.That(pitch - bounds.size.x, Is.GreaterThan(.015f), "four robots overlap");
+                Assert.That(sideClearance, Is.GreaterThan(.004f), "outer robots intersect the armrests");
+            }
+            finally { Object.DestroyImmediate(robot); Object.DestroyImmediate(couch); }
+        }
+
+        [Test]
+        public void PassengerCameraKeepsItsOffsetAcrossUnevenVehicleSteps()
+        {
+            var target = new GameObject("Moving couch camera target");
+            var rig = new GameObject("Passenger camera regression");
+            try
+            {
+                target.transform.position = new Vector3(10000, 10000, 10000);
+                var camera = rig.AddComponent<CouchGuys.CameraSystem.ThirdPersonCameraController>();
+                camera.FollowVehicle(target.transform, 8f, .5f, 0f, -65f, 70f, 14f, 18f, .25f, compensateTranslation: true);
+                var update = camera.GetType().GetMethod("UpdateVehicleCamera", BindingFlags.Instance | BindingFlags.NonPublic);
+                for (int i = 0; i < 120; i++) update.Invoke(camera, new object[] { 1f / 60f });
+                Vector3 offset = rig.transform.position - target.transform.position;
+                // Alternate held frames and 1.3 m steps (65 m/s at 50 Hz).
+                for (int i = 0; i < 60; i++)
+                {
+                    if (i % 3 != 0) target.transform.position += Vector3.forward * 1.3f;
+                    update.Invoke(camera, new object[] { i % 2 == 0 ? 1f / 60f : 1f / 144f });
+                    Assert.That(Vector3.Distance(rig.transform.position - target.transform.position, offset), Is.LessThan(.005f), "Camera lags then catches up to couch translation");
+                }
+            }
+            finally { Object.DestroyImmediate(rig); Object.DestroyImmediate(target); }
         }
 
         [Test]

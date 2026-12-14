@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: flamecouch_purchase
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Shop.VehiclePurchaseBehaviour
   m_vehiclePrefab: {fileID: 6895958400675365590, guid: 76d280ebece72d84f89f36677faa96ba, type: 3}
-  m_spawnClearanceSize: {x: 7.8, y: 3.3, z: 3.2}
+  m_spawnClearanceSize: {x: 7.35, y: 3.2, z: 3.2}
   m_allowStationaryPrefab: 0

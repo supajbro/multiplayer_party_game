@@ -18,8 +18,8 @@ MonoBehaviour:
   m_warningSeconds: 2
   m_launchSeconds: 0.6
   m_resetSeconds: 1.5
-  m_minimumDistance: 22
-  m_maximumDistance: 36
+  m_minimumDistance: 36
+  m_maximumDistance: 72
   m_minimumAngle: 35
   m_maximumAngle: 55
   m_playerCooldown: 4

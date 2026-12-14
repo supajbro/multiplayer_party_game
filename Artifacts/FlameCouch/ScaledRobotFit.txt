@@ -1,0 +1,1 @@
+Robot width=1.193246, seat pitch=1.227076, adjacent clearance=0.03383005, outer-arm clearance=0.01188607

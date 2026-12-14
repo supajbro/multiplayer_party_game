@@ -18,8 +18,6 @@ namespace CouchGuys.Gameplay.Vehicles
         [Min(.1f)] public float GarageOutsideDistance = 6f;
         [Min(.1f)] public float RoadJoinDistance = 8f;
         [Min(.1f)] public float TurnRadius = 5f;
-        [Tooltip("90 glides the wide couch sideways through the garage, then turns forward outside.")]
-        [Range(-90f, 90f)] public float GarageYawOffset = 90f;
         [Tooltip("Optional departure waypoints in the depot's local space. Leave empty to use the garage safety volume.")]
         public Vector3[] DepartureLocalWaypoints = System.Array.Empty<Vector3>();
 

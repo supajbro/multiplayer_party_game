@@ -12,10 +12,15 @@ Tune `Assets/_Project/Settings/Vehicles/FlameCouchRideSettings.asset` in the Ins
 | Maximum speed | 65 m/s |
 | Road acceleration | 9 m/s² |
 | Braking | 14 m/s² |
-| Garage yaw offset | 90° |
 | Seat hop | 0.75 m over 0.7 seconds |
 
-The garage yaw offset lets this wide four-seat vehicle glide sideways through the existing opening. It rotates inside the garage while the door opens, then turns forward after fully clearing the building. The saved depot's actual wall/door colliders were swept against the vehicle colliders through this departure, including the initial rotation.
+The saved vehicle prefab has a uniform scale of 0.94 so it fits through the existing garage facing forward. Its four seating points scale with the upholstery; player robots retain their normal size. Garage departure stays upright, including when spawn markers and the garage floor differ in height. Road pitch follows the hill after joining the main road. The body is approximately 6.91 m wide inside the 7 m garage opening. Seat spacing is 1.227 m; the current player prefab measures 1.193 m across, leaving approximately 3.4 cm between adjacent neutral robot bounds. There is no sideways-departure setting.
+
+The authoritative Rigidbody interpolates its physics pose between fixed steps (`Interpolate On Server` on the saved controller). Remote bodies keep Rigidbody interpolation disabled and use FishNet NetworkTransform smoothing. Seats and the passenger camera follow that presented pose; the Flame Couch camera carries forward the target's translation before smoothing orbit changes. Seated players suspend independent NetworkTransform position/rotation synchronization on every peer, restoring it on dismount/despawn. Seat and hop state remain replicated. Other vehicle cameras retain their existing behavior.
+
+Jitter regression results are saved as `Artifacts/FlameCouch/JitterEditMode.xml` and `JitterPlayProbe.txt`. The camera regression exercises held render frames alternating with 1.3 m translation steps; the multiplayer probe checks authoritative interpolation, remote-only network smoothing, mounted synchronization suppression and restoration on exit, alongside the complete ride flow. These are headless functional/numerical checks, not a rendered visual review.
+
+The wider camera suite passes 38/41 tests. Its three `UpwardAim_SavedRobotDoesNotBlockCrosshairOrPushCameraIntoGround` failures reproduce identically using the original camera implementation (`JitterCameraBaseline.xml`); they are outside this fix. The 28 focused couch checks pass (`JitterEditMode.xml`).
 
 Every active connected session member must press the existing Interact binding near a free entry point. Seat claims, distance, occupancy and readiness are checked on the server. Connected members still loading their character also block departure. A new member arriving during the garage-opening phase returns the couch to boarding. Disconnected members are removed from the required roster. Server-owned NPCs do not need seats.
 
@@ -25,6 +30,6 @@ The purchase passes its current generator/depot context to the ride. Scene-place
 
 The existing uphill restriction exempts this registered Flame Couch prefab by its FishNet asset-path identity; ordinary vehicles and walking players retain the existing hill restriction. This task stops the couch at the summit and does not load another region.
 
-Validation artifacts are under `Artifacts/FlameCouch/`: focused EditMode results (`RideEditMode.xml`), actual host-plus-three-client PlayMode results (`RidePlayProbe.txt`) and compiler/test logs. The PlayMode probe covers range checks, occupied seats, waiting for all four members, protection, camera target, hop/emote coexistence, slow departure, the three-second pause, acceleration, synchronized summit stop, exit/despawn cleanup and disconnect readiness. Validation runs only in the isolated `.utmp/vehicle-combat-validation` project, without opening or controlling the interactive Unity Editor.
+Validation artifacts are under `Artifacts/FlameCouch/`: focused EditMode results (`ForwardDepartureEditMode.xml`, 27 passing tests), actual host-plus-three-client PlayMode results (`ForwardDeparturePlay.txt`) and compiler/test logs. The PlayMode probe covers range checks, occupied seats, waiting for all four members, protection, camera target, hop/emote coexistence, slow departure, the three-second pause, acceleration, synchronized summit stop, exit/despawn cleanup and disconnect readiness. Validation runs only in the isolated `.utmp/vehicle-combat-validation` project, without opening or controlling the interactive Unity Editor.
 
 Authoring is explicit through `Tools/configure_flame_couch_ride.py`; the tool refuses to overwrite an already-configured prefab. Nothing rebuilds prefab hierarchies at runtime or on import. Edit the saved prefab and settings asset directly after delivery.

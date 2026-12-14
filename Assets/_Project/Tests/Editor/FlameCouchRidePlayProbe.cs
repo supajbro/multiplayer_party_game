@@ -146,6 +146,21 @@ namespace CouchGuys.Tests.Editor
             TeleportCopies(players[3],ride.GetEntry(3).position);Call(owners[3],"RequestFlameSeatServerRpc",clients[3].ClientManager.Objects.Spawned[couchObject.ObjectId],3);
             while(ride.Phase==FlameCouchRidePhase.Boarding||owners.Any(o=>o.CurrentFlameCouch==null))yield return null;
             Check(ride.OccupiedSeatCount==4&&ride.HasEverySessionPlayer(),"Incorrect departure roster");
+            Check(ride.GetComponent<Rigidbody>().interpolation==RigidbodyInterpolation.Interpolate,"Host couch is not interpolated");
+            foreach (var client in clients)
+            {
+                var copy = client.ClientManager.Objects.Spawned[couchObject.ObjectId];
+                if (!copy.IsServerInitialized) Check(copy.GetComponent<Rigidbody>().interpolation==RigidbodyInterpolation.None,"Remote couch is double interpolated");
+                foreach (var player in players)
+                {
+                    var replica = client.ClientManager.Objects.Spawned[player.ObjectId].GetComponent<PlayerTruckInteractor>();
+                    if (replica.CurrentFlameCouch == null) continue;
+                    var sync = replica.GetComponent<NetworkTransform>();
+                    Check(!(bool)typeof(NetworkTransform).GetField("_synchronizePosition",Hidden).GetValue(sync) &&
+                        !(bool)typeof(NetworkTransform).GetField("_synchronizeRotation",Hidden).GetValue(sync),"Rider network transform still competes with seat following");
+                }
+            }
+            Log("PASS host physics interpolation, remote network smoothing only, and seated rider world-position/rotation synchronization suspended.");
             for(int i=0;i<4;i++)
             {
                 var health=players[i].GetComponent<PlayerHealth>();float before=health.CurrentHealth;
@@ -178,7 +193,12 @@ namespace CouchGuys.Tests.Editor
             bool sawPause=false,sawClimb=false,protectedOutsideDepot=false;float pauseStart=0,pauseDuration=0,slowMax=0,fastMax=0;
             while(ride.Phase!=FlameCouchRidePhase.Arrived)
             {
-                if(ride.Phase==FlameCouchRidePhase.LeavingDepot)slowMax=Mathf.Max(slowMax,ride.Speed);
+                if(ride.Phase==FlameCouchRidePhase.LeavingDepot)
+                {
+                    slowMax=Mathf.Max(slowMax,ride.Speed);
+                    Check(Vector3.Dot(ride.transform.up,Vector3.up)>.9999f,"Couch tipped during garage departure");
+                    Check(Vector3.Distance(ride.transform.localScale,Vector3.one*.94f)<.001f,"Departure changed couch scale");
+                }
                 if(ride.Phase==FlameCouchRidePhase.MainRoadPause&&!sawPause){sawPause=true;pauseStart=Time.time;}
                 if(ride.Phase==FlameCouchRidePhase.Climbing)
                 {
@@ -203,12 +223,17 @@ namespace CouchGuys.Tests.Editor
             Check(protectedOutsideDepot,"Did not validate protection outside depot safe zone");
             Check(slowMax<=ride.Settings.DepotSpeed+.05f&&fastMax>ride.Settings.DepotSpeed*5,"Incorrect slow departure / fast acceleration: "+slowMax+" / "+fastMax);
             Vector3 summit=fixture.Generator.SummitExitPortal.WorldPosition+Vector3.up*ride.Settings.HoverClearance;
+            // Rigidbody presentation intentionally trails physics by one fixed step.
+            // Let that final interpolated pose settle before checking the visible stop.
+            yield return Time.realtimeSinceStartup+.1f;
+            Check(Vector3.Distance(ride.GetComponent<Rigidbody>().position,summit)<.04f,"Physics body did not stop at summit");
             Check(Vector3.Distance(ride.transform.position,summit)<.04f&&ride.Speed==0,"Did not stop exactly at summit");
             yield return Time.realtimeSinceStartup+1;
             foreach(var client in clients)
             {
                 var copy=client.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponent<FlameCouchController>();
                 Check(copy.Phase==FlameCouchRidePhase.Arrived&&Vector3.Distance(copy.transform.position,summit)<.15f,"Remote couch did not synchronize its final stop");
+                Check(Vector3.Distance(copy.transform.localScale,Vector3.one*.94f)<.001f,"Remote couch lost saved garage-fitting scale");
             }
             Check(emote.IsEmoting,"Scripted travel cancelled the rider's emote");
             Log("PASS garage departure, "+pauseDuration.ToString("F2")+"s road pause, acceleration to "+fastMax.ToString("F1")+" m/s, hilltop stop synchronized to all clients.");
@@ -236,6 +261,12 @@ namespace CouchGuys.Tests.Editor
             var pad=GameObject.CreatePrimitive(PrimitiveType.Cube);pad.name="Probe summit landing surface";pad.transform.position=summit-Vector3.up*(ride.Settings.HoverClearance+.1f);pad.transform.localScale=new Vector3(25,.2f,25);Physics.SyncTransforms();
             Call(owners[0],"RequestFlameExitServerRpc");yield return Time.realtimeSinceStartup+.5f;
             Check(owners[0].CurrentFlameCouch==null&&!owners[0].GetComponent<ThirdPersonPlayerController>().ExternalControlPaused,"Arrival exit did not restore controls");
+            foreach (var client in clients)
+            {
+                var sync = client.ClientManager.Objects.Spawned[players[0].ObjectId].GetComponent<NetworkTransform>();
+                Check((bool)typeof(NetworkTransform).GetField("_synchronizePosition",Hidden).GetValue(sync) &&
+                    (bool)typeof(NetworkTransform).GetField("_synchronizeRotation",Hidden).GetValue(sync),"Dismount did not restore player position/rotation synchronization");
+            }
             float previous=players[0].GetComponent<PlayerHealth>().CurrentHealth;players[0].GetComponent<PlayerHealth>().ApplyDamageServer(5,Vector3.forward,0);
             Check(players[0].GetComponent<PlayerHealth>().CurrentHealth<previous,"Invulnerability survived dismount");
             s_server.ServerManager.Despawn(couchObject);yield return Time.realtimeSinceStartup+.5f;
