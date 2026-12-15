@@ -247,6 +247,7 @@ namespace CouchGuys.Gameplay.Delivery
         {
             CouchGuys.UI.UIButtonAudio.PlayDeliveryResult(success);
             if (!success) return;
+            CouchGuys.Feedback.PlayerGameFeel.DeliverySuccess(position);
             if (m_gameFeel != null)
                 CouchGuys.Feedback.GameFeelWorldEffect.Play(m_gameFeel.DeliveryPrefab, position + Vector3.up * .2f, Vector3.up, 1f);
             var player = CouchGuys.Networking.NetworkPlayerOwnership.LocalPlayer;

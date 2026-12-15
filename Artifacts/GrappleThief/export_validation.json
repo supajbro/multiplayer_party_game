@@ -1,0 +1,32 @@
+[
+  {
+    "LOD": 0,
+    "triangles": 20248,
+    "meshes": 11,
+    "bones": 11,
+    "height_m": 2.296,
+    "uvs": true,
+    "normalized_rigid_skin": true,
+    "nondegenerate": true
+  },
+  {
+    "LOD": 1,
+    "triangles": 9626,
+    "meshes": 11,
+    "bones": 11,
+    "height_m": 2.2963,
+    "uvs": true,
+    "normalized_rigid_skin": true,
+    "nondegenerate": true
+  },
+  {
+    "LOD": 2,
+    "triangles": 4428,
+    "meshes": 11,
+    "bones": 11,
+    "height_m": 2.3001,
+    "uvs": true,
+    "normalized_rigid_skin": true,
+    "nondegenerate": true
+  }
+]

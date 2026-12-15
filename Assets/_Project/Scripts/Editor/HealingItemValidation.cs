@@ -132,6 +132,10 @@ namespace CouchGuys.Editor
                 Check(!healing.TryBeginUseServer() && inventory.GetInventoryWeaponIndex(slot)==id,"Full-health use preserves item");
                 // Non-default maximum health proves the heal uses max health rather than a fixed amount.
                 typeof(PlayerHealth).GetField("m_maxHealth",Fields).SetValue(health,200f); SetSync(health,"m_currentHealth",20f);
+                typeof(PlayerWeaponController).GetMethod("EquipInventorySlotServer",Fields).Invoke(inventory,new object[]{slot});
+                Check(!inventory.IsItemSwitchReady,"Healing regression starts inside equip delay");
+                Check(healing.TryBeginUseServer(),"Equipped healing item accepts first use during equip delay");
+                healing.CancelUseServer();
                 healing.RequestUseServerRpc();
                 float requestDeadline = Time.time + 3f;
                 while (!healing.IsUsing && Time.time < requestDeadline) yield return null;

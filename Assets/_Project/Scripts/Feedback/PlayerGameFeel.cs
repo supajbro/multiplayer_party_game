@@ -10,7 +10,7 @@ namespace CouchGuys.Feedback
     /// <summary>Owner-only camera/audio/UI presentation. Gameplay transforms are never animated.</summary>
     [DefaultExecutionOrder(300)]
     [DisallowMultipleComponent]
-    public sealed class PlayerGameFeel : MonoBehaviour
+    public sealed partial class PlayerGameFeel : MonoBehaviour
     {
         [SerializeField] private GameFeelSettings m_settings;
         [SerializeField] private Transform m_cameraMotion;
@@ -52,6 +52,7 @@ namespace CouchGuys.Feedback
             m_orbit = GetComponentInChildren<ThirdPersonCameraController>(true);
             if (m_orbit != null) m_orbit.BeforeDispatcherFocus += PrepareForFocus;
             if (m_camera == null) m_camera = GetComponentInChildren<Camera>(true);
+            InitialiseActions();
         }
 
         private GameFeelView View()
@@ -67,7 +68,7 @@ namespace CouchGuys.Feedback
 
         public void Damage(float healthFraction, Vector3 sourceDirection)
         {
-            if (!IsLocal || m_camera == null) return;
+            if (!CanReact) return;
             float strength = Mathf.Clamp01(healthFraction * 3f);
             Vector3 forward = Vector3.ProjectOnPlane(m_camera.transform.forward, Vector3.up);
             if (forward.sqrMagnitude < .001f) forward = transform.forward;
@@ -80,14 +81,14 @@ namespace CouchGuys.Feedback
 
         public void Takeoff()
         {
-            if (!IsLocal) return;
+            if (!CanReact) return;
             m_liftVelocity += m_settings.JumpLift * 32f;
         }
 
         public void ResetTraversal()
         {
-            m_airborne = false;
-            m_airTime = m_fallSpeed = 0f;
+            RemoveFov();
+            ResetMotion();
         }
 
 
@@ -95,7 +96,7 @@ namespace CouchGuys.Feedback
         {
             var local = NetworkPlayerOwnership.LocalPlayer;
             if (local == null || !local.TryGetComponent(out PlayerGameFeel feel) ||
-                !feel.IsLocal || feel.CurrentVehicle != vehicle || feel.m_camera == null) return;
+                !feel.CanReact || feel.CurrentVehicle != vehicle) return;
             Vector3 direction = feel.m_camera.transform.InverseTransformDirection(normal);
             feel.Kick(new Vector3(-1f, direction.x * .35f, -direction.x * .6f) *
                 (feel.m_settings.CrashKickDegrees * Mathf.Lerp(.3f, 1f, strength)));
@@ -119,6 +120,7 @@ namespace CouchGuys.Feedback
             View();
             UpdateLanding();
             UpdateDriving(Time.deltaTime);
+            UpdateTraversal(Time.deltaTime);
         }
 
         private void UpdateLanding()
@@ -181,8 +183,25 @@ namespace CouchGuys.Feedback
         private void LateUpdate()
         {
             if (!IsLocal || m_camera == null || m_cameraMotion == null) return;
+            StepMotion(Time.deltaTime);
+            bool focus = m_orbit != null && m_orbit.DispatcherCameraActive;
+            ApplyMotion(focus || !CanReact ? 0f : MotionGain);
+            if (!focus)
+            {
+                bool dynamicFov = !CouchGuys.UI.GameSettings.ReducedMotion &&
+                    CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.DynamicFov) && CanReact;
+                m_fovOffset = dynamicFov ? Mathf.Max(m_driveIntensity * m_settings.MaximumFovIncrease,
+                    m_traversalIntensity * m_settings.TraversalFovIncrease) : 0f;
+                m_camera.fieldOfView += m_fovOffset;
+                m_lastFov = m_camera.fieldOfView;
+                m_fovApplied = true;
+            }
+        }
+
+        private void StepMotion(float deltaTime)
+        {
             // Small substeps keep the damped spring stable during long frames.
-            float remaining = Mathf.Min(Time.deltaTime, .1f);
+            float remaining = Mathf.Min(deltaTime, .1f);
             while (remaining > 0f)
             {
                 float dt = Mathf.Min(remaining, 1f / 120f);
@@ -190,19 +209,30 @@ namespace CouchGuys.Feedback
                 m_angles += m_angleVelocity * dt;
                 m_liftVelocity += (-24f * 24f * m_lift - 34f * m_liftVelocity) * dt;
                 m_lift += m_liftVelocity * dt;
+                m_bumpVelocity += (-24f * 24f * m_bump - 34f * m_bumpVelocity) * dt;
+                m_bump += m_bumpVelocity * dt;
+                m_bumpVelocity = Vector3.ClampMagnitude(m_bumpVelocity, 6f);
                 remaining -= dt;
             }
-            bool focus = m_orbit != null && m_orbit.DispatcherCameraActive;
-            float scale = focus ? 0f : m_settings.CameraMotion;
-            m_cameraMotion.localPosition = Vector3.up * Mathf.Clamp(m_lift * scale, -.08f, .05f);
-            m_cameraMotion.localRotation = Quaternion.Euler(Vector3.ClampMagnitude(m_angles * scale, 4f));
-            if (!focus)
+        }
+
+        private void ApplyMotion(float scale)
+        {
+            if (scale <= 0f)
             {
-                m_fovOffset = m_driveIntensity * m_settings.MaximumFovIncrease;
-                m_camera.fieldOfView += m_fovOffset;
-                m_lastFov = m_camera.fieldOfView;
-                m_fovApplied = true;
+                m_angles = m_angleVelocity = m_bump = m_bumpVelocity = Vector3.zero;
+                m_lift = m_liftVelocity = 0f;
+                m_deliveryAge = 100f;
             }
+            float delivery = Mathf.Clamp01(m_deliveryAge / Mathf.Max(.1f, m_settings.DeliveryCameraDuration));
+            float pullback = Mathf.Sin(delivery * Mathf.PI);
+            Vector3 offset = m_bump + Vector3.up * m_lift + Vector3.back * (pullback * pullback * m_settings.DeliveryPullback);
+            if (m_weapons != null && m_weapons.RailgunFiring)
+                offset += new Vector3(Mathf.Sin(Time.time * 103f), Mathf.Sin(Time.time * 127f), 0f) * m_settings.RailgunVibration;
+            m_cameraMotion.localPosition = m_motionBasePosition + Vector3.ClampMagnitude(offset * scale, m_settings.MaximumPositionOffset);
+            Vector3 angles = Vector3.ClampMagnitude(m_angles * scale, m_settings.MaximumAngleOffset);
+            angles.z = 0f; // Keep the horizon level.
+            m_cameraMotion.localRotation = m_motionBaseRotation * Quaternion.Euler(angles);
         }
 
         private void RemoveFov()
@@ -226,7 +256,11 @@ namespace CouchGuys.Feedback
 
         private void ResetMotion()
         {
-            if (m_cameraMotion != null) m_cameraMotion.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            if (m_cameraMotion != null) m_cameraMotion.SetLocalPositionAndRotation(m_motionBasePosition, m_motionBaseRotation);
+            m_bump = m_bumpVelocity = Vector3.zero;
+            m_hasPosition = false;
+            m_traversalIntensity = 0f;
+            m_deliveryAge = 100f;
             m_angles = m_angleVelocity = Vector3.zero;
             m_lift = m_liftVelocity = m_driveIntensity = m_streakIntensity = 0f;
             m_airborne = false;

@@ -20,6 +20,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         public static void Play(RocketExplosionVfx prefab, Vector3 position, Vector3 ground, float radius)
         {
+            CouchGuys.Feedback.PlayerGameFeel.Explosion(position, radius);
             if (!Pools.TryGetValue(prefab, out var pool))
             {
                 pool = new Queue<RocketExplosionVfx>();

@@ -1,0 +1,15 @@
+PASS: Real remote owner alone has the gameplay camera
+PASS: Weapon impulse applies only to the owning replica
+PASS: Owner camera animates through runtime LateUpdate
+PASS: Server damage TargetRpc animates only the remote owner
+PASS: Nearby couch impact is felt once within cooldown
+PASS: Distant explosions do not move local camera
+PASS: Nearby explosion generates directional local impulse
+PASS: Nearby accepted delivery starts celebration
+PASS: Full driving intensity adds four degrees through runtime camera controller
+PASS: Shake slider zero suppresses runtime camera motion
+PASS: Dynamic FOV off preserves saved camera FOV
+PASS: Reduced motion overrides enabled effect preferences
+PASS: Traversal reset clears pending impacts and celebration
+PASS: Re-enabling comfort preferences restores fresh feedback
+PASS: Despawn disables pooled camera feedback and clears cosmetic offsets

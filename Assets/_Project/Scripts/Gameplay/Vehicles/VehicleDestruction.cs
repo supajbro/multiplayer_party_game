@@ -66,6 +66,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [ObserversRpc]
         private void ExplodeObserversRpc(Vector3 position, int effectIndex, float pitch)
         {
+            CouchGuys.Feedback.PlayerGameFeel.Explosion(position, m_explosionRadius);
             CouchGuys.Integrations.CaptureAndPromoteEvents.Report("Vehicle explosion", "Explosion");
             GetComponent<VehicleAudioEmitter>()?.StopLocal();
             PlayExplosionAudio(position, pitch);

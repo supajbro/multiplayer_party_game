@@ -1,0 +1,17 @@
+[
+  {
+    "lod": 0,
+    "triangles": 20248,
+    "meshes": 11
+  },
+  {
+    "lod": 1,
+    "triangles": 9626,
+    "meshes": 11
+  },
+  {
+    "lod": 2,
+    "triangles": 4428,
+    "meshes": 11
+  }
+]

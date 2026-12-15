@@ -51,7 +51,7 @@ namespace CouchGuys.Gameplay.Healing
         {
             var settings = m_inventory.EquippedHealingItem;
             if (IsUsing || settings == null || settings.HealingPercentage <= 0f || !m_inventory.CanHandleWeaponServer ||
-                !m_inventory.IsItemSwitchReady || !m_health.CanHeal) return false;
+                !m_health.CanHeal) return false;
             m_usingSlot = m_inventory.SelectedHotbarSlot;
             m_completeAt = Time.time + settings.UseDuration;
             m_usingId.Value = m_inventory.GetInventoryWeaponIndex(m_usingSlot);
@@ -116,6 +116,8 @@ namespace CouchGuys.Gameplay.Healing
             if (clip != null) CouchGuys.Feedback.InteractionAudioVoice.PlayClip(clip, position);
             if (prefab == null) return null;
             var effect = Instantiate(prefab, position, transform.rotation, transform);
+            // Authored glow prefabs are aligned to the player's root, including the ground pool.
+            if (effect.TryGetComponent<HealingGlow>(out _)) effect.transform.localPosition = Vector3.zero;
             Destroy(effect, lifetime);
             return effect;
         }

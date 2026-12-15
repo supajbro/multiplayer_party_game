@@ -1,0 +1,27 @@
+PASS: Saved camera tuning asset resolves
+PASS: Combined positional effects obey global limit
+PASS: Combined angular effects obey global limit
+PASS: Camera reactions preserve a level horizon
+PASS: Cosmetic reactions do not change aim ray
+PASS: Zero motion preference removes all positional and angular effects
+PASS: Spring settles after impacts at frame interval 0.03333334
+PASS: Spring settles after impacts at frame interval 0.01666667
+PASS: Spring settles after impacts at frame interval 0.006944444
+PASS: Spring settles after impacts at frame interval 0.2
+PASS: Dynamic FOV restores authored baseline
+PASS: Dispatcher FOV is preserved
+PASS: Unowned player rejects damage camera reactions
+PASS: New comfort preferences default on
+PASS: Shake intensity is bounded
+PASS: Settings prefab exposes each supported preference exactly once
+RENDER: Settings-1920x1080
+RENDER: Settings-1280x720
+RENDER: Settings-1440x1080
+RENDER: Settings-2560x1080
+RENDER: Settings-large-text
+RENDER: Camera-rest
+RENDER: Camera-landing-mid
+RENDER: Camera-explosion-mid
+RENDER: Camera-recovered
+RENDER: Camera-delivery-mid
+PASS: Delivery celebration pulls camera backward

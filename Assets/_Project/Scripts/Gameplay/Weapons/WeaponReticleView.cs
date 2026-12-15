@@ -33,7 +33,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_settings = settings;
             bool visible = settings != null;
             if (m_canvasGroup != null) m_canvasGroup.alpha = visible ? 1f : 0f;
-            if (!visible) return;
+            if (settings == null) return;
             bool circle = settings.Style == ReticleStyle.Circle;
             SetImagesActive(m_crosshairLines, !circle);
             SetImagesActive(m_circleSegments, circle);
@@ -44,10 +44,14 @@ namespace CouchGuys.Gameplay.Weapons
         public void UpdatePresentation(float expansion, Color colour)
         {
             if (m_settings == null) return;
+            bool visible = CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.Reticle);
+            SetImagesActive(m_crosshairLines, visible && m_settings.Style != ReticleStyle.Circle);
+            SetImagesActive(m_circleSegments, visible && m_settings.Style == ReticleStyle.Circle);
             if (m_centreDot != null)
             {
+                m_centreDot.enabled = visible;
                 m_centreDot.color = colour;
-                m_centreDot.rectTransform.sizeDelta = Vector2.one * m_settings.CentreDotSize;
+                m_centreDot.rectTransform.sizeDelta = Vector2.one * m_settings.CentreDotSize * CouchGuys.UI.GameSettings.Get(CouchGuys.UI.SettingKey.ReticleScale);
             }
 
             if (m_settings.Style == ReticleStyle.Circle)
@@ -58,7 +62,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         public void PlayHitMarker(bool elimination)
         {
-            if (m_settings == null || !m_settings.HitMarkerEnabled || m_hitMarkerGroup == null) return;
+            if (!CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.HitMarkers) || m_settings == null || !m_settings.HitMarkerEnabled || m_hitMarkerGroup == null) return;
             m_hitMarkerStartedAt = Time.unscaledTime;
             m_hitMarkerEndsAt = m_hitMarkerStartedAt + m_settings.HitMarkerDuration;
             m_hitMarkerGroup.alpha = 1f;
@@ -69,11 +73,13 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void Update()
         {
+            float scale = CouchGuys.UI.GameSettings.Get(CouchGuys.UI.SettingKey.ReticleScale);
+            if (!CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.HitMarkers) && m_hitMarkerGroup != null) m_hitMarkerGroup.alpha = 0;
             if (m_hitMarkerGroup == null || m_hitMarkerGroup.alpha <= 0f) return;
             float duration = Mathf.Max(0.01f, m_hitMarkerEndsAt - m_hitMarkerStartedAt);
             float progress = Mathf.InverseLerp(m_hitMarkerStartedAt, m_hitMarkerEndsAt, Time.unscaledTime);
-            float pop = 1f + Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI) * 0.28f;
-            m_hitMarkerGroup.transform.localScale = Vector3.one * pop;
+            float pop = CouchGuys.UI.GameSettings.ReducedMotion ? 1 : 1f + Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI) * 0.28f;
+            m_hitMarkerGroup.transform.localScale = Vector3.one * pop * scale;
             m_hitMarkerGroup.alpha = 1f - Mathf.Clamp01((Time.unscaledTime - m_hitMarkerStartedAt) / duration);
         }
 
@@ -100,9 +106,10 @@ namespace CouchGuys.Gameplay.Weapons
                 if (segment == null) continue;
                 float angle = index * Mathf.PI * 2f / m_circleSegments.Length;
                 RectTransform rect = segment.rectTransform;
-                rect.anchoredPosition = m_aimOffset + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                float scale = CouchGuys.UI.GameSettings.Get(CouchGuys.UI.SettingKey.ReticleScale);
+                rect.anchoredPosition = m_aimOffset + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius * scale;
                 rect.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg + 90f);
-                rect.sizeDelta = new Vector2(m_settings.LineLength, m_settings.LineThickness);
+                rect.sizeDelta = new Vector2(m_settings.LineLength, m_settings.LineThickness) * scale;
                 segment.color = colour;
             }
         }
@@ -127,8 +134,9 @@ namespace CouchGuys.Gameplay.Weapons
         private void SetLine(Image image, Vector2 position, Vector2 size, Color colour)
         {
             if (image == null) return;
-            image.rectTransform.anchoredPosition = m_aimOffset + position;
-            image.rectTransform.sizeDelta = size;
+            float scale = CouchGuys.UI.GameSettings.Get(CouchGuys.UI.SettingKey.ReticleScale);
+            image.rectTransform.anchoredPosition = m_aimOffset + position * scale;
+            image.rectTransform.sizeDelta = size * scale;
             image.color = colour;
         }
 

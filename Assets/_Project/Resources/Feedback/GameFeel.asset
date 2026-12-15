@@ -32,7 +32,7 @@ MonoBehaviour:
   MinimumCrashSpeed: 3
   FullCrashSpeed: 18
   CrashCooldown: 0.3
-  MaximumFovIncrease: 6
+  MaximumFovIncrease: 4
   SpeedFeedbackStart: 0.4
   StreakStart: 0.82
   FullAcceleration: 9
@@ -41,3 +41,20 @@ MonoBehaviour:
   DrivingResponse: 3
   RewardCountDuration: 0.7
   DeliveryStampDuration: 2.4
+  MaximumPositionOffset: 0.08
+  MaximumAngleOffset: 3
+  WeaponKickDegrees: 0.65
+  WeaponBump: 0.015
+  RailgunVibration: 0.002
+  CouchImpactBump: 0.035
+  CouchImpactRange: 12
+  CouchImpactCooldown: 0.25
+  ExplosionKickDegrees: 2
+  ExplosionBump: 0.06
+  ExplosionRangeMultiplier: 3
+  TraversalFovIncrease: 4
+  TraversalStartSpeed: 7
+  TraversalFullSpeed: 18
+  DeliveryPullback: 0.07
+  DeliveryCameraDuration: 0.8
+  DeliveryCameraRange: 18

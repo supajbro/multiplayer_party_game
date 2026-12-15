@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.1537708">
+  <test-suite type="TestSuite" id="1000" name="PartyLobbyValidation" fullname="PartyLobbyValidation" runstate="Runnable" testcasecount="436" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.153771" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1555" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Jaden/Documents/MyUnityProjects/multiplayer_party_game/.utmp/depot-menu-unity/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="436" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.131989" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="19108" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1556" name="CouchGuys" fullname="CouchGuys" runstate="Runnable" testcasecount="436" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.117928" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1557" name="Tests" fullname="CouchGuys.Tests" runstate="Runnable" testcasecount="436" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.099821" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1558" name="Editor" fullname="CouchGuys.Tests.Editor" runstate="Runnable" testcasecount="436" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.085295" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1327" name="SessionMenuTests" fullname="CouchGuys.Tests.Editor.SessionMenuTests" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.060444" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1333" name="BothSessionTransportsReferenceMenus" fullname="CouchGuys.Tests.Editor.SessionMenuTests.BothSessionTransportsReferenceMenus" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.035814" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1331" name="BothSessionTransportsReferenceMenus(&quot;SoloNetworkBootstrap&quot;)" fullname="CouchGuys.Tests.Editor.SessionMenuTests.BothSessionTransportsReferenceMenus(&quot;SoloNetworkBootstrap&quot;)" methodname="BothSessionTransportsReferenceMenus" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" seed="1868664886" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.021391" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1332" name="BothSessionTransportsReferenceMenus(&quot;SteamMultiplayerBootstrap&quot;)" fullname="CouchGuys.Tests.Editor.SessionMenuTests.BothSessionTransportsReferenceMenus(&quot;SteamMultiplayerBootstrap&quot;)" methodname="BothSessionTransportsReferenceMenus" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" seed="719202337" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.001244" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1330" name="MenuPrefabsHaveEditableControls" fullname="CouchGuys.Tests.Editor.SessionMenuTests.MenuPrefabsHaveEditableControls" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.009590" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1328" name="MenuPrefabsHaveEditableControls(&quot;PauseMenu&quot;,False)" fullname="CouchGuys.Tests.Editor.SessionMenuTests.MenuPrefabsHaveEditableControls(&quot;PauseMenu&quot;,False)" methodname="MenuPrefabsHaveEditableControls" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" seed="206760434" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.006434" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1329" name="MenuPrefabsHaveEditableControls(&quot;GameOverMenu&quot;,True)" fullname="CouchGuys.Tests.Editor.SessionMenuTests.MenuPrefabsHaveEditableControls(&quot;GameOverMenu&quot;,True)" methodname="MenuPrefabsHaveEditableControls" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" seed="107516624" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.000416" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1335" name="PauseAndGameOverKeepSeparateInputSuppressionAndTimeScale" fullname="CouchGuys.Tests.Editor.SessionMenuTests.PauseAndGameOverKeepSeparateInputSuppressionAndTimeScale" methodname="PauseAndGameOverKeepSeparateInputSuppressionAndTimeScale" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" seed="1152057983" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.003681" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1334" name="RetryTransitionIsIncludedInBuild" fullname="CouchGuys.Tests.Editor.SessionMenuTests.RetryTransitionIsIncludedInBuild" methodname="RetryTransitionIsIncludedInBuild" classname="CouchGuys.Tests.Editor.SessionMenuTests" runstate="Runnable" seed="630404800" result="Passed" start-time="2026-12-15 00:52:30Z" end-time="2026-12-15 00:52:30Z" duration="0.000690" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Jaden/AppData/LocalLow/CouchGuysMenuValidation/PartyLobbyValidation\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

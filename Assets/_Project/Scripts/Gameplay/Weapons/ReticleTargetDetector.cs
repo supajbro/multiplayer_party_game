@@ -32,7 +32,7 @@ namespace CouchGuys.Gameplay.Weapons
         public ReticleTargetType Detect(float weaponRange)
         {
             if (m_aimCamera == null) return ReticleTargetType.Neutral;
-            Ray ray = m_aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Ray ray = CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera);
             int count = Physics.RaycastNonAlloc(ray, m_hits,
                 weaponRange > 0f ? weaponRange : m_fallbackRange, m_hitMask,
                 QueryTriggerInteraction.Ignore);

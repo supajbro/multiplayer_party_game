@@ -22,13 +22,32 @@ namespace CouchGuys.Feedback
         [Min(.1f)] public float MinimumLandingSpeed = 2.5f;
         [Min(.1f)] public float FullLandingSpeed = 15f;
 
+        [Header("Action camera reactions")]
+        [Min(0f)] public float MaximumPositionOffset = .08f;
+        [Min(0f)] public float MaximumAngleOffset = 3f;
+        [Min(0f)] public float WeaponKickDegrees = .65f;
+        [Min(0f)] public float WeaponBump = .015f;
+        [Min(0f)] public float RailgunVibration = .002f;
+        [Min(0f)] public float CouchImpactBump = .035f;
+        [Min(.1f)] public float CouchImpactRange = 12f;
+        [Min(.05f)] public float CouchImpactCooldown = .25f;
+        [Min(0f)] public float ExplosionKickDegrees = 2f;
+        [Min(0f)] public float ExplosionBump = .06f;
+        [Min(1f)] public float ExplosionRangeMultiplier = 3f;
+        [Min(0f)] public float TraversalFovIncrease = 4f;
+        [Min(.1f)] public float TraversalStartSpeed = 7f;
+        [Min(.1f)] public float TraversalFullSpeed = 18f;
+        [Min(0f)] public float DeliveryPullback = .07f;
+        [Min(.1f)] public float DeliveryCameraDuration = .8f;
+        [Min(.1f)] public float DeliveryCameraRange = 18f;
+
         [Header("Crash filtering (metres per second)")]
         [Min(.1f)] public float MinimumCrashSpeed = 3f;
         [Min(.1f)] public float FullCrashSpeed = 18f;
         [Min(.05f)] public float CrashCooldown = .3f;
 
         [Header("Driving")]
-        [Min(0f)] public float MaximumFovIncrease = 6f;
+        [Min(0f)] public float MaximumFovIncrease = 4f;
         [Range(0f, .95f)] public float SpeedFeedbackStart = .4f;
         [Range(0f, .99f)] public float StreakStart = .82f;
         [Min(.1f)] public float FullAcceleration = 9f;

@@ -215,7 +215,10 @@ namespace CouchGuys.Gameplay.Weapons
         {
             CouchGuys.Integrations.CaptureAndPromoteEvents.Report("Rocket explosion", "Explosion");
             if (NetworkManager.IsClientStarted)
+            {
+                CouchGuys.Feedback.PlayerGameFeel.Explosion(position, radius);
                 WeaponAudioEmitter.PlayRocketExplosion(position);
+            }
             if (NetworkManager.IsClientStarted && m_explosionPrefab != null)
                 m_explosionPrefab.Play(effectIndex, position, radius);
         }

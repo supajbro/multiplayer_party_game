@@ -1,0 +1,37 @@
+{
+  "preserved_component_blocks": 63,
+  "changed_references": [
+    "m_animator",
+    "m_ragdoll",
+    "m_gun",
+    "m_muzzle",
+    "m_identificationVisual"
+  ],
+  "serialized_current_defaults": [
+    "m_combatOnly: 0",
+    "m_groundSupportDistance: 0.15",
+    "m_airborneFlipSpeed: {x: 7, y: 11}",
+    "m_recoveryFallbackDelay: 1.25",
+    "m_recoverySearchRadius: 4"
+  ],
+  "all_local_references_resolve": true,
+  "prefab_guid_preserved": true,
+  "installed_files": [
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Death.anim",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Death.anim.meta",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Frustration.anim",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Frustration.anim.meta",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Idle.anim",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Idle.anim.meta",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Shoot.anim",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Shoot.anim.meta",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Walk.anim",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief_Walk.anim.meta",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief.controller",
+    "Assets\\_Project\\Animations\\Thieves\\GrappleThief\\GrappleThief.controller.meta",
+    "Assets/_Project/Prefabs/Enemies/GrappleThiefVisual.prefab",
+    "Assets/_Project/Prefabs/Enemies/GrappleThiefVisual.prefab.meta",
+    "Assets/_Project/Prefabs/Enemies/GrapplerThief.prefab"
+  ],
+  "byte_identical_to_validated_assets": true
+}

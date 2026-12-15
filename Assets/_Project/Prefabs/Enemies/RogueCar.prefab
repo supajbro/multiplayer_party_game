@@ -3572,12 +3572,12 @@ MonoBehaviour:
   m_arrivalSource: {fileID: 710000000000000004}
   m_attackSource: {fileID: 710000000000000007}
   m_arrivalClip: {fileID: 8300000, guid: 02451d0e06ca4a5d98d1bbfd56b437b3, type: 3}
-  m_preparationClip: {fileID: 8300000, guid: 3c1aa4479e0a4c8487cff93d531fc633, type: 3}
+  m_preparationClip: {fileID: 0}
   m_commitClip: {fileID: 8300000, guid: c9e4964264574970adbdc5bdc356c271, type: 3}
-  m_recoveryClip: {fileID: 8300000, guid: cd87d4fc6b9044879f232576e3ac6d87, type: 3}
-  m_preparationSignal: {fileID: 710000000000000009}
-  m_directionMarker: {fileID: 710000000000000013}
-  m_recoverySignal: {fileID: 710000000000000011}
+  m_recoveryClip: {fileID: 0}
+  m_preparationSignal: {fileID: 0}
+  m_directionMarker: {fileID: 0}
+  m_recoverySignal: {fileID: 0}
   m_identificationVisual: {fileID: 710000000000000035}
   m_pulseFrequency: 4
   m_pulseScale: 0.18

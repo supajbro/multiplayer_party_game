@@ -1,0 +1,106 @@
+{
+  "Files": [
+    {
+      "Path": "Assets/_Project/Prefabs/UI/Settings/SharedSettingsMenu.prefab",
+      "SourceSHA256": "AA8CE3509BCB15864CBF1C251165E66125AC3EB4A55704791316563DEAC37450",
+      "StagedSHA256": "AA8CE3509BCB15864CBF1C251165E66125AC3EB4A55704791316563DEAC37450",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/UI/GameSettings.cs",
+      "SourceSHA256": "1C74FFD2897380832CCF616BEF2059F71841B375E7054685E948DBAF6AF8533D",
+      "StagedSHA256": "1C74FFD2897380832CCF616BEF2059F71841B375E7054685E948DBAF6AF8533D",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/UI/SettingsRow.cs",
+      "SourceSHA256": "7A06A910B6F5F2F184B135227BC0343D95B9FD1503A373BD5AD5EE5E84486F80",
+      "StagedSHA256": "7A06A910B6F5F2F184B135227BC0343D95B9FD1503A373BD5AD5EE5E84486F80",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/UI/SharedSettingsMenuView.cs",
+      "SourceSHA256": "4D3E71A1D0569374B17333882745DB93D3AB9F25E55AD8352BE828924DB18EBE",
+      "StagedSHA256": "4D3E71A1D0569374B17333882745DB93D3AB9F25E55AD8352BE828924DB18EBE",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/UI/DepotMenuController.cs",
+      "SourceSHA256": "78F90F10CB27E093CB48437226F6E94A8C9BF8810E171C31874BD94BDFEBDE67",
+      "StagedSHA256": "78F90F10CB27E093CB48437226F6E94A8C9BF8810E171C31874BD94BDFEBDE67",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/UI/PauseMenuPresentation.cs",
+      "SourceSHA256": "B794446CCE95ECE1BC88BC353B5536CE1D67369829D28D2104235EF52D899BC3",
+      "StagedSHA256": "B794446CCE95ECE1BC88BC353B5536CE1D67369829D28D2104235EF52D899BC3",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/UI/DepotMenuButton.cs",
+      "SourceSHA256": "215A75DC99CCC81EEB788CF469E20A292D83B1CE85BC72E409931420D39EC2FE",
+      "StagedSHA256": "215A75DC99CCC81EEB788CF469E20A292D83B1CE85BC72E409931420D39EC2FE",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/UI/UIButtonAudio.cs",
+      "SourceSHA256": "229097DAFD6E6E79616DBE81788ECEAB22FB37AA80E2872C1458A50D19CDD224",
+      "StagedSHA256": "229097DAFD6E6E79616DBE81788ECEAB22FB37AA80E2872C1458A50D19CDD224",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/UI/MainMenuMusic.cs",
+      "SourceSHA256": "06194C45B224605898AFD87671310E770B3C40D672F2B0ABDF6CD95878EC253D",
+      "StagedSHA256": "06194C45B224605898AFD87671310E770B3C40D672F2B0ABDF6CD95878EC253D",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/Input/PlayerInputReader.cs",
+      "SourceSHA256": "8301AAA36D3DB2EFDEEAF832669B7C479722AA1FF505BA7317A5587011D418CE",
+      "StagedSHA256": "8301AAA36D3DB2EFDEEAF832669B7C479722AA1FF505BA7317A5587011D418CE",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/Gameplay/Weapons/InteractionPromptView.cs",
+      "SourceSHA256": "F48DBE3769E3C64A5EE0C4E159479206DA1899C402DFA55AA0742D4EB3F01AAA",
+      "StagedSHA256": "F48DBE3769E3C64A5EE0C4E159479206DA1899C402DFA55AA0742D4EB3F01AAA",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/Gameplay/Weapons/WeaponReticleView.cs",
+      "SourceSHA256": "C160F3E5B6571D4A8C2114923D541515A30B6E281FFEAEDE2355307ED73B35EB",
+      "StagedSHA256": "C160F3E5B6571D4A8C2114923D541515A30B6E281FFEAEDE2355307ED73B35EB",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/Gameplay/Depot/NeighbourhoodMusic.cs",
+      "SourceSHA256": "3798CA2EB30B73D3F6254F4CC0079C4D7AAD147C6F85955F011E9E3638709832",
+      "StagedSHA256": "3798CA2EB30B73D3F6254F4CC0079C4D7AAD147C6F85955F011E9E3638709832",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Scripts/Networking/GameplaySessionController.cs",
+      "SourceSHA256": "25B53B48DBDAF0579A7007A6DF9B9860B934F43FD29B94D166A0042B1FC80014",
+      "StagedSHA256": "25B53B48DBDAF0579A7007A6DF9B9860B934F43FD29B94D166A0042B1FC80014",
+      "Match": true
+    },
+    {
+      "Path": "Assets/_Project/Tests/Editor/SharedSettingsTests.cs",
+      "SourceSHA256": "7E06356BC1A72B928F863E70AE850589A121AE701FAEC943D8C98D47BEFDF4EE",
+      "StagedSHA256": "7E06356BC1A72B928F863E70AE850589A121AE701FAEC943D8C98D47BEFDF4EE",
+      "Match": true
+    }
+  ],
+  "EntryBindings": [
+    {
+      "Path": "Assets/_Project/Prefabs/UI/PauseMenu.prefab",
+      "Binding": "SettingsPrefab: {fileID: 2219169110916840285, guid: 1c84ad8a454716842acb70a9c8fa2daa, type: 3}",
+      "MatchesStagedBinding": true
+    },
+    {
+      "Path": "Assets/_Project/Prefabs/UI/DepotMenu/DepotMenuUI.prefab",
+      "Binding": "SharedSettingsPrefab: {fileID: 2219169110916840285, guid: 1c84ad8a454716842acb70a9c8fa2daa, type: 3}",
+      "MatchesStagedBinding": true
+    }
+  ]
+}

@@ -234,6 +234,8 @@ namespace CouchGuys.Gameplay.Depot
             // Hold one owner for both tracks, including outside and during music breaks,
             // so overlapping scene loads cannot start another neighbourhood source.
             if (m_musicPlayer != null && s_musicOwner == null) s_musicOwner = this;
+            m_neighbourhoodMusic?.TickRogueMusic(m_musicPlayer != null && s_musicOwner == this
+                ? m_musicPlayer.transform : null);
             m_neighbourhoodMusic?.TickLocalMusic(m_musicPlayer != null &&
                 s_musicOwner == this && !inside);
             if (m_musicSource == null || m_musicSource.clip == null)
@@ -242,9 +244,10 @@ namespace CouchGuys.Gameplay.Depot
                 return;
             }
             bool audible = inside && s_musicOwner == this;
+            float backgroundGain = m_neighbourhoodMusic != null ? m_neighbourhoodMusic.BackgroundGain : 1f;
             float maximum = Mathf.Clamp01(m_musicMaximumVolume);
             float target = audible ? maximum : 0f;
-            if (target > 0f)
+            if (target > 0f && backgroundGain > 0f)
             {
                 if (!m_musicStarted)
                 {
@@ -256,9 +259,15 @@ namespace CouchGuys.Gameplay.Depot
             }
 
             float duration = audible ? m_musicFadeInDuration : m_musicFadeOutDuration;
-            m_musicLevel = duration <= 0f ? (audible ? 1f : 0f) : Mathf.MoveTowards(
-                m_musicLevel, audible ? 1f : 0f, Time.unscaledDeltaTime / duration);
-            m_musicSource.volume = maximum * m_musicLevel;
+            if (backgroundGain == 1f)
+                m_musicLevel = duration <= 0f ? (audible ? 1f : 0f) : Mathf.MoveTowards(
+                    m_musicLevel, audible ? 1f : 0f, Time.unscaledDeltaTime / duration);
+            m_musicSource.volume = maximum * m_musicLevel * backgroundGain;
+            if (backgroundGain == 0f && m_musicStarted && !m_musicPaused)
+            {
+                m_musicSource.Pause();
+                m_musicPaused = true;
+            }
             if (target == 0f && m_musicSource.volume == 0f)
             {
                 PauseMusic();

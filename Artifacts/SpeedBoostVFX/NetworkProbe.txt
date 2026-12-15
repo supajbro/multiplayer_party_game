@@ -1,0 +1,12 @@
+Real FishNet host and remote client speed-orb probe
+PASS: Remote-owned human collects on server and receives both 2x multipliers
+PASS: Boost replicates to actual remote owner
+PASS: Stationary owner and observing host both show locally simulated lightning
+PASS: Late joiner sees existing active boost without replaying a pickup RPC
+PASS: Recollection refreshes duration without stacking or restarting the effect
+PASS: Server and remote owner restore normal movement at expiry
+PASS: Collected orb despawns
+PASS: Expiry clears lightning on host, owner and late observer
+PASS: Death immediately clears the active lightning on every replica
+PASS: Despawn leaves no orphaned effect
+ALL NETWORK CHECKS PASSED

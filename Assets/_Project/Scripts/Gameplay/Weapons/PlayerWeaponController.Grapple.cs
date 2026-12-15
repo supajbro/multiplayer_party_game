@@ -159,7 +159,7 @@ namespace CouchGuys.Gameplay.Weapons
             // Trigger edges only: releasing fire does not cancel, holding does not repeat.
             if (!usable || !m_input.ShootPressedThisFrame || Time.time < m_nextLocalRequestTime) return;
             Ray ray = m_aimCamera != null
-                ? m_aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f))
+                ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera)
                 : new Ray(m_health.AimPoint, transform.forward);
             StartGrappleServerRpc(ray.origin, ray.direction);
             m_nextLocalRequestTime = Time.time + (m_grappleSettings != null ? m_grappleSettings.Cooldown :

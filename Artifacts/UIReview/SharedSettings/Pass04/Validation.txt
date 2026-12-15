@@ -1,0 +1,146 @@
+PASS: Settings contains input by suspending the invoking EventSystem
+PASS: Settings entrance completes at timeScale zero
+PASS: Five saved tabs
+PASS: No missing saved components
+PASS: Gameplay-1920x1080 panel fits 5% safe area
+PASS: Gameplay-1920x1080 label fits: Reticle
+PASS: Gameplay-1920x1080 value fits: Reticle
+PASS: Gameplay-1920x1080 label fits: HitMarkers
+PASS: Gameplay-1920x1080 value fits: HitMarkers
+PASS: Gameplay-1920x1080 label fits: InteractionPrompts
+PASS: Gameplay-1920x1080 value fits: InteractionPrompts
+PASS: Only selected Gameplay page active
+PASS: Right navigation enters Gameplay settings
+PASS: Video-1920x1080 panel fits 5% safe area
+PASS: Video-1920x1080 label fits: DisplayMode
+PASS: Video-1920x1080 value fits: DisplayMode
+PASS: Video-1920x1080 label fits: Resolution
+PASS: Video-1920x1080 value fits: Resolution
+PASS: Video-1920x1080 label fits: Quality
+PASS: Video-1920x1080 value fits: Quality
+PASS: Video-1920x1080 label fits: VSync
+PASS: Video-1920x1080 value fits: VSync
+PASS: Video-1920x1080 label fits: FrameLimit
+PASS: Video-1920x1080 value fits: FrameLimit
+PASS: Only selected Video page active
+PASS: Right navigation enters Video settings
+PASS: Audio-1920x1080 panel fits 5% safe area
+PASS: Audio-1920x1080 label fits: MasterVolume
+PASS: Audio-1920x1080 value fits: MasterVolume
+PASS: Audio-1920x1080 label fits: MusicVolume
+PASS: Audio-1920x1080 value fits: MusicVolume
+PASS: Audio-1920x1080 label fits: UiVolume
+PASS: Audio-1920x1080 value fits: UiVolume
+PASS: Audio-1920x1080 label fits: MuteUnfocused
+PASS: Audio-1920x1080 value fits: MuteUnfocused
+PASS: Only selected Audio page active
+PASS: Right navigation enters Audio settings
+PASS: Controls-1920x1080 panel fits 5% safe area
+PASS: Controls-1920x1080 label fits: MouseSensitivity
+PASS: Controls-1920x1080 value fits: MouseSensitivity
+PASS: Controls-1920x1080 label fits: InvertY
+PASS: Controls-1920x1080 value fits: InvertY
+PASS: Controls-1920x1080 label fits: ReverseScroll
+PASS: Controls-1920x1080 value fits: ReverseScroll
+PASS: Only selected Controls page active
+PASS: Right navigation enters Controls settings
+PASS: Accessibility-1920x1080 panel fits 5% safe area
+PASS: Accessibility-1920x1080 label fits: ReducedMotion
+PASS: Accessibility-1920x1080 value fits: ReducedMotion
+PASS: Accessibility-1920x1080 label fits: ReticleScale
+PASS: Accessibility-1920x1080 value fits: ReticleScale
+PASS: Accessibility-1920x1080 label fits: SettingsTextScale
+PASS: Accessibility-1920x1080 value fits: SettingsTextScale
+PASS: Only selected Accessibility page active
+PASS: Right navigation enters Accessibility settings
+PASS: Accessibility-large-text panel fits 5% safe area
+PASS: Accessibility-large-text label fits: ReducedMotion
+PASS: Accessibility-large-text value fits: ReducedMotion
+PASS: Accessibility-large-text label fits: ReticleScale
+PASS: Accessibility-large-text value fits: ReticleScale
+PASS: Accessibility-large-text label fits: SettingsTextScale
+PASS: Accessibility-large-text value fits: SettingsTextScale
+PASS: Audio-1280x720 panel fits 5% safe area
+PASS: Audio-1280x720 label fits: MasterVolume
+PASS: Audio-1280x720 value fits: MasterVolume
+PASS: Audio-1280x720 label fits: MusicVolume
+PASS: Audio-1280x720 value fits: MusicVolume
+PASS: Audio-1280x720 label fits: UiVolume
+PASS: Audio-1280x720 value fits: UiVolume
+PASS: Audio-1280x720 label fits: MuteUnfocused
+PASS: Audio-1280x720 value fits: MuteUnfocused
+PASS: Audio-1440x1080 panel fits 5% safe area
+PASS: Audio-1440x1080 label fits: MasterVolume
+PASS: Audio-1440x1080 value fits: MasterVolume
+PASS: Audio-1440x1080 label fits: MusicVolume
+PASS: Audio-1440x1080 value fits: MusicVolume
+PASS: Audio-1440x1080 label fits: UiVolume
+PASS: Audio-1440x1080 value fits: UiVolume
+PASS: Audio-1440x1080 label fits: MuteUnfocused
+PASS: Audio-1440x1080 value fits: MuteUnfocused
+PASS: Audio-2560x1080 panel fits 5% safe area
+PASS: Audio-2560x1080 label fits: MasterVolume
+PASS: Audio-2560x1080 value fits: MasterVolume
+PASS: Audio-2560x1080 label fits: MusicVolume
+PASS: Audio-2560x1080 value fits: MusicVolume
+PASS: Audio-2560x1080 label fits: UiVolume
+PASS: Audio-2560x1080 value fits: UiVolume
+PASS: Audio-2560x1080 label fits: MuteUnfocused
+PASS: Audio-2560x1080 value fits: MuteUnfocused
+PASS: Master volume previews immediately
+PASS: Mouse sensitivity and invert Y affect look
+PASS: Unsaved changes require Apply/Discard/Cancel
+PASS: Unsaved-confirmation panel fits 5% safe area
+PASS: Unsaved-confirmation label fits: MasterVolume
+PASS: Unsaved-confirmation value fits: MasterVolume
+PASS: Unsaved-confirmation label fits: MusicVolume
+PASS: Unsaved-confirmation value fits: MusicVolume
+PASS: Unsaved-confirmation label fits: UiVolume
+PASS: Unsaved-confirmation value fits: UiVolume
+PASS: Unsaved-confirmation label fits: MuteUnfocused
+PASS: Unsaved-confirmation value fits: MuteUnfocused
+PASS: Cancel preserves settings screen and draft
+PASS: Display changes have contained confirmation
+PASS: Display-confirmation panel fits 5% safe area
+PASS: Display-confirmation label fits: DisplayMode
+PASS: Display-confirmation value fits: DisplayMode
+PASS: Display-confirmation label fits: Resolution
+PASS: Display-confirmation value fits: Resolution
+PASS: Display-confirmation label fits: Quality
+PASS: Display-confirmation value fits: Quality
+PASS: Display-confirmation label fits: VSync
+PASS: Display-confirmation value fits: VSync
+PASS: Display-confirmation label fits: FrameLimit
+PASS: Display-confirmation value fits: FrameLimit
+PASS: Display timeout reverts automatically with timeScale zero
+PASS: Timeout restores display mode
+PASS: Display revert preserves non-video draft
+PASS: Apply persists preferences
+PASS: Reset-tab-confirmation panel fits 5% safe area
+PASS: Reset-tab-confirmation label fits: MasterVolume
+PASS: Reset-tab-confirmation value fits: MasterVolume
+PASS: Reset-tab-confirmation label fits: MusicVolume
+PASS: Reset-tab-confirmation value fits: MusicVolume
+PASS: Reset-tab-confirmation label fits: UiVolume
+PASS: Reset-tab-confirmation value fits: UiVolume
+PASS: Reset-tab-confirmation label fits: MuteUnfocused
+PASS: Reset-tab-confirmation value fits: MuteUnfocused
+PASS: Reset restores Audio defaults
+PASS: Reset preserves settings in other tabs
+PASS: Discard closes and restores invoking EventSystem
+PASS: Closing restores invoking selection
+PASS: Reopening reloads saved changes, discarding reset preview
+PASS: Actual pause Settings button opens shared prefab
+PASS: Pause settings uses its saved sorting order
+PASS: Pause and menu use identical saved preferences
+PASS: Pause-entry-accessibility panel fits 5% safe area
+PASS: Pause-entry-accessibility label fits: ReducedMotion
+PASS: Pause-entry-accessibility value fits: ReducedMotion
+PASS: Pause-entry-accessibility label fits: ReticleScale
+PASS: Pause-entry-accessibility value fits: ReticleScale
+PASS: Pause-entry-accessibility label fits: SettingsTextScale
+PASS: Pause-entry-accessibility value fits: SettingsTextScale
+PASS: Back returns to pause without resuming game
+PASS: Pause Settings button focus restored
+PASS: Apply-on-exit enters display confirmation
+PASS: Interrupted display confirmation does not close the next settings session on Apply

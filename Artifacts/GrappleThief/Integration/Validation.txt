@@ -1,0 +1,10 @@
+LOD0: 20248 triangles, 11 renderers, shared skeleton and materials valid.
+LOD1: 9626 triangles, 11 renderers, shared skeleton and materials valid.
+LOD2: 4428 triangles, 11 renderers, shared skeleton and materials valid.
+Idle: resolved curves; measurable motion; six pose samples and all 33 animated skins valid.
+Walk: resolved curves; measurable motion; six pose samples and all 33 animated skins valid.
+Shoot: resolved curves; measurable motion; six pose samples and all 33 animated skins valid.
+Death: resolved curves; measurable motion; six pose samples and all 33 animated skins valid.
+Frustration: resolved curves; measurable motion; six pose samples and all 33 animated skins valid.
+Controller transitions PASS: Speed -> Walk, existing TriggerShoot -> Shoot -> Walk, stopping -> Idle, TriggerDeath -> Death.
+Ragdoll fall and recovery PASS: eight connected bodies switch between physics and animation.

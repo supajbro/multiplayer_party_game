@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Passed" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.6155008">
+  <test-suite type="TestSuite" id="1000" name="PartyLobbyValidation" fullname="PartyLobbyValidation" runstate="Runnable" testcasecount="446" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.615501" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1567" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Jaden/Documents/MyUnityProjects/multiplayer_party_game/.utmp/depot-menu-unity/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="446" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.593065" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="32936" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1568" name="CouchGuys" fullname="CouchGuys" runstate="Runnable" testcasecount="446" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.577765" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1569" name="Tests" fullname="CouchGuys.Tests" runstate="Runnable" testcasecount="446" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.562558" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1570" name="Editor" fullname="CouchGuys.Tests.Editor" runstate="Runnable" testcasecount="446" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.547244" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1336" name="SharedSettingsTests" fullname="CouchGuys.Tests.Editor.SharedSettingsTests" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.522735" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1347" name="DisplayDetectionIgnoresOtherSettings" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.DisplayDetectionIgnoresOtherSettings" methodname="DisplayDetectionIgnoresOtherSettings" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="363804927" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.016773" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1345" name="DraftAndSavedSnapshotsDoNotAlias" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.DraftAndSavedSnapshotsDoNotAlias" methodname="DraftAndSavedSnapshotsDoNotAlias" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="1767891746" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.005414" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1338" name="MainAndPauseReferenceTheSameSavedPrefab" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.MainAndPauseReferenceTheSameSavedPrefab" methodname="MainAndPauseReferenceTheSameSavedPrefab" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="348446" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.469692" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1344" name="PersistedValuesAreClamped" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.PersistedValuesAreClamped" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.005764" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1339" name="PersistedValuesAreClamped(MasterVolume,-5,0)" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.PersistedValuesAreClamped(MasterVolume,-5,0)" methodname="PersistedValuesAreClamped" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="1645009080" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.000698" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1340" name="PersistedValuesAreClamped(MasterVolume,20,1)" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.PersistedValuesAreClamped(MasterVolume,20,1)" methodname="PersistedValuesAreClamped" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="754588783" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.000132" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1341" name="PersistedValuesAreClamped(MouseSensitivity,0,0.25f)" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.PersistedValuesAreClamped(MouseSensitivity,0,0.25f)" methodname="PersistedValuesAreClamped" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="557576050" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.000094" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1342" name="PersistedValuesAreClamped(ReticleScale,99,1.5f)" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.PersistedValuesAreClamped(ReticleScale,99,1.5f)" methodname="PersistedValuesAreClamped" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="887068551" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.000088" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1343" name="PersistedValuesAreClamped(SettingsTextScale,99,1.2f)" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.PersistedValuesAreClamped(SettingsTextScale,99,1.2f)" methodname="PersistedValuesAreClamped" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="702000446" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.000085" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1346" name="PreviewAndDiscardRestoreGlobalAudioAndInput" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.PreviewAndDiscardRestoreGlobalAudioAndInput" methodname="PreviewAndDiscardRestoreGlobalAudioAndInput" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="1630417225" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.002690" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1337" name="SharedPrefabHasEverySettingExactlyOnce" fullname="CouchGuys.Tests.Editor.SharedSettingsTests.SharedPrefabHasEverySettingExactlyOnce" methodname="SharedPrefabHasEverySettingExactlyOnce" classname="CouchGuys.Tests.Editor.SharedSettingsTests" runstate="Runnable" seed="678622633" result="Passed" start-time="2026-12-15 01:34:22Z" end-time="2026-12-15 01:34:22Z" duration="0.005767" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Jaden/AppData/LocalLow/CouchGuysMenuValidation/PartyLobbyValidation\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

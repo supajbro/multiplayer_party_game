@@ -44,6 +44,7 @@ namespace CouchGuys.Gameplay.Weapons
         // Called once per local HUD frame, after interaction detection has run.
         public void Present(string prompt, float progress, float duration)
         {
+            if (!CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.InteractionPrompts)) prompt = null;
             bool visible = !string.IsNullOrEmpty(prompt);
             m_requested = prompt;
             if (visible != m_visible)
@@ -62,6 +63,12 @@ namespace CouchGuys.Gameplay.Weapons
             }
 
             float dt = Time.unscaledDeltaTime;
+            if (CouchGuys.UI.GameSettings.ReducedMotion)
+            {
+                m_transitioning = false;
+                m_visibility.alpha = m_visible ? 1 : 0;
+                m_motionRoot.localScale = m_authoredScale;
+            }
             if (m_transitioning)
             {
                 m_time += dt;

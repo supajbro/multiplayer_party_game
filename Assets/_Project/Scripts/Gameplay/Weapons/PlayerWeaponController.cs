@@ -325,7 +325,7 @@ namespace CouchGuys.Gameplay.Weapons
             }
 
             Ray ray = m_aimCamera != null
-                ? m_aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f))
+                ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera)
                 : new Ray(transform.position + Vector3.up * 1.2f, transform.forward);
             int weaponIndex = m_equippedIndex.Value;
             int predictedMagazine = ValidIndex(weaponIndex)

@@ -62,11 +62,26 @@ namespace CouchGuys.Gameplay.Sled
             return false;
         }
 
+        public bool CanFitCouch(CouchCarryController couch)
+        {
+            if (couch == null || couch.IsSled) return false;
+            Vector3 size = Vector3.Scale(couch.CargoBounds.size, couch.transform.localScale);
+            return Mathf.Abs(size.x) <= 2f * m_dockHalfExtents.x &&
+                Mathf.Abs(size.z) <= 2f * m_dockHalfExtents.y;
+        }
+
+        public string GetCouchLoadingStatus(CouchCarryController couch)
+        {
+            if (!HasCargoSpace) return LoadingStatus;
+            if (!CanFitCouch(couch)) return "Couch too large for sled";
+            if (FindAvailableDock(couch) < 0) return "No free couch dock";
+            return $"Bring couch close to load automatically | {CargoStatus}";
+        }
+
         private int FindAvailableDock(CouchCarryController couch, bool requireOnSurface = false)
         {
-            if (couch == null || m_couchAnchor == null) return -1;
+            if (m_couchAnchor == null || !CanFitCouch(couch)) return -1;
             Vector3 size = Vector3.Scale(couch.CargoBounds.size, couch.transform.localScale);
-            if (Mathf.Abs(size.x) > 2f * m_dockHalfExtents.x || Mathf.Abs(size.z) > 2f * m_dockHalfExtents.y) return -1;
             if (requireOnSurface && Vector3.Dot(couch.transform.up, transform.up) <= .5f) return -1;
             Vector3 centre = m_couchAnchor.InverseTransformPoint(couch.transform.TransformPoint(couch.CargoBounds.center));
             float halfHeight = Mathf.Abs(size.y) * .5f;

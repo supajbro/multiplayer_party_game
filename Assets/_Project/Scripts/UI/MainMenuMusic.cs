@@ -15,6 +15,8 @@ namespace CouchGuys.UI
         private AudioSource m_source;
         private Coroutine m_fade;
         private bool m_fadingOut;
+        private float m_mixLevel;
+        private void LateUpdate() { if (m_source != null) m_source.volume = m_mixLevel * GameSettings.MusicGain; }
 
         private void Awake()
         {
@@ -32,8 +34,9 @@ namespace CouchGuys.UI
             m_source.playOnAwake = false;
             m_source.clip = m_clip;
             m_source.loop = true;
-            m_source.spatialBlend = 0f;
             m_source.volume = 0f;
+            m_source.spatialBlend = 0f;
+            m_mixLevel = 0f;
             Resume();
         }
 
@@ -43,7 +46,7 @@ namespace CouchGuys.UI
             m_fadingOut = false;
             if (!m_source.isPlaying)
             {
-                m_source.volume = 0f;
+                m_mixLevel = 0f;
                 m_source.Play();
             }
             m_fade = StartCoroutine(FadeIn());
@@ -51,14 +54,14 @@ namespace CouchGuys.UI
 
         private IEnumerator FadeIn()
         {
-            float startVolume = m_source.volume;
+            float startVolume = m_mixLevel;
             float duration = Mathf.Max(0.01f, m_fadeInDuration);
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
             {
-                m_source.volume = Mathf.Lerp(startVolume, m_volume, Mathf.SmoothStep(0f, 1f, elapsed / duration));
+                m_mixLevel = Mathf.Lerp(startVolume, m_volume, Mathf.SmoothStep(0f, 1f, elapsed / duration));
                 yield return null;
             }
-            m_source.volume = m_volume;
+            m_mixLevel = m_volume;
             m_fade = null;
         }
 
@@ -76,14 +79,14 @@ namespace CouchGuys.UI
         {
             // Let the loading overlay disappear before lowering the volume.
             yield return null;
-            float startVolume = m_source.volume;
+            float startVolume = m_mixLevel;
             float duration = Mathf.Max(0.01f, m_fadeDuration);
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
             {
-                m_source.volume = startVolume * (1f - Mathf.SmoothStep(0f, 1f, elapsed / duration));
+                m_mixLevel = startVolume * (1f - Mathf.SmoothStep(0f, 1f, elapsed / duration));
                 yield return null;
             }
-            m_source.volume = 0f;
+            m_mixLevel = 0f;
             m_source.Stop();
             Destroy(gameObject);
         }

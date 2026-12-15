@@ -21,8 +21,8 @@ public static class SpeedBoostNetworkProbe
     const string Orb="Assets/_Project/Prefabs/AI/SpeedBoostOrb.prefab";
     static IEnumerator test;
     static float deadline;
-    static NetworkManager host,guest;
-    static string Report=>Path.GetFullPath("../../Artifacts/UIReview/SpeedBoost/NetworkProbe.txt");
+    static NetworkManager host,guest,lateJoiner;
+    static string Report=>Path.GetFullPath("../../Artifacts/SpeedBoostVFX/NetworkProbe.txt");
     static SpeedBoostNetworkProbe(){if(SessionState.GetBool(Pending,false))EditorApplication.update+=Tick;}
     public static void Run()
     {
@@ -45,7 +45,7 @@ public static class SpeedBoostNetworkProbe
     static void Finish(int code)
     {
         EditorApplication.update-=Tick;SessionState.SetBool(Pending,false);
-        guest?.ClientManager.StopConnection();host?.ClientManager.StopConnection();host?.ServerManager.StopConnection(true);
+        lateJoiner?.ClientManager.StopConnection();guest?.ClientManager.StopConnection();host?.ClientManager.StopConnection();host?.ServerManager.StopConnection(true);
         EditorApplication.Exit(code);
     }
     static void Check(bool condition,string message)
@@ -62,7 +62,7 @@ public static class SpeedBoostNetworkProbe
         var registry=ScriptableObject.CreateInstance<SinglePrefabObjects>();
         registry.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(Player));registry.AddObject(AssetDatabase.LoadAssetAtPath<NetworkObject>(Orb));manager.SpawnablePrefabs=registry;
         var transport=root.GetComponent<FishNet.Transporting.Tugboat.Tugboat>();data=new SerializedObject(transport);
-        data.FindProperty("_maximumClients").intValue=2;data.FindProperty("_port").intValue=22583;data.ApplyModifiedPropertiesWithoutUndo();
+        data.FindProperty("_maximumClients").intValue=3;data.FindProperty("_port").intValue=22583;data.ApplyModifiedPropertiesWithoutUndo();
         parent.SetActive(true);return manager;
     }
     static IEnumerator Probe()
@@ -77,7 +77,7 @@ public static class SpeedBoostNetworkProbe
         player.GetComponent<ThirdPersonPlayerController>().enabled=false;remote.GetComponent<ThirdPersonPlayerController>().enabled=false;
         var boost=player.GetComponent<PlayerSpeedBoost>();var remoteBoost=remote.GetComponent<PlayerSpeedBoost>();
         var settings=Object.Instantiate(boost.Settings);
-        typeof(PlayerSpeedBoostSettings).GetField("m_duration",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(settings,2f);
+        typeof(PlayerSpeedBoostSettings).GetField("m_duration",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(settings,6f);
         var settingsField=typeof(PlayerSpeedBoost).GetField("m_settings",BindingFlags.Instance|BindingFlags.NonPublic);
         settingsField.SetValue(boost,settings);settingsField.SetValue(remoteBoost,settings);
         var orb=Object.Instantiate(AssetDatabase.LoadAssetAtPath<NetworkObject>(Orb),new Vector3(100,10,0),Quaternion.identity);host.ServerManager.Spawn(orb);
@@ -86,11 +86,30 @@ public static class SpeedBoostNetworkProbe
         Check(collected&&boost.SpeedMultiplier==2f&&boost.JumpHeightMultiplier==2f,"Remote-owned human collects on server and receives both 2x multipliers");
         while(remoteBoost.Remaining<=0f)yield return null;
         Check(remoteBoost.SpeedMultiplier==2f&&remoteBoost.JumpHeightMultiplier==2f,"Boost replicates to actual remote owner");
+        yield return null;
+        var hostVfx=player.GetComponentInChildren<PlayerSpeedBoostVfx>();
+        var guestVfx=remote.GetComponentInChildren<PlayerSpeedBoostVfx>();
+        Check(hostVfx!=null&&guestVfx!=null&&hostVfx.IsVisible&&guestVfx.IsVisible,"Stationary owner and observing host both show locally simulated lightning");
+        lateJoiner=Manager("Boost late joiner");lateJoiner.ClientManager.StartConnection();
+        while(!lateJoiner.IsClientStarted||!lateJoiner.ClientManager.Objects.Spawned.ContainsKey(player.ObjectId))yield return null;
+        var latePlayer=lateJoiner.ClientManager.Objects.Spawned[player.ObjectId];
+        latePlayer.GetComponent<ThirdPersonPlayerController>().enabled=false;
+        var lateVfx=latePlayer.GetComponentInChildren<PlayerSpeedBoostVfx>();
+        while(!lateVfx.IsVisible)yield return null;
+        Check(latePlayer.GetComponent<PlayerSpeedBoost>().Remaining>0f&&lateVfx.IsVisible,"Late joiner sees existing active boost without replaying a pickup RPC");
         while(boost.Remaining>1f)yield return null;
-        boost.GrantServer();Check(boost.Remaining>1.9f&&boost.SpeedMultiplier==2f,"Recollection refreshes duration without stacking");
+        boost.GrantServer();Check(boost.Remaining>5.9f&&boost.SpeedMultiplier==2f&&guestVfx.IsVisible,"Recollection refreshes duration without stacking or restarting the effect");
         while(boost.Remaining>0f||remoteBoost.Remaining>0f)yield return null;
         Check(boost.SpeedMultiplier==1f&&remoteBoost.SpeedMultiplier==1f&&remoteBoost.JumpHeightMultiplier==1f,"Server and remote owner restore normal movement at expiry");
         Check(orb==null||!orb.IsSpawned,"Collected orb despawns");
+        while(hostVfx.IsVisible||guestVfx.IsVisible||lateVfx.IsVisible)yield return null;
+        Check(!hostVfx.IsVisible&&!guestVfx.IsVisible&&!lateVfx.IsVisible,"Expiry clears lightning on host, owner and late observer");
+        boost.GrantServer();while(!guestVfx.IsVisible)yield return null;
+        player.GetComponent<PlayerHealth>().ApplyDamageServer(10000f,Vector3.zero,0f);
+        while(guestVfx.IsVisible||lateVfx.IsVisible||hostVfx.IsVisible)yield return null;
+        Check(!player.GetComponent<PlayerHealth>().IsAlive,"Death immediately clears the active lightning on every replica");
+        host.ServerManager.Despawn(player);yield return null;yield return null;
+        Check(guestVfx==null||!guestVfx.IsVisible,"Despawn leaves no orphaned effect");
         File.AppendAllText(Report,"ALL NETWORK CHECKS PASSED\n");
     }
 }

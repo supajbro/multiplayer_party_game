@@ -2140,6 +2140,7 @@ MonoBehaviour:
   VolumeSlider: {fileID: 3515006759545231775}
   ReducedMotionToggle: {fileID: 5806405198302978074}
   SettingsBack: {fileID: 3518058817973367850}
+  SharedSettingsPrefab: {fileID: 2219169110916840285, guid: 1c84ad8a454716842acb70a9c8fa2daa, type: 3}
   MenuCamera: {fileID: 0}
   CharacterAnchor: {fileID: 0}
   CharacterStart: {fileID: 0}

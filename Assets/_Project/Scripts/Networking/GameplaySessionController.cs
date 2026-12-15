@@ -80,9 +80,11 @@ namespace CouchGuys.Networking
                 }
             }
 
-            if (!LoadingScreenController.BlocksGameplayInput && !DispatcherMenuController.BlocksPauseThisFrame &&
+            if (!SharedSettingsMenuView.BlocksBackThisFrame && !LoadingScreenController.BlocksGameplayInput && !DispatcherMenuController.BlocksPauseThisFrame &&
                 HasLocalPlayer() && !m_localState.GameOver && !m_localState.Restarting &&
-                (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) SetPaused(!m_paused);
+                ((Keyboard.current?.escapeKey.wasPressedThisFrame ?? false) ||
+                 (Gamepad.current?.startButton.wasPressedThisFrame ?? false) ||
+                 (m_paused && (Gamepad.current?.buttonEast.wasPressedThisFrame ?? false)))) SetPaused(!m_paused);
             UpdateCursor();
         }
 

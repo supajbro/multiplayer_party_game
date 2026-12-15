@@ -20,43 +20,21 @@ namespace CouchGuys.Gameplay.Weapons
         private float m_shotgunImpactSpacing = .4f;
         [SerializeField, Range(.1f, 1f)] private float m_shotgunImpactScale = .65f;
 
-        [Header("Camera Feedback")]
-        [SerializeField] private Camera m_ownerCamera;
-        [SerializeField, Min(1f)] private float m_shakeFrequency = 34f;
-        [SerializeField, Min(1f)] private float m_shakeRecovery = 14f;
-
         private readonly Dictionary<GameObject, Queue<GameObject>> m_pools = new();
         private readonly Dictionary<GameObject, GameObject> m_instancePrefabs = new();
         private readonly HashSet<GameObject> m_invalidProjectilePrefabs = new();
         private readonly HashSet<GameObject> m_active = new();
-        private Vector3 m_cameraBasePosition;
-        private float m_shakeAmplitude;
-        private float m_shakeSeed;
+        private CouchGuys.Feedback.PlayerGameFeel m_gameFeel;
 
         private void Awake()
         {
-            m_ownerCamera ??= GetComponentInChildren<Camera>(true);
-            if (m_ownerCamera != null) m_cameraBasePosition = m_ownerCamera.transform.localPosition;
-        }
-
-        private void LateUpdate()
-        {
-            if (m_ownerCamera == null) return;
-            m_shakeAmplitude = Mathf.MoveTowards(m_shakeAmplitude, 0f, m_shakeRecovery * Time.deltaTime);
-            float time = (Time.time + m_shakeSeed) * m_shakeFrequency;
-            Vector3 shake = new(
-                (Mathf.PerlinNoise(time, 0.13f) - 0.5f) * 2f,
-                (Mathf.PerlinNoise(0.37f, time) - 0.5f) * 2f,
-                0f);
-            m_ownerCamera.transform.localPosition = m_cameraBasePosition + shake * m_shakeAmplitude;
+            m_gameFeel = GetComponent<CouchGuys.Feedback.PlayerGameFeel>();
         }
 
         private void OnDisable()
         {
             StopAllCoroutines();
             foreach (GameObject instance in new List<GameObject>(m_active)) Return(instance);
-            if (m_ownerCamera != null) m_ownerCamera.transform.localPosition = m_cameraBasePosition;
-            m_shakeAmplitude = 0f;
         }
 
         private void OnDestroy()
@@ -74,21 +52,16 @@ namespace CouchGuys.Gameplay.Weapons
             Vector3[] normals, byte[] surfaces, bool applyCameraShake)
         {
             if (weapon == null || ends == null) return;
+            if (applyCameraShake) m_gameFeel?.WeaponShot(weapon);
             if (weapon.Type == PlayerWeaponType.GnomeRailgun)
             {
                 for (int i=0;i<ends.Length;i++) PlayImpact(weapon, ends, normals, surfaces, i);
-                if (applyCameraShake) m_shakeAmplitude = Mathf.Max(m_shakeAmplitude,weapon.CameraShake);
                 return;
             }
             SpawnTimedEffect(weapon.MuzzleFlashPrefab, muzzle,
                 ends.Length > 0 ? ends[0] - muzzle : transform.forward, Vector3.one);
             SpawnTimedEffect(weapon.ShellEjectionPrefab, muzzle, transform.right, Vector3.one);
 
-            if (applyCameraShake && weapon.CameraShake > 0f)
-            {
-                m_shakeAmplitude = Mathf.Max(m_shakeAmplitude, weapon.CameraShake);
-                m_shakeSeed = Random.value * 100f;
-            }
 
             bool[] visibleImpacts = SelectVisibleImpacts(weapon, ends, normals, surfaces);
             for (int index = 0; index < ends.Length; index++)

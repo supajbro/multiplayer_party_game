@@ -1,5 +1,6 @@
 using System.Linq;
 using CouchGuys.Gameplay.Delivery;
+using CouchGuys.Gameplay.Depot;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Traffic;
 using FishNet.Component.Transforming;
@@ -19,7 +20,45 @@ namespace CouchGuys.Tests.Editor
             var tests = new RogueCarPrefabTests();
             tests.HardDeliveryUsesDedicatedRegisteredRoguePrefab();
             tests.RoguePrefabUsesDedicatedModelAndThreeLods();
+            tests.RogueMusicHasSavedLocalSourceAndLoopClip();
+            tests.RoguePrefabHasNoPreparationCues();
             Debug.Log("PASS ROGUE CAR PREFAB TESTS: delivery/network references, dedicated model, three LODs, materials and animated wheel references.");
+        }
+
+        [Test]
+        public void RogueMusicHasSavedLocalSourceAndLoopClip()
+        {
+            var depot = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/World/depot_02.prefab");
+            var music = depot.GetComponent<NeighbourhoodMusic>();
+            Assert.That(music, Is.Not.Null);
+            var serialized = new SerializedObject(music);
+            var source = (AudioSource)serialized.FindProperty("m_rogueSource").objectReferenceValue;
+            var background = (AudioSource)serialized.FindProperty("m_source").objectReferenceValue;
+            var clip = (AudioClip)serialized.FindProperty("m_rogueClip").objectReferenceValue;
+            Assert.That(source, Is.Not.Null);
+            Assert.That(source, Is.Not.SameAs(background));
+            Assert.That(source.loop, Is.True);
+            Assert.That(source.playOnAwake, Is.False);
+            Assert.That(source.spatialBlend, Is.Zero);
+            Assert.That(source.ignoreListenerVolume, Is.False);
+            Assert.That(source.outputAudioMixerGroup, Is.EqualTo(background.outputAudioMixerGroup));
+            Assert.That(AssetDatabase.GetAssetPath(clip), Is.EqualTo(
+                "Assets/_Project/Audio/Jingles/Couch_Guys_Rogue_Rumble_Loop.wav"));
+            Assert.That(serialized.FindProperty("m_rogueExitDistance").floatValue,
+                Is.GreaterThan(serialized.FindProperty("m_rogueEntryDistance").floatValue));
+            var controller = new SerializedObject(depot.GetComponent<DepotController>());
+            Assert.That(controller.FindProperty("m_neighbourhoodMusic").objectReferenceValue, Is.SameAs(music));
+        }
+
+        [Test]
+        public void RoguePrefabHasNoPreparationCues()
+        {
+            var rogue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/RogueCar.prefab");
+            var cue = new SerializedObject(rogue.GetComponent<ThreatTelegraph>());
+            foreach (string field in new[] { "m_preparationClip", "m_preparationSignal", "m_directionMarker",
+                "m_recoveryClip", "m_recoverySignal" })
+                Assert.That(cue.FindProperty(field).objectReferenceValue, Is.Null, field);
+            Assert.That(cue.FindProperty("m_commitClip").objectReferenceValue, Is.Not.Null);
         }
 
         [Test]

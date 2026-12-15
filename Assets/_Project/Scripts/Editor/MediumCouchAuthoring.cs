@@ -37,6 +37,13 @@ namespace CouchGuys.Editor
                     if (asset == null) throw new Exception("Missing model: " + modelPath);
                     var model = (GameObject)PrefabUtility.InstantiatePrefab(asset);
                     model.transform.SetParent(root.transform, false);
+                    // Scale the saved model child, leaving the profile and grab coordinates
+                    // in couch-root metres. Existing prefabs are never overwritten.
+                    var sourceBounds = model.GetComponentsInChildren<Renderer>(true)
+                        .Single(r => r.name.EndsWith("LOD0")).bounds;
+                    float scale = 2.24f / sourceBounds.size.x;
+                    model.transform.localScale = new Vector3(scale, scale,
+                        Mathf.Min(scale, 1.10f / sourceBounds.size.z));
                     foreach (var old in model.GetComponentsInChildren<LODGroup>(true)) Object.DestroyImmediate(old);
                     var levels = new LOD[3];
                     for (int level = 0; level < 3; level++)
@@ -58,6 +65,7 @@ namespace CouchGuys.Editor
                     var profile = new SerializedObject(root.AddComponent<CouchVisualBounds>());
                     profile.FindProperty("m_collisionBounds").boundsValue = new Bounds(
                         root.transform.InverseTransformPoint(bounds.center), bounds.size);
+                    WriteGrabPoints(root, bounds, profile);
                     profile.ApplyModifiedPropertiesWithoutUndo();
                     PrefabUtility.SaveAsPrefabAsset(root, path);
                 }
@@ -65,6 +73,53 @@ namespace CouchGuys.Editor
             }
             AssetDatabase.SaveAssets();
             Validate();
+        }
+
+        // Sample each side independently: the chaise and curved couch do not
+        // follow a rectangular outline. Keep hands just outside actual upholstery.
+        private static void WriteGrabPoints(GameObject root, Bounds bounds, SerializedObject profile)
+        {
+            var renderer = root.GetComponentsInChildren<MeshRenderer>(true)
+                .Single(r => r.name.EndsWith("LOD0"));
+            var probe = renderer.gameObject.AddComponent<MeshCollider>();
+            try
+            {
+                probe.sharedMesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+                Physics.SyncTransforms();
+                profile.FindProperty("m_overrideGrabPoints").boolValue = true;
+                string[] names = { "frontLeft", "frontRight", "rearLeft", "rearRight" };
+                for (int i = 0; i < names.Length; i++)
+                {
+                    float side = i < 2 ? -1f : 1f;
+                    var local = new Vector3(bounds.center.x + (i % 2 == 0 ? -1f : 1f) * bounds.extents.x * .70f,
+                        Mathf.Min(.34f, bounds.size.y * .35f), bounds.center.z + side * (bounds.extents.z + 1f));
+                    var ray = new Ray(root.transform.TransformPoint(local), root.transform.TransformDirection(Vector3.back * side));
+                    if (!probe.Raycast(ray, out var hit, bounds.size.z + 2f))
+                        throw new Exception($"No couch surface at grab point {names[i]} on {root.name}");
+                    var point = root.transform.InverseTransformPoint(hit.point) + Vector3.forward * side * .065f;
+                    profile.FindProperty($"m_{names[i]}GrabPosition").vector3Value = point;
+                }
+            }
+            finally { Object.DestroyImmediate(probe); }
+        }
+
+        [MenuItem("Couch Guys/Couches/Align Medium Couch Grab Points")]
+        public static void AlignGrabPoints()
+        {
+            for (int i = 1; i <= 3; i++)
+            {
+                string path = $"{Prefabs}/MediumCouch_{i:00}.prefab";
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var component = root.GetComponent<CouchVisualBounds>();
+                    var profile = new SerializedObject(component);
+                    WriteGrabPoints(root, component.CollisionBounds, profile);
+                    profile.ApplyModifiedPropertiesWithoutUndo();
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
         }
 
         [MenuItem("Couch Guys/Couches/Validate Medium Couch Assets")]
@@ -98,8 +153,8 @@ namespace CouchGuys.Editor
                 if (profile == null || Vector3.Distance(profile.CollisionBounds.size, bounds.size) > .001f ||
                     Vector3.Distance(profile.CollisionBounds.center, bounds.center) > .001f)
                     throw new Exception("Collision bounds do not match the model: " + prefab.name);
-                if (bounds.size.x < 2.5f || bounds.size.x > 2.9f || bounds.size.y < 1.2f || bounds.size.y > 1.5f ||
-                    bounds.size.z < 1f || bounds.size.z > 1.8f || Mathf.Abs(bounds.min.y) > .002f)
+                if (bounds.size.x < 2.20f || bounds.size.x > 2.241f || bounds.size.y < .95f || bounds.size.y > 1.2f ||
+                    bounds.size.z < .85f || bounds.size.z > 1.101f || Mathf.Abs(bounds.min.y) > .002f)
                     throw new Exception("Unexpected scale/orientation: " + prefab.name + " " + bounds);
                 if (prefab.GetComponentsInChildren<Collider>(true).Length != 0 ||
                     prefab.GetComponentsInChildren<Rigidbody>(true).Length != 0)

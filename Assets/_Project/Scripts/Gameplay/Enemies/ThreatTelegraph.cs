@@ -93,6 +93,10 @@ namespace CouchGuys.Gameplay.Enemies
         public void CommitServer(float duration) => SetServer(ThreatAttackPhase.Committed, duration, null, AimPoint);
 
         [Server]
+        public void CommitServer(float duration, Vector3 point) =>
+            SetServer(ThreatAttackPhase.Committed, duration, null, point);
+
+        [Server]
         public void RecoverServer(float duration) => SetServer(ThreatAttackPhase.Recovering, duration, null, AimPoint);
 
         [Server]

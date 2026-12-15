@@ -2017,6 +2017,7 @@ namespace CouchGuys.Gameplay.Couch
         private void PlayImpactReactionObserversRpc(float speed, Vector3 normal)
         {
             float amount = Mathf.InverseLerp(2.25f, MaximumImpactReactionSpeed, speed);
+            CouchGuys.Feedback.PlayerGameFeel.CouchImpact(transform.position, amount);
             GetComponent<CouchGuys.Feedback.InteractionAudioPresenter>()?.CouchImpact(amount);
             Vector3 localNormal = transform.InverseTransformDirection(normal);
             m_visualImpulseEuler += new Vector3(

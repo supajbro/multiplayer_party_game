@@ -595,7 +595,7 @@ namespace CouchGuys.Player
             {
                 var loadingSled = SledController.FindLoadingSled(transform.position + Vector3.up);
                 m_sledInteractionPrompt = loadingSled == null ? "Press E to release couch" :
-                    loadingSled.HasCargoSpace ? $"Bring couch close to load automatically | {loadingSled.CargoStatus}" : loadingSled.LoadingStatus;
+                    loadingSled.GetCouchLoadingStatus(CarriedCouch);
                 return;
             }
             if (HasNearbyDepotButton(m_interactionRange))

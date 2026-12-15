@@ -1,0 +1,97 @@
+PASS: Settings contains input by suspending the invoking EventSystem
+PASS: Settings entrance completes at timeScale zero
+PASS: Five saved tabs
+PASS: No missing saved components
+PASS: Gameplay-1920x1080 panel fits 5% safe area
+PASS: Gameplay-1920x1080 label fits: Reticle
+PASS: Gameplay-1920x1080 value fits: Reticle
+PASS: Gameplay-1920x1080 label fits: HitMarkers
+PASS: Gameplay-1920x1080 value fits: HitMarkers
+PASS: Gameplay-1920x1080 label fits: InteractionPrompts
+PASS: Gameplay-1920x1080 value fits: InteractionPrompts
+PASS: Only selected Gameplay page active
+PASS: Right navigation enters Gameplay settings
+PASS: Video-1920x1080 panel fits 5% safe area
+PASS: Video-1920x1080 label fits: DisplayMode
+PASS: Video-1920x1080 value fits: DisplayMode
+PASS: Video-1920x1080 label fits: Resolution
+PASS: Video-1920x1080 value fits: Resolution
+PASS: Video-1920x1080 label fits: Quality
+PASS: Video-1920x1080 value fits: Quality
+PASS: Video-1920x1080 label fits: VSync
+PASS: Video-1920x1080 value fits: VSync
+PASS: Video-1920x1080 label fits: FrameLimit
+PASS: Video-1920x1080 value fits: FrameLimit
+PASS: Only selected Video page active
+PASS: Right navigation enters Video settings
+PASS: Audio-1920x1080 panel fits 5% safe area
+PASS: Audio-1920x1080 label fits: MasterVolume
+PASS: Audio-1920x1080 value fits: MasterVolume
+PASS: Audio-1920x1080 label fits: MusicVolume
+PASS: Audio-1920x1080 value fits: MusicVolume
+PASS: Audio-1920x1080 label fits: UiVolume
+PASS: Audio-1920x1080 value fits: UiVolume
+PASS: Audio-1920x1080 label fits: MuteUnfocused
+PASS: Audio-1920x1080 value fits: MuteUnfocused
+PASS: Only selected Audio page active
+PASS: Right navigation enters Audio settings
+PASS: Controls-1920x1080 panel fits 5% safe area
+PASS: Controls-1920x1080 label fits: MouseSensitivity
+PASS: Controls-1920x1080 value fits: MouseSensitivity
+PASS: Controls-1920x1080 label fits: ControllerSensitivity
+PASS: Controls-1920x1080 value fits: ControllerSensitivity
+PASS: Controls-1920x1080 label fits: InvertY
+PASS: Controls-1920x1080 value fits: InvertY
+PASS: Controls-1920x1080 label fits: ReverseScroll
+PASS: Controls-1920x1080 value fits: ReverseScroll
+PASS: Only selected Controls page active
+PASS: Right navigation enters Controls settings
+PASS: Accessibility-1920x1080 panel fits 5% safe area
+PASS: Accessibility-1920x1080 label fits: ReducedMotion
+PASS: Accessibility-1920x1080 value fits: ReducedMotion
+PASS: Accessibility-1920x1080 label fits: ReticleScale
+PASS: Accessibility-1920x1080 value fits: ReticleScale
+PASS: Accessibility-1920x1080 label fits: SettingsTextScale
+PASS: Accessibility-1920x1080 value fits: SettingsTextScale
+PASS: Only selected Accessibility page active
+PASS: Right navigation enters Accessibility settings
+PASS: Accessibility-large-text panel fits 5% safe area
+PASS: Accessibility-large-text label fits: ReducedMotion
+PASS: Accessibility-large-text value fits: ReducedMotion
+PASS: Accessibility-large-text label fits: ReticleScale
+PASS: Accessibility-large-text value fits: ReticleScale
+PASS: Accessibility-large-text label fits: SettingsTextScale
+PASS: Accessibility-large-text value fits: SettingsTextScale
+PASS: Audio-1280x720 panel fits 5% safe area
+PASS: Audio-1280x720 label fits: MasterVolume
+PASS: Audio-1280x720 value fits: MasterVolume
+PASS: Audio-1280x720 label fits: MusicVolume
+PASS: Audio-1280x720 value fits: MusicVolume
+PASS: Audio-1280x720 label fits: UiVolume
+PASS: Audio-1280x720 value fits: UiVolume
+PASS: Audio-1280x720 label fits: MuteUnfocused
+PASS: Audio-1280x720 value fits: MuteUnfocused
+PASS: Audio-1440x1080 panel fits 5% safe area
+PASS: Audio-1440x1080 label fits: MasterVolume
+PASS: Audio-1440x1080 value fits: MasterVolume
+PASS: Audio-1440x1080 label fits: MusicVolume
+PASS: Audio-1440x1080 value fits: MusicVolume
+PASS: Audio-1440x1080 label fits: UiVolume
+PASS: Audio-1440x1080 value fits: UiVolume
+PASS: Audio-1440x1080 label fits: MuteUnfocused
+PASS: Audio-1440x1080 value fits: MuteUnfocused
+PASS: Audio-2560x1080 panel fits 5% safe area
+PASS: Audio-2560x1080 label fits: MasterVolume
+PASS: Audio-2560x1080 value fits: MasterVolume
+PASS: Audio-2560x1080 label fits: MusicVolume
+PASS: Audio-2560x1080 value fits: MusicVolume
+PASS: Audio-2560x1080 label fits: UiVolume
+PASS: Audio-2560x1080 value fits: UiVolume
+PASS: Audio-2560x1080 label fits: MuteUnfocused
+PASS: Audio-2560x1080 value fits: MuteUnfocused
+PASS: Master volume previews immediately
+PASS: Mouse sensitivity and invert Y affect look
+FAIL: Unsaved changes require Apply/Discard/Cancel
+System.Exception: Unsaved changes require Apply/Discard/Cancel
+  at ReviewSharedSettings.Check (System.Boolean value, System.String message) [0x00029] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewSharedSettings.cs:58 
+  at ReviewSharedSettings.Tick () [0x0041c] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ReviewSharedSettings.cs:88 

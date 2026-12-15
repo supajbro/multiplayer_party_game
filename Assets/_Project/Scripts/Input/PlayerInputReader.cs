@@ -73,14 +73,15 @@ namespace CouchGuys.Input
         public Vector2 VehicleMove => MenuBlocked ? Vector2.zero : m_moveAction?.ReadValue<Vector2>() ?? Vector2.zero;
         public bool CanDriveTrolley => isActiveAndEnabled && !GameplaySuppressed && Time.timeScale > 0f;
         /// <summary>Unfiltered look intent while seated in a vehicle.</summary>
-        public Vector2 VehicleLook => MenuBlocked || m_emoteWheelOpen ? Vector2.zero : m_lookAction?.ReadValue<Vector2>() ?? Vector2.zero;
+        public Vector2 VehicleLook => MenuBlocked || m_emoteWheelOpen ? Vector2.zero : AdjustedLook();
         public bool ScriptedRideJumpPressedThisFrame => m_scriptedRide && !MenuBlocked && !m_emoteWheelOpen && (m_jumpAction?.WasPressedThisFrame() ?? false);
         /// <summary>Unfiltered interact state used to support hold-to-enter/exit while player gameplay is suppressed.</summary>
         public bool VehicleInteractHeld => !MenuBlocked && (m_interactAction?.IsPressed() ?? false);
         public bool VehicleInteractPressedThisFrame => m_consumedInteractFrame != Time.frameCount && !MenuBlocked && (m_interactAction?.WasPressedThisFrame() ?? false);
         public bool VehicleHornPressedThisFrame => !MenuBlocked && (Mouse.current?.leftButton.wasPressedThisFrame ?? false);
         public bool VehicleShootHeld => !MenuBlocked && (m_shootAction?.IsPressed() ?? false);
-        public Vector2 Look => !GameplaySuppressed ? m_lookAction?.ReadValue<Vector2>() ?? Vector2.zero : Vector2.zero;
+        public Vector2 Look => !GameplaySuppressed ? AdjustedLook() : Vector2.zero;
+        private Vector2 AdjustedLook() => CouchGuys.UI.GameSettings.AdjustLook(m_lookAction?.ReadValue<Vector2>() ?? Vector2.zero, m_lookAction?.activeControl?.device is Gamepad);
         public bool JumpPressedThisFrame => !GameplaySuppressed && (m_jumpAction?.WasPressedThisFrame() ?? false);
         public bool SprintHeld => !GameplaySuppressed && (m_sprintAction?.IsPressed() ?? false);
         public bool InteractPressedThisFrame => m_consumedInteractFrame != Time.frameCount && !GameplaySuppressed && (m_interactAction?.WasPressedThisFrame() ?? false);
@@ -115,7 +116,7 @@ namespace CouchGuys.Input
                 if (ui != null && (ui.IsPointerOverGameObject() || ui.currentSelectedGameObject != null)) return 0;
                 float scroll = Mouse.current?.scroll.ReadValue().y ?? 0f;
                 int direction = scroll > 0f ? -1 : scroll < 0f ? 1 : 0;
-                return m_invertHotbarScroll ? -direction : direction;
+                return m_invertHotbarScroll ^ CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.ReverseScroll) ? -direction : direction;
             }
         }
         public int WeaponSelectionPressedThisFrame => HotbarSelectionPressedThisFrame < 3

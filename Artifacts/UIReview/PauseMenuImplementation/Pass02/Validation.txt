@@ -1,0 +1,107 @@
+PASS: Entrance reaches saved position at timeScale zero
+PASS: Resume selected on open
+PASS: No missing saved components
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Down reaches Settings
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings is an inert placeholder
+PASS: No saved Settings callback
+PASS: Down reaches Exit Game
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Rapid reopening immediately restarts entrance from left
+PASS: Rapid reopened entrance completes
+PASS: Rapid reopened entrance completes
+PASS: Reduced motion has no translation
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area
+PASS: Reduced-motion action inside safe area

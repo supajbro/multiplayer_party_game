@@ -1,0 +1,24 @@
+PASS: Actual main-menu Settings opens shared prefab
+PASS: Main-menu settings uses its saved sorting order
+PASS: Main-menu-Audio panel fits 5% safe area
+PASS: Main-menu-Audio label fits: MasterVolume
+PASS: Main-menu-Audio value fits: MasterVolume
+PASS: Main-menu-Audio label fits: MusicVolume
+PASS: Main-menu-Audio value fits: MusicVolume
+PASS: Main-menu-Audio label fits: UiVolume
+PASS: Main-menu-Audio value fits: UiVolume
+PASS: Main-menu-Audio label fits: MuteUnfocused
+PASS: Main-menu-Audio value fits: MuteUnfocused
+PASS: Main-menu-Video panel fits 5% safe area
+PASS: Main-menu-Video label fits: DisplayMode
+PASS: Main-menu-Video value fits: DisplayMode
+PASS: Main-menu-Video label fits: Resolution
+PASS: Main-menu-Video value fits: Resolution
+PASS: Main-menu-Video label fits: Quality
+PASS: Main-menu-Video value fits: Quality
+PASS: Main-menu-Video label fits: VSync
+PASS: Main-menu-Video value fits: VSync
+PASS: Main-menu-Video label fits: FrameLimit
+PASS: Main-menu-Video value fits: FrameLimit
+PASS: Closing settings keeps original Home page
+PASS: Main-menu Settings button focus restored

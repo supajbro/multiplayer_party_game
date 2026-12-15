@@ -1,0 +1,95 @@
+PASS: Entrance reaches saved position at timeScale zero
+PASS: Resume selected on open
+PASS: No missing saved components
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1920x1080 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1280x720 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-1440x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Pause-2560x1080 action inside safe area
+PASS: Down reaches Settings
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings-focus action inside safe area
+PASS: Settings is an inert placeholder
+PASS: No saved Settings callback
+PASS: Down reaches Exit Game
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Exit-focus action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+PASS: Entrance-end action inside safe area
+FAIL: Rapid reopening restarts entrance from left
+System.Exception: Rapid reopening restarts entrance from left
+  at ImplementPauseMenu.Check (System.Boolean pass, System.String message) [0x00029] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ImplementPauseMenu.cs:124 
+  at ImplementPauseMenu.Tick () [0x00338] in C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\.utmp\depot-menu-unity\Assets\Editor\ImplementPauseMenu.cs:153 

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using CouchGuys.Gameplay.Enemies;
 using UnityEngine;
 
 namespace CouchGuys.Gameplay.Depot
@@ -21,6 +23,22 @@ namespace CouchGuys.Gameplay.Depot
         [SerializeField, Min(0f)] private float m_combatReductionDuration = 1f;
         [SerializeField, Min(0f)] private float m_combatRestoreDuration = 2f;
 
+        [Header("Local Rogue Car Music")]
+        [SerializeField] private AudioSource m_rogueSource;
+        [SerializeField] private AudioClip m_rogueClip;
+        [SerializeField, Min(0f)] private float m_rogueEntryDistance = 35f;
+        [SerializeField, Min(0f)] private float m_rogueExitDistance = 45f;
+        [SerializeField, Min(0f)] private float m_backgroundFadeOutDuration = 1.5f;
+        [SerializeField, Min(0f)] private float m_rogueFadeInDuration = 2f;
+        [SerializeField, Min(0f)] private float m_rogueFadeOutDuration = 2f;
+        [SerializeField, Min(0f)] private float m_backgroundRestoreDuration = 2.5f;
+        [SerializeField, Range(0f, 1f)] private float m_rogueVolumeMultiplier = 1f;
+
+        private readonly HashSet<RogueCar> m_nearbyCars = new();
+        private float m_rogueLevel;
+        private bool m_rogueStarted;
+        internal float BackgroundGain { get; private set; } = 1f;
+
         private enum Cycle { Playing, FadingOut, Silent }
         private Cycle m_cycle;
         private bool m_outside, m_started, m_paused, m_inCombat;
@@ -28,6 +46,14 @@ namespace CouchGuys.Gameplay.Depot
 
         private void Awake()
         {
+            if (m_rogueSource != null)
+            {
+                m_rogueSource.playOnAwake = false;
+                m_rogueSource.loop = true;
+                m_rogueSource.spatialBlend = 0f;
+                m_rogueSource.clip = m_rogueClip;
+                m_rogueSource.volume = 0f;
+            }
             if (m_source == null) return;
             m_source.playOnAwake = false;
             m_source.loop = true;
@@ -42,10 +68,67 @@ namespace CouchGuys.Gameplay.Depot
         /// </summary>
         public void SetCombatActive(bool active) => m_inCombat = active;
 
+        // The depot supplies its single owned client player; never use server targeting.
+        internal void TickRogueMusic(Transform localPlayer)
+        {
+            if (!isActiveAndEnabled || localPlayer == null)
+            {
+                Suspend();
+                return;
+            }
+            if (m_rogueSource == null || m_rogueClip == null) return;
+
+            float entry = Mathf.Max(0f, m_rogueEntryDistance);
+            float exit = Mathf.Max(entry + 0.1f, m_rogueExitDistance);
+            Vector3 position = localPlayer.position;
+            m_nearbyCars.RemoveWhere(car => car == null || !car.IsLocalMusicThreat ||
+                (car.transform.position - position).sqrMagnitude > exit * exit);
+            foreach (var car in RogueCar.Instances)
+                if (car != null && car.IsLocalMusicThreat &&
+                    (car.transform.position - position).sqrMagnitude <= entry * entry)
+                    m_nearbyCars.Add(car);
+
+            float delta = Time.unscaledDeltaTime;
+            if (m_nearbyCars.Count > 0)
+            {
+                // Finish silencing the background before bringing in the rock track.
+                BackgroundGain = Move(BackgroundGain, 0f, m_backgroundFadeOutDuration, delta);
+                if (BackgroundGain == 0f)
+                {
+                    if (!m_rogueStarted)
+                    {
+                        m_rogueSource.Play();
+                        m_rogueStarted = true;
+                    }
+                    m_rogueLevel = Move(m_rogueLevel, 1f, m_rogueFadeInDuration, delta);
+                }
+            }
+            else
+            {
+                m_rogueLevel = Move(m_rogueLevel, 0f, m_rogueFadeOutDuration, delta);
+                if (m_rogueLevel == 0f)
+                {
+                    if (m_rogueStarted) m_rogueSource.Stop();
+                    m_rogueStarted = false;
+                    BackgroundGain = Move(BackgroundGain, 1f, m_backgroundRestoreDuration, delta);
+                }
+            }
+            m_rogueSource.volume = Mathf.Clamp01(m_maximumVolume) * CouchGuys.UI.GameSettings.MusicGain *
+                Mathf.Clamp01(m_rogueVolumeMultiplier) * m_rogueLevel;
+        }
+
         // Called by the depot's existing update; no extra player searches, triggers or Update polling.
         internal void TickLocalMusic(bool outside)
         {
             if (!isActiveAndEnabled || m_source == null || m_musicClip == null) return;
+            if (BackgroundGain < 1f)
+            {
+                // Freeze the break timer and preserve playback position during the override.
+                if (BackgroundGain == 0f) Pause();
+                else if (m_started && m_paused && outside && m_cycle == Cycle.Playing) Resume();
+                m_source.volume = Mathf.Clamp01(m_maximumVolume) * CouchGuys.UI.GameSettings.MusicGain * m_level * m_combatGain * BackgroundGain;
+                return;
+            }
             float delta = Time.unscaledDeltaTime;
             if (outside != m_outside)
             {
@@ -84,6 +167,7 @@ namespace CouchGuys.Gameplay.Depot
             }
 
             bool audible = outside && m_cycle == Cycle.Playing;
+            if (audible && m_paused) Resume();
             m_level = Move(m_level, audible ? 1f : 0f, m_fadeDuration, delta);
             float combatTarget = m_inCombat ? Mathf.Clamp01(m_combatVolumeMultiplier) : 1f;
             float combatDuration = m_inCombat ? m_combatReductionDuration : m_combatRestoreDuration;
@@ -91,7 +175,7 @@ namespace CouchGuys.Gameplay.Depot
             float combatRange = 1f - Mathf.Clamp01(m_combatVolumeMultiplier);
             m_combatGain = combatDuration <= 0f ? combatTarget : Mathf.MoveTowards(
                 m_combatGain, combatTarget, combatRange * delta / combatDuration);
-            m_source.volume = Mathf.Clamp01(m_maximumVolume) * m_level * m_combatGain;
+            m_source.volume = Mathf.Clamp01(m_maximumVolume) * CouchGuys.UI.GameSettings.MusicGain * m_level * m_combatGain;
             if (!audible && m_level == 0f)
             {
                 Pause();
@@ -134,6 +218,15 @@ namespace CouchGuys.Gameplay.Depot
 
         internal void Suspend()
         {
+            m_nearbyCars.Clear();
+            m_rogueLevel = 0f;
+            m_rogueStarted = false;
+            BackgroundGain = 1f;
+            if (m_rogueSource != null)
+            {
+                m_rogueSource.Stop();
+                m_rogueSource.volume = 0f;
+            }
             Pause();
             m_outside = false;
             m_level = m_timer = 0f;

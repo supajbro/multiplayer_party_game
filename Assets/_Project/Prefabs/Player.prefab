@@ -1096,6 +1096,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 5989734788707416740}
   - {fileID: 8891246800000000002}
   - {fileID: 6688708021088803198}
   - {fileID: 3092041441408306003}
@@ -3217,3 +3218,65 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Player.PlayerSpeedBoost
   m_settings: {fileID: 11400000, guid: cecf81f2609a4cdd8bab753c2a9fe794, type: 2}
+--- !u!1001 &6198347631959178634
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7821314862522154539}
+    m_Modifications:
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7186670689617247022, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+      propertyPath: m_Name
+      value: PlayerSpeedBoostVFX
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+--- !u!4 &5989734788707416740 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 367927766059517742, guid: 110b213569c78984fa3d7a4ae7b80b0b, type: 3}
+  m_PrefabInstance: {fileID: 6198347631959178634}
+  m_PrefabAsset: {fileID: 0}

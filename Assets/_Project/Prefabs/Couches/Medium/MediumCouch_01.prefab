@@ -42,8 +42,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8486881425384864988}
   serializedVersion: 2
-  m_LocalReferencePoint: {x: 0, y: 0.645, z: 0.028357685}
-  m_Size: 2.76
+  m_LocalReferencePoint: {x: 0, y: 0.52347827, z: 0.023014933}
+  m_Size: 2.24
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -74,8 +74,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Couch.CouchVisualBounds
   m_collisionBounds:
-    m_Center: {x: 0, y: 0.645, z: 0.027854592}
-    m_Extent: {x: 1.38, y: 0.645, z: 0.57285464}
+    m_Center: {x: 0, y: 0.52347827, z: 0.022606626}
+    m_Extent: {x: 1.12, y: 0.52347827, z: 0.4649255}
+  m_overrideGrabPoints: 1
+  m_frontLeftGrabPosition: {x: -0.7839999, y: 0.34, z: -0.48297098}
+  m_frontRightGrabPosition: {x: 0.784, y: 0.33999997, z: -0.48297098}
+  m_rearLeftGrabPosition: {x: -0.784, y: 0.33999997, z: 0.49108693}
+  m_rearRightGrabPosition: {x: 0.7839999, y: 0.34, z: 0.49108693}
 --- !u!1001 &4474229226497016841
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -84,6 +89,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 9196028393239193138}
     m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.8115942
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.8115942
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.8115942
+      objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 69cbb3a330155f58a71468173a7df47c, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0

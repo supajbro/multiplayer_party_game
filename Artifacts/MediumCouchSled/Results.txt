@@ -1,0 +1,6 @@
+PASS: Medium mesh/LOD/material/collision validation.
+PASS: All three Medium variants fit and select each of the four saved sled docks.
+PASS: All twelve live grab transforms match saved overrides after translation and rotation.
+PASS: Each grab is 6-7 cm outside the actual LOD0 mesh surface.
+PASS: Oversized couch reports rejection in loading prompt.
+PASS: Tier selection and Hard couch asset regressions.

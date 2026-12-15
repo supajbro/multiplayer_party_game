@@ -1,0 +1,5 @@
+Previous body bounds Center: (0.02, 0.92, 0.01), Extents: (0.25, 0.90, 0.29)
+Robot rest bounds Center: (0.00, 1.23, -0.12), Extents: (1.06, 1.15, 0.99)
+Visual scale 0.783899
+Position (0.00, -0.04, 0.00)
+Gun socket GrappleThief_LOD0/GrappleThief_Rig/Root/Torso/UpperArm_R/LowerArm_R/Hand_R/Weapon_GrappleGun

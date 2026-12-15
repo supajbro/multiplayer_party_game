@@ -121,6 +121,8 @@ namespace CouchGuys.UI
         public Slider VolumeSlider;
         public Toggle ReducedMotionToggle;
         public Button SettingsBack;
+        public SharedSettingsMenuView SharedSettingsPrefab;
+        private SharedSettingsMenuView m_sharedSettings;
         [Header("Scene bindings (overrides on the scene instance)")]
         public Camera MenuCamera;
         public Transform CharacterAnchor;
@@ -142,7 +144,7 @@ namespace CouchGuys.UI
         public AudioClip ConfirmClip;
         [Range(0, 1)] public float ConfirmVolume = .3f;
 
-        public bool ReducedMotion => ReducedMotionToggle != null && ReducedMotionToggle.isOn;
+        public bool ReducedMotion => GameSettings.ReducedMotion;
         private static bool s_entered;
         private DepotMenuPage m_page;
         private SteamLobbyController m_lobby;
@@ -181,9 +183,8 @@ namespace CouchGuys.UI
             }
             m_enterLogoPosition = Logo.anchoredPosition; m_enterLogoSize = Logo.sizeDelta;
             m_defaultPromptPosition = InputPrompts.rectTransform.anchoredPosition;
-            VolumeSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("MainMenu.MasterVolume", 1f));
-            AudioListener.volume = VolumeSlider.value;
-            ReducedMotionToggle.SetIsOnWithoutNotify(PlayerPrefs.GetInt("MainMenu.ReducedMotion", 0) != 0);
+            VolumeSlider.SetValueWithoutNotify(GameSettings.Get(SettingKey.MasterVolume));
+            ReducedMotionToggle.SetIsOnWithoutNotify(GameSettings.ReducedMotion);
             Bind(HostButton, OpenHost); Bind(JoinButton, OpenJoin); Bind(CustomiseButton, OpenCustomise);
             Bind(SettingsButton, OpenSettings); Bind(HostBack, Back); Bind(JoinBack, Back);
             Bind(PublicButton, () => SetVisibility(true)); Bind(FriendsButton, () => SetVisibility(false));
@@ -259,7 +260,7 @@ namespace CouchGuys.UI
             // The project's saved UIButtonAudio service supplies button clicks globally.
             button.onClick.AddListener(() => { if (!m_transitioning) action(); });
         }
-        private void PlayConfirm() { if (UiAudio != null && ConfirmClip != null) UiAudio.PlayOneShot(ConfirmClip, ConfirmVolume); }
+        private void PlayConfirm() { if (UiAudio != null && ConfirmClip != null) UiAudio.PlayOneShot(ConfirmClip, ConfirmVolume * GameSettings.UiGain); }
         public void ShowHint(string text)
         {
             if (m_page == HostPage && HostTitle != null) { HintLabel.text = HostHint; return; }
@@ -305,6 +306,7 @@ namespace CouchGuys.UI
         private void SetLogo(float p) { Logo.anchoredPosition = Vector2.Lerp(m_enterLogoPosition, HomeLogoPosition, p); Logo.sizeDelta = Vector2.Lerp(m_enterLogoSize, HomeLogoSize, p); }
         private void Update()
         {
+            if (SharedSettingsMenuView.IsOpen) return;
             if (m_page == null) return;
             if (!m_transitioning && !m_waiting && !LoadingScreenController.BlocksGameplayInput &&
                 ((Keyboard.current?.escapeKey.wasPressedThisFrame ?? false) || (Gamepad.current?.buttonEast.wasPressedThisFrame ?? false))) Back();
@@ -344,12 +346,14 @@ namespace CouchGuys.UI
         public void OpenSettings()
         {
             if (m_page != HomePage) return;
-            m_settingsReturn = m_page; m_returnSelection = SettingsButton.gameObject; Navigate(SettingsPage);
+            if (SharedSettingsPrefab == null) { Debug.LogError("Shared settings prefab is not assigned.", this); return; }
+            if (m_sharedSettings == null) m_sharedSettings = Instantiate(SharedSettingsPrefab, transform);
+            m_sharedSettings.Open(SettingsButton.gameObject);
         }
         public void CloseSettings() { PlayerPrefs.Save(); Navigate(m_settingsReturn != null ? m_settingsReturn : HomePage, m_returnSelection); }
         public void Back()
         {
-            if (m_transitioning || m_waiting || LoadingScreenController.BlocksGameplayInput) return;
+            if (SharedSettingsMenuView.BlocksBackThisFrame || m_transitioning || m_waiting || LoadingScreenController.BlocksGameplayInput) return;
             if (m_page == SettingsPage) { CloseSettings(); return; }
             if (m_page == CustomisePage && m_lobby != null && m_lobby.IsInLobby) { Navigate(LobbyPage); return; }
             if (m_page == LobbyPage) { LeaveLobby(); return; }
@@ -689,8 +693,8 @@ namespace CouchGuys.UI
             CharacterIndex.text = $"{Characters.SelectedIndex + 1} of {Characters.Count}";
             PreviousCharacter.interactable = NextCharacter.interactable = Characters.Count > 1;
         }
-        private void SetVolume(float value) { AudioListener.volume = value; PlayerPrefs.SetFloat("MainMenu.MasterVolume", value); }
-        private void SetReducedMotion(bool value) { PlayerPrefs.SetInt("MainMenu.ReducedMotion", value ? 1 : 0); PlayerPrefs.Save(); }
+        private void SetVolume(float value) { var data = GameSettings.Saved; data[SettingKey.MasterVolume] = value; GameSettings.Commit(data); }
+        private void SetReducedMotion(bool value) { var data = GameSettings.Saved; data[SettingKey.ReducedMotion] = value ? 1 : 0; GameSettings.Commit(data); }
         private void OnDestroy()
         {
             m_inputSubscription?.Dispose(); PlayerPrefs.Save();

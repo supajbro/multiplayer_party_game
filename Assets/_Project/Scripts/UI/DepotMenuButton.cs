@@ -52,7 +52,7 @@ namespace CouchGuys.UI
                 var text = focused ? FocusedLabelColor : NormalLabelColor;
                 if (Label.color != text) Label.color = text;
             }
-            float scale = m_menu != null && m_menu.ReducedMotion ? 1f :
+            float scale = (m_menu != null ? m_menu.ReducedMotion : GameSettings.ReducedMotion) ? 1f :
                 !m_button.IsInteractable() ? 1f : m_pressed ? m_pressScale : focused ? m_focusScale : 1f;
             transform.localScale = Vector3.Lerp(transform.localScale, Vector3.one * scale,
                 1f - Mathf.Exp(-m_response * Time.unscaledDeltaTime));

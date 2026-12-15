@@ -14,10 +14,8 @@ namespace CouchGuys.Editor
     public static class SessionMenuPrefabBuilder
     {
         private const string Root = "Assets/Prefabs/UI/";
+        private const string PausePath = "Assets/_Project/Prefabs/UI/PauseMenu.prefab";
         private const string Transition = "Assets/Scenes/RetryTransition.unity";
-
-        [InitializeOnLoadMethod]
-        private static void ScheduleInstall() => EditorApplication.delayCall += Install;
 
         [MenuItem("Couch Guys/Build Session Menus")]
         public static void Install()
@@ -25,7 +23,9 @@ namespace CouchGuys.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             System.IO.Directory.CreateDirectory(Root);
             AssetDatabase.Refresh();
-            if (AssetDatabase.LoadAssetAtPath<SessionMenuView>(Root + "PauseMenu.prefab") == null) Build(false);
+            // Pause is an authored asset. Never replace it with the legacy menu builder.
+            if (AssetDatabase.LoadAssetAtPath<SessionMenuView>(PausePath) == null)
+                throw new System.InvalidOperationException("The saved pause-menu prefab is missing: " + PausePath);
             if (AssetDatabase.LoadAssetAtPath<SessionMenuView>(Root + "GameOverMenu.prefab") == null) Build(true);
             foreach (string name in new[] { "SoloNetworkBootstrap", "SteamMultiplayerBootstrap" })
             {
@@ -39,7 +39,7 @@ namespace CouchGuys.Editor
                 // Keep existing Inspector assignments and avoid reserializing transports on every reload.
                 if (pause.objectReferenceValue == null || gameOver.objectReferenceValue == null)
                 {
-                    if (pause.objectReferenceValue == null) pause.objectReferenceValue = AssetDatabase.LoadAssetAtPath<SessionMenuView>(Root + "PauseMenu.prefab");
+                    if (pause.objectReferenceValue == null) pause.objectReferenceValue = AssetDatabase.LoadAssetAtPath<SessionMenuView>(PausePath);
                     if (gameOver.objectReferenceValue == null) gameOver.objectReferenceValue = AssetDatabase.LoadAssetAtPath<SessionMenuView>(Root + "GameOverMenu.prefab");
                     serialized.ApplyModifiedPropertiesWithoutUndo();
                     PrefabUtility.SaveAsPrefabAsset(root, path);

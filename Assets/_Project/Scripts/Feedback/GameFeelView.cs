@@ -39,6 +39,7 @@ namespace CouchGuys.Feedback
 
         public void SetDriving(float intensity, float streaks)
         {
+            if (CouchGuys.UI.GameSettings.ReducedMotion) streaks = 0f;
             foreach (Image image in m_speedStreaks)
                 SetAlpha(image, streaks * m_settings.MaximumStreakOpacity);
             m_windAudio.volume = intensity * m_settings.WindVolume;

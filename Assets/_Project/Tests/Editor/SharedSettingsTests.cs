@@ -1,0 +1,82 @@
+using System.Linq;
+using CouchGuys.UI;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CouchGuys.Tests.Editor
+{
+    public sealed class SharedSettingsTests
+    {
+        const string Path="Assets/_Project/Prefabs/UI/Settings/SharedSettingsMenu.prefab";
+        [Test] public void SharedPrefabHasEverySettingExactlyOnce()
+        {
+            var view=AssetDatabase.LoadAssetAtPath<SharedSettingsMenuView>(Path);
+            Assert.That(view,Is.Not.Null);Assert.That(view.Tabs.Length,Is.EqualTo(5));
+            var rows=view.Tabs.SelectMany(t=>t.Rows).ToArray();
+            // Gameplay currently has mouse look bindings only; do not expose an inert controller sensitivity.
+            Assert.That(rows.Length,Is.EqualTo((int)SettingKey.Count-1));Assert.That(rows.Any(r=>r.Key==SettingKey.ControllerSensitivity),Is.False);Assert.That(rows.Select(r=>r.Key).Distinct().Count(),Is.EqualTo(rows.Length));
+            foreach(var row in rows){Assert.That(row.Label,Is.Not.Null);Assert.That(row.ValueLabel,Is.Not.Null);Assert.That(row.FocusControl,Is.Not.Null);}
+            Assert.That(view.GetComponentsInChildren<MonoBehaviour>(true).All(c=>c!=null),Is.True);
+            var rect=(RectTransform)view.transform;Assert.That(rect.anchorMin,Is.EqualTo(Vector2.zero));Assert.That(rect.anchorMax,Is.EqualTo(Vector2.one));
+            Assert.That(view.OverrideParentSorting,Is.True);
+        }
+        [Test] public void MainAndPauseReferenceTheSameSavedPrefab()
+        {
+            var shared=AssetDatabase.LoadAssetAtPath<SharedSettingsMenuView>(Path);
+            var main=AssetDatabase.LoadAssetAtPath<DepotMenuController>("Assets/_Project/Prefabs/UI/DepotMenu/DepotMenuUI.prefab");
+            var pause=AssetDatabase.LoadAssetAtPath<PauseMenuPresentation>("Assets/_Project/Prefabs/UI/PauseMenu.prefab");
+            Assert.That(main.SharedSettingsPrefab,Is.EqualTo(shared));Assert.That(pause.SettingsPrefab,Is.EqualTo(shared));
+            Assert.That(shared.GetComponent<Canvas>().sortingOrder,Is.GreaterThan(pause.GetComponent<Canvas>().sortingOrder));
+        }
+        [TestCase(SettingKey.MasterVolume,-5,0)]
+        [TestCase(SettingKey.MasterVolume,20,1)]
+        [TestCase(SettingKey.MouseSensitivity,0,.25f)]
+        [TestCase(SettingKey.ReticleScale,99,1.5f)]
+        [TestCase(SettingKey.SettingsTextScale,99,1.2f)]
+        public void PersistedValuesAreClamped(SettingKey key,float input,float expected)=>Assert.That(GameSettings.Clamp(key,input),Is.EqualTo(expected).Within(.001));
+        [Test] public void DraftAndSavedSnapshotsDoNotAlias()
+        {
+            var saved=GameSettings.Saved;var copy=saved.Copy();copy[SettingKey.MasterVolume]=.123f;
+            Assert.That(saved[SettingKey.MasterVolume],Is.Not.EqualTo(copy[SettingKey.MasterVolume]));
+            Assert.That(GameSettings.Saved[SettingKey.MasterVolume],Is.EqualTo(saved[SettingKey.MasterVolume]));
+        }
+        [Test] public void PreviewAndDiscardRestoreGlobalAudioAndInput()
+        {
+            var original=GameSettings.Saved;
+            try
+            {
+                var draft=original.Copy();draft[SettingKey.MasterVolume]=.37f;draft[SettingKey.MuteUnfocused]=0;draft[SettingKey.MouseSensitivity]=2;draft[SettingKey.InvertY]=1;
+                GameSettings.Preview(draft);Assert.That(AudioListener.volume,Is.EqualTo(.37f).Within(.001));
+                Assert.That(GameSettings.AdjustLook(Vector2.one,false),Is.EqualTo(new Vector2(2,-2)));
+                Assert.That(GameSettings.Equal(GameSettings.Saved,original),Is.True);GameSettings.Restore();Assert.That(GameSettings.Equal(GameSettings.Current,original),Is.True);
+            }
+            finally{GameSettings.Preview(original,true);}
+        }
+        [Test] public void DisplayDetectionIgnoresOtherSettings()
+        {
+            var a=GameSettings.Saved;var b=a.Copy();b[SettingKey.MasterVolume]=.12f;Assert.That(GameSettings.VideoChanged(a,b),Is.False);
+            b.Width+=100;Assert.That(GameSettings.VideoChanged(a,b),Is.True);
+        }
+        [Test] public void ReticlePreferenceScalesGeometryAndKeepsHitMarkersIndependent()
+        {
+            var saved=GameSettings.Saved;
+            var prefab=AssetDatabase.LoadAssetAtPath<CouchGuys.Gameplay.Weapons.WeaponReticleView>("Assets/_Project/Prefabs/UI/WeaponReticle.prefab");
+            var view=Object.Instantiate(prefab);
+            try
+            {
+                var data=saved.Copy();data[SettingKey.Reticle]=1;data[SettingKey.HitMarkers]=1;data[SettingKey.ReticleScale]=1;GameSettings.Preview(data);
+                var settings=AssetDatabase.LoadAssetAtPath<CouchGuys.Gameplay.Weapons.ReticleSettings>("Assets/_Project/Settings/Reticles/ShotgunReticle.asset");
+                view.SetSettings(settings);view.UpdatePresentation(0,Color.white);
+                var serialized=new SerializedObject(view);var dot=(Image)serialized.FindProperty("m_centreDot").objectReferenceValue;
+                float size=dot.rectTransform.sizeDelta.x;
+                data[SettingKey.ReticleScale]=1.5f;data[SettingKey.Reticle]=0;GameSettings.Preview(data);view.SetAimScreenPoint(null);view.UpdatePresentation(0,Color.white);view.PlayHitMarker(false);
+                Assert.That(dot.enabled,Is.False);Assert.That(dot.rectTransform.sizeDelta.x,Is.EqualTo(size*1.5f).Within(.01));
+                var marker=(CanvasGroup)serialized.FindProperty("m_hitMarkerGroup").objectReferenceValue;
+                Assert.That(marker.alpha,Is.EqualTo(1));
+            }
+            finally{Object.DestroyImmediate(view.gameObject);GameSettings.Preview(saved,true);}
+        }
+    }
+}

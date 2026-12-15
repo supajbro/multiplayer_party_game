@@ -82,7 +82,7 @@ namespace CouchGuys.UI
             AudioClip clip = success ? s_instance.m_deliverySuccess : s_instance.m_deliveryFailure;
             // One-shots overlap, including several deliveries resolved in the same network tick.
             // A separate UI source keeps button pitch variation from affecting result sounds.
-            if (clip != null) s_instance.m_deliverySource.PlayOneShot(clip, s_instance.m_deliveryVolume);
+            if (clip != null) s_instance.m_deliverySource.PlayOneShot(clip, s_instance.m_deliveryVolume * GameSettings.UiGain);
         }
 
         public static void PlayInteraction()
@@ -90,7 +90,7 @@ namespace CouchGuys.UI
             if (s_instance == null) Initialise();
             if (s_instance == null || s_instance.m_deliverySource == null || s_instance.m_interaction == null) return;
             // Reuse the normal-pitch UI source so button click pitch does not affect this sound.
-            s_instance.m_deliverySource.PlayOneShot(s_instance.m_interaction, s_instance.m_interactionVolume);
+            s_instance.m_deliverySource.PlayOneShot(s_instance.m_interaction, s_instance.m_interactionVolume * GameSettings.UiGain);
         }
 
         private void Update()
@@ -119,7 +119,7 @@ namespace CouchGuys.UI
             {
                 float variation = Mathf.Clamp(m_pitchVariation, 0f, 0.1f);
                 m_source.pitch = UnityEngine.Random.Range(1f - variation, 1f + variation);
-                m_source.PlayOneShot(m_click, m_clickVolume);
+                m_source.PlayOneShot(m_click, m_clickVolume * GameSettings.UiGain);
             }
         }
 

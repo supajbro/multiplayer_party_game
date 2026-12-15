@@ -16,14 +16,23 @@ namespace CouchGuys.Tests.Editor
         [TestCase("GameOverMenu", true)]
         public void MenuPrefabsHaveEditableControls(string name, bool voting)
         {
-            var view = AssetDatabase.LoadAssetAtPath<SessionMenuView>($"Assets/Prefabs/UI/{name}.prefab");
+            var view = AssetDatabase.LoadAssetAtPath<SessionMenuView>(voting ? $"Assets/Prefabs/UI/{name}.prefab" : "Assets/_Project/Prefabs/UI/PauseMenu.prefab");
             Assert.That(view, Is.Not.Null);
             Assert.That(view.PrimaryButton, Is.Not.Null);
             Assert.That(view.ExitButton, Is.Not.Null);
             Assert.That(view.GetComponent<Canvas>().renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
             Assert.That(view.GetComponent<GraphicRaycaster>(), Is.Not.Null);
             Assert.That(view.GetComponentInChildren<EventSystem>(true), Is.Not.Null);
-            Assert.That(view.PrimaryButton.GetComponentInChildren<Text>().text, Is.EqualTo(voting ? "Retry" : "Resume"));
+            string label = voting ? view.PrimaryButton.GetComponentInChildren<Text>().text : view.PrimaryButton.GetComponentInChildren<TMPro.TMP_Text>().text;
+            Assert.That(label, Is.EqualTo(voting ? "Retry" : "Resume"));
+            if (!voting)
+            {
+                var presentation = view.GetComponent<PauseMenuPresentation>();
+                Assert.That(presentation.SettingsButton, Is.Not.Null);
+                Assert.That(presentation.SettingsButton.onClick.GetPersistentEventCount(), Is.Zero);
+                Assert.That(view.PrimaryButton.navigation.selectOnDown, Is.EqualTo(presentation.SettingsButton));
+                Assert.That(presentation.SettingsButton.navigation.selectOnDown, Is.EqualTo(view.ExitButton));
+            }
             if (voting)
             {
                 Assert.That(view.ProgressLabel, Is.Not.Null);
