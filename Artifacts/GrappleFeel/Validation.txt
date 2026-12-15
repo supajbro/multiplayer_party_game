@@ -1,0 +1,10 @@
+PASS: Saved settings/references, 16-point rope, controller binding, wider arcs, speed cap, throw lift, vehicle scaling and invalid aim checks.
+PASS: Host throws and releases Couch.prefab; stale, invalid and repeated requests rejected.
+PASS: Host throws and releases Thief.prefab; stale, invalid and repeated requests rejected.
+PASS: Host throws and releases Truck.prefab; stale, invalid and repeated requests rejected.
+PASS: Host throws and releases Pedestrian_01.prefab; stale, invalid and repeated requests rejected.
+PASS: Player target receives server-authorized throw on owning movement motor.
+PASS: World grapples reject target throws.
+PASS: Actual saved pull AudioSource pitch and target volume increase with effort.
+PASS: Actual saved rope rendered at extension/snap/settled phases; retraction ends cleanly.
+PASS: Pull audio pitch and volume rise with effort; completion/cancel/break/throw use distinct existing cues.

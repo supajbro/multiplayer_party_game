@@ -19,6 +19,10 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField, Min(0f)] private float m_cooldownSeconds = 4f;
         [Tooltip("Lifetime powered flight time. Cooldown never replenishes this fuel.")]
         [SerializeField, Min(.1f)] private float m_totalUsageSeconds = 30f;
+        [Tooltip("Horizontal movement speed during powered flight, in units per second. Uses movement input in every direction.")]
+        [SerializeField, Min(.1f)] private float m_horizontalSpeed = 10f;
+        [Tooltip("Horizontal flight speed multiplier while carrying a couch. Also raises the carried couch's movement speed.")]
+        [SerializeField, Range(.1f, 1f)] private float m_carryHorizontalMultiplier = .65f;
         [SerializeField, Min(.1f)] private float m_riseSpeed = 6f;
         [Tooltip("Rise speed multiplier while carrying a couch.")]
         [SerializeField, Range(.1f, 1f)] private float m_carryRiseMultiplier = .5f;
@@ -32,6 +36,8 @@ namespace CouchGuys.Gameplay.Weapons
         public float FlightSeconds => Mathf.Max(.1f, m_flightSeconds);
         public float CooldownSeconds => Mathf.Max(0f, m_cooldownSeconds);
         public float TotalUsageSeconds => Mathf.Max(.1f, m_totalUsageSeconds);
+        public float HorizontalSpeed => Mathf.Max(.1f, m_horizontalSpeed);
+        public float CarryHorizontalMultiplier => Mathf.Clamp(m_carryHorizontalMultiplier, .1f, 1f);
         public float RiseSpeed => Mathf.Max(.1f, m_riseSpeed);
     }
 }

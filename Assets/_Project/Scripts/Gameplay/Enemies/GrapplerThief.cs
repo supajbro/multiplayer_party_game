@@ -49,7 +49,7 @@ namespace CouchGuys.Gameplay.Enemies
         {
             m_delivery = FindFirstObjectByType<DeliveryManager>();
             m_nextEvaluation = 0f;
-            m_nextAttack = Time.time + m_settings.AimWindup;
+            m_nextAttack = Time.time;
         }
 
         public static bool IsTargetable(PlayerHealth player) => player != null &&
@@ -151,6 +151,16 @@ namespace CouchGuys.Gameplay.Enemies
                 m_windupEnds = 0f;
                 return;
             }
+            BeginAttackServer();
+        }
+
+        private void BeginAttackServer()
+        {
+            if (m_settings.AimWindup <= 0f)
+            {
+                FireGrappleServer();
+                return;
+            }
             if (m_windupEnds == 0f)
             {
                 m_windupEnds = Time.time + m_settings.AimWindup;
@@ -164,13 +174,14 @@ namespace CouchGuys.Gameplay.Enemies
         {
             // The same instant-hit ray used by the player grapple. Only the first non-self
             // collider can attach; cover, couches, vehicles and other enemies cause a miss.
-            Vector3 point = m_telegraph != null ? m_telegraph.AimPoint : m_target.AimPoint;
+            Vector3 point = m_telegraph != null && m_telegraph.IsPreparing
+                ? m_telegraph.AimPoint : m_target.AimPoint;
             if (DepotSafeZone.Intersects(m_muzzle.position, point)) { CancelAttack(); return; }
             Vector3 direction = (point - m_muzzle.position).normalized;
             bool hit = Trace(m_muzzle.position, direction, m_settings.GrappleRange, out RaycastHit contact);
             m_nextAttack = Time.time + Mathf.Max(0.1f, m_settings.AttackCooldown);
             m_windupEnds = 0f;
-            m_telegraph?.CommitServer(.2f);
+            m_telegraph?.CommitServer(.2f, point);
             bool attached = hit && contact.collider.GetComponentInParent<PlayerHealth>() == m_target &&
                 m_target.TryClaimEnemyGrappleServer(m_settings.HoldDuration + m_settings.PlayerRecoveryTime);
             ShowShotObserversRpc(hit ? contact.point : m_muzzle.position + direction * m_settings.GrappleRange, attached);

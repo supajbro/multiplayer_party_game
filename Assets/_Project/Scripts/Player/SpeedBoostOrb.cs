@@ -10,6 +10,7 @@ namespace CouchGuys.Player
     {
         internal static event System.Action ClientSpawned;
         [SerializeField, Min(1f)] private float m_lifetime = 90f;
+        [SerializeField] private AudioSource m_auraSource;
         private float m_expiresAt;
         private bool m_claimed;
         public override void OnStartServer()
@@ -18,7 +19,22 @@ namespace CouchGuys.Player
             m_claimed = false;
             m_expiresAt = Time.time + m_lifetime;
         }
-        public override void OnStartClient() { base.OnStartClient(); ClientSpawned?.Invoke(); }
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            if (m_auraSource != null) m_auraSource.Play();
+            ClientSpawned?.Invoke();
+        }
+        public override void OnStopClient()
+        {
+            StopAura();
+            base.OnStopClient();
+        }
+        private void OnDisable() => StopAura();
+        private void StopAura()
+        {
+            if (m_auraSource != null) m_auraSource.Stop();
+        }
         private void Update()
         {
             if (IsServerInitialized && IsSpawned && Time.time >= m_expiresAt) ServerManager.Despawn(NetworkObject);

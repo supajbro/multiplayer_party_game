@@ -109,6 +109,51 @@ namespace CouchGuys.Tests.Editor
         }
 
         [Test]
+        public void CapturedRaiderUsesPurchasedRiderAndWeaponWithoutChangingVehicleHealthOrHandling()
+        {
+            var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/Prefabs/Enemies/HoverboardRaiders/HoverboardRaider.prefab"));
+            m_objects.Add(instance);
+            var board = instance.GetComponent<MagneticHoverboardController>();
+            var raider = instance.GetComponent<HoverboardRaider>();
+            var original = board.Settings;
+            var purchased = AssetDatabase.LoadAssetAtPath<MagneticHoverboardSettings>(
+                "Assets/Settings/Vehicles/ArmedMagneticHoverboardSettings.asset");
+            Assert.That(board.WeaponSettings, Is.SameAs(original));
+            Assert.That(board.DriverAnchor.localPosition, Is.EqualTo(original.DriverPositionOffset));
+            var health = (SyncVar<float>)typeof(MagneticHoverboardController).GetField("m_health", Hidden).GetValue(board);
+            health.Value = 123f;
+            Set(board, "m_nextBlastTime", float.MaxValue);
+            var captured = (SyncVar<bool>)typeof(HoverboardRaider).GetField("m_captured", Hidden).GetValue(raider);
+            captured.Value = true;
+            Call(raider, "OnCapturedChanged", false, true, false);
+            Assert.That(board.DriverSettings, Is.SameAs(purchased));
+            Assert.That(board.DriverAnchor.localPosition, Is.EqualTo(purchased.DriverPositionOffset));
+            Assert.That(board.WeaponSettings, Is.SameAs(purchased));
+            Assert.That((float)Call(board, "BlastRadiusAtTime", 2f), Is.EqualTo(4f));
+            Assert.That(board.WeaponSettings.BlastDamage, Is.EqualTo(100f));
+            Assert.That(board.WeaponSettings.BlastCooldown, Is.EqualTo(.9f));
+            Assert.That(board.Health, Is.EqualTo(123f));
+            Assert.That(board.Settings, Is.SameAs(original));
+            Assert.That(board.Settings.MaximumHealth, Is.EqualTo(450f));
+            Assert.That(board.Settings.MaximumForwardSpeed, Is.EqualTo(8f));
+            Assert.That((float)typeof(MagneticHoverboardController).GetField("m_nextBlastTime", Hidden).GetValue(board), Is.Zero);
+
+            // Reapply a late join's initial capture state after an old authored pose.
+            board.DriverAnchor.localPosition = original.DriverPositionOffset;
+            raider.OnStartClient();
+            Assert.That(board.DriverAnchor.localPosition, Is.EqualTo(purchased.DriverPositionOffset));
+            Assert.That(board.WeaponSettings, Is.SameAs(purchased));
+
+            captured.Value = false;
+            Call(raider, "OnCapturedChanged", true, false, true);
+            Assert.That(board.DriverAnchor.localPosition, Is.EqualTo(original.DriverPositionOffset));
+            Assert.That(board.WeaponSettings, Is.SameAs(original));
+            Assert.That((float)Call(board, "BlastRadiusAtTime", 2f), Is.EqualTo(1.4f));
+            Assert.That(board.Health, Is.EqualTo(123f));
+        }
+
+        [Test]
         public void HoverboardSteeringBrakesWithoutPathAndBoundsForwardAndReverseInput()
         {
             var board = Create<MagneticHoverboardController>();

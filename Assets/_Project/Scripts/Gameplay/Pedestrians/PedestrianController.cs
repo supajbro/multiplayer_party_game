@@ -140,6 +140,14 @@ namespace CouchGuys.Gameplay.Pedestrians
         }
 
         [Server]
+        internal void ApplyGrappleThrowServer(Vector3 impulse, float maximumSpeed)
+        {
+            if (!IsAlive || m_ragdoll == null || !m_ragdoll.IsFallen) return;
+            m_ragdoll.AddImpulse(Vector3.ClampMagnitude(m_ragdoll.Body.linearVelocity + impulse, maximumSpeed) - m_ragdoll.Body.linearVelocity);
+            m_batRecoverAfter = Time.time + .6f;
+        }
+
+        [Server]
         public void ApplyBatImpactServer(float damage, Vector3 impulse)
         {
             if (!m_initialised || !IsAlive) return;

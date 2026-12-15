@@ -1,0 +1,4 @@
+PASS: Resources pickup reuses the saved grapple-gun prefab; all 12 meshes reference CG_GrappleGun.fbx, with no primitive placeholder.
+PASS: three LODs with four renderers each and valid weapon materials.
+PASS: existing pickup type, rigidbody, collider, NetworkObject and server-authoritative NetworkTransform retained.
+PASS: collider fitted to the actual weapon; headless URP render captured from the saved pickup.

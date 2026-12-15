@@ -1,5 +1,7 @@
 using FishNet.Object;
+using FishNet.Connection;
 using FishNet.Object.Synchronizing;
+using CouchGuys.Feedback;
 using UnityEngine;
 
 namespace CouchGuys.Player
@@ -41,6 +43,13 @@ namespace CouchGuys.Player
             m_serverRemaining = Duration;
             m_remaining.Value = m_serverRemaining;
             m_nextSync = Time.time + .1f;
+            if (Owner.IsValid && Owner.IsActive) PlayPickupAudioTargetRpc(Owner);
+        }
+
+        [TargetRpc]
+        private void PlayPickupAudioTargetRpc(NetworkConnection owner)
+        {
+            if (IsOwner) InteractionAudioVoice.Play(InteractionCue.SpeedBoostPickup, transform.position, 1f, true);
         }
         private void Update()
         {

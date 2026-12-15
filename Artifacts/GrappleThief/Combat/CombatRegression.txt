@@ -1,0 +1,4 @@
+PASS: zero default/saved wind-up; no spawn delay; a ready shot fires in the same frame, starts its normal cooldown and commits the current target aim point.
+PASS: 32 actual network-spawned deaths across 32 random seeds each produced exactly one grapple-gun pickup with the shared weapon-drop chance forced to 0%.
+PASS: every pickup spawned in the thief's additive scene; repeated lethal damage created no duplicate pickups.
+PASS: every spawned death drop contains the actual grapple-gun meshes across all three LODs, with no cube placeholder.

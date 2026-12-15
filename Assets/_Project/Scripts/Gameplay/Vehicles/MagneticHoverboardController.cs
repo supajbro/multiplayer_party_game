@@ -51,6 +51,10 @@ namespace CouchGuys.Gameplay.Vehicles
         private Quaternion m_visualRotation, m_leftClosed, m_rightClosed;
         private PhysicsMaterial m_contactMaterial;
         public MagneticHoverboardSettings Settings => m_settings;
+        // Capture changes the rider and weapon only; health, damage resistance and handling stay intact.
+        public MagneticHoverboardSettings DriverSettings =>
+            TryGetComponent(out HoverboardRaider raider) && raider.CapturedPlayerSettings != null
+                ? raider.CapturedPlayerSettings : m_settings;
         public float Health => m_health.Value;
         public float HealthFraction => m_settings != null ? Mathf.Clamp01(Health / Mathf.Max(1f, m_settings.MaximumHealth)) : 0f;
         public event System.Action HealthChanged;
@@ -78,7 +82,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 Mathf.Abs(local.y - half.y) <= m_settings.DeckContactTolerance + extraTolerance;
         }
         public float Speed => m_body != null ? m_body.linearVelocity.magnitude : 0f;
-        public Vector3 MountPosition => transform.TransformPoint(m_settings.DriverPositionOffset);
+        public Vector3 MountPosition => transform.TransformPoint(DriverSettings.DriverPositionOffset);
         public bool IsInMountRange(Vector3 playerRoot)
         {
             if (m_settings == null || !float.IsFinite(playerRoot.x) ||
@@ -109,8 +113,7 @@ namespace CouchGuys.Gameplay.Vehicles
             m_visualPosition = m_visual.localPosition; m_visualRotation = m_visual.localRotation;
             if (m_leftArm != null) m_leftClosed = m_leftArm.localRotation;
             if (m_rightArm != null) m_rightClosed = m_rightArm.localRotation;
-            m_driverAnchor.localPosition = m_settings.DriverPositionOffset;
-            m_driverAnchor.localRotation = Quaternion.Euler(m_settings.DriverRotationOffset);
+            ApplyDriverSettings();
             if (m_couchAnchor != null)
             {
                 m_couchAnchor.localPosition = m_settings.AttachmentPositionOffset;
@@ -121,6 +124,12 @@ namespace CouchGuys.Gameplay.Vehicles
             m_destroyed.OnChange += OnDestroyedChanged;
         }
         private void OnEnable() => ActiveBoards.Add(this);
+        public void ApplyDriverSettings()
+        {
+            if (m_driverAnchor == null || DriverSettings == null) return;
+            m_driverAnchor.localPosition = DriverSettings.DriverPositionOffset;
+            m_driverAnchor.localRotation = Quaternion.Euler(DriverSettings.DriverRotationOffset);
+        }
         private void OnDisable() => ActiveBoards.Remove(this);
         private void OnDestroy()
         {

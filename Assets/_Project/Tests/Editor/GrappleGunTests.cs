@@ -98,7 +98,7 @@ namespace CouchGuys.Tests.Editor
             var rope = gun.GetComponentInChildren<LineRenderer>(true);
             Assert.That(rope, Is.Not.Null);
             Assert.That(rope.useWorldSpace, Is.True);
-            Assert.That(rope.positionCount, Is.EqualTo(2));
+            Assert.That(rope.positionCount, Is.EqualTo(16));
             Assert.That(rope.enabled, Is.False);
             Assert.That(rope.sharedMaterial, Is.EqualTo(Resources.Load<Material>("Weapons/GrappleRope")));
             var settings = AssetDatabase.LoadAssetAtPath<GrappleGunSettings>("Assets/_Project/Settings/Weapons/GrappleGun.asset");
@@ -220,6 +220,23 @@ namespace CouchGuys.Tests.Editor
                 Assert.That(model.GetComponentsInChildren<MeshFilter>().All(filter => filter.sharedMesh != null), Is.True);
             }
             finally { Object.DestroyImmediate(player); }
+        }
+
+        [Test]
+        public void DroppedGrappleGunReusesTheActualWeaponMeshesAndLODs()
+        {
+            var pickup = Resources.Load<GameObject>("WeaponPickups/GrappleGun");
+            var model = pickup.transform.Find("Weapon_GrappleGun");
+            Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(model.gameObject),
+                Is.EqualTo("Assets/_Project/Prefabs/Weapons/GrappleGun.prefab"));
+            var filters = pickup.GetComponentsInChildren<MeshFilter>(true);
+            Assert.That(filters.Length, Is.EqualTo(12));
+            foreach (var filter in filters)
+                Assert.That(AssetDatabase.GetAssetPath(filter.sharedMesh),
+                    Is.EqualTo("Assets/_Project/Models/Weapons/GrappleGun/CG_GrappleGun.fbx"));
+            var lods = model.GetComponent<LODGroup>().GetLODs();
+            Assert.That(lods.Length, Is.EqualTo(3));
+            foreach (var lod in lods) Assert.That(lod.renderers.Length, Is.EqualTo(4));
         }
 
         [Test]

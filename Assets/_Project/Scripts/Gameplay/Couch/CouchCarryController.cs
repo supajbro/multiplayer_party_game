@@ -1600,9 +1600,17 @@ namespace CouchGuys.Gameplay.Couch
         private float GetConfiguredMoveSpeed(int carrierCount)
         {
             int clampedCount = Mathf.Clamp(carrierCount, 1, MaximumCarryPoints);
-            return (m_settings != null
+            float speed = (m_settings != null
                 ? m_settings.GetMoveSpeed(clampedCount)
                 : s_defaultMoveSpeeds[clampedCount - 1]) * MovementSpeedMultiplier;
+            // Update both the grip force target and the shared velocity cap. Raising
+            // only the player's speed leaves them pulling against the ground-speed cap.
+            if (!IsSled)
+                foreach (var carrier in m_serverOccupants)
+                    if (carrier is PlayerCouchCarrier player && carrier.IsCarrierAvailable &&
+                        player.TryGetComponent(out PlayerWeaponController pack) && pack.JetpackActive && pack.CanFlyWithJetpack)
+                        speed = Mathf.Max(speed, pack.JetpackHorizontalSpeed);
+            return speed;
         }
 
         internal float GetConfiguredCarrierMoveSpeedServer()

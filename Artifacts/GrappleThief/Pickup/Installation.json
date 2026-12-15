@@ -1,0 +1,11 @@
+{
+  "prefab_guid_preserved": true,
+  "root_file_id_preserved": true,
+  "network_object_unchanged": true,
+  "network_transform_unchanged": true,
+  "rigidbody_unchanged": true,
+  "actual_weapon_meshes": 12,
+  "lods": 3,
+  "collider_fitted": true,
+  "installed_hash": "96516A96A211E5672D3D1A3221B6B46886F8D24B8E9DB6B3146AD3ED9F4708F6"
+}

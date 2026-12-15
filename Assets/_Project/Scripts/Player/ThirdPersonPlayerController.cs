@@ -469,7 +469,13 @@ namespace CouchGuys.Player
             float topSpeed = IsSprinting ? m_runSpeed : m_walkSpeed;
             Vector3 intendedMoveDirection = CalculateCameraRelativeDirection(moveInput);
             float uphillMultiplier = CalculateUphillSpeedMultiplier(intendedMoveDirection);
-            float targetSpeed = topSpeed * inputMagnitude * m_externalSpeedMultiplier * uphillMultiplier * BoostSpeed;
+            bool jetpackFlying = m_jetpackInventory != null && m_jetpackInventory.JetpackActive &&
+                m_jetpackInventory.CanFlyWithJetpack;
+            // Powered flight has its own speed, including its configured carrying penalty.
+            // Ground movement and sprint modifiers resume as soon as thrust stops.
+            float targetSpeed = jetpackFlying
+                ? m_jetpackInventory.JetpackHorizontalSpeed * inputMagnitude * BoostSpeed
+                : topSpeed * inputMagnitude * m_externalSpeedMultiplier * uphillMultiplier * BoostSpeed;
             if (m_worldGrappleActive) targetSpeed = 0f;
             m_currentSpeed = Mathf.MoveTowards(m_currentSpeed, targetSpeed, m_speedChangeRate * Time.deltaTime);
 

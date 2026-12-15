@@ -471,8 +471,22 @@ LineRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Positions:
-  - {x: 0, y: 0, z: 0}
-  - {x: 0, y: 0, z: 1}
+  - {x: 0, y: 0, z: 0.0}
+  - {x: 0, y: 0, z: 0.0666667}
+  - {x: 0, y: 0, z: 0.1333333}
+  - {x: 0, y: 0, z: 0.2}
+  - {x: 0, y: 0, z: 0.2666667}
+  - {x: 0, y: 0, z: 0.3333333}
+  - {x: 0, y: 0, z: 0.4}
+  - {x: 0, y: 0, z: 0.4666667}
+  - {x: 0, y: 0, z: 0.5333333}
+  - {x: 0, y: 0, z: 0.6}
+  - {x: 0, y: 0, z: 0.6666667}
+  - {x: 0, y: 0, z: 0.7333333}
+  - {x: 0, y: 0, z: 0.8}
+  - {x: 0, y: 0, z: 0.8666667}
+  - {x: 0, y: 0, z: 0.9333333}
+  - {x: 0, y: 0, z: 1.0}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 1

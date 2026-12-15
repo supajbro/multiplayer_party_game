@@ -103,7 +103,7 @@ namespace CouchGuys.Player
             if (wantsFire)
             {
                 // Send aim first so a shot never uses the previous input sample's direction.
-                m_nextWeaponRequest = Time.time + Mathf.Clamp(current.Settings.BlastCooldown, .05f, .1f);
+                m_nextWeaponRequest = Time.time + Mathf.Clamp(current.WeaponSettings.BlastCooldown, .05f, .1f);
                 RequestBoardShotServerRpc();
             }
             if (Time.time < m_nextInteraction || !m_input.VehicleInteractPressedThisFrame) return;
@@ -186,12 +186,12 @@ namespace CouchGuys.Player
             m_controller.SetExternalControlPaused(true); m_capsule.enabled=false;
             SetDriverHitbox(board);
             m_networkTransform.SetSynchronizePosition(false); m_networkTransform.SetSynchronizeRotation(false);
-            GetComponent<CouchGuyAnimationDriver>()?.SetVehicleSeated(!board.Settings.StandingDriver,true,board.Settings.StandingDriver);
+            GetComponent<CouchGuyAnimationDriver>()?.SetVehicleSeated(!board.DriverSettings.StandingDriver,true,board.DriverSettings.StandingDriver);
             GetComponent<CouchGuyAnimationDriver>()?.SetHoverboardGrips(board.LeftGrip,board.RightGrip);
             if (TryGetComponent(out RobotHoverVFX vfx)) vfx.enabled=false;
             if (!IsOwner) return;
             m_input.SetGameplaySuppressed(true);
-            MagneticHoverboardSettings s=board.Settings;
+            MagneticHoverboardSettings s=board.DriverSettings;
             m_camera.FollowVehicle(board.CameraTarget,s.CameraDistance,s.CameraHeight,s.CameraSensitivity,-15,60,s.CameraSmoothing,s.CameraSmoothing,.3f);
         }
         private void RestoreControls()

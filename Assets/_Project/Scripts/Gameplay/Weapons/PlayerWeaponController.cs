@@ -239,7 +239,8 @@ namespace CouchGuys.Gameplay.Weapons
                 m_nextLocalRequestTime = Time.time + m_switchDuration;
             }
 
-            if (m_input.ReloadPressedThisFrame && !m_localReloading)
+            if (m_input.ReloadPressedThisFrame && !m_localReloading &&
+                m_equippedIndex.Value != (int)PlayerWeaponType.GrappleGun)
             {
                 WeaponDefinition equipped = GetWeapon(m_equippedIndex.Value);
                 if (equipped != null && CurrentMagazine < equipped.MagazineCapacity && CurrentReserve > 0)

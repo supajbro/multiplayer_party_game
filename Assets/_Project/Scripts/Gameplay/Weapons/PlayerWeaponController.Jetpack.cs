@@ -29,6 +29,8 @@ namespace CouchGuys.Gameplay.Weapons
         public float JetpackFlightFraction => m_jetpackSettings != null ? Mathf.Clamp01(m_jetpackFlightRemaining.Value / m_jetpackSettings.FlightSeconds) : 0f;
         public float JetpackCooldownProgress => m_jetpackSettings != null && m_jetpackSettings.CooldownSeconds > 0f ?
             Mathf.Clamp01(1f - m_jetpackCooldown.Value / m_jetpackSettings.CooldownSeconds) : 1f;
+        public float JetpackHorizontalSpeed => m_jetpackSettings != null ? m_jetpackSettings.HorizontalSpeed *
+            (m_couchCarrier != null && m_couchCarrier.IsCarrying ? m_jetpackSettings.CarryHorizontalMultiplier : 1f) : 0f;
         public float JetpackRiseSpeed => m_jetpackSettings != null ? m_jetpackSettings.RiseSpeed *
             (m_couchCarrier != null && m_couchCarrier.IsCarrying ? m_jetpackSettings.CarryRiseMultiplier : 1f) : 0f;
         public bool CanFlyWithJetpack => isActiveAndEnabled && HasJetpack && m_jetpackSettings != null &&

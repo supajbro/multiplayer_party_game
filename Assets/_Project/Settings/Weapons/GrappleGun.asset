@@ -19,7 +19,7 @@ MonoBehaviour:
   m_targetArrivalDistance: 2
   m_playerPullAcceleration: 45
   m_playerLaunchSpeed: 16
-  m_trajectoryCorrection: 6
+  m_trajectoryCorrection: 1.5
   m_playerMaximumSpeed: 30
   m_swingStrength: 18
   m_releaseMomentum: 1
@@ -27,6 +27,18 @@ MonoBehaviour:
   m_objectMaximumSpeed: 12
   m_characterPullForce: 45
   m_vehiclePullForce: 25
+  m_throwImpulse: 24
+  m_throwLift: 0.3
+  m_vehicleThrowMultiplier: 0.5
+  m_throwMaximumSpeed: 40
+  m_throwSpin: 2
+  m_ropeExtendSeconds: 0.08
+  m_ropeSettleSeconds: 0.35
+  m_ropeRetractSeconds: 0.12
+  m_ropeSnapAmplitude: 0.3
+  m_ropeSag: 0.18
+  m_pullPitch: {x: 0.8, y: 1.35}
+  m_pullQuietVolume: 0.4
   m_depletionSeconds: 30
   m_enableFlick: 1
   m_minimumAngularSpeed: 100

@@ -31,6 +31,8 @@ namespace CouchGuys.Gameplay.Enemies
         [Header("Player capture")]
         [SerializeField, Tooltip("Players can drive this board after its original enemy driver is killed. Capture preserves its remaining health.")]
         private bool m_allowPlayerCapture = true;
+        [SerializeField, Tooltip("Rider pose and weapon tuning after capture. Vehicle health and handling keep their original settings.")]
+        private MagneticHoverboardSettings m_capturedPlayerSettings;
         private readonly SyncVar<bool> m_driverDefeated = new();
         private readonly SyncVar<bool> m_captured = new();
         private MagneticHoverboardController m_board;
@@ -46,11 +48,30 @@ namespace CouchGuys.Gameplay.Enemies
         public MagneticHoverboardController Board => m_board != null ? m_board : m_board = GetComponent<MagneticHoverboardController>();
         public IReadOnlyList<ThiefNavigator> Crew => m_crew;
         public bool IsCaptured => m_captured.Value;
+        public MagneticHoverboardSettings CapturedPlayerSettings => IsCaptured ? m_capturedPlayerSettings : null;
         public bool AllowsPlayerDriving => m_allowPlayerCapture && m_driverDefeated.Value && !Board.IsDestroyed;
         public Transform GetAnchor(int seat) => seat == 0 ? Board.DriverAnchor :
             seat > 0 && seat <= m_passengerAnchors.Length ? m_passengerAnchors[seat - 1] : null;
 
-        private void Awake() => m_path = new NavMeshPath();
+        private void Awake()
+        {
+            m_path = new NavMeshPath();
+            m_captured.OnChange += OnCapturedChanged;
+        }
+
+        private void OnDestroy() => m_captured.OnChange -= OnCapturedChanged;
+
+        private void OnCapturedChanged(bool previous, bool next, bool asServer)
+        {
+            Board.ApplyDriverSettings();
+            Board.ResetCaptureWeaponCooldown();
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            Board.ApplyDriverSettings();
+        }
 
         public bool Owns(Collider collider)
         {

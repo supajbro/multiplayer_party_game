@@ -132,11 +132,12 @@ namespace CouchGuys.Feedback
             bool overheated = m_weapon.RailgunOverheated;
             if (!first)
             {
-                if (grapple != m_grapple) Play(grapple ? InteractionCue.GrappleAttach : InteractionCue.GrappleRelease);
+                if (grapple && !m_grapple) Play(InteractionCue.GrappleAttach);
                 if (overheated != m_overheat) Play(overheated ? InteractionCue.Overheat : InteractionCue.Cooled);
             }
             m_grapple = grapple; m_overheat = overheated;
-            Loop(ref m_pull, InteractionCue.GrapplePull, alive && grapple);
+            Loop(ref m_pull, InteractionCue.GrapplePull, alive && !knocked && grapple, m_weapon.GrapplePullVolume);
+            if (m_pull != null) m_pull.SetPitch(m_weapon.GrapplePullPitch);
             Loop(ref m_beam, InteractionCue.RailgunBeam, alive && m_weapon.RailgunFiring);
             bool throwing = m_network.IsOwner && m_weapon.InteractionThrowCharging;
             InteractionCue charge = throwing ? InteractionCue.ThrowCharge : InteractionCue.RailgunCharge;

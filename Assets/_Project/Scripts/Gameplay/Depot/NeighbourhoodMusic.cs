@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CouchGuys.Gameplay.Enemies;
+using CouchGuys.Player;
 using UnityEngine;
 
 namespace CouchGuys.Gameplay.Depot
@@ -37,7 +38,18 @@ namespace CouchGuys.Gameplay.Depot
         private readonly HashSet<RogueCar> m_nearbyCars = new();
         private float m_rogueLevel;
         private bool m_rogueStarted;
-        internal float BackgroundGain { get; private set; } = 1f;
+        [Header("Local Speed Boost Music")]
+        [SerializeField] private AudioSource m_boostSource;
+        [SerializeField] private AudioClip m_boostClip;
+        [SerializeField, Min(0f)] private float m_boostBackgroundFadeOutDuration = 1.5f;
+        [SerializeField, Min(0f)] private float m_boostFadeInDuration = 2f;
+        [SerializeField, Min(0f)] private float m_boostFadeOutDuration = 2f;
+        [SerializeField, Min(0f)] private float m_boostBackgroundRestoreDuration = 2.5f;
+        [SerializeField, Range(0f, 1f)] private float m_boostVolumeMultiplier = 1f;
+
+        private float m_rogueBackgroundGain = 1f, m_normalMusicGain = 1f, m_boostLevel;
+        private bool m_boostStarted;
+        internal float BackgroundGain => m_rogueBackgroundGain * m_normalMusicGain;
 
         private enum Cycle { Playing, FadingOut, Silent }
         private Cycle m_cycle;
@@ -46,6 +58,14 @@ namespace CouchGuys.Gameplay.Depot
 
         private void Awake()
         {
+            if (m_boostSource != null)
+            {
+                m_boostSource.playOnAwake = false;
+                m_boostSource.loop = true;
+                m_boostSource.spatialBlend = 0f;
+                m_boostSource.clip = m_boostClip;
+                m_boostSource.volume = 0f;
+            }
             if (m_rogueSource != null)
             {
                 m_rogueSource.playOnAwake = false;
@@ -76,6 +96,9 @@ namespace CouchGuys.Gameplay.Depot
                 Suspend();
                 return;
             }
+            bool boosted = localPlayer.TryGetComponent<PlayerSpeedBoost>(out var boost) &&
+                boost.isActiveAndEnabled && boost.Remaining > 0f;
+            TickBoostMusic(boosted, Time.unscaledDeltaTime);
             if (m_rogueSource == null || m_rogueClip == null) return;
 
             float entry = Mathf.Max(0f, m_rogueEntryDistance);
@@ -92,8 +115,8 @@ namespace CouchGuys.Gameplay.Depot
             if (m_nearbyCars.Count > 0)
             {
                 // Finish silencing the background before bringing in the rock track.
-                BackgroundGain = Move(BackgroundGain, 0f, m_backgroundFadeOutDuration, delta);
-                if (BackgroundGain == 0f)
+                m_rogueBackgroundGain = Move(m_rogueBackgroundGain, 0f, m_backgroundFadeOutDuration, delta);
+                if (m_rogueBackgroundGain == 0f)
                 {
                     if (!m_rogueStarted)
                     {
@@ -110,11 +133,41 @@ namespace CouchGuys.Gameplay.Depot
                 {
                     if (m_rogueStarted) m_rogueSource.Stop();
                     m_rogueStarted = false;
-                    BackgroundGain = Move(BackgroundGain, 1f, m_backgroundRestoreDuration, delta);
+                    m_rogueBackgroundGain = Move(m_rogueBackgroundGain, 1f, m_backgroundRestoreDuration, delta);
                 }
             }
             m_rogueSource.volume = Mathf.Clamp01(m_maximumVolume) * CouchGuys.UI.GameSettings.MusicGain *
-                Mathf.Clamp01(m_rogueVolumeMultiplier) * m_rogueLevel;
+                Mathf.Clamp01(m_rogueVolumeMultiplier) * m_rogueLevel * m_normalMusicGain;
+        }
+
+        private void TickBoostMusic(bool active, float delta)
+        {
+            if (m_boostSource == null || m_boostClip == null) return;
+            if (active)
+            {
+                m_normalMusicGain = Move(m_normalMusicGain, 0f, m_boostBackgroundFadeOutDuration, delta);
+                if (m_normalMusicGain == 0f)
+                {
+                    if (!m_boostStarted)
+                    {
+                        m_boostSource.Play();
+                        m_boostStarted = true;
+                    }
+                    m_boostLevel = Move(m_boostLevel, 1f, m_boostFadeInDuration, delta);
+                }
+            }
+            else
+            {
+                m_boostLevel = Move(m_boostLevel, 0f, m_boostFadeOutDuration, delta);
+                if (m_boostLevel == 0f)
+                {
+                    if (m_boostStarted) m_boostSource.Stop();
+                    m_boostStarted = false;
+                    m_normalMusicGain = Move(m_normalMusicGain, 1f, m_boostBackgroundRestoreDuration, delta);
+                }
+            }
+            m_boostSource.volume = Mathf.Clamp01(m_maximumVolume) * CouchGuys.UI.GameSettings.MusicGain *
+                Mathf.Clamp01(m_boostVolumeMultiplier) * m_boostLevel;
         }
 
         // Called by the depot's existing update; no extra player searches, triggers or Update polling.
@@ -221,7 +274,14 @@ namespace CouchGuys.Gameplay.Depot
             m_nearbyCars.Clear();
             m_rogueLevel = 0f;
             m_rogueStarted = false;
-            BackgroundGain = 1f;
+            m_rogueBackgroundGain = m_normalMusicGain = 1f;
+            m_boostLevel = 0f;
+            m_boostStarted = false;
+            if (m_boostSource != null)
+            {
+                m_boostSource.Stop();
+                m_boostSource.volume = 0f;
+            }
             if (m_rogueSource != null)
             {
                 m_rogueSource.Stop();

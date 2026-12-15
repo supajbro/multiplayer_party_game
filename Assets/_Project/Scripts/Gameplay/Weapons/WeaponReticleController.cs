@@ -41,7 +41,7 @@ namespace CouchGuys.Gameplay.Weapons
             ReticleSettings settings = m_weapons.CurrentReticleSettings;
             var board = m_hoverboard != null ? m_hoverboard.CurrentBoard : null;
             if (board != null)
-                settings = board.CanShoot ? board.Settings.WeaponReticle : null;
+                settings = board.CanShoot ? board.WeaponSettings.WeaponReticle : null;
             else if (m_truck != null && m_truck.CurrentTruck != null)
                 settings = m_truck.IsDriver ? null : m_weapons.AssaultRifleReticleSettings;
             if (settings != m_settings) SetSettings(settings);

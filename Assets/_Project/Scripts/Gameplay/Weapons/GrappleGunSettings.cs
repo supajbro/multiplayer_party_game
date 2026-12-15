@@ -21,7 +21,7 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField, Min(0f)] private float m_playerPullAcceleration = 45f;
         [SerializeField, Min(0f)] private float m_playerLaunchSpeed = 16f;
         [Tooltip("How quickly sideways drift is corrected toward the shot's attachment point. Zero retains free swinging.")]
-        [SerializeField, Min(0f)] private float m_trajectoryCorrection = 6f;
+        [SerializeField, Min(0f)] private float m_trajectoryCorrection = 1.5f;
         [SerializeField, Min(1f)] private float m_playerMaximumSpeed = 30f;
         [SerializeField, Min(0f)] private float m_swingStrength = 18f;
         [SerializeField, Range(0f, 1f)] private float m_releaseMomentum = 1f;
@@ -47,6 +47,38 @@ namespace CouchGuys.Gameplay.Weapons
         public float ObjectMaximumSpeed => Mathf.Max(1f, m_objectMaximumSpeed);
         public float CharacterPullForce => Mathf.Max(0f, m_characterPullForce);
         public float VehiclePullForce => Mathf.Max(0f, m_vehiclePullForce);
+
+        [Header("Target throw (Reload while attached)")]
+        [SerializeField, Min(0f)] private float m_throwImpulse = 24f;
+        [SerializeField, Range(0f, 1f)] private float m_throwLift = .3f;
+        [SerializeField, Range(0f, 1f)] private float m_vehicleThrowMultiplier = .5f;
+        [SerializeField, Min(1f)] private float m_throwMaximumSpeed = 40f;
+        [SerializeField, Min(0f)] private float m_throwSpin = 2f;
+        public float ThrowMaximumSpeed => Mathf.Max(1f, m_throwMaximumSpeed);
+        public float ThrowSpin => Mathf.Max(0f, m_throwSpin);
+        public Vector3 CalculateThrowImpulse(Vector3 aim, bool vehicle)
+        {
+            if (!Finite(aim) || aim.sqrMagnitude < .5f) return Vector3.zero;
+            Vector3 direction = aim.normalized + Vector3.up * m_throwLift;
+            return direction.normalized * Mathf.Max(0f, m_throwImpulse) *
+                (vehicle ? Mathf.Clamp01(m_vehicleThrowMultiplier) : 1f);
+        }
+
+        [Header("Rope presentation")]
+        [SerializeField, Min(.01f)] private float m_ropeExtendSeconds = .08f;
+        [SerializeField, Min(.01f)] private float m_ropeSettleSeconds = .35f;
+        [SerializeField, Min(.01f)] private float m_ropeRetractSeconds = .12f;
+        [SerializeField, Min(0f)] private float m_ropeSnapAmplitude = .3f;
+        [SerializeField, Min(0f)] private float m_ropeSag = .18f;
+        [SerializeField] private Vector2 m_pullPitch = new Vector2(.8f, 1.35f);
+        [SerializeField, Range(0f, 1f)] private float m_pullQuietVolume = .4f;
+        public float RopeExtendSeconds => Mathf.Max(.01f, m_ropeExtendSeconds);
+        public float RopeSettleSeconds => Mathf.Max(.01f, m_ropeSettleSeconds);
+        public float RopeRetractSeconds => Mathf.Max(.01f, m_ropeRetractSeconds);
+        public float RopeSnapAmplitude => Mathf.Max(0f, m_ropeSnapAmplitude);
+        public float RopeSag => Mathf.Max(0f, m_ropeSag);
+        public float PullPitch(float effort) => Mathf.Lerp(m_pullPitch.x, m_pullPitch.y, Mathf.Clamp01(effort));
+        public float PullVolume(float effort) => Mathf.Lerp(m_pullQuietVolume, 1f, Mathf.Clamp01(effort));
 
         [Header("Charge")]
         [InspectorName("Depletion Rate (Seconds)")]

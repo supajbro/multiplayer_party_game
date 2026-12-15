@@ -40,3 +40,11 @@ The existing movement Speed, Shoot trigger, Dead flag and FrustrationSpeed param
 
 Authoring tools are explicit operations in `Tools/Unity/IntegrateGrappleThief.cs` and `Tools/run-grapple-thief-integration.ps1`, operating in a private batch project. They do not run on import or Play mode, and do not automatically install or overwrite production assets.
 
+## Combat follow-up
+
+The Grappler's default and saved AimWindup are now zero. A ready shot fires immediately, using the current target aim point and committing its shot cue on the same frame. The normal cooldown between shots remains configurable. Grappler deaths unconditionally spawn one grapple-gun pickup in the thief's scene, independently of the shared thief weapon-drop chance.
+
+`Artifacts/GrappleThief/Combat/CombatRegression.txt` records a headless Unity Play mode server check: immediate firing with no spawn delay, plus 32 network-spawned deaths across different random seeds with the shared weapon-drop chance forced to 0%. Every death produced exactly one grapple gun; repeated lethal damage produced no extra pickup, and additive-scene placement was verified. This follow-up changes Grappler combat/settings and the specialist death-drop branch; other thief drop chances retain their existing behavior.
+
+The existing dropped pickup at `Assets/_Project/Resources/WeaponPickups/GrappleGun.prefab` now nests the saved actual weapon prefab instead of its former cube placeholder. All 12 meshes and three LODs reuse `CG_GrappleGun.fbx`; its box collider fits the weapon. The pickup GUID, root file ID, NetworkObject, NetworkTransform and rigidbody are preserved. `Artifacts/GrappleThief/Pickup/` contains the saved-prefab Unity render, checks and installation record. The server regression also verifies that each of the 32 actual death drops contains the real weapon meshes across all LODs.
+

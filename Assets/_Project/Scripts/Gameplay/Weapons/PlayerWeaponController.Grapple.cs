@@ -61,6 +61,14 @@ namespace CouchGuys.Gameplay.Weapons
         private LineRenderer m_grappleLine;
         private Transform m_cameraBoundsTarget;
         private Renderer[] m_cameraBoundsRenderers;
+        private enum GrappleEndReason : byte { Cancelled, Arrived, Broken, Thrown }
+        private uint m_ropeShotId;
+        private bool m_ropeVisible;
+        private float m_ropeStartedAt, m_ropeReleasedAt, m_previousRopeDistance;
+        private Vector3 m_ropeEnd;
+        private float m_grappleEffort;
+        public float GrapplePullPitch => m_grappleSettings != null ? m_grappleSettings.PullPitch(m_grappleEffort) : 1f;
+        public float GrapplePullVolume => m_grappleSettings != null ? m_grappleSettings.PullVolume(m_grappleEffort) : 1f;
 
         // Retain the camera integration API; looking around never interrupts a one-shot pull.
         public void RecordLocalGrappleLook(Vector2 orbitDelta) { }
@@ -134,6 +142,13 @@ namespace CouchGuys.Gameplay.Weapons
                 m_observedGrappleShotId = m_grappleShotId.Value;
                 m_worldGrappleLocallyEnded = false;
                 m_grappleMotor?.SetWorldGrapple(false, default, m_grappleSettings);
+            }
+            if (usable && m_input.ReloadPressedThisFrame && m_grappleAttached.Value &&
+                !m_grappleWorld.Value && !m_worldGrappleLocallyEnded)
+            {
+                Vector3 aim = m_aimCamera != null ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera).direction : transform.forward;
+                ThrowGrappleServerRpc(m_observedGrappleShotId, aim);
+                return;
             }
             // Cancellation is immediate, including while the next-shot cooldown is running.
             if (usable && m_input.ShootPressedThisFrame && m_grappleAttached.Value && !m_worldGrappleLocallyEnded)
@@ -267,7 +282,57 @@ namespace CouchGuys.Gameplay.Weapons
         private void FinishGrappleServerRpc(uint shotId)
         {
             // A delayed arrival notification must not cancel a newer shot.
-            if (shotId == m_grappleShotId.Value) StopGrappleServer();
+            if (shotId != m_grappleShotId.Value) return;
+            float distance = Vector3.Distance(transform.position, m_grappleWorldPoint.Value);
+            var reason = m_grappleWorld.Value && m_grappleSettings != null && distance <= m_grappleSettings.ArrivalDistance + .5f
+                ? GrappleEndReason.Arrived : GrappleEndReason.Cancelled;
+            StopGrappleServer(reason);
+        }
+
+        [ServerRpc]
+        private void ThrowGrappleServerRpc(uint shotId, Vector3 aim)
+        {
+            NetworkObject target = m_grappleTarget.Value;
+            if (!CanHandleWeaponServer || m_equippedIndex.Value != (int)PlayerWeaponType.GrappleGun ||
+                !m_grappleAttached.Value || m_grappleWorld.Value || shotId != m_grappleShotId.Value ||
+                m_grappleSettings == null || !IsFinite(aim) || aim.sqrMagnitude < .5f ||
+                !IsValidGrappleTarget(target) || Time.unscaledTime >= m_grappleEndsAt ||
+                !GrappleClaims.TryGetValue(target, out var claimant) || claimant != this ||
+                Vector3.Distance(transform.position, GrappleAttachmentPoint()) > m_grappleSettings.BreakDistance)
+                return;
+
+            Vector3 impulse = m_grappleSettings.CalculateThrowImpulse(aim, IsGrappleVehicle(target));
+            float cap = m_grappleSettings.ThrowMaximumSpeed;
+            if (target.TryGetComponent(out PlayerHealth player))
+                player.ApplyGrappleFlickServer(impulse, cap, m_grappleSettings.MomentumDuration,
+                    m_grappleSettings.AirDrag, m_grappleSettings.GravityMultiplier);
+            else if (target.TryGetComponent(out ThiefHealth thief))
+                thief.ApplyGrappleFlickServer(impulse, cap, m_grappleSettings.AirDrag, m_grappleSettings.GravityMultiplier);
+            else if (target.TryGetComponent(out PedestrianController pedestrian))
+                pedestrian.ApplyGrappleThrowServer(impulse, cap);
+            else if (target.TryGetComponent(out CouchCarryController couch))
+                couch.ApplyGrappleFlickServer(impulse, Vector3.Cross(Vector3.up, aim.normalized) * m_grappleSettings.ThrowSpin,
+                    cap, m_grappleSettings.MomentumDuration);
+            else
+            {
+                Rigidbody body = target.GetComponent<Rigidbody>();
+                if (body == null || body.isKinematic) return;
+                body.AddForce(Vector3.ClampMagnitude(body.linearVelocity + impulse, cap) - body.linearVelocity, ForceMode.VelocityChange);
+            }
+            // Release the claim only after applying the impulse; following ticks cannot reel it back.
+            StopGrappleServer(GrappleEndReason.Thrown);
+        }
+
+        [ObserversRpc(RunLocally = true)]
+        private void ShowGrappleEndObserversRpc(Vector3 point, GrappleEndReason reason)
+        {
+            if (!NetworkManager.IsClientStarted) return;
+            var cue = reason == GrappleEndReason.Thrown ? CouchGuys.Feedback.InteractionCue.Throw :
+                reason == GrappleEndReason.Arrived ? CouchGuys.Feedback.InteractionCue.ReloadComplete :
+                reason == GrappleEndReason.Broken ? CouchGuys.Feedback.InteractionCue.Drop :
+                CouchGuys.Feedback.InteractionCue.GrappleRelease;
+            CouchGuys.Feedback.InteractionAudioVoice.Play(cue, point);
+            if (reason == GrappleEndReason.Thrown) { m_visualRecoil = 9f; m_visualRecoilDistance = .06f; }
         }
 
         [ObserversRpc(RunLocally = true)]
@@ -329,7 +394,7 @@ namespace CouchGuys.Gameplay.Weapons
                 Time.unscaledTime >= m_grappleEndsAt ||
                 (m_grappleWorld.Value ? m_worldAttachment == null || !m_worldAttachment.gameObject.activeInHierarchy : !IsValidGrappleTarget(target)))
             {
-                StopGrappleServer();
+                StopGrappleServer(GrappleEndReason.Broken);
                 return;
             }
             Vector3 muzzle = GetMuzzlePosition((int)PlayerWeaponType.GrappleGun, m_health.AimPoint);
@@ -343,7 +408,7 @@ namespace CouchGuys.Gameplay.Weapons
                 offset.sqrMagnitude <= targetArrivalDistance * targetArrivalDistance) || (m_grappleWorld.Value &&
                 Vector3.Distance(transform.position, point) <= (m_grappleSettings != null ? m_grappleSettings.ArrivalDistance : 1.5f)))
             {
-                StopGrappleServer();
+                StopGrappleServer(offset.sqrMagnitude > breakDistance * breakDistance ? GrappleEndReason.Broken : GrappleEndReason.Arrived);
                 return;
             }
             if (!DepleteGrappleCharge())
@@ -381,9 +446,10 @@ namespace CouchGuys.Gameplay.Weapons
             }
         }
 
-        private void StopGrappleServer()
+        private void StopGrappleServer(GrappleEndReason reason = GrappleEndReason.Cancelled)
         {
             if (!IsServerInitialized) return;
+            if (m_grappleAttached.Value) ShowGrappleEndObserversRpc(GrappleAttachmentPoint(), reason);
             if (m_grappleAttached.Value && Owner.IsValid)
             {
                 int index = (int)PlayerWeaponType.GrappleGun;
@@ -419,11 +485,7 @@ namespace CouchGuys.Gameplay.Weapons
                 (m_grappleWorld.Value || (target != null && target.IsSpawned)) &&
                 m_equippedIndex.Value == (int)PlayerWeaponType.GrappleGun &&
                 m_health.IsAlive && (!IsOwner || !m_worldGrappleLocallyEnded);
-            if (!visible)
-            {
-                if (m_grappleLine != null) m_grappleLine.enabled = false;
-                return;
-            }
+            if (!visible && m_grappleLine == null) return;
             if (m_grappleLine == null)
             {
                 Transform model = m_weaponModels[(int)PlayerWeaponType.GrappleGun];
@@ -431,9 +493,53 @@ namespace CouchGuys.Gameplay.Weapons
                 if (m_grappleLine == null) return;
             }
             Transform muzzle = m_muzzles[(int)PlayerWeaponType.GrappleGun];
-            m_grappleLine.enabled = true;
-            m_grappleLine.SetPosition(0, muzzle != null ? muzzle.position : m_health.AimPoint);
-            m_grappleLine.SetPosition(1, GrappleAttachmentPoint());
+            Vector3 start = muzzle != null ? muzzle.position : m_health.AimPoint;
+            bool newShot = visible && (!m_ropeVisible || m_ropeShotId != m_grappleShotId.Value);
+            float extend = m_grappleSettings != null ? m_grappleSettings.RopeExtendSeconds : .08f;
+            float settle = m_grappleSettings != null ? m_grappleSettings.RopeSettleSeconds : .35f;
+            float retract = m_grappleSettings != null ? m_grappleSettings.RopeRetractSeconds : .12f;
+            if (visible)
+            {
+                m_ropeEnd = GrappleAttachmentPoint();
+                float distance = Vector3.Distance(start, m_ropeEnd);
+                if (newShot)
+                {
+                    m_ropeShotId = m_grappleShotId.Value;
+                    m_ropeStartedAt = Time.time;
+                    m_previousRopeDistance = distance;
+                    m_grappleEffort = 0f;
+                }
+                float closingSpeed = Time.deltaTime > .0001f ? (m_previousRopeDistance - distance) / Time.deltaTime : 0f;
+                float maximumSpeed = m_grappleSettings != null ?
+                    (m_grappleWorld.Value ? m_grappleSettings.PlayerMaximumSpeed : m_grappleSettings.ObjectMaximumSpeed) : 12f;
+                // A stalled pull strains; fast travel adds energy without requiring physics on observers.
+                float effort = Mathf.Clamp01(Mathf.Max(1f - Mathf.Max(0f, closingSpeed) / maximumSpeed,
+                    Mathf.Abs(closingSpeed) / maximumSpeed * .7f));
+                m_grappleEffort = Mathf.Lerp(m_grappleEffort, effort, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                m_previousRopeDistance = distance;
+            }
+            else if (m_ropeVisible) m_ropeReleasedAt = Time.time;
+            bool retracting = !visible && m_ropeVisible;
+            m_ropeVisible = visible;
+            // Keep the last endpoint during a short cosmetic retract; gameplay has already detached.
+            bool show = visible || ((retracting || m_grappleLine.enabled) && Time.time - m_ropeReleasedAt < retract);
+            show &= m_equippedIndex.Value == (int)PlayerWeaponType.GrappleGun && m_health.IsAlive;
+            m_grappleLine.enabled = show;
+            if (!show) { m_grappleEffort = 0f; return; }
+            float age = Time.time - m_ropeStartedAt;
+            float reach = visible ? Mathf.Clamp01(age / extend) : 1f - Mathf.Clamp01((Time.time - m_ropeReleasedAt) / retract);
+            Vector3 end = Vector3.Lerp(start, m_ropeEnd, reach);
+            float amplitude = (m_grappleSettings != null ? m_grappleSettings.RopeSnapAmplitude : .3f) *
+                Mathf.Clamp01(1f - Mathf.Max(0f, age - extend) / settle);
+            float sag = (m_grappleSettings != null ? m_grappleSettings.RopeSag : .18f) * (1f - m_grappleEffort);
+            int count = m_grappleLine.positionCount;
+            if (count < 2) { m_grappleLine.enabled = false; return; }
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)(count - 1);
+                Vector3 wave = Vector3.up * (Mathf.Sin(t * Mathf.PI * 4f - age * 35f) * amplitude - sag);
+                m_grappleLine.SetPosition(i, Vector3.Lerp(start, end, t) + wave * Mathf.Sin(t * Mathf.PI) * reach);
+            }
         }
     }
 }

@@ -242,6 +242,17 @@
                 },
                 {
                     "name": "",
+                    "id": "219108af-5cd6-4dbc-884d-1fec95c8b753",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Reload",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "5ac8f9c1-3f72-4777-b428-a74904257a42",
                     "path": "<Keyboard>/1",
                     "interactions": "",

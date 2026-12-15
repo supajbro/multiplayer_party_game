@@ -14,6 +14,20 @@ namespace CouchGuys.Tests.Editor
         private const string Prefab = "Assets/_Project/Prefabs/Enemies/GrapplerThief.prefab";
         private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        [Test]
+        public void DefaultAndConfiguredGrapplerHaveNoAimWindup()
+        {
+            var defaults = ScriptableObject.CreateInstance<GrapplerThiefSettings>();
+            try
+            {
+                Assert.That(defaults.AimWindup, Is.Zero);
+                var configured = AssetDatabase.LoadAssetAtPath<GrapplerThiefSettings>(
+                    "Assets/_Project/Settings/Thieves/GrapplerThiefSettings.asset");
+                Assert.That(configured.AimWindup, Is.Zero);
+            }
+            finally { Object.DestroyImmediate(defaults); }
+        }
+
         [TestCase(-12f)]
         [TestCase(0f)]
         [TestCase(12f)]
