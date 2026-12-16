@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CouchGuys.Gameplay.Gnomes;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Player;
+using CouchGuys.Networking;
 using FishNet;
 using UnityEngine;
 using UnityEngine.AI;
@@ -44,6 +45,8 @@ namespace CouchGuys.ProceduralGeneration
             if(wanted==0)return;
             Vector3 goal=instigator!=null?instigator.transform.position:brokenPosition;
             if(!NavMesh.SamplePosition(goal,out var targetNav,8f,NavMesh.AllAreas))return;
+            var playerViews=CaptureGnomeSpawnViews();
+            if(playerViews==null)return; // Never substitute remote character facing for an unknown camera view.
             Physics.SyncTransforms();
             Rect playable=CalculatePlayableLocalBounds();
             var scales=new float[wanted];
@@ -54,6 +57,7 @@ namespace CouchGuys.ProceduralGeneration
             for(int attempt=0;attempt<settings.SpawnAttempts;attempt++)
             {
                 float frontDistance=Mathf.Lerp(settings.ArrivalDistance.x,settings.ArrivalDistance.y,(float)random.NextDouble());
+                frontDistance=Mathf.Max(frontDistance,settings.MinimumPlayerSpawnDistance+.34f*settings.ScaleRange.y+.1f);
                 float required=frontDistance+(wanted-1)*settings.LineSpacing;
                 float angle=(float)random.NextDouble()*Mathf.PI*2f;
                 Vector3 candidate=targetNav.position+new Vector3(Mathf.Cos(angle),0f,Mathf.Sin(angle))*(required+4f);
@@ -72,6 +76,8 @@ namespace CouchGuys.ProceduralGeneration
                 {
                     Vector3 point=GnomeRoutePoint(corners,frontDistance+i*settings.LineSpacing);
                     float radius=.34f*scales[i],height=1.09f*scales[i];
+                    if(!IsGnomeSpawnPlayerSafe(point,radius,height,instigator,settings,playerViews))
+                    {valid=false;break;}
                     Vector3 local=WorldToMapLocal(point);
                     float inset=Mathf.Max(settings.SuburbsEdgeInset,radius+.1f);
                     if(local.x<playable.xMin+inset||local.x>playable.xMax-inset||
@@ -90,7 +96,7 @@ namespace CouchGuys.ProceduralGeneration
             }
             if(bestPositions==null)
             {
-                Debug.LogWarning("No clear, reachable nearby route for the angry gnome line.",this);
+                Debug.LogWarning("No safe, unseen and reachable route for the angry gnome line; summon skipped.",this);
                 return;
             }
             var wave=new List<AngryGnome>();
@@ -113,6 +119,58 @@ namespace CouchGuys.ProceduralGeneration
                 trail.Add(bestPositions[i]);
                 wave[i].ConfigureLineServer(wave,i,trail);
             }
+        }
+        private struct GnomeSpawnView
+        {
+            public PlayerHealth Player;
+            public Vector3 Position, Forward;
+            public Plane[] Planes;
+        }
+
+        private List<GnomeSpawnView> CaptureGnomeSpawnViews()
+        {
+            var views=new List<GnomeSpawnView>();
+            foreach(var player in PlayerHealth.Instances)
+            {
+                if(!player.IsServerInitialized || !player.IsSpawned || !player.isActiveAndEnabled ||
+                    !player.IsAlive || player.gameObject.scene!=gameObject.scene)continue;
+                var view=new GnomeSpawnView { Player=player,Position=player.AimPoint,Forward=player.transform.forward };
+                var ownership=player.GetComponent<NetworkPlayerOwnership>();
+                if(!player.IsAiTeammate && ownership!=null)
+                {
+                    if(!ownership.TryGetServerSpawnView(out view.Position,out view.Forward,out view.Planes))return null;
+                }
+                else if(!player.IsAiTeammate && player.Owner.IsValid)return null;
+                view.Forward=Vector3.ProjectOnPlane(view.Forward,Vector3.up).normalized;
+                if(view.Forward.sqrMagnitude<.001f)view.Forward=player.transform.forward;
+                views.Add(view);
+            }
+            return views;
+        }
+
+        private bool IsGnomeSpawnPlayerSafe(Vector3 point,float radius,float height,Component target,
+            AngryGnomeSettings settings,List<GnomeSpawnView> views)
+        {
+            var bounds=new Bounds(point+Vector3.up*(height*.5f),new Vector3(radius*2f,height,radius*2f));
+            foreach(var view in views)
+            {
+                Vector3 delta=Vector3.ProjectOnPlane(point-view.Player.transform.position,Vector3.up);
+                float distance=delta.magnitude;
+                if(distance<settings.MinimumPlayerSpawnDistance+radius)return false;
+                if(view.Player==target)
+                {
+                    float bodyAngle=Mathf.Asin(Mathf.Clamp01(radius/distance))*Mathf.Rad2Deg;
+                    if(Vector3.Angle(-view.Forward,delta)+bodyAngle>settings.RearSpawnConeAngle*.5f)return false;
+                }
+                if(view.Planes!=null)
+                {
+                    // Reject the whole body even if only its edge intersects a player's view.
+                    // Occlusion is deliberately conservative: a wall never relaxes this rule.
+                    if(GeometryUtility.TestPlanesAABB(view.Planes,bounds))return false;
+                }
+                else if(Vector3.Dot(point-view.Position,view.Forward)>=-radius)return false;
+            }
+            return true;
         }
         private static Vector3 GnomeRoutePoint(Vector3[] corners,float distance)
         {

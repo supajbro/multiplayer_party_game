@@ -49,7 +49,6 @@ MonoBehaviour:
   SpawnCheckInterval: 10
   SpawnChance: 0.25
   MaxActiveCars: 2
-  MaxSpawnsPerDelivery: 10
   ChargeRange: 24
   ChargeWindup: 1.8
   ChargeAimCommitLead: 0.6
@@ -57,3 +56,8 @@ MonoBehaviour:
   ChargeRecovery: 2.2
   ApproachSpeedMultiplier: 0.4
   ChargeTurnSpeed: 12
+  MinimumSpawnDistance: 45
+  DepotClearance: 20
+  DepotExitGrace: 8
+  RoadArrivalDistance: 24
+  RoadArrivalSpeed: 10

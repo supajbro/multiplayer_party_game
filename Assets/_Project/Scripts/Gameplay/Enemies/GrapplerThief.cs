@@ -10,7 +10,7 @@ namespace CouchGuys.Gameplay.Enemies
 {
     /// <summary>Server combat policy; movement, health and owner physics use the existing thief/player systems.</summary>
     [DisallowMultipleComponent]
-    public sealed class GrapplerThief : NetworkBehaviour
+    public sealed partial class GrapplerThief : NetworkBehaviour
     {
         [SerializeField] private GrapplerThiefSettings m_settings;
         [SerializeField] private Transform m_gun;
@@ -103,6 +103,7 @@ namespace CouchGuys.Gameplay.Enemies
                 m_target = target;
                 m_aimTarget.Value = target != null ? target.NetworkObject : null;
             }
+            if (IsGroundApproaching) return;
             if (m_held != null)
             {
                 if (!IsTargetable(m_held) || !HasLineOfSight(m_held)) { CancelAttack(); return; }
@@ -237,6 +238,7 @@ namespace CouchGuys.Gameplay.Enemies
 
         private void CancelAttack()
         {
+            StopGroundApproachServer();
             if (m_telegraph != null && m_telegraph.IsPreparing)
                 m_nextAttack = Mathf.Max(m_nextAttack, Time.time + m_settings.RewindDuration);
             m_telegraph?.CancelServer();
@@ -269,17 +271,22 @@ namespace CouchGuys.Gameplay.Enemies
             if (m_settings == null || m_gun == null || m_rope == null) return;
             bool alive = m_health.IsAlive && !m_health.IsBeingKnockedBack;
             NetworkObject target = m_heldTarget.Value != null ? m_heldTarget.Value : m_aimTarget.Value;
-            if (alive && target != null && target.TryGetComponent(out PlayerHealth player))
+            if (alive && IsGroundApproaching)
+            {
+                Vector3 aim = m_groundAnchor.Value - m_gun.position;
+                if (aim.sqrMagnitude > 0.001f) m_gun.rotation = Quaternion.LookRotation(aim);
+            }
+            else if (alive && target != null && target.TryGetComponent(out PlayerHealth player))
             {
                 Vector3 aim = (m_telegraph != null && m_telegraph.IsPreparing
                     ? m_telegraph.AimPoint : player.AimPoint) - m_gun.position;
                 if (aim.sqrMagnitude > 0.001f) m_gun.rotation = Quaternion.LookRotation(aim);
             }
             NetworkObject held = m_heldTarget.Value;
-            m_rope.enabled = alive && ((held != null && held.IsSpawned) || Time.time < m_missUntil);
+            m_rope.enabled = alive && (IsGroundApproaching || (held != null && held.IsSpawned) || Time.time < m_missUntil);
             if (!m_rope.enabled) return;
             m_rope.SetPosition(0, m_muzzle.position);
-            m_rope.SetPosition(1, held != null && held.TryGetComponent(out PlayerHealth health)
+            m_rope.SetPosition(1, IsGroundApproaching ? m_groundAnchor.Value : held != null && held.TryGetComponent(out PlayerHealth health)
                 ? health.AimPoint : m_missPoint);
         }
     }

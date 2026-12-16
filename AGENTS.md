@@ -15,3 +15,8 @@
 - Load `.agents/skills/game-ui-ux/SKILL.md` when gameplay usability, screen flow, navigation, accessibility, or responsive layout is involved. Load `.agents/skills/ui-ux-pro-max/SKILL.md` only for relevant supplementary visual design or polish. Resolve design conflicts in that order; apply Unity implementations rather than web stacks. These skills do not override the project conventions above or the user's task scope.
 - Every significant UI implementation requires actual rendered Unity screenshots and 3–5 visual iteration passes, correcting specific flaws from the preceding pass and comparing against supplied references. Follow the custom skill's visual-validation reference; functional success alone is insufficient. Use non-interactive batch rendering only and report any blocked rendering or unfinished passes.
 - Keep context focused: use the custom skill's asset map, inspect only affected UI, and load supplementary instructions and references on demand. Do not load all three skills for unrelated tasks.
+
+# Skybox skill routing
+
+- For any Couch Guys skybox work (generation, iteration, 360 panoramas, environment maps, seam checks, upscaling, or Unity skybox import/export), read `.agents/skills/scenario-skyboxes/SKILL.md` and its core dependency `.agents/skills/scenario/SKILL.md` before proceeding. Apply this routing even when no UI changes are involved.
+- Preserve the project conventions above. Use serialized Unity assets and non-interactive tools; do not open or control the interactive Unity Editor. If Scenario MCP is unavailable, report that generation is blocked and complete any independent local asset work.

@@ -1,0 +1,8 @@
+PASS: real Unity 6000.3.11f1 D3D11/URP headless renders; current suburbs seed 95123.
+Saved material=Assets/_Project/Materials/Environment/SuburbsSoftCumulusSky.mat; region reference=Assets/_Project/Materials/Environment/SuburbsSoftCumulusSky.mat
+One shader pass; two filtered samples of one cloud texture per sky pixel (main panorama + distant haze); no raymarching, noise loops, transparent cloud objects, runtime scripts or reflection recaptures.
+Cloud map=4096x1024; format=BC7; resident bytes=11185824; sRGB RGBA/mipmaps/repeat U/clamp V/non-readable validated.
+Shader compilation successful. Baseline, suburbs, sky-only, zenith, horizon and below-horizon renders saved.
+PASS: actual Play mode _Time animation over 8.00s; 3.36% pixels changed with fixed camera and unchanged material properties.
+PASS: paused scaled time; 0.000% pixels changed over two real seconds.
+PASS: zero wind; 0.000% pixels changed over two real seconds.

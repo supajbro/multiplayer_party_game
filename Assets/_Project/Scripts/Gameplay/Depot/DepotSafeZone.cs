@@ -36,6 +36,20 @@ namespace CouchGuys.Gameplay.Depot
             return false;
         }
 
+        public static bool ContainsExpanded(Vector3 position, float clearance)
+        {
+            foreach (var zone in Zones)
+            {
+                if (zone == null) continue;
+                var bounds = zone.LocalBounds;
+                var scale = zone.transform.lossyScale;
+                bounds.Expand(new Vector3(2f * clearance / Mathf.Max(.001f, Mathf.Abs(scale.x)),
+                    0f, 2f * clearance / Mathf.Max(.001f, Mathf.Abs(scale.z))));
+                if (bounds.Contains(zone.transform.InverseTransformPoint(position))) return true;
+            }
+            return false;
+        }
+
         // Segment tests also prevent shooting across the depot at a target outside its far side.
         public static bool Intersects(Vector3 from, Vector3 to)
         {

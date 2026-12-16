@@ -1,0 +1,5 @@
+PASS: actual server-spawned thief accelerates above walking speed towards a distant target, with a replicated fixed ground anchor.
+PASS: travel completes, restores navigation values, and respects cooldown.
+PASS: close targets, disabled travel, absent ground, moving/rigidbody ground, and walls fall back to normal navigation.
+PASS: new obstacles, target loss, knockback, timeout, departure, and reaching fighting distance cancel travel and restore normal movement.
+PASS: normal navigator resumes combat positioning and the existing immediate grapple attack still commits after travel.

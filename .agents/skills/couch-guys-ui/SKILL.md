@@ -13,6 +13,8 @@ Create polished, futuristic, playful game interfaces that belong beside the Couc
 2. Load `../game-ui-ux/SKILL.md` for gameplay usability, navigation, layout, scaling, accessibility, or screen flow. Read its supporting layout reference only as needed. Translate engine-neutral advice into the existing Unity architecture; examples for other engines are not implementation instructions here.
 3. Load `../ui-ux-pro-max/SKILL.md` only when additional typography, contrast, icon, interaction, or visual-polish guidance is useful. Query a relevant domain instead of loading its data corpus. Its web defaults, font recommendations, palette generators, and stack prescriptions must not replace this project's design system. It has no Unity stack; do not introduce HTML/CSS, browser frameworks, or web animation libraries into the game.
 
+4. When UI work involves skyboxes, 360 panoramas, or environment backdrops, load `../scenario-skyboxes/SKILL.md` and `../scenario/SKILL.md` for the Scenario workflow. Keep the Couch Guys design system as the art-direction authority and follow AGENTS.md for all Unity authoring and validation.
+
 User instructions and AGENTS.md remain authoritative. Keep supplementary skills upstream-compatible; place project decisions here rather than rewriting their content. Do not install their related skills or routers unless the task actually requires them.
 
 ## Work within the saved UI architecture

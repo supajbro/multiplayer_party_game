@@ -430,6 +430,13 @@ namespace CouchGuys.Gameplay.Enemies
                 CouchCarryController couch = GetActiveCouch();
                 target = couch != null ? GrapplerThief.FindTarget(couch.transform.position) : null;
             }
+            if (m_grappler.UpdateGroundApproachServer(m_agent, target))
+            {
+                // Travel owns the path until arrival/cancellation. Rebuild the combat slot afterwards.
+                m_hasDestination = false;
+                m_nextPathTime = 0f;
+                return;
+            }
             SetTargetServer(target, m_grappler.PreferredDistance);
             if (target == null) { UpdateNoPlayerObjective(); return; }
             if (m_agent == null || !m_agent.enabled || !m_agent.isOnNavMesh) return;

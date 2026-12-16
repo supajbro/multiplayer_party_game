@@ -1,0 +1,6 @@
+Unity FBX import and editable art prefab: PASS
+Local yaw: +Y; pitch: +X; forward: +Z
+LOD triangles: 18752, 9738, 3714
+Bounds metres: (2.67, 2.45, 2.44)
+Pivot scale: (1.00, 1.00, 1.00) / (1.00, 1.00, 1.00)
+4 independent mesh parts per LOD; UVs and material mappings verified.

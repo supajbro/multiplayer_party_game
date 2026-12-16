@@ -65,7 +65,8 @@ namespace CouchGuys.Gameplay.Delivery
             foreach (Collider hit in Physics.OverlapBox(portal.WorldPosition + Vector3.up *
                 (m_getawaySettings.ParkingClearance.y + .25f), m_getawaySettings.ParkingClearance,
                 rotation, ~0, QueryTriggerInteraction.Ignore))
-                if (hit != null && !TruckController.IsGroundSurface(hit)) return false;
+                if (hit != null && hit.GetComponent<TunnelPlayerBarrier>() == null &&
+                    !TruckController.IsGroundSurface(hit)) return false;
             return true;
         }
 

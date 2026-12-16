@@ -15,7 +15,11 @@ namespace CouchGuys.Gameplay.Gnomes
         [SerializeField, Range(0, 200)] private int m_maximumActive = 80;
         [SerializeField, Range(10, 1000)] private int m_spawnAttempts = 200;
         [Tooltip("Walking distance from the target to the front of the arriving line, in metres.")]
-        [SerializeField] private Vector2 m_arrivalDistance = new Vector2(10f, 15f);
+        [SerializeField] private Vector2 m_arrivalDistance = new Vector2(18f, 24f);
+        [Tooltip("Minimum direct horizontal clearance from every living player, including the gnome's body radius.")]
+        [SerializeField, Min(1f)] private float m_minimumPlayerSpawnDistance = 15f;
+        [Tooltip("Full angle of the allowed cone behind the target player's camera. Every line member must fit inside it.")]
+        [SerializeField, Range(10f, 170f)] private float m_rearSpawnConeAngle = 120f;
         [Tooltip("Distance between gnomes following the same route. Never smaller than spawn clearance.")]
         [SerializeField, Min(.5f)] private float m_lineSpacing = 1.2f;
         [Tooltip("Followers leave the line and attack freely within this distance of their target.")]
@@ -44,6 +48,8 @@ namespace CouchGuys.Gameplay.Gnomes
         public int MaximumActive => Mathf.Clamp(m_maximumActive,0,200);
         public int SpawnAttempts => Mathf.Clamp(m_spawnAttempts,10,1000);
         public Vector2 ArrivalDistance => new Vector2(Mathf.Max(5f, Mathf.Min(m_arrivalDistance.x, m_arrivalDistance.y)), Mathf.Max(5f, Mathf.Max(m_arrivalDistance.x, m_arrivalDistance.y)));
+        public float MinimumPlayerSpawnDistance => Mathf.Max(1f, m_minimumPlayerSpawnDistance);
+        public float RearSpawnConeAngle => Mathf.Clamp(m_rearSpawnConeAngle, 10f, 170f);
         public float LineSpacing => Mathf.Max(SpawnSpacing, Mathf.Max(.5f, m_lineSpacing));
         public float BreakFormationDistance => Mathf.Max(AttackRange + .5f, m_breakFormationDistance);
         public float SuburbsEdgeInset => Mathf.Clamp(m_suburbsEdgeInset,.5f,20f);

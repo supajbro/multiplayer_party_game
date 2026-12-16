@@ -106,7 +106,7 @@ MonoBehaviour:
     - {fileID: 1001001, guid: a27d8b2e9f34567890abcdef12345678, type: 3}
     - {fileID: 1001001, guid: b38e9c3fa045678901bcdef234567890, type: 3}
     StandardTunnelPrefab: {fileID: 137631538979413839, guid: 58b298961a2fb484f9be4fb4c5ea4c6c, type: 3}
-    SummitGatewayPrefab: {fileID: 137631538979413839, guid: 58b298961a2fb484f9be4fb4c5ea4c6c, type: 3}
+    SummitGatewayPrefab: {fileID: 270162487991695453, guid: cc8c61e6c350a614cb3631f18b184c15, type: 3}
     TunnelWidth: 12
     TunnelHeight: 8
     TunnelDepth: 12
@@ -163,7 +163,7 @@ MonoBehaviour:
       FogColour: {r: 0.63, g: 0.74, b: 0.84, a: 1}
       FogStartDistance: 330
       FogEndDistance: 1250
-      SkyboxMaterial: {fileID: 2100000, guid: 26a5cae073663d4418f9d07bafb20cd3, type: 2}
+      SkyboxMaterial: {fileID: 2100000, guid: 83d35a59d0294e55b9c294ecbe2b0770, type: 2}
       PostProcessingProfile: {fileID: 11400000, guid: ecef0f2599bb0c34db79514a416cba63, type: 2}
     Streetlights:
       Enabled: 1

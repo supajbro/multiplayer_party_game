@@ -1,37 +1,59 @@
 # Couch Guys tunnel
 
-Editable source: `CouchGuys_Tunnel.blend`. Unity imports only the three FBX files in
-`Assets/_Project/Models/Environment/Tunnel/`.
+Saved editable prefab: `Assets/_Project/Prefabs/Environment/Tunnel/CouchGuys_Tunnel.prefab`.
+Unity +Z runs out of the suburbs; the road-centre pivot remains at the traffic handoff.
+Existing generated roads provide the floor. Region width/height/depth settings scale
+this saved assembly. No geometry or hierarchy is built at runtime.
 
-The saved prefab is `Assets/_Project/Prefabs/Environment/Tunnel/CouchGuys_Tunnel.prefab`.
-It contains four linked 3 m lining bays, two entrance collars, static non-convex shell
-colliders, a 212-triangle hill envelope, two inexpensive shadowless lights, and an inactive summit trigger.
-There is no floor: the existing generated roads and their colliders remain the driving surface.
-Pivot: road centre at ground level; Unity +Z runs along the tunnel. Nominal region
-dimensions are 12 m width, 8 m height, 12 m length. The actual arch has 12.8 m
-clear width, with yellow trim outside the traffic lanes. Side skirts extend to
-7.86 m from centre, inside the existing 7.92 m reserved half-width, and bury below
-ground to conceal small sampling differences. Broad grassy shoulder wings extend
-50 m to each side, taper along their length, and bury their toes 22 m below the
-road pivot. This fills the side gaps between the raised tunnel and the lower
-surrounding hills. Only the terrain surround is wider; the concrete tunnel,
-entrance positions, road surface, and transition trigger keep their existing dimensions.
+The entrance has five saved 3 m lining bays and two concrete collars. The added
+entrance bay gives vehicles room to disappear fully before the route ends.
+`Mountain continuation` contains saved rock and grass meshes that extend behind
+the roof and taper below surrounding terrain. The original `Terrain transition`
+is retained inactive for reference. The Blender source and FBXs remain the source
+for the concrete modules; the new mountain meshes are standalone Unity mesh assets.
 
-Edit materials, lights, module transforms and colliders directly in the prefab.
-Region Road Tunnels width/height/depth scale the saved assembly at placement.
-For a longer tunnel with unchanged panel spacing, duplicate the saved lining bays
-in a prefab variant, move its end collar, and update its TunnelGeometry authored
-dimensions in the Inspector. Runtime placement never builds a mesh or hierarchy.
-The summit uses the same prefab with its saved transition trigger activated;
-existing server-authoritative transition logic is unchanged.
+`Traffic interior boundary` contains:
+- A solid player/cargo barrier at local Z -7.9, adjustable directly in the prefab.
+- Five translucent darkness layers from Z -8.35 to -7.43.
+- A fully opaque, depth-writing darkness backstop at Z -7.15. Its unlit shader
+  prevents daylight from revealing the mountain interior or traffic handoff.
 
-Explicit authoring only: `Tools/Blender/build_couch_guys_tunnel.py` exports the
-source modules. `Tools > Couch Guys > Tunnel > Create Saved Modular Tunnel`
-creates a missing prefab and refuses to overwrite an existing one.
-Pass `--embankment-only` to the Blender script to export just the terrain surround
-without rewriting the portal or lining FBXs. Existing prefab material/transform
-overrides and model GUIDs remain intact when the mesh is reimported.
-`Validate In Current Scene` checks three generated seeds and writes the Unity
-preview and validation report here. If needed it temporarily opens SampleScene
-additively, then closes it without saving. Validation does not run a multiplayer
-host/client session or verify vehicle driving behaviour.
+`TunnelPlayerBarrier` exempts autonomous traffic cars and getaway trucks using
+per-collider collision rules. Player vehicles and cargo remain blocked. Vehicle
+activation reapplies the rules for pooled cars; barrier activation handles vehicles
+that already exist. Getaway spawn and route-clearance queries also exempt the barrier.
+The summit now uses its own long prefab, described below, without a traffic boundary.
+
+All mesh, material, collider and transform settings are editable in the prefab.
+Shader colour, opacity and depth writing are exposed in its saved materials.
+There are no import, reload or Play-mode authoring hooks.
+
+Explicit batch authoring/validation: `Tools/Unity/AuthorTunnelFix.cs`.
+`Tools/stage_tunnel_fix.py` prepares an isolated offline batch project under
+`Artifacts/TunnelFix/BatchProject`; invoke `AuthorTunnelFix.Run` with headless Unity.
+The authoring tool is an explicit task tool, never an automatic prefab updater.
+Screenshots and validation output are under `Artifacts/TunnelFix`.
+
+## Summit only: 120 metre tunnel
+
+`Assets/_Project/Prefabs/Environment/Tunnel/CouchGuys_SummitTunnel.prefab` is assigned
+only to the Summit Gateway slot in the gameplay and decorative suburbs regions.
+The lower traffic tunnel prefab and its Standard Tunnel reference are unchanged.
+
+The summit prefab contains forty saved 3m lining bays, entrance/exit collars,
+warm lights, a saved asphalt road, white markings and concrete shoulders across the entire 120m,
+and a saved mountain surround covering its length. Local Z runs from -6 to 114;
+the road and shoulder MeshColliders cover that complete interval from wall to wall. There is no player barrier
+or opaque darkness cap. The countryside transition is saved at Z 108, near the exit.
+
+`SummitTunnelGeometry` scales only the cross-section to region settings, keeping
+the authored length and bay spacing. Its dimensions describe the saved assembly;
+edit the saved road/lining assets and update those dimensions together if changing
+the length. Serialized trigger references and scenery clearance remain editable.
+Recovery and side containment include the far end, and tree placement excludes
+the extended mountain footprint. Runtime code never constructs this hierarchy.
+
+Explicit authoring/validation: `Tools/Unity/AuthorSummitTunnel.cs`, launched by
+`Tools/run-summit-tunnel.ps1` in the existing isolated batch project.
+Actual Unity renders and checks are saved in `Artifacts/SummitTunnel/Screenshots`.
+

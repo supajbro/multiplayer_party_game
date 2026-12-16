@@ -40,8 +40,16 @@ namespace CouchGuys.Tests.Editor
                 if (weapon != null)
                 {
                     var renderers = Field<Renderer[]>(weapon, "m_heldWeaponRenderers");
-                    Assert.That(renderers, Is.Not.Empty);
-                    Assert.That(renderers.All(r => r != null && r.name.StartsWith("Weapon_")), Is.True);
+                    if (root.GetComponent<RocketThiefTankPresentation>() != null)
+                    {
+                        Assert.That(renderers, Is.Empty, "The tank cannon is built in and stays visible while carrying.");
+                        Assert.That(Field<Transform>(weapon, "m_muzzle").parent.name, Is.EqualTo("LauncherPitch"));
+                    }
+                    else
+                    {
+                        Assert.That(renderers, Is.Not.Empty);
+                        Assert.That(renderers.All(r => r != null && r.name.StartsWith("Weapon_")), Is.True);
+                    }
                 }
             }
             finally { Object.DestroyImmediate(root); }

@@ -7,6 +7,7 @@ using CouchGuys.Gameplay.Gnomes;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Weapons;
 using CouchGuys.Player;
+using CouchGuys.Networking;
 using CouchGuys.ProceduralGeneration;
 using FishNet.Managing;
 using FishNet.Managing.Object;
@@ -67,6 +68,12 @@ public static class ValidateAngryGnomeSwarm
                 thief.AddComponent<ThiefHealth>();var body=thief.AddComponent<Rigidbody>();body.isKinematic=true;body.useGravity=false;
                 PrefabUtility.SaveAsPrefabAsset(thief,QA+"SwarmThief.prefab");Object.DestroyImmediate(thief);
             }
+            if(!File.Exists(QA+"SwarmViewPlayer.prefab"))
+            {
+                var player=new GameObject("SwarmViewPlayer");player.AddComponent<NetworkObject>();
+                player.AddComponent<PlayerHealth>();player.AddComponent<NetworkPlayerOwnership>();
+                PrefabUtility.SaveAsPrefabAsset(player,QA+"SwarmViewPlayer.prefab");Object.DestroyImmediate(player);
+            }
             AssetDatabase.SaveAssets();EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);SessionState.SetBool(Pending,true);EditorApplication.EnterPlaymode();
         }
         catch(Exception e){File.AppendAllText(Report,"FAIL: "+e);Debug.LogException(e);EditorApplication.Exit(1);}
@@ -113,7 +120,8 @@ public static class ValidateAngryGnomeSwarm
         Set(ornamentSettings,"m_railgunDropChance",0f); // Force the swarm branch; reward selection has a separate probe.
         new GameObject("QA audio listener").AddComponent<AudioListener>();
         var playerPrefab=AssetDatabase.LoadAssetAtPath<NetworkObject>(QA+"SwarmPlayer.prefab");var thiefPrefab=AssetDatabase.LoadAssetAtPath<NetworkObject>(QA+"SwarmThief.prefab");var normal=AssetDatabase.LoadAssetAtPath<GardenGnomeSettings>(AuthorGardenGnomes.Settings).Prefab.SpawnObject;
-        var list=ScriptableObject.CreateInstance<SinglePrefabObjects>();foreach(var p in new[]{settings.Prefab.GetComponent<NetworkObject>(),normal,playerPrefab,thiefPrefab})list.AddObject(p,false,false);
+        var viewPrefab=AssetDatabase.LoadAssetAtPath<NetworkObject>(QA+"SwarmViewPlayer.prefab");
+        var list=ScriptableObject.CreateInstance<SinglePrefabObjects>();foreach(var p in new[]{settings.Prefab.GetComponent<NetworkObject>(),normal,playerPrefab,thiefPrefab,viewPrefab})list.AddObject(p,false,false);
         host=Manager("Swarm host",list);yield return null;host.ServerManager.StartConnection();host.ClientManager.StartConnection();float until=Time.realtimeSinceStartup+20;
         while((!host.IsClientStarted||host.ServerManager.Clients.Count<1)&&Time.realtimeSinceStartup<until)yield return null;
         Check(host.IsServerStarted&&host.IsClientStarted,"Loopback host started");foreach(var c in host.ServerManager.Clients.Values)host.SceneManager.AddConnectionToScene(c,SceneManager.GetActiveScene());
@@ -147,6 +155,51 @@ public static class ValidateAngryGnomeSwarm
             var tree=GameObject.CreatePrimitive(PrimitiveType.Cylinder);tree.name=i%2==0?"Forest_Edge1_Test":"Forest_Edge3_Test";tree.transform.SetParent(border.transform);tree.transform.position=new Vector3(i%2==0?playable.xMax+30:playable.xMin-30,1,playable.yMin+(playable.height*(i+1)/11f));tree.transform.localScale=new Vector3(.4f,1,.4f);
         }
         Physics.SyncTransforms();var owner=Spawn(playerPrefab,Vector3.zero).GetComponent<PlayerHealth>();var innocent=Spawn(playerPrefab,new Vector3(3,0,0)).GetComponent<PlayerHealth>();yield return null;
+        var views=Call(generator,"CaptureGnomeSpawnViews");
+        bool Safe(Vector3 p,object snapshot)=> (bool)Call(generator,"IsGnomeSpawnPlayerSafe",p,.27f,.9f,owner,config,snapshot);
+        Check(Safe(new Vector3(0,0,-20),views),"A distant position behind the target is accepted");
+        Check(!Safe(new Vector3(0,0,20),views),"A position in front of the target is rejected");
+        Check(!Safe(new Vector3(0,0,-14.9f),views),"Direct player clearance rejects a short distance even when a navigation route could be long");
+        Check(!Safe(new Vector3(20,0,-2),views),"A bent line cannot put a follower outside the rear cone");
+        innocent.transform.position=new Vector3(0,0,-19);
+        Check(!Safe(new Vector3(0,0,-20),Call(generator,"CaptureGnomeSpawnViews")),"Clearance protects an uninvolved player beside the spawn");
+        innocent.transform.position=new Vector3(3,0,0);
+
+        // Exercise the real ownership RPC from the second client, independently of body facing.
+        var viewer=Spawn(viewPrefab,new Vector3(3,0,0));
+        var viewOwner=viewer.GetComponent<NetworkPlayerOwnership>();
+        Check(!viewOwner.TryGetServerSpawnView(out _,out _,out _),"Missing remote camera data is unavailable");
+        Check(Call(generator,"CaptureGnomeSpawnViews")==null,"Unknown camera data blocks the entire summon");
+        viewer.GiveOwnership(host.ServerManager.Clients.Values.First(c=>c.ClientId!=host.ClientManager.Connection.ClientId));
+        NetworkPlayerOwnership remoteView=null;
+        until=Time.realtimeSinceStartup+8;
+        while(remoteView==null&&Time.realtimeSinceStartup<until)
+        {
+            remoteView=Object.FindObjectsByType<NetworkPlayerOwnership>(FindObjectsSortMode.None)
+                .FirstOrDefault(v=>v.IsSpawned&&v.NetworkManager==remote&&v.ObjectId==viewer.ObjectId&&v.IsOwner);
+            yield return null;
+        }
+        Check(remoteView!=null,"Remote owner received the camera reporting fixture");
+        Vector3 eye=new Vector3(3,1.5f,0);
+        Call(remoteView,"ReportSpawnViewServerRpc",eye,Quaternion.Euler(0,180,0),60f,16f/9f,1000f);
+        until=Time.realtimeSinceStartup+3;
+        while(!viewOwner.TryGetServerSpawnView(out _,out _,out _)&&Time.realtimeSinceStartup<until)yield return null;
+        Check(viewOwner.TryGetServerSpawnView(out var reportedEye,out var reportedForward,out var planes)&&
+            Vector3.Distance(eye,reportedEye)<.01f&&reportedForward.z<-.99f,"Camera pose arrives through the owning client's RPC");
+        Check(GeometryUtility.TestPlanesAABB(planes,new Bounds(new Vector3(0,.45f,-20),Vector3.one)),"Reported camera frustum faces backward independently of the body");
+        Check(!Safe(new Vector3(0,0,-20),Call(generator,"CaptureGnomeSpawnViews")),"A rear spawn visible to another player's camera is rejected");
+        float received=(float)Get(viewOwner,"m_spawnViewReceivedAt");
+        Call(remoteView,"ReportSpawnViewServerRpc",eye,Quaternion.identity,float.NaN,1f,1000f);
+        yield return null;yield return null;
+        Check((float)Get(viewOwner,"m_spawnViewReceivedAt")==received,"Invalid camera reports cannot refresh the safe-spawn snapshot");
+        Set(viewOwner,"m_spawnViewReceivedAt",Time.unscaledTime-1f);
+        Check(Call(generator,"CaptureGnomeSpawnViews")==null,"Stale camera data blocks summons instead of using body facing");
+        host.ServerManager.Despawn(viewer);yield return null;
+
+        innocent.transform.rotation=Quaternion.Euler(0,180,0);
+        generator.SummonGnomeSwarm(Vector3.zero,owner);
+        Check(ServerGnomes().Length==0,"Conflicting player views skip the whole wave without an unsafe fallback");
+        innocent.transform.rotation=Quaternion.identity;
         var ornament=Ornament(new Vector3(0,0,1));var weapon=owner.GetComponent<PlayerWeaponController>();Call(weapon,"ApplyPunchImpactServer",false);
         Check(ornament.IsBroken,"Player punch shatters the ornament and carries attacker attribution");
         int count=ServerGnomes().Length;Check(count>=5&&count<=10,"One shatter produces 5-10 angry gnomes");
@@ -162,7 +215,8 @@ public static class ValidateAngryGnomeSwarm
         var wave=ServerGnomes();
         var initialPositions=wave.Select(g=>g.transform.position).ToArray();
         float leadDistance=Vector3.Distance(wave[0].transform.position,owner.transform.position);
-        Check(leadDistance>=config.ArrivalDistance.x-.1f&&leadDistance<=config.ArrivalDistance.y+.1f,"Leader spawns 10-15 metres from the player on open terrain");
+        Check(leadDistance>=config.ArrivalDistance.x-.1f&&leadDistance<=config.ArrivalDistance.y+.1f,"Leader spawns at the configured arrival distance on open terrain");
+        Check(wave.All(g=>Safe(g.transform.position,Call(generator,"CaptureGnomeSpawnViews"))),"Every spawned line member satisfies direct clearance and rear-view rules");
         Check(wave.All(g=>Mathf.Approximately(g.GetComponent<NavMeshAgent>().speed,4.2f)),"Every gnome retains the existing 4.2 m/s running speed");
         for(int i=1;i<wave.Length;i++)
         {
@@ -176,7 +230,10 @@ public static class ValidateAngryGnomeSwarm
         Check(PeerGnomes(remote).Length==count&&PeerGnomes(remote).All(g=>!g.GetComponent<NavMeshAgent>().enabled),"Swarm replicates once; clients do not run navigation");
         var first=ServerGnomes()[0];float before=Vector3.Distance(first.transform.position,owner.transform.position);until=Time.realtimeSinceStartup+1;while(Time.realtimeSinceStartup<until)yield return null;
         Check(first&&Vector3.Distance(first.transform.position,owner.transform.position)<before-.2f,"Angry gnome navigates toward the responsible player");
-        Check(ServerGnomes().Skip(1).All(g=>Vector3.Distance(g.transform.position,owner.transform.position)<Vector3.Distance(initialPositions[Array.IndexOf(wave,g)],owner.transform.position)-.2f),"All followers advance with the leader");
+        bool FollowersAdvanced()=>ServerGnomes().Skip(1).All(g=>Vector3.Distance(g.transform.position,owner.transform.position)<Vector3.Distance(initialPositions[Array.IndexOf(wave,g)],owner.transform.position)-.2f);
+        // Let movement propagate through the whole queue rather than requiring every tail member to move in one second.
+        until=Time.realtimeSinceStartup+4;while(!FollowersAdvanced()&&Time.realtimeSinceStartup<until)yield return null;
+        Check(FollowersAdvanced(),"All followers advance with the leader; movement="+string.Join(",",wave.Select(g=>(Vector3.Distance(initialPositions[Array.IndexOf(wave,g)],owner.transform.position)-Vector3.Distance(g.transform.position,owner.transform.position)).ToString("F2"))));
         var mirrored=PeerGnomes(remote).First(g=>g.NetworkObject.ObjectId==first.NetworkObject.ObjectId);
         Check(Vector3.Distance(mirrored.transform.position,first.transform.position)<2f,"Clients receive the server's moving gnome transform");
         Check(mirrored.GetComponentInChildren<Animator>().GetCurrentAnimatorStateInfo(0).IsName("AngryCharge_Run"),"Remote client plays the authored angry charge animation");

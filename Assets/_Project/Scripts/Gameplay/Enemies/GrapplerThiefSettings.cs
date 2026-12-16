@@ -26,6 +26,18 @@ namespace CouchGuys.Gameplay.Enemies
         [Min(0f)] public float AirDrag = 1.5f;
         public LayerMask HitMask = ~0;
 
+        [Header("Ground grapple approach")]
+        public bool GroundApproachEnabled = true;
+        [Tooltip("Start ground grappling beyond this distance. Always stays outside the preferred fighting distance.")]
+        [Min(1f)] public float GroundApproachStartDistance = 22f;
+        [Min(1f)] public float GroundApproachRange = 18f;
+        [Min(1f)] public float GroundApproachSpeed = 18f;
+        [Min(1f)] public float GroundApproachAcceleration = 70f;
+        [Min(0.1f)] public float GroundApproachCooldown = 2f;
+        [Min(0.1f)] public float GroundApproachMaxDuration = 2f;
+        [Tooltip("Solid ground surfaces the travel grapple can attach to. Moving rigidbodies are excluded.")]
+        public LayerMask GroundApproachMask = ~0;
+
         public Vector3 CalculateThrowVelocity(Vector3 player, Vector3 couch, Vector3 fallback, float variation)
         {
             Vector3 away = Vector3.ProjectOnPlane(player - couch, Vector3.up);

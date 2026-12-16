@@ -8,6 +8,11 @@ namespace CouchGuys.ProceduralGeneration
         public LandmarkRoadSettings LandmarkRoads => m_landmarkRoads;
         public int UphillRoadCount => m_uphillRoadCells.Count;
 
+        public float SummitTunnelForwardExtent =>
+            m_borderSettings.SummitGatewayPrefab != null &&
+            m_borderSettings.SummitGatewayPrefab.TryGetComponent(out SummitTunnelGeometry tunnel)
+                ? tunnel.ForwardExtent : 0f;
+
         public bool IsUphillRoad(GridCoordinate coordinate) =>
             m_uphillRoadCells.Contains(coordinate);
 
@@ -21,6 +26,17 @@ namespace CouchGuys.ProceduralGeneration
 
         internal bool IsHillTreePositionClear(Vector3 worldPosition)
         {
+            if (HasSummitExit && m_borderSettings.SummitGatewayPrefab != null &&
+                m_borderSettings.SummitGatewayPrefab.TryGetComponent(out SummitTunnelGeometry summitTunnel))
+            {
+                var summit = SummitExitPortal;
+                Vector3 delta = worldPosition - summit.WorldPosition;
+                float along = Vector3.Dot(delta, summit.WorldOutward);
+                float across = Mathf.Abs(Vector3.Dot(delta, Vector3.Cross(Vector3.up, summit.WorldOutward)));
+                if (along >= summitTunnel.EntranceOffset - m_borderSettings.TunnelClearance &&
+                    along <= summitTunnel.SceneryForwardExtent &&
+                    across < summitTunnel.SceneryHalfWidth) return false;
+            }
             float clearance = Mathf.Max(m_borderSettings.TunnelClearance,
                 m_terrainSettings.RoadHalfWidth + m_terrainSettings.RoadShoulderWidth);
             GridCoordinate nearest = WorldToGrid(worldPosition);

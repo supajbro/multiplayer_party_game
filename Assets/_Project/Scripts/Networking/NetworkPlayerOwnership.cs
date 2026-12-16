@@ -19,7 +19,7 @@ namespace CouchGuys.Networking
     /// Enables input and the gameplay camera only for the client which owns this player.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class NetworkPlayerOwnership : NetworkBehaviour
+    public sealed partial class NetworkPlayerOwnership : NetworkBehaviour
     {
         public static event Action<NetworkPlayerOwnership> ServerPlayerStarted;
         public static event Action<NetworkPlayerOwnership> ServerPlayerStopped;
@@ -211,6 +211,8 @@ namespace CouchGuys.Networking
         public override void OnStartServer()
         {
             base.OnStartServer();
+            m_spawnViewReceivedAt = float.NegativeInfinity;
+            m_spawnViewPlanes = null;
             m_ping.Value = default;
             m_nextPingAt = 0;
             ServerPlayerStarted?.Invoke(this);
@@ -229,6 +231,13 @@ namespace CouchGuys.Networking
             SetLocalControl(IsOwner);
             ApplyIdentityColour();
             PublishLocalDisplayName();
+        }
+
+        public override void OnOwnershipServer(NetworkConnection previousOwner)
+        {
+            base.OnOwnershipServer(previousOwner);
+            m_spawnViewReceivedAt = float.NegativeInfinity;
+            m_spawnViewPlanes = null;
         }
 
         private void PublishLocalDisplayName()
@@ -307,6 +316,7 @@ namespace CouchGuys.Networking
 
         private void LateUpdate()
         {
+            ReportSpawnView();
             // All menu Update handlers must resolve before accepting a gameplay click.
             if (IsClientInitialized && IsOwner && m_input != null && m_input.PingPressedThisFrame &&
                 (m_pingMap == null || !m_pingMap.IsExpanded) && m_playerCamera != null &&

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RocketLauncherThiefSettings
   m_EditorClassIdentifier: 
   Movement:
-    Speed: 4.5
+    Speed: 2.25
     Acceleration: 16
     AngularSpeed: 720
     StoppingDistance: 3.5
@@ -37,7 +37,7 @@ MonoBehaviour:
     AlertPauseDuration: 1.2
     AlertCooldown: 10
   Health:
-    MaxHealth: 50
+    MaxHealth: 75
     KnockbackDuration: 0.22
     KnockbackDamping: 14
     DeathDespawnDelay: 2.5

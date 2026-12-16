@@ -75,7 +75,7 @@ namespace CouchGuys.ProceduralGeneration
                 Vector3 summitLocal = transform.InverseTransformPoint(
                     generator.SummitExitPortal.WorldPosition);
                 recoveryMaximumZ = Mathf.Max(recoveryMaximumZ,
-                    summitLocal.z + generator.TileSize);
+                    summitLocal.z + generator.SummitTunnelForwardExtent + generator.TileSize);
             }
             Rect recoveryBounds = Rect.MinMaxRect(
                 playableBounds.xMin - recoveryOffset,
@@ -203,7 +203,8 @@ namespace CouchGuys.ProceduralGeneration
             Vector3 summitLocal = transform.InverseTransformPoint(
                 generator.SummitExitPortal.WorldPosition);
             float start = playableBounds.yMax;
-            float end = summitLocal.z + settings.TunnelDepth * 0.5f;
+            float end = summitLocal.z + Mathf.Max(settings.TunnelDepth * 0.5f,
+                generator.SummitTunnelForwardExtent);
             if (end <= start) return;
 
             Transform root = new GameObject("UphillEmbankmentContainment").transform;
@@ -575,7 +576,12 @@ namespace CouchGuys.ProceduralGeneration
             GameObject tunnel = Instantiate(prefab, position, rotation, parent);
             tunnel.name = summit ? "SummitRegionGateway" : $"BoundaryTunnel_{index + 1:00}";
 
-            if (tunnel.TryGetComponent(out TunnelGeometry geometry))
+            if (summit && tunnel.TryGetComponent(out SummitTunnelGeometry summitGeometry))
+            {
+                summitGeometry.Configure(settings, generator.LandmarkRoads.TransitionTriggerDepth,
+                    generator.LandmarkRoads.NextRegionId);
+            }
+            else if (tunnel.TryGetComponent(out TunnelGeometry geometry))
             {
                 geometry.Configure(settings, summit, generator.LandmarkRoads.TransitionTriggerDepth,
                     generator.LandmarkRoads.NextRegionId);

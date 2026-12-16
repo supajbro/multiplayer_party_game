@@ -1,0 +1,14 @@
+{
+  "LOD0": {
+    "triangles": 20040,
+    "vertices": 10288
+  },
+  "LOD1": {
+    "triangles": 11020,
+    "vertices": 5772
+  },
+  "LOD2": {
+    "triangles": 4996,
+    "vertices": 2740
+  }
+}

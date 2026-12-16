@@ -24,6 +24,7 @@ namespace CouchGuys.Gameplay.Enemies
         private Vector3 m_previousPosition;
         private bool m_hasPreviousPosition;
         private ThiefNavigator m_navigator;
+        private GrapplerThief m_grappler;
         private bool m_wasFrustrated;
 
         public Animator Animator => m_animator;
@@ -32,6 +33,7 @@ namespace CouchGuys.Gameplay.Enemies
         {
             m_animator ??= GetComponentInChildren<Animator>(true);
             m_navigator = GetComponentInParent<ThiefNavigator>();
+            m_grappler = GetComponentInParent<GrapplerThief>();
             RememberPosition();
             m_wasFrustrated = false;
         }
@@ -76,7 +78,9 @@ namespace CouchGuys.Gameplay.Enemies
             float worldSpeed = Vector3.ProjectOnPlane(
                 position - m_previousPosition,
                 Vector3.up).magnitude / Time.deltaTime;
-            float animationSpeed = m_navigator != null && m_navigator.IsRidingHoverboard ? 0f : worldSpeed >= m_movingThreshold ? worldSpeed : 0f;
+            // Keep the aiming upper body while being reeled in instead of playing a very fast walk.
+            float animationSpeed = (m_navigator != null && m_navigator.IsRidingHoverboard) ||
+                (m_grappler != null && m_grappler.IsGroundApproaching) ? 0f : worldSpeed >= m_movingThreshold ? worldSpeed : 0f;
             m_animator.SetFloat(SpeedHash, animationSpeed, m_speedDamping, Time.deltaTime);
             m_previousPosition = position;
         }

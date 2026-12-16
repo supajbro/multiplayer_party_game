@@ -62,7 +62,13 @@ namespace CouchGuys.Gameplay.Enemies
         [Min(0f)] public float InitialSpawnDelay = 45f;
         [Min(0.1f)] public float SpawnCheckInterval = 60f;
         [Range(0f, 1f)] public float SpawnChance = 0.15f;
-        [Min(0)] public int MaxActiveCars = 1;
-        [Min(0)] public int MaxSpawnsPerDelivery = 1;
+        [Min(0), Tooltip("Simultaneous live rogue cars across Hard deliveries, including cars leaving the world. Wrecks do not consume a slot. No lifetime spawn limit.")]
+        public int MaxActiveCars = 3;
+        [Min(24f)] public float MinimumSpawnDistance = 45f;
+        [Min(0f)] public float DepotClearance = 20f;
+        [Min(0f), Tooltip("Seconds after the couch and at least one living human player clear the depot frontage before encounters become eligible.")]
+        public float DepotExitGrace = 8f;
+        [Min(0f)] public float RoadArrivalDistance = 24f;
+        [Min(.1f)] public float RoadArrivalSpeed = 10f;
     }
 }

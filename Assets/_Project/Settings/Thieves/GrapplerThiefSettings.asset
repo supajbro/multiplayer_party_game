@@ -31,3 +31,13 @@ MonoBehaviour:
   HitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  GroundApproachEnabled: 1
+  GroundApproachStartDistance: 22
+  GroundApproachRange: 18
+  GroundApproachSpeed: 18
+  GroundApproachAcceleration: 70
+  GroundApproachCooldown: 2
+  GroundApproachMaxDuration: 2
+  GroundApproachMask:
+    serializedVersion: 2
+    m_Bits: 4294967295

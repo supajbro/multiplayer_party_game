@@ -70,6 +70,8 @@ namespace CouchGuys.Gameplay.Vehicles
             m_bodyRenderer.SetPropertyBlock(properties);
         }
 
+        private void OnEnable() => TunnelPlayerBarrier.AllowTraffic(this);
+
         internal void ConfigureBeforeSpawn(GetawayTruckSettings settings)
         {
             m_settings = settings;
@@ -409,7 +411,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 transform.rotation, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(m_couch.transform) ||
-                    TruckController.IsGroundSurface(hit) || hit.GetComponentInParent<CouchGuys.Player.PlayerHealth>() != null ||
+                    TruckController.IsGroundSurface(hit) || hit.GetComponent<TunnelPlayerBarrier>() != null || hit.GetComponentInParent<CouchGuys.Player.PlayerHealth>() != null ||
                     hit.GetComponentInParent<CouchGuys.Gameplay.Enemies.ThiefHealth>() != null) continue;
                 return false;
             }

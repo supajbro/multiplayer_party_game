@@ -49,12 +49,13 @@ namespace CouchGuys.EditorTools
                 foreach(int seed in new[]{original,10002,10007}.Distinct())
                 {
                     generator.Generate(seed); Physics.SyncTransforms();
-                    var tunnels=generator.GeneratedBorder.GetComponentsInChildren<TunnelGeometry>();
+                    var tunnels=generator.GeneratedBorder.GetComponentsInChildren<MonoBehaviour>()
+                        .Where(t=>t is TunnelGeometry || t is SummitTunnelGeometry).ToArray();
                     if(tunnels.Length!=generator.TrafficRoadPortals.Count+(generator.HasSummitExit?1:0))
                         throw new InvalidOperationException("Missing tunnel placement.");
                     foreach(var tunnel in tunnels)
                     {
-                        if(tunnel.GetComponentsInChildren<MeshCollider>().Length!=7)
+                        if(tunnel.GetComponentsInChildren<MeshCollider>().Length<7)
                             throw new InvalidOperationException("Missing saved tunnel shell colliders.");
                         // Three lanes of truck-sized clearance boxes across the full tunnel.
                         for(int step=0;step<=12;step++)
@@ -62,14 +63,14 @@ namespace CouchGuys.EditorTools
                         {
                             var center=tunnel.transform.TransformPoint(new Vector3(x,2.45f,-6f+step));
                             var hits=Physics.OverlapBox(center,new Vector3(1.45f,1.9f,.5f),tunnel.transform.rotation,~0,QueryTriggerInteraction.Ignore);
-                            if(hits.Any(c=>c.transform.IsChildOf(tunnel.transform)))
+                            if(hits.Any(c=>c.transform.IsChildOf(tunnel.transform) && c.GetComponent<TunnelPlayerBarrier>()==null))
                                 throw new InvalidOperationException($"Truck clearance obstructed at {tunnel.name}, x={x}, step={step}");
                         }
                         var trigger=tunnel.GetComponentInChildren<RegionTransitionTrigger>(true);
                         if(!trigger || trigger.gameObject.activeSelf!=(tunnel.name=="SummitRegionGateway"))
                             throw new InvalidOperationException("Gateway trigger activation changed.");
                     }
-                    report.AppendLine($"PASS seed {seed}: {tunnels.Length} tunnels, 12m through-clearance for players/NPC cars/trucks; saved colliders/materials and summit trigger verified.");
+                    report.AppendLine($"PASS seed {seed}: {tunnels.Length} tunnels, 12m shell clearance for autonomous traffic; saved colliders/materials and summit trigger verified. Traffic tunnel player barriers are intentionally solid.");
                 }
             }
             finally { generator.Generate(original); }

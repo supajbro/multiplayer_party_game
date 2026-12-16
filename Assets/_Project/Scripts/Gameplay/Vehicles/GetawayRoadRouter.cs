@@ -75,6 +75,7 @@ namespace CouchGuys.Gameplay.Vehicles
             Quaternion rotation = horizontal.sqrMagnitude > .001f ? Quaternion.LookRotation(horizontal) : m_vehicle.rotation;
             Vector3 centre = start + Vector3.up * m_clearanceHeight;
             bool Obstruction(Collider hit) => !hit.transform.IsChildOf(m_vehicle) &&
+                hit.GetComponent<TunnelPlayerBarrier>() == null &&
                 !TruckController.IsGroundSurface(hit) &&
                 hit.GetComponentInParent<CouchGuys.Player.PlayerHealth>() == null &&
                 hit.GetComponentInParent<CouchGuys.Gameplay.Enemies.ThiefHealth>() == null &&

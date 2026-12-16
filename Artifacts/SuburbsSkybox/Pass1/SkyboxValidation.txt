@@ -1,0 +1,6 @@
+PASS: real Unity 6000.3.11f1 D3D11/URP headless renders; current suburbs seed 95123.
+Saved material=Assets/_Project/Materials/Environment/SuburbsCartoonSky.mat; region reference=Assets/_Project/Materials/Environment/SunnyDay_Skybox.mat
+One shader pass; one bilinear/trilinear cloud-map sample per sky pixel; no raymarching, noise loops, transparent cloud objects, runtime scripts or reflection recaptures.
+Cloud map=1024x1024; format=DXT1; resident bytes=1399024; mipmaps/repeat/linear/non-readable validated.
+Shader compilation successful. Baseline, suburbs, sky-only, zenith, horizon and below-horizon renders saved.
+PASS: actual Play mode _Time animation over 8.01s; 6.46% pixels changed with fixed camera and unchanged material properties.

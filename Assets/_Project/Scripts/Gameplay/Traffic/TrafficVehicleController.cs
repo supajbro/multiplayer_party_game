@@ -98,6 +98,8 @@ namespace CouchGuys.Gameplay.Traffic
             m_destroyed.OnChange += OnDestroyedChanged;
         }
 
+        private void OnEnable() => CouchGuys.ProceduralGeneration.TunnelPlayerBarrier.AllowTraffic(this);
+
         private void OnDestroy()
         {
             m_health.OnChange -= OnHealthChanged;

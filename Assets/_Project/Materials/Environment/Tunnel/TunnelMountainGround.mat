@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: TunnelMountainGround
+  m_Shader: {fileID: 4800000, guid: 9a1ad0f390154758b579f9704130b3c1, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _LawnMask:
+        m_Texture: {fileID: 2800000, guid: 7a766ca0c61b9d844bd14558fbaf49fe, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SurfaceDetail:
+        m_Texture: {fileID: 2800000, guid: ea7898d714c6f6c45b2f944e22c67203, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ContactStrength: 0
+    - _DetailStrength: 0.7
+    - _DetailTileSize: 2.2
+    - _NormalStrength: 0.2
+    - _StripeContrast: 0
+    - _StripeWidth: 3.5
+    m_Colors:
+    - _BaseColor: {r: 0.34, g: 0.51, b: 0.19, a: 1}
+    - _DarkStripeColor: {r: 0.25, g: 0.4, b: 0.14, a: 1}
+    - _LawnMaskBounds: {r: 0, g: 0, b: 0, a: 0}
+    - _LightStripeColor: {r: 0.43, g: 0.59, b: 0.24, a: 1}
+    - _VergeDry: {r: 0.43, g: 0.4, b: 0.17, a: 1}
+    - _VergeGreen: {r: 0.28, g: 0.36, b: 0.11, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

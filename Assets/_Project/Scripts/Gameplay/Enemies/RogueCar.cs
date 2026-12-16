@@ -11,7 +11,7 @@ namespace CouchGuys.Gameplay.Enemies
     /// <summary>Dedicated Rogue Car prefab controller. Traffic owns replication and combat.</summary>
     [RequireComponent(typeof(TrafficVehicleController))]
     [DisallowMultipleComponent]
-    public sealed class RogueCar : MonoBehaviour
+    public sealed partial class RogueCar : MonoBehaviour
     {
         internal static readonly HashSet<RogueCar> Instances = new();
 
@@ -116,6 +116,7 @@ namespace CouchGuys.Gameplay.Enemies
             if (m_settings == null || !m_vehicle.IsServerInitialized) return;
             if (m_vehicle.IsDestroyed || m_vehicle.IsBatLaunched)
             { m_vehiclePhase = ThreatAttackPhase.Idle; m_telegraph?.CancelServer(); return; }
+            if (UpdateRoadTravelServer()) return;
             if (UpdateVehicleRamServer()) return;
             if (m_telegraph != null && UpdateChargeServer()) return;
             Component vehicle = GetMountedVehicle(m_target);

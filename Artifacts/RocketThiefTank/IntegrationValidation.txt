@@ -1,0 +1,1 @@
+PASS: saved rocket thief uses tank LODs; no humanoid mesh or missing scripts; one rigid impact body; articulated muzzle, yaw/pitch aim and independent chassis verified; magnetic carry origins resolved; existing ragdoll fall/recovery exercised. Existing network component IDs, prefab GUID, spawn settings and rocket definition preserved.
