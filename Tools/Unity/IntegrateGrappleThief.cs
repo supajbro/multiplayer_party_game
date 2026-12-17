@@ -279,7 +279,8 @@ public static class IntegrateGrappleThief
             }
             var gso=new SerializedObject(root.GetComponent<GrapplerThief>());var gun=(Transform)gso.FindProperty("m_gun").objectReferenceValue;var muzzle=(Transform)gso.FindProperty("m_muzzle").objectReferenceValue;
             Require(gun&&gun.parent==bones["Hand_R"]&&muzzle&&muzzle.IsChildOf(gun),"Gun/muzzle not on animated hand");
-            Require(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(gun.gameObject)=="Assets/_Project/Prefabs/Weapons/GrappleGun.prefab","Gun was not reused");
+            // m_gun may be the saved palm pivot; the muzzle belongs to the reused weapon instance.
+            Require(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(muzzle.gameObject)=="Assets/_Project/Prefabs/Weapons/GrappleGun.prefab","Gun was not reused");
             Require(gso.FindProperty("m_rope").objectReferenceValue,"Rope reference lost");
             var rag=(PedestrianRagdoll)new SerializedObject(root.GetComponent<ThiefHealth>()).FindProperty("m_ragdoll").objectReferenceValue;
             Require(rag&&rag.GetComponent<Animator>()==animator,"Ragdoll not bound");Require(rag.GetComponentsInChildren<Rigidbody>(true).Length==8,"Ragdoll body count");

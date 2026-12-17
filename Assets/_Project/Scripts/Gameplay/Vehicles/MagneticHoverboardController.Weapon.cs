@@ -41,6 +41,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void ResetWeaponLook()
         {
+            StopMinigun();
             m_lookSteering = false;
             m_weaponLook.Value = Vector3.zero;
             ApplyWeaponLook();
@@ -93,23 +94,33 @@ namespace CouchGuys.Gameplay.Vehicles
             return closest < float.PositiveInfinity;
         }
 
-        // Reticle, muzzle and server projectile all use the same clamped barrel direction.
-        public Vector3 WeaponAimPoint => SweepBlast(WeaponOrigin, WeaponDirection,
-            Mathf.Max(1f, WeaponSettings.BlastRange), Driver, out var hit)
-                ? hit.point : WeaponOrigin + WeaponDirection * Mathf.Max(1f, WeaponSettings.BlastRange);
+        public Vector3 WeaponAimPoint
+        {
+            get
+            {
+                if (HasPlayerDriver && WeaponSettings.Minigun != null)
+                {
+                    float range = WeaponSettings.Minigun.Range;
+                    return TraceBullet(WeaponDirection, range, out var bulletHit)
+                        ? bulletHit.point : WeaponOrigin + WeaponDirection * range;
+                }
+                return SweepBlast(WeaponOrigin, WeaponDirection, WeaponSettings.BlastRange, Driver, out var hit)
+                    ? hit.point : WeaponOrigin + WeaponDirection * WeaponSettings.BlastRange;
+            }
+        }
 
+        // The explosive weapon belongs exclusively to uncaptured raider crews.
         [Server]
         public bool TryShootServer(NetworkObject source)
         {
             if (!IsServerInitialized || !IsSpawned || !m_ready || !CanShoot || source == null || source != Driver ||
                 Time.time < m_nextBlastTime || CouchGuys.Networking.GameplaySessionController.IsServerGameOver) return false;
-            bool playerDriver = source.TryGetComponent(out PlayerHealth health) && health.IsAlive && !health.IsKnockedDown;
             bool enemyDriver = TryGetComponent(out HoverboardRaider squad) && squad.Target != null &&
                 squad.Target.IsEnemyTargetable && !DepotSafeZone.Contains(squad.Target.transform.position) &&
                 !DepotSafeZone.Intersects(WeaponOrigin, squad.Target.AimPoint) &&
                 source.TryGetComponent(out ThiefNavigator navigator) && navigator.CombatSquad == squad &&
                 navigator.IsRidingHoverboard && source.TryGetComponent(out ThiefHealth thief) && thief.IsAlive;
-            if (!playerDriver && !enemyDriver) return false;
+            if (!enemyDriver || squad.IsCaptured) return false;
             m_nextBlastTime = Time.time + Mathf.Max(.05f, WeaponSettings.BlastCooldown);
             ApplyWeaponLook();
             int id = ++m_blastSequence;
@@ -224,10 +235,10 @@ namespace CouchGuys.Gameplay.Vehicles
                     case CouchGuys.Gameplay.Gnomes.AngryGnome angryGnome: angryGnome.ApplyDamageServer(damage,direction); break;
                     case PlayerHealth player: player.ApplyExplosionDamageServer(damage, direction, force, lift); break;
                     case ThiefHealth thief: thief.ApplyExplosionDamageServer(damage, direction, force, lift, attacker); break;
-                    case TrafficVehicleController car: car.ApplyBulletDamageServer(damage); break;
+                    case TrafficVehicleController car: car.ApplyBulletDamageServer(damage, shooter); break;
                     case TruckController truck: truck.ApplyBulletDamageServer(damage); break;
                     case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage, attacker); break;
-                    case PedestrianController pedestrian: pedestrian.ApplyBulletDamageServer(damage); break;
+                    case PedestrianController pedestrian: pedestrian.ApplyBulletDamageServer(damage, shooter); break;
                     case JetpackFlyerController flyer: flyer.ApplyDamageServer(damage, direction * force + Vector3.up * lift); break;
                     case CouchGuys.Gameplay.Balloon.BalloonBuddy buddy: buddy.ApplyDamageServer(damage); break;
                     case DeliveryNPC npc: npc.ReactToAttackServer(direction, force, 1f); break;

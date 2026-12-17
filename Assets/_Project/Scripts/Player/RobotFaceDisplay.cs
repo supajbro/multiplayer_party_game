@@ -5,7 +5,7 @@ namespace CouchGuys.Player
 {
     /// <summary>Presentation only: reuses a saved material and the existing screen/UVs.</summary>
     [DisallowMultipleComponent]
-    public class RobotFaceDisplay : MonoBehaviour
+    public partial class RobotFaceDisplay : MonoBehaviour
     {
         [Header("CRT Display")]
         [SerializeField] private RobotFaceDisplaySettings m_displaySettings;

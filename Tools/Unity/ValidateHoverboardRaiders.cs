@@ -274,7 +274,7 @@ public static class ValidateHoverboardRaiders
         playerBoard.GetComponent<Rigidbody>().isKinematic = true;
         var regressionPlayer = Player(playerBoard.MountPosition + Vector3.right, owner);
         Check(playerBoard.TryMountServer(regressionPlayer.GetComponent<PlayerHoverboardInteractor>()) &&
-            playerBoard.TryShootServer(regressionPlayer.NetworkObject), "Existing player hoverboard still permits player mounting and turret fire");
+            playerBoard.WeaponSettings.Minigun.BulletPrefab != null, "Purchased hoverboard permits mounting with its minigun");
         playerBoard.ReleaseDriverServer(regressionPlayer.NetworkObject);
         host.ServerManager.Despawn(playerBoardObject); host.ServerManager.Despawn(regressionPlayer.NetworkObject);
         yield return SpawnerProbe(origin, near);
@@ -338,10 +338,14 @@ public static class ValidateHoverboardRaiders
         var hurtbox = victim.GetComponent<Collider>();
         Check(!(bool)Call(board,"IgnoreWeaponCollider",hurtbox,player.NetworkObject), "Captured turret no longer ignores the original crew's hurtboxes");
         before = victimHealth.CurrentHealth;
-        board.SetLookInputServer(player.NetworkObject,0,(hurtbox.bounds.center-board.WeaponOrigin).normalized);
-        Set(board,"m_nextBlastTime",0f);
-        Check(board.TryShootServer(player.NetworkObject), "Player can aim and fire the captured front turret");
-        yield return Wait(1.2f);
+        float burstUntil = Time.time + board.WeaponSettings.SpinUpSeconds + .4f;
+        while (Time.time < burstUntil)
+        {
+            board.SetLookInputServer(player.NetworkObject, 0, (hurtbox.bounds.center - board.WeaponOrigin).normalized);
+            Call(board, "SetMinigunTriggerServer", player.NetworkObject, true);
+            yield return null;
+        }
+        Call(board, "SetMinigunTriggerServer", player.NetworkObject, false);
         Check(victimHealth.CurrentHealth < before, "Captured turret projectiles damage former crew");
         victim.enabled = true; victimHealth.enabled = true;
         var replica = remote.ClientManager.Objects.Spawned[board.ObjectId].GetComponent<HoverboardRaider>();

@@ -435,18 +435,18 @@ namespace CouchGuys.Gameplay.Traffic
         }
 
         [Server]
-        public void ApplyBulletDamageServer(float damage)
+        public void ApplyBulletDamageServer(float damage, Component offender = null)
         {
-            ApplyDamageServer(damage);
+            ApplyDamageServer(damage, offender);
         }
 
         [Server]
-        private void ApplyDamageServer(float damage)
+        private void ApplyDamageServer(float damage, Component offender)
         {
             if (damage <= 0f || m_destroyed.Value) return;
             KeepFullPhysicsForInteraction();
             m_health.Value = Mathf.Max(0f, m_health.Value - damage);
-            if (m_health.Value <= 0f) DestroyVehicleServer();
+            if (m_health.Value <= 0f) DestroyVehicleServer(offender: offender);
         }
 
         [Server]
@@ -458,11 +458,13 @@ namespace CouchGuys.Gameplay.Traffic
         }
 
         [Server]
-        private void DestroyVehicleServer(bool damageCharacters = true)
+        private void DestroyVehicleServer(bool damageCharacters = true, Component offender = null)
         {
             if (m_destroyed.Value) return;
             KeepFullPhysicsForInteraction();
             m_destroyed.Value = true;
+            if (IsOrdinaryTraffic) TrafficManager.ReportCasualty(offender, true);
+            else if (TryGetComponent(out PoliceCar patrol)) patrol.ReportDestroyed();
             m_serverDriving = false;
             m_wheelSteering.Value = 0f;
             if (damageCharacters) ApplyExplosionDamage();
@@ -470,11 +472,11 @@ namespace CouchGuys.Gameplay.Traffic
         }
 
         [Server]
-        internal void DestroyAndLaunchServer(Vector3 away, float horizontalSpeed, float upwardSpeed, float tumbleSpeed)
+        internal void DestroyAndLaunchServer(Vector3 away, float horizontalSpeed, float upwardSpeed, float tumbleSpeed, Component offender = null)
         {
             if (m_destroyed.Value) return;
             m_health.Value = 0f;
-            DestroyVehicleServer();
+            DestroyVehicleServer(offender: offender);
             // Add directional recoil to the shared explosion launch.
             away = Vector3.ProjectOnPlane(away, Vector3.up).normalized;
             m_rigidbody.isKinematic = false;
@@ -552,7 +554,7 @@ namespace CouchGuys.Gameplay.Traffic
             bool occupiedBoard = board != null && board.IsServerInitialized && !board.IsDestroyed &&
                 board.Settings != null && board.HasPlayerDriver;
             bool occupiedTruck = truck != null && truck.IsServerInitialized && !truck.IsDestroyed &&
-                truck.IsHoverTruck && truck.Settings != null && truck.IsOccupied;
+                (truck.IsHoverTruck || GetComponent<PoliceCar>() != null) && truck.Settings != null && truck.IsOccupied;
             if (!occupiedBoard && !occupiedTruck) return false;
             if (DepotSafeZone.Intersects(transform.position, target.transform.position)) return true;
             if (TryGetComponent(out RogueCar rogue) && !rogue.CanRamVehicles) return true;

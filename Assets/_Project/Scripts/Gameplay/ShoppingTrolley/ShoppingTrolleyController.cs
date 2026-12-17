@@ -156,7 +156,7 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
         {
             var pedestrian=collider.GetComponentInParent<PedestrianController>();
             if(pedestrian!=null && pedestrian.IsAlive)
-                pedestrian.ApplyVehicleImpactServer(speed,point,direction,Settings.MinimumPedestrianImpactSpeed);
+                pedestrian.ApplyVehicleImpactServer(speed,point,direction,Settings.MinimumPedestrianImpactSpeed, Driver);
         }
         bool TryGround(Vector3 position,Quaternion rotation,out float height,out Vector3 normal)
         {
@@ -210,7 +210,11 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
             }
             if(c.GetComponentInParent<PedestrianController>()!=null)return true;
             var player=c.GetComponentInParent<PlayerShoppingTrolleyInteractor>();
-            if(player!=null && (player.NetworkObject==Driver || player.RidingTrolley==this))return true;
+            // A passenger can already occupy the basket before their ride RPC arrives.
+            // Treat feet inside the basket as cargo too, so attachment latency (or a
+            // passenger jumping/landing inside) cannot turn them into a blocking wall.
+            if(player!=null && (player.NetworkObject==Driver || player.RidingTrolley==this ||
+                (player.RidingTrolley==null && ContainsFeet(player.Feet,true))))return true;
             var couch=c.GetComponentInParent<CouchCarryController>();
             return couch!=null && couch.TrolleyTransport==this;
         }

@@ -5,10 +5,23 @@ namespace CouchGuys.Gameplay.Vehicles
     [CreateAssetMenu(menuName = "Couch Guys/Vehicles/Magnetic Hoverboard Settings")]
     public sealed class MagneticHoverboardSettings : ScriptableObject
     {
-        [Header("Forward AOE weapon")]
+        [Header("Local ride music")]
+        public AudioSource RideMusicPrefab;
+        [Range(0f, 1f)] public float RideMusicVolume = .21f;
+        [Min(0f)] public float RideMusicFadeIn = .65f;
+        [Min(0f)] public float RideMusicFadeOut = .85f;
+
+        [Header("Mounted weapon")]
         public bool WeaponEnabled;
-        public GameObject BlastSpherePrefab;
         public CouchGuys.Gameplay.Weapons.ReticleSettings WeaponReticle;
+
+        [Header("Player minigun")]
+        [Min(.05f)] public float SpinUpSeconds = .45f;
+        public AudioClip SpinUpClip;
+        public CouchGuys.Gameplay.Weapons.WeaponDefinition Minigun;
+
+        [Header("Raider explosive weapon")]
+        public GameObject BlastSpherePrefab;
         [Min(0f)] public float BlastDamage = 100f;
         [Min(.1f)] public float BlastRadius = 4f;
         [Min(.05f)] public float BlastCooldown = .9f;
@@ -23,6 +36,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [Min(.1f)] public float BlastSmokeLifetime = 6f;
         [Min(0f)] public float BlastKnockback = 8f;
         [Min(0f)] public float BlastUpwardForce = 3f;
+        [Tooltip("Collision layers for both minigun rounds and raider blasts.")]
         public LayerMask BlastHitMask = ~0;
 
         [Header("Gun audio")]

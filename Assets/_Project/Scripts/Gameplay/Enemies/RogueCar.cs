@@ -27,6 +27,7 @@ namespace CouchGuys.Gameplay.Enemies
         private Rigidbody m_body;
         [SerializeField, Tooltip("Default tuning; the active Hard delivery settings take precedence when spawned.")]
         private RogueCarSettings m_settings;
+        private PoliceCar m_patrol;
         private PlayerHealth m_target;
         private NetworkObject m_couch;
         private int m_targetPriority;
@@ -37,7 +38,7 @@ namespace CouchGuys.Gameplay.Enemies
         private Vector3 m_chargeDestination;
         private ThreatAttackPhase m_vehiclePhase;
         private float m_vehiclePhaseEndsAt;
-        internal bool CanRamVehicles => m_vehiclePhase == ThreatAttackPhase.Committed &&
+        internal bool CanRamVehicles => m_patrol != null ? CanDamagePlayers : m_vehiclePhase == ThreatAttackPhase.Committed &&
             Time.time < m_vehiclePhaseEndsAt;
         public bool CanDamagePlayers => m_telegraph == null ||
             (m_telegraph.Phase == ThreatAttackPhase.Committed && m_telegraph.Remaining > 0f);
@@ -48,6 +49,7 @@ namespace CouchGuys.Gameplay.Enemies
             m_body = GetComponent<Rigidbody>();
             m_motor = new RogueVehicleMotor(m_body);
             m_telegraph ??= GetComponent<ThreatTelegraph>();
+            m_patrol = GetComponent<PoliceCar>();
         }
 
         internal void Initialise(RogueCarSettings settings, NetworkObject couch = null)
@@ -116,6 +118,7 @@ namespace CouchGuys.Gameplay.Enemies
             if (m_settings == null || !m_vehicle.IsServerInitialized) return;
             if (m_vehicle.IsDestroyed || m_vehicle.IsBatLaunched)
             { m_vehiclePhase = ThreatAttackPhase.Idle; m_telegraph?.CancelServer(); return; }
+            if (m_patrol != null) { m_patrol.Drive(m_motor, m_settings); return; }
             if (UpdateRoadTravelServer()) return;
             if (UpdateVehicleRamServer()) return;
             if (m_telegraph != null && UpdateChargeServer()) return;

@@ -83,6 +83,9 @@ namespace CouchGuys.Input
         public Vector2 Look => !GameplaySuppressed ? AdjustedLook() : Vector2.zero;
         private Vector2 AdjustedLook() => CouchGuys.UI.GameSettings.AdjustLook(m_lookAction?.ReadValue<Vector2>() ?? Vector2.zero, m_lookAction?.activeControl?.device is Gamepad);
         public bool JumpPressedThisFrame => !GameplaySuppressed && (m_jumpAction?.WasPressedThisFrame() ?? false);
+        // Downed movement is suppressed, but the give-up hold must remain available.
+        public bool GiveUpHeld => isActiveAndEnabled && !MenuBlocked && !m_emoteWheelOpen &&
+            Application.isFocused && Time.timeScale > 0f && (Keyboard.current?.spaceKey.isPressed ?? false);
         public bool SprintHeld => !GameplaySuppressed && (m_sprintAction?.IsPressed() ?? false);
         public bool InteractPressedThisFrame => m_consumedInteractFrame != Time.frameCount && !GameplaySuppressed && (m_interactAction?.WasPressedThisFrame() ?? false);
         public bool ShootHeld => !GameplaySuppressed && (m_shootAction?.IsPressed() ?? false);
@@ -131,18 +134,6 @@ namespace CouchGuys.Input
         public bool CanNavigateDeliveries => isActiveAndEnabled && !MenuBlocked && !m_emoteWheelOpen;
         public bool CanShowMap => isActiveAndEnabled && !GameplaySuppressed;
         public bool MapPressedThisFrame => CanShowMap && (Keyboard.current?.mKey.wasPressedThisFrame ?? false);
-        public bool PingPressedThisFrame
-        {
-            get
-            {
-                if (!isActiveAndEnabled || GameplaySuppressed || Time.timeScale <= 0f ||
-                    Cursor.lockState != CursorLockMode.Locked || MapPressedThisFrame ||
-                    !(Mouse.current?.middleButton.wasPressedThisFrame ?? false)) return false;
-                var ui = UnityEngine.EventSystems.EventSystem.current;
-                return ui == null || (!ui.IsPointerOverGameObject() && ui.currentSelectedGameObject == null);
-            }
-        }
-
         public void SetGameplaySuppressed(bool suppressed)
         {
             m_gameplaySuppressed = suppressed;

@@ -41,7 +41,7 @@ MonoBehaviour:
   RearTolerance: 0.05
   InteractionCooldown: 0.3
   BasketHalfSize: {x: 0.48, y: 0.64}
-  BasketFloor: 2
+  BasketFloor: 0.62
   RiderHoverDrop: 0.8
   EnterHeight: 0.25
   ExitHeight: 1

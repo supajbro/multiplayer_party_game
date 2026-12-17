@@ -244,7 +244,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 impactSpeed < m_settings.MinimumCarImpactSpeed) return;
             Vector3 away = Vector3.ProjectOnPlane(car.transform.position - transform.position, Vector3.up);
             if (away.sqrMagnitude < .01f) away = -car.transform.forward;
-            car.DestroyAndLaunchServer(away, m_settings.CarRepelSpeed, m_settings.CarLaunchSpeed, m_settings.CarTumbleSpeed);
+            car.DestroyAndLaunchServer(away, m_settings.CarRepelSpeed, m_settings.CarLaunchSpeed, m_settings.CarTumbleSpeed, this);
             m_truck.ApplyGetawayCarImpactDamageServer(m_settings.CarImpactDamage);
         }
 

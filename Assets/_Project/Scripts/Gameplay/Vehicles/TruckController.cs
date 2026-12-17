@@ -73,6 +73,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private GetawayTruckController m_getaway;
 
         public bool IsGetawayTruck => m_getaway != null;
+        internal Component TrafficOffender => IsGetawayTruck ? (Component)m_getaway : Driver;
 
         [Server]
         internal void SetGetawayHealthServer(float health) => m_health.Value = Mathf.Max(1f, health);
@@ -820,7 +821,7 @@ namespace CouchGuys.Gameplay.Vehicles
             {
                 if (pedestrian.ApplyVehicleImpactServer(Mathf.Max(collision.relativeVelocity.magnitude,
                     Vector3.ProjectOnPlane(m_rigidbody.linearVelocity, Vector3.up).magnitude),
-                    collision.GetContact(0).point, m_rigidbody.linearVelocity.normalized))
+                    collision.GetContact(0).point, m_rigidbody.linearVelocity.normalized, offender: TrafficOffender))
                     PlaySplatServer(collision.GetContact(0).point);
                 return;
             }

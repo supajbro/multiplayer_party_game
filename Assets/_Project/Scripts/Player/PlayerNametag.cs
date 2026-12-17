@@ -7,7 +7,7 @@ namespace CouchGuys.Player
 {
     /// <summary>Client-only presentation of identity already replicated by player ownership.</summary>
     [DisallowMultipleComponent, DefaultExecutionOrder(300)]
-    public sealed class PlayerNametag : MonoBehaviour
+    public sealed partial class PlayerNametag : MonoBehaviour
     {
         [Header("References")]
         [SerializeField] private NetworkPlayerOwnership m_identity;
@@ -36,6 +36,12 @@ namespace CouchGuys.Player
         private bool m_visible;
 
         private void Awake()
+        {
+            m_visualAwake = true;
+            RefreshCharacterVisual();
+        }
+
+        private void RefreshCharacterVisual()
         {
             m_identity ??= GetComponent<NetworkPlayerOwnership>();
             if (m_head == null && m_visualRoot != null)

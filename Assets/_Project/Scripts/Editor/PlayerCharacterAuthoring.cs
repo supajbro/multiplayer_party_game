@@ -26,6 +26,9 @@ namespace CouchGuys.Editor
         [MenuItem("Couch Guys/Main Menu/Install Player Character Selection")]
         public static void Install()
         {
+            var existingCatalog = AssetDatabase.LoadAssetAtPath<PlayerCharacterCatalog>(CatalogPath);
+            if (existingCatalog != null && existingCatalog.Count > 0 && existingCatalog[0].VisualPrefab != null)
+            { SharedPlayerAuthoring.Validate(); return; }
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode first.");
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Prefabs/Players"))
                 AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Players");
@@ -194,6 +197,8 @@ namespace CouchGuys.Editor
         public static void Validate()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<PlayerCharacterCatalog>(CatalogPath);
+            if (catalog != null && catalog.Count > 0 && catalog[0].VisualPrefab != null)
+            { SharedPlayerAuthoring.Validate(); return; }
             if (catalog == null || catalog.Count < 2) throw new InvalidOperationException("Character catalog is missing.");
             foreach (var character in Enumerable.Range(0,catalog.Count).Select(i => catalog[i]))
             {

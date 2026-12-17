@@ -37,6 +37,9 @@ namespace CouchGuys.Editor
 
         public static void Install()
         {
+            var existingCatalog = AssetDatabase.LoadAssetAtPath<PlayerCharacterCatalog>(CatalogPath);
+            if (existingCatalog != null && existingCatalog.Count > 0 && existingCatalog[0].VisualPrefab != null)
+            { SharedPlayerAuthoring.Validate(); return; }
             Require(AssetDatabase.LoadAssetAtPath<GameObject>(DeliveryPlayerPath) == null &&
                 AssetDatabase.LoadAssetAtPath<GameObject>(DeliveryPreviewPath) == null,
                 "The saved Hover Delivery prefabs already exist.");
@@ -315,6 +318,8 @@ namespace CouchGuys.Editor
         public static void Validate()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<PlayerCharacterCatalog>(CatalogPath);
+            if (catalog != null && catalog.Count > 0 && catalog[0].VisualPrefab != null)
+            { SharedPlayerAuthoring.Validate(); return; }
             var character = catalog[catalog.FindIndex(SelectionId)];
             Require(character.Id == SelectionId, "Catalog selection is missing.");
             Require(catalog[0].PlayerPrefab == AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath).GetComponent<NetworkObject>(),

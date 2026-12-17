@@ -35,8 +35,6 @@ namespace CouchGuys.Player
         [SerializeField, Range(0f, 89f)] private float m_minimumUphillSlopeAngle = 4f;
         [Tooltip("Inclines at or above this angle receive the full uphill slowdown.")]
         [SerializeField, Range(0f, 89f)] private float m_maximumUphillSlopeAngle = 40f;
-        [Tooltip("Uphill input is removed above this angle; players may still move sideways or downhill.")]
-        [SerializeField, Range(0f, 89f)] private float m_maximumWalkableUphillAngle = 24f;
         [Tooltip("The maximum portion of speed removed while moving directly uphill.")]
         [SerializeField, Range(0f, 0.95f)] private float m_uphillSlowdownStrength = 0.45f;
 
@@ -79,7 +77,7 @@ namespace CouchGuys.Player
         private Vector3 m_resistanceOutwardDirection;
         // CharacterController supplies this through its normal collision callback;
         // retaining it avoids an additional ground raycast every frame.
-        private Vector3 m_groundNormal = Vector3.up;
+        private Vector3 m_groundNormal = Vector3.zero;
         private Vector3 m_externalVelocity;
         private float m_vehicleImpactUntil;
         private bool m_movementLocked;
@@ -90,7 +88,10 @@ namespace CouchGuys.Player
         private double m_nextFountainLaunchTime;
         private bool m_fountainTakeoffPending;
 
-        public bool IsGrounded => m_characterController != null && m_characterController.isGrounded;
+        // Upward travel along an incline can omit CharacterController's Below flag
+        // even while its lower capsule remains in contact with the ground.
+        public bool IsGrounded => m_characterController != null &&
+            (m_characterController.isGrounded || (m_verticalVelocity <= 0f && m_groundNormal.y > 0f));
         public Vector3 MovementIntent { get; private set; }
         public bool MovementLocked => m_movementLocked;
         public bool ExternalControlPaused => m_externalControlPaused;
@@ -132,6 +133,7 @@ namespace CouchGuys.Player
         {
             if (paused) ClearSledPlatform();
             m_externalControlPaused = paused;
+            m_groundNormal = Vector3.zero;
             m_currentSpeed = 0f;
             m_verticalVelocity = 0f;
             MovementIntent = Vector3.zero;
@@ -340,6 +342,7 @@ namespace CouchGuys.Player
             }
 
             transform.SetPositionAndRotation(position, rotation);
+            m_groundNormal = Vector3.zero;
             m_verticalVelocity = 0f;
             m_externalVelocity = Vector3.zero;
             m_grappleFlightUntil = 0f;
@@ -522,7 +525,19 @@ namespace CouchGuys.Player
             }
 
             Vector3 velocity = moveDirection * m_currentSpeed;
-            velocity.y = m_verticalVelocity;
+            if (IsGrounded && m_verticalVelocity <= 0f && m_groundNormal.y > 0f)
+            {
+                // Follow the contacted surface at walking speed. Horizontal-only
+                // motion loses almost all progress against a very steep incline.
+                Vector3 normal = m_groundNormal.normalized;
+                velocity = Vector3.ProjectOnPlane(moveDirection, normal).normalized * m_currentSpeed;
+                // Press into the surface without adding a downhill gravity component.
+                velocity -= normal * m_groundedForce;
+            }
+            else
+            {
+                velocity.y = m_verticalVelocity;
+            }
             Vector3 displacement = (velocity + m_externalVelocity) * Time.deltaTime;
             Vector3 attachmentCorrection = m_resistanceAnchor != null
                 ? CalculateAttachmentCorrection(
@@ -532,9 +547,6 @@ namespace CouchGuys.Player
                     m_minimumResistanceDistance,
                     m_maximumResistanceDistance)
                 : Vector3.zero;
-            // Start collecting the normal for next frame before Move invokes
-            // OnControllerColliderHit for this movement.
-            m_groundNormal = Vector3.zero;
             MoveWithExitRestriction(displacement + attachmentCorrection);
         }
 
@@ -542,7 +554,6 @@ namespace CouchGuys.Player
         {
             MovementIntent = Vector3.zero;
             m_currentSpeed = 0f;
-            m_groundNormal = Vector3.zero;
             Vector3 velocity = m_externalVelocity;
             velocity.y += m_verticalVelocity;
             MoveWithExitRestriction(velocity * Time.deltaTime);
@@ -570,6 +581,8 @@ namespace CouchGuys.Player
             // Only contacts from this Move may carry the player on the next frame.
             // Walking off, jumping and collisions with ordinary ground release the sled.
             ClearSledPlatform();
+            // Only supporting contacts from this Move may ground the next frame.
+            m_groundNormal = Vector3.zero;
             m_characterController.Move(displacement);
         }
 
@@ -591,11 +604,6 @@ namespace CouchGuys.Player
             float uphillAmount = Mathf.Max(0f, Vector3.Dot(
                 movementDirection.normalized,
                 horizontalUphill.normalized));
-            if (slopeAngle >= m_maximumWalkableUphillAngle && uphillAmount > 0.001f)
-            {
-                return 0f;
-            }
-
             float slopeProgress = Mathf.InverseLerp(
                 m_minimumUphillSlopeAngle,
                 m_maximumUphillSlopeAngle,
@@ -612,7 +620,10 @@ namespace CouchGuys.Player
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
             RecordSledPlatformContact(hit.collider, hit.normal);
-            if (hit.normal.y > m_groundNormal.y)
+            float supportHeight = m_characterController.center.y - m_characterController.height * 0.5f +
+                m_characterController.radius + m_characterController.skinWidth;
+            if (hit.normal.y > m_groundNormal.y &&
+                transform.InverseTransformPoint(hit.point).y <= supportHeight)
             {
                 m_groundNormal = hit.normal;
             }
@@ -815,10 +826,6 @@ namespace CouchGuys.Player
             m_maximumUphillSlopeAngle = Mathf.Max(
                 m_minimumUphillSlopeAngle + 0.01f,
                 m_maximumUphillSlopeAngle);
-            m_maximumWalkableUphillAngle = Mathf.Clamp(
-                m_maximumWalkableUphillAngle,
-                m_minimumUphillSlopeAngle,
-                89f);
         }
 #endif
     }

@@ -38,15 +38,11 @@ public static class ValidateHoverboardWeapon
         var prefab = AssetDatabase.LoadAssetAtPath<MagneticHoverboardController>("Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab");
         Check(prefab != null && prefab.CanShoot, "Armed prefab has enabled weapon and serialized muzzle");
         Check(prefab.WeaponAuraTarget != null && prefab.WeaponAuraTarget.IsChildOf(prefab.transform), "Armed prefab has an editable saved weapon aura anchor");
-        Check(prefab.Settings.BlastSpherePrefab.GetComponent<MeshFilter>().sharedMesh.name.Contains("Sphere"), "Saved blast prefab uses a sphere mesh");
-        Check(prefab.Settings.BlastSpherePrefab.GetComponentInChildren<Collider>() == null, "Visual sphere cannot intercept projectiles");
-        Check(prefab.Settings.BlastGrowthDuration > .1f && prefab.Settings.BlastVisualDuration > prefab.Settings.BlastGrowthDuration,
-            "Explosion grows over time and persists after reaching full size");
-        Check(prefab.Settings.BlastSmokePrefab != null && prefab.Settings.BlastSmokePrefab.GetComponent<ParticleSystem>() != null,
-            "Saved explosion smoke particle prefab is configured");
-        Check(prefab.Settings.ShotVoicePrefab != null && prefab.Settings.ShotClips.Length == 5 && prefab.Settings.ShotClips.All(c => c != null),
-            "All five hoverboard laser sounds and saved audio voice are configured");
-        Check(prefab.Settings.WeaponReticle.Style == ReticleStyle.Circle, "Shotgun circle reticle is referenced from hoverboard settings");
+        var gun = prefab.Settings.Minigun;
+        Check(gun.BulletPrefab.GetComponent<WeaponProjectileVisual>() != null &&
+            gun.BulletPrefab.GetComponentInChildren<Collider>() == null, "Minigun uses a visual-only projectile");
+        Check(gun.BulletPrefab.transform.Find("Blue Aura") != null && gun.MuzzleFlashPrefab != null &&
+            prefab.Settings.SpinUpClip != null, "Saved aura, muzzle flash and spin-up clip are assigned");
         var old = AssetDatabase.LoadAssetAtPath<MagneticHoverboardController>("Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab");
         Check(!old.CanShoot, "Original cargo hoverboard does not acquire a weapon");
         Check(old.WeaponAuraTarget == null, "Unarmed cargo board has no weapon aura");
@@ -102,7 +98,6 @@ public static class ValidateHoverboardWeapon
         var boardObj = Spawn("Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab", origin + Vector3.up * .42f);
         var board = boardObj.GetComponent<MagneticHoverboardController>();
         var settings = Object.Instantiate(board.Settings); Set(board, "m_settings", settings);
-        settings.BlastDamage = 10f; settings.BlastKnockback = 0f; settings.BlastUpwardForce = 0f;
         const string Player = "Assets/_Project/Prefabs/Players/Player.prefab";
         var driver = Spawn(Player, board.MountPosition + Vector3.right, owner); FreezePlayer(driver);
         until = Time.time + .8f; while (Time.time < until) yield return null;
@@ -153,69 +148,60 @@ public static class ValidateHoverboardWeapon
             animation.Animator.GetFloat("MoveY") == 0f && animation.Animator.GetBool("Grounded"),
             "Standing mounted driver stays stationary in the Animator while the board moves");
         Vector3 impact = board.WeaponOrigin + board.transform.forward * 9f;
-        var victim = Spawn(Player, impact - Vector3.up, owner); FreezePlayer(victim);
+        var victim = Spawn(Player, impact + Vector3.right * 2f - Vector3.up, owner); FreezePlayer(victim);
         var thiefObj = Spawn("Assets/_Project/Prefabs/Enemies/Thief.prefab", impact + Vector3.left * 2f - Vector3.up);
         thiefObj.GetComponent<ThiefNavigator>().enabled = false;
         thiefObj.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
-        var carObj = Spawn("Assets/_Project/Prefabs/Vehicles/TrafficCar.prefab", impact + Vector3.right * 3f - Vector3.up);
+        var carObj = Spawn("Assets/_Project/Prefabs/Vehicles/TrafficCar.prefab", impact - Vector3.up);
         carObj.GetComponent<Rigidbody>().isKinematic = true;
         var health = victim.GetComponent<PlayerHealth>(); var thief = thiefObj.GetComponent<ThiefHealth>(); var car = carObj.GetComponent<TrafficVehicleController>();
         yield return null;
         Physics.SyncTransforms();
         Check(!board.TryShootServer(victim), "Non-driver cannot fire");
-        float playerBefore = health.CurrentHealth, thiefBefore = thief.CurrentHealth, carBefore = car.CurrentHealth;
-        float driverBefore = driver.GetComponent<PlayerHealth>().CurrentHealth, boardBefore = board.Health;
-        // Test one detonation with compound colliders on real player, thief and vehicle prefabs.
-        Call(board, "DetonateBlastServer", 900, impact, driver);
-        Check(Mathf.Approximately(car.CurrentHealth, carBefore), "Distant car is not damaged immediately at detonation");
-        until = Time.time + settings.BlastGrowthDuration + .1f; while (Time.time < until) yield return null;
-        Check(Mathf.Approximately(playerBefore - health.CurrentHealth, 10f), "Blast damages player exactly once despite compound colliders");
-        Check(Mathf.Approximately(thiefBefore - thief.CurrentHealth, 10f), "Blast damages thief exactly once");
-        Check(car.CurrentHealth < carBefore, "Blast damages cars through their vehicle damage rules");
-        float afterFirstHit = health.CurrentHealth;
-        until = Time.time + settings.BlastVisualDuration; while (Time.time < until) yield return null;
-        Check(Mathf.Approximately(health.CurrentHealth, afterFirstHit), "Lingering explosion never damages the same player twice");
-        Check(driver.GetComponent<PlayerHealth>().CurrentHealth == driverBefore && board.Health == boardBefore, "Launching board and driver are protected from their own blast");
-        victim.transform.position = impact + Vector3.forward * 15f;
-        thiefObj.transform.position = impact + Vector3.left * 15f;
-        carObj.transform.position = impact + Vector3.right * 15f;
+        var interactor = driver.GetComponent<PlayerHoverboardInteractor>();
+        interactor.enabled = false; // Supply explicit network input instead of sampling the desktop.
+        int shots = 0;
+        interactor.LocalBoardShotFired += () => shots++;
+        carObj.GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
+        carObj.transform.position = board.WeaponOrigin + Vector3.forward * 9f - Vector3.up * .9f;
         Physics.SyncTransforms();
-        float outsideBefore = health.CurrentHealth;
-        Call(board, "DetonateBlastServer", 901, impact, driver);
-        until = Time.time + settings.BlastVisualDuration + .1f; while (Time.time < until) yield return null;
-        Check(health.CurrentHealth == outsideBefore, "Targets outside configured AOE radius take no damage");
-        // Put a vehicle directly in the actual forward projectile path.
-        carObj.transform.position = impact - Vector3.up;
-        Physics.SyncTransforms(); carBefore = car.CurrentHealth;
-        Check(board.TryShootServer(driver), "Driver can fire forward");
-        Check(!board.TryShootServer(driver), "Server enforces fire cooldown");
-        until = Time.time + settings.BlastVisualDuration + 1f; while (Time.time < until) yield return null;
-        Check(car.CurrentHealth < carBefore, "Swept sphere projectile hits and damages a car ahead");
-        Check(GameObject.Find("HoverboardBlastSphere(Clone)") == null, "Projectile and detonation sphere visuals clean up");
-        until = Time.time + .4f; while (Time.time < until) yield return null;
-        int shotFeedback = 0;
-        driver.GetComponent<PlayerHoverboardInteractor>().LocalBoardShotFired += () => shotFeedback++;
+        Vector3 aim = (carObj.GetComponent<BoxCollider>().bounds.center - board.WeaponOrigin).normalized;
+        void Input(bool held) => Call(interactor, "SendInputServerRpc", 0f, aim, held);
+        Call(board, "SetMinigunTriggerServer", victim, true);
+        Check(!Get<bool>(board, "m_spinning") && !board.TryShootServer(driver), "Non-driver and legacy blast bypass rejected");
+        float carBefore = car.CurrentHealth, playerBefore = health.CurrentHealth, thiefBefore = thief.CurrentHealth;
+        until = Time.time + settings.SpinUpSeconds * .6f;
+        while (Time.time < until) { Input(true); yield return null; }
+        Input(false);
+        until = Time.time + .3f; while (Time.time < until) yield return null;
+        Check(shots == 0 && car.CurrentHealth == carBefore, "Releasing during wind-up cancels the shot");
+        until = Time.time + settings.SpinUpSeconds * .7f;
+        while (Time.time < until) { Input(true); yield return null; }
+        Check(shots == 0, "Repress requires a fresh spin-up");
+        until = Time.time + .64f;
+        while (Time.time < until) { Input(true); yield return null; }
+        Input(false);
+        until = Time.time + .15f; while (Time.time < until) yield return null;
+        Check(shots >= 3 && shots <= 9, "Sustained fire delivers server-confirmed shots: " + shots);
+        Check(car.CurrentHealth < carBefore, "Direct hits damage the car");
+        Check(health.CurrentHealth == playerBefore && thief.CurrentHealth == thiefBefore,
+            "Nearby targets take no splash damage");
+        int stopped = shots;
+        until = Time.time + .3f; while (Time.time < until) yield return null;
+        Check(shots == stopped, "Trigger release stops firing");
         var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        wall.transform.position = board.WeaponOrigin + board.transform.forward * 4f;
+        wall.transform.position = board.WeaponOrigin + aim * 4f;
         wall.transform.localScale = new Vector3(20, 10, .25f);
         Physics.SyncTransforms(); carBefore = car.CurrentHealth;
-        Call(driver.GetComponent<PlayerHoverboardInteractor>(), "RequestBoardShotServerRpc");
-        until = Time.time + settings.BlastVisualDuration + .6f; while (Time.time < until) yield return null;
-        Check(shotFeedback == 1, "Driver fire RPC delivers confirmed reticle shot feedback");
-        Check(car.CurrentHealth == carBefore, "Wall blocks the forward projectile and blast damage behind it");
-        Object.Destroy(wall);
-        until = Time.time + .4f; while (Time.time < until) yield return null;
-        carObj.transform.position = board.WeaponOrigin + board.transform.forward * 20f - Vector3.up;
-        settings.BlastRange = 2f; Physics.SyncTransforms();
-        Check(board.TryShootServer(driver), "Weapon fires again after cooldown");
-        until = Time.time + settings.BlastVisualDuration + .6f; while (Time.time < until) yield return null;
-        Check(car.CurrentHealth == carBefore && GameObject.Find("HoverboardBlastSphere(Clone)") == null,
-            "Maximum range detonates and cleans up without hitting distant targets");
-        until = Time.time + .4f; while (Time.time < until) yield return null;
-        settings.WeaponEnabled = false;
-        Check(!board.TryShootServer(driver), "Disabling weapon in the settings blocks firing"); settings.WeaponEnabled = true;
-        driver.GetComponent<PlayerHoverboardInteractor>().ReleaseServer(true);
-        Check(!board.TryShootServer(driver), "Former driver cannot fire after dismounting");
+        until = Time.time + settings.SpinUpSeconds + .35f;
+        while (Time.time < until) { Input(true); yield return null; }
+        Check(shots > stopped && car.CurrentHealth == carBefore, "Cover stops rounds");
+        until = Time.time + settings.InputTimeout + .2f; while (Time.time < until) yield return null;
+        Check(!Get<bool>(board, "m_spinning"), "Stale input stops the gun");
+        interactor.enabled = true;
+        interactor.ReleaseServer(true);
+        Call(board, "SetMinigunTriggerServer", driver, true);
+        Check(!Get<bool>(board, "m_spinning"), "Former driver cannot fire after dismounting");
         until = Time.time + .5f; while (Time.time < until) yield return null;
         Check(Get<MagneticCarryEffect>(aura, "m_effect") == null && effect == null,
             "Dismount clears the hand link and destroys the faded aura");

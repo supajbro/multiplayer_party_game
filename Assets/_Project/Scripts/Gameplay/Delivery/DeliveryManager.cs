@@ -144,6 +144,7 @@ namespace CouchGuys.Gameplay.Delivery
 
         private void OnDestroy()
         {
+            ClearHousePings();
             m_deliveries.OnChange -= OnDeliveriesChanged;
             m_currency.OnChange -= OnCurrencyChanged;
             m_state.OnChange -= OnStateChanged;
@@ -163,6 +164,7 @@ namespace CouchGuys.Gameplay.Delivery
         public override void OnStartClient()
         {
             base.OnStartClient();
+            m_housePingsDirty = true;
             DeliveriesChanged?.Invoke();
 
             CurrencyChanged?.Invoke(m_currency.Value);
@@ -172,6 +174,7 @@ namespace CouchGuys.Gameplay.Delivery
 
         public override void OnStopClient()
         {
+            ClearHousePings();
             base.OnStopClient();
         }
 
@@ -212,6 +215,7 @@ namespace CouchGuys.Gameplay.Delivery
         private void Update()
         {
             using var performanceScope = CouchGuys.Networking.PerformanceWorkload.Measure(CouchGuys.Networking.PerformanceWorkload.SystemId.DeliveryUpdate, Time.frameCount);
+            RefreshHousePings();
             if (IsServerInitialized) UpdateDeliveriesServer();
             if (IsServerInitialized)
             {
@@ -767,6 +771,7 @@ namespace CouchGuys.Gameplay.Delivery
 
         private void OnRegionGenerated(NeighbourhoodGenerator generator)
         {
+            m_housePingsDirty = true;
             ResolveDepot();
             m_depot?.ApplyDoorStates(m_exitDoorOpen.Value,
                 m_vehicleGarageDoorOpen.Value, true);
@@ -775,6 +780,7 @@ namespace CouchGuys.Gameplay.Delivery
 
         private void OnRegionClearing(NeighbourhoodGenerator generator)
         {
+            ClearHousePings();
             if (IsServerInitialized) m_dispatcherAttack.Value = default;
             ClearDeliveriesServer();
             ClearGetawaysServer();

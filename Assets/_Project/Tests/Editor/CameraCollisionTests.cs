@@ -534,7 +534,8 @@ namespace CouchGuys.Tests.Editor
             var savedCamera = prefab.GetComponentInChildren<ThirdPersonCameraController>(true);
             var saved = new SerializedObject(savedCamera);
             Assert.That(saved.FindProperty("m_minimumVerticalAngle").floatValue, Is.EqualTo(-85f));
-            Transform savedVisual = (Transform)saved.FindProperty("m_playerVisualRoot").objectReferenceValue;
+            Transform savedVisual = AssetDatabase.LoadAssetAtPath<CouchGuys.Player.PlayerCharacterCatalog>(
+                "Assets/_Project/Resources/PlayerCharacters.asset").Resolve("wheelie").VisualPrefab.CameraBodyRoot;
             Assert.That(savedVisual, Is.Not.Null);
             GameObject visual = Object.Instantiate(savedVisual.gameObject);
             m_objects.Add(visual);

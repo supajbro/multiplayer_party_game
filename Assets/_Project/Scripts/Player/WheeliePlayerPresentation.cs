@@ -5,7 +5,7 @@ namespace CouchGuys.Player
 {
     // Cosmetic movement only. The normal player controller and NetworkTransform own locomotion.
     [DefaultExecutionOrder(180)]
-    public sealed class WheeliePlayerPresentation : MonoBehaviour
+    public sealed partial class WheeliePlayerPresentation : MonoBehaviour
     {
         [SerializeField] private Transform m_wheel;
         [SerializeField] private Transform m_waist;
@@ -26,6 +26,16 @@ namespace CouchGuys.Player
 
         private void Awake()
         {
+            m_visualAwake = true;
+            RefreshCharacterVisual();
+        }
+
+        private void RefreshCharacterVisual()
+        {
+            m_weapon ??= GetComponent<PlayerWeaponController>();
+            m_health ??= GetComponent<PlayerHealth>();
+            m_carrier ??= GetComponent<PlayerCouchCarrier>();
+            m_camera ??= GetComponentInChildren<Camera>(true);
             if (m_wheel != null) m_wheelRest = m_wheel.localRotation;
             if (m_waist != null) m_waistRest = m_waist.localRotation;
             m_arms = new[] { m_rightUpperArm, m_rightForearm, m_leftUpperArm, m_leftForearm };

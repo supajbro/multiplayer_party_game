@@ -1,0 +1,72 @@
+{
+  "name": "Shift Happens",
+  "plugin": "Capture & Promote",
+  "cuts": [
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-085126-954-4935a8c5\\Gameplay.mp4",
+      "start": 153.6,
+      "duration": 3.0,
+      "title": "SHIFT HAPPENS.",
+      "subtitle": "ACTUAL COUCH GUYS GAMEPLAY"
+    },
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-081209-942-166ba430\\Gameplay.mp4",
+      "start": 76.5,
+      "duration": 4.0,
+      "title": "MEET THE CREW.",
+      "subtitle": "SMALL ROBOTS. BIG SHIFT."
+    },
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-081209-942-166ba430\\Gameplay.mp4",
+      "start": 257,
+      "duration": 4.0,
+      "title": "GRAB A RIDE.",
+      "subtitle": "TAKE THE SCENIC ROUTE."
+    },
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-085126-954-4935a8c5\\Gameplay.mp4",
+      "start": 119,
+      "duration": 5.0,
+      "title": "DELIVER THE COUCH.",
+      "subtitle": "WHAT COULD POSSIBLY GO WRONG?"
+    },
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-081209-942-166ba430\\Gameplay.mp4",
+      "start": 150.5,
+      "duration": 3.5,
+      "title": "EXPECT COMPANY.",
+      "subtitle": "PERSONAL SPACE IS OPTIONAL."
+    },
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-085126-954-4935a8c5\\Gameplay.mp4",
+      "start": 124.5,
+      "duration": 3.0,
+      "title": "BRING THE CHAOS.",
+      "subtitle": "ROCKETS INCLUDED."
+    },
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-085126-954-4935a8c5\\Gameplay.mp4",
+      "start": 138.5,
+      "duration": 3.0,
+      "title": "",
+      "subtitle": ""
+    },
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-081209-942-166ba430\\Gameplay.mp4",
+      "start": 279,
+      "duration": 2.5,
+      "title": "",
+      "subtitle": ""
+    },
+    {
+      "source": "C:\\Users\\Jaden\\AppData\\LocalLow\\DefaultCompany\\multiplayer_game\\VideoRecordings\\20261216-085126-954-4935a8c5\\Gameplay.mp4",
+      "start": 152.5,
+      "duration": 4.0,
+      "title": "",
+      "subtitle": ""
+    }
+  ],
+  "durationSeconds": 36.0,
+  "music": "Original procedural electronic rhythm",
+  "sourceTiming": "seconds from video start; Capture & Promote sidecars"
+}

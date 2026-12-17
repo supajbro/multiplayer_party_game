@@ -408,6 +408,12 @@ namespace CouchGuys.Gameplay.Enemies
                         if (m_damagePerPellet > 0f) m_dispatcherHits.Add(dispatcher);
                         break;
                     }
+                    var traffic = hit.collider.GetComponentInParent<Traffic.TrafficVehicleController>();
+                    if (traffic != null)
+                    {
+                        traffic.ApplyBulletDamageServer(m_damagePerPellet, GetComponent<ThiefHealth>());
+                        break;
+                    }
                     var pedestrian = hit.collider.GetComponentInParent<CouchGuys.Gameplay.Pedestrians.PedestrianController>();
                     if (pedestrian != null)
                     {
@@ -456,7 +462,7 @@ namespace CouchGuys.Gameplay.Enemies
             foreach (var damage in m_damageByPedestrian)
             {
                 RaycastHit bloodHit = m_bloodHits[damage.Key];
-                damage.Key.ApplyBulletDamageServer(damage.Value, bloodHit.point, (bloodHit.point - origin).normalized);
+                damage.Key.ApplyBulletDamageServer(damage.Value, bloodHit.point, (bloodHit.point - origin).normalized, GetComponent<ThiefHealth>());
             }
             if (m_weaponType == EnemyWeaponType.AssaultRifle)
                 m_rifleBurstActive = true;

@@ -957,10 +957,10 @@ namespace CouchGuys.Gameplay.Weapons
             foreach (var entry in m_pedestrianDamage)
             {
                 RaycastHit bloodHit = m_bloodHits[entry.Key];
-                entry.Key.ApplyBulletDamageServer(entry.Value, bloodHit.point, (bloodHit.point - origin).normalized);
+                entry.Key.ApplyBulletDamageServer(entry.Value, bloodHit.point, (bloodHit.point - origin).normalized, m_health);
             }
             foreach (KeyValuePair<TrafficVehicleController, float> entry in m_trafficVehicleDamage)
-                entry.Key.ApplyBulletDamageServer(entry.Value);
+                entry.Key.ApplyBulletDamageServer(entry.Value, m_health);
             return ends;
         }
 
@@ -1089,6 +1089,35 @@ namespace CouchGuys.Gameplay.Weapons
         private void ConfirmHostileHitTargetRpc(NetworkConnection connection, bool elimination)
         {
             if (IsOwner) LocalHitConfirmed?.Invoke(elimination);
+        }
+
+        // The board already traced from its barrel, excluding itself and the mounted driver.
+        [Server]
+        internal void FireMinigunServer(MagneticHoverboardController board, Vector3 muzzle,
+            Vector3 direction, RaycastHit? hit)
+        {
+            if (board == null || board.Driver != NetworkObject) return;
+            WeaponDefinition gun = board.WeaponSettings.Minigun;
+            if (hit.HasValue)
+            {
+                var ends = ResolveWeaponHitsServer(muzzle, direction, gun, out var normals, out var surfaces, null, hit);
+                ShowMinigunObserversRpc(board, muzzle, ends[0], normals[0], surfaces[0]);
+            }
+            else ShowMinigunObserversRpc(board, muzzle, muzzle + direction * gun.Range, Vector3.zero,
+                (byte)WeaponImpactSurface.None);
+        }
+
+        [ObserversRpc]
+        private void ShowMinigunObserversRpc(MagneticHoverboardController board, Vector3 muzzle,
+            Vector3 end, Vector3 normal, byte surface)
+        {
+            if (board == null) return;
+            var settings = board.WeaponSettings;
+            m_audio?.PlayShot(PlayerWeaponType.AssaultRifle, muzzle, shotClips: settings.ShotClips,
+                shotVolume: settings.ShotVolume);
+            m_effects?.PlayShot(settings.Minigun, muzzle, new[] { end }, new[] { normal },
+                new[] { surface }, IsOwner);
+            if (IsOwner) GetComponent<PlayerHoverboardInteractor>()?.NotifyBoardShot();
         }
 
         // Called only by the server-owned turret loop; mounted guns do not consume inventory ammo.

@@ -26,6 +26,7 @@ namespace CouchGuys.Player
 
         [Header("Death And Respawn")]
         [SerializeField, Min(0.1f)] private float m_respawnDelay = 30f;
+        [SerializeField, Min(1f)] private float m_giveUpCountdownMultiplier = 4f;
         [SerializeField, Min(0.1f)] private float m_reviveDuration = 3f;
         [SerializeField, Min(0.1f)] private float m_reviveRange = 1.8f;
 
@@ -71,6 +72,8 @@ namespace CouchGuys.Player
         private float m_recoverAtServerTime;
         private float m_respawnAtServerTime = float.PositiveInfinity;
         private float m_pausedRespawnRemaining = -1f;
+        private bool m_localGiveUpHeld;
+        private float m_nextGiveUpHeartbeat, m_giveUpLeaseUntil, m_lastGiveUpUpdate;
         private float m_nextRespawnAttempt;
         private double m_nextFountainLaunchAt;
         private PlayerHoverboardInteractor m_hoverboard;
@@ -103,6 +106,8 @@ namespace CouchGuys.Player
         public bool HasPendingRespawn => IsDowned && !IsAiTeammate;
         public float DownedRemaining => m_downedRemaining.Value;
         public float RespawnDelay => m_respawnDelay;
+        public bool IsGivingUp => HasPendingRespawn && !IsBeingRevived && DownedRemaining > 0f &&
+            IsOwner && m_input != null && m_input.GiveUpHeld;
         public bool CanRevive => m_wheelieSettings == null && IsSpawned && IsAlive && !IsKnockedDown &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             ((IsAiTeammate && IsServerInitialized && !Owner.IsValid) ||
@@ -170,6 +175,8 @@ namespace CouchGuys.Player
             m_respawnAtServerTime = float.PositiveInfinity;
             m_pausedRespawnRemaining = -1f;
             m_nextRespawnAttempt = 0f;
+            m_giveUpLeaseUntil = 0f;
+            m_lastGiveUpUpdate = Time.time;
             m_downedRemaining.Value = 0f;
             m_reviveProgress.Value = 0f;
             m_reviver.Value = null;
@@ -226,8 +233,13 @@ namespace CouchGuys.Player
 
         private void Update()
         {
+            UpdateGiveUpInput();
             UpdateReviveInput();
-            if (IsServerInitialized) UpdateReviveServer();
+            if (IsServerInitialized)
+            {
+                UpdateGiveUpCountdown(Time.time);
+                UpdateReviveServer();
+            }
             if (IsServerInitialized && HasPendingRespawn && Time.time >= m_respawnAtServerTime &&
                 Time.time >= m_nextRespawnAttempt)
             {
@@ -240,6 +252,42 @@ namespace CouchGuys.Player
             }
 
             UpdateKnockdownVisual();
+        }
+
+        private void UpdateGiveUpInput()
+        {
+            if (!IsOwner || !IsClientInitialized) return;
+            bool held = IsGivingUp;
+            if (held == m_localGiveUpHeld && (!held || Time.unscaledTime < m_nextGiveUpHeartbeat)) return;
+            m_localGiveUpHeld = held;
+            SetGiveUpHeldServerRpc(held);
+            m_nextGiveUpHeartbeat = Time.unscaledTime + 0.1f;
+        }
+
+        // Default RPC ownership prevents a player from accelerating another player's timer.
+        [ServerRpc]
+        private void SetGiveUpHeldServerRpc(bool held) => SetGiveUpHeldServer(held, Time.time);
+
+        internal void SetGiveUpHeldServer(bool held, float now)
+        {
+            // Settle the previous interval before changing speed so releases do not lose elapsed time.
+            UpdateGiveUpCountdown(now);
+            m_giveUpLeaseUntil = held && HasPendingRespawn && !IsBeingRevived &&
+                m_respawnAtServerTime > now ? now + 0.35f : 0f;
+        }
+
+        internal void UpdateGiveUpCountdown(float now)
+        {
+            float heldElapsed = Mathf.Max(0f, Mathf.Min(now, m_giveUpLeaseUntil) - m_lastGiveUpUpdate);
+            m_lastGiveUpUpdate = now;
+            if (!HasPendingRespawn || IsBeingRevived || m_pausedRespawnRemaining >= 0f)
+            {
+                m_giveUpLeaseUntil = 0f;
+                return;
+            }
+            // The normal deadline already consumes 1 second per second. Consume only the extra 3×.
+            if (!float.IsPositiveInfinity(m_respawnAtServerTime))
+                m_respawnAtServerTime -= heldElapsed * (Mathf.Max(1f, m_giveUpCountdownMultiplier) - 1f);
         }
 
         [Server]
@@ -393,6 +441,8 @@ namespace CouchGuys.Player
 
         private void PauseRespawnCountdown(float now)
         {
+            UpdateGiveUpCountdown(now);
+            m_giveUpLeaseUntil = 0f;
             if (m_pausedRespawnRemaining >= 0f || float.IsPositiveInfinity(m_respawnAtServerTime)) return;
             m_pausedRespawnRemaining = Mathf.Max(0f, m_respawnAtServerTime - now);
             m_downedRemaining.Value = m_pausedRespawnRemaining;
@@ -543,6 +593,8 @@ namespace CouchGuys.Player
                 m_knockedDown.Value = true;
                 if (died)
                 {
+                    m_giveUpLeaseUntil = 0f;
+                    m_lastGiveUpUpdate = Time.time;
                     m_truck?.DetachDownedServer();
                     GetComponent<PlayerHoverboardInteractor>()?.ReleaseServer(true);
                     m_deathPosition = transform.position;
@@ -752,6 +804,7 @@ namespace CouchGuys.Player
             m_currentHealth.Value = MaximumHealth;
             m_returningToRing.Value = false;
             m_knockedDown.Value = false;
+            m_giveUpLeaseUntil = 0f;
             m_recoverAtServerTime = 0f;
             m_respawnAtServerTime = float.PositiveInfinity;
             NotifyRespawnedObserversRpc();

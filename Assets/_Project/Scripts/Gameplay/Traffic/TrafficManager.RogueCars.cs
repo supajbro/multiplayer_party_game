@@ -223,7 +223,7 @@ namespace CouchGuys.Gameplay.Traffic
         {
             int count = 0;
             foreach (var rogue in RogueCar.Instances)
-                if (rogue != null && rogue.TryGetComponent<TrafficVehicleController>(out var vehicle) &&
+                if (rogue != null && !rogue.TryGetComponent<PoliceCar>(out _) && rogue.TryGetComponent<TrafficVehicleController>(out var vehicle) &&
                     vehicle.IsServerInitialized && vehicle.IsSpawned && !vehicle.IsDestroyed) count++;
             return count;
         }

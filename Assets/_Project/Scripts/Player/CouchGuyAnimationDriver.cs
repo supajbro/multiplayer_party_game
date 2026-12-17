@@ -10,7 +10,7 @@ namespace CouchGuys.Player
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(175)]
-    public sealed class CouchGuyAnimationDriver : MonoBehaviour
+    public sealed partial class CouchGuyAnimationDriver : MonoBehaviour
     {
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int MoveXHash = Animator.StringToHash("MoveX");
@@ -99,6 +99,7 @@ namespace CouchGuys.Player
 
         private void Awake()
         {
+            m_visualAwake = true;
             if (GetComponent<RobotFaceExpressionController>() == null)
             {
                 gameObject.AddComponent<RobotFaceExpressionController>();

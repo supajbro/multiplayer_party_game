@@ -706,6 +706,12 @@ namespace CouchGuys.CameraSystem
             }
         }
 
+        public void SetPlayerVisualRoot(Transform visualRoot)
+        {
+            m_playerVisualRoot = visualRoot;
+            UpdatePlayerVisualBounds();
+        }
+
         private void UpdatePlayerVisualBounds()
         {
             m_hasPlayerVisualBounds = false;

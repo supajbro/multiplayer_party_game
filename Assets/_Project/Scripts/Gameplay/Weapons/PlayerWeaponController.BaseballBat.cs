@@ -112,7 +112,7 @@ namespace CouchGuys.Gameplay.Weapons
                     balloonBuddy.ApplyDamageServer(settings.Damage);
                     break;
                 case PedestrianController pedestrian:
-                    pedestrian.ApplyBatImpactServer(settings.Damage, away * settings.NpcKnockback + Vector3.up * settings.NpcLift);
+                    pedestrian.ApplyBatImpactServer(settings.Damage, away * settings.NpcKnockback + Vector3.up * settings.NpcLift, m_health);
                     break;
             }
         }

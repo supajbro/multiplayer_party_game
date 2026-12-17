@@ -27,7 +27,7 @@ namespace CouchGuys.Player
         private bool m_magnet, m_applied, m_exitPending;
         private string m_feedback;
         private float m_feedbackUntil;
-        private float m_nextWeaponRequest;
+        private bool m_triggerHeld;
         public event System.Action LocalBoardShotFired;
         public MagneticHoverboardController CurrentBoard => m_board.Value != null ? m_board.Value.GetComponent<MagneticHoverboardController>() : null;
         public bool IsMounted => m_board.Value != null;
@@ -59,7 +59,7 @@ namespace CouchGuys.Player
         private void OnDestroy() { m_board.OnChange -= OnBoardChanged; DestroyDeckRiding(); }
         public override void OnStartClient() { base.OnStartClient(); ApplyState(); ApplyDeckState(); }
         public override void OnStopServer() { ReleaseServer(true); ClearDeckRideServer(); base.OnStopServer(); }
-        public override void OnStopClient() { if (m_applied) RestoreControls(); RestoreDeckState(); base.OnStopClient(); }
+        public override void OnStopClient() { m_rideMusic.Stop(); if (m_applied) RestoreControls(); RestoreDeckState(); base.OnStopClient(); }
 
         // Queried by the existing truck/couch interaction pipeline before consuming E.
         public bool HasPriorityWorldInteraction()
@@ -83,29 +83,42 @@ namespace CouchGuys.Player
             }
             return m_nearby != null;
         }
+        private readonly RideMusicPlayer m_rideMusic = new();
+        internal float RideMusicLevel => m_rideMusic.Level;
+        private void OnDisable() => m_rideMusic.Stop();
+
+        private void UpdateRideMusic()
+        {
+            if (!IsClientInitialized || !IsOwner)
+            {
+                m_rideMusic.Stop();
+                return;
+            }
+
+            var board = IsMounted ? CurrentBoard : RidingBoard;
+            var settings = board != null && board.IsSpawned && !board.IsDestroyed ? board.DriverSettings : null;
+            m_rideMusic.Tick(transform, settings?.RideMusicPrefab, settings?.RideMusicVolume ?? 0f,
+                settings?.RideMusicFadeIn ?? 0f, settings?.RideMusicFadeOut ?? 0f);
+        }
+
         private void Update()
         {
             UpdateDeckRiding();
+            UpdateRideMusic();
             if (!IsOwner || m_input == null) return;
             if (TryGetComponent(out PlayerHealth h) && (!h.IsAlive || h.IsKnockedDown)) return;
             MagneticHoverboardController current = CurrentBoard;
-            bool wantsFire = current != null && current.CanShoot && m_input.isActiveAndEnabled &&
-                m_input.VehicleShootHeld && Time.timeScale > 0f && Time.time >= m_nextWeaponRequest;
-            if (current != null && (Time.unscaledTime >= m_nextInput || wantsFire))
+            bool held = current != null && current.CanShoot && m_input.isActiveAndEnabled &&
+                m_input.VehicleShootHeld && Time.timeScale > 0f;
+            if (current != null && (Time.unscaledTime >= m_nextInput || held != m_triggerHeld))
             {
                 m_nextInput = Time.unscaledTime + .05f;
-                // Ignore A/D, including their contribution to normalized diagonal input.
-                float throttle = m_input.isActiveAndEnabled ? Mathf.Sign(m_input.VehicleMove.y) : 0f;
-                if (Mathf.Abs(m_input.VehicleMove.y) < .001f) throttle = 0f;
+                float throttle = m_input.isActiveAndEnabled && Mathf.Abs(m_input.VehicleMove.y) >= .001f
+                    ? Mathf.Sign(m_input.VehicleMove.y) : 0f;
                 Vector3 look = m_camera != null ? m_camera.transform.forward : current.transform.forward;
-                SendInputServerRpc(throttle, look);
+                SendInputServerRpc(throttle, look, held);
             }
-            if (wantsFire)
-            {
-                // Send aim first so a shot never uses the previous input sample's direction.
-                m_nextWeaponRequest = Time.time + Mathf.Clamp(current.WeaponSettings.BlastCooldown, .05f, .1f);
-                RequestBoardShotServerRpc();
-            }
+            m_triggerHeld = held;
             if (Time.time < m_nextInteraction || !m_input.VehicleInteractPressedThisFrame) return;
             if (current != null)
             {
@@ -119,18 +132,17 @@ namespace CouchGuys.Player
                 RequestInteractionServerRpc(m_nearby.NetworkObject, m_magnet);
             }
         }
-        [ServerRpc] private void SendInputServerRpc(float throttle, Vector3 lookDirection)
+        [ServerRpc] private void SendInputServerRpc(float throttle, Vector3 lookDirection, bool held)
         {
-            if (TryGetComponent(out PlayerHealth h) && h.IsAlive && !h.IsKnockedDown)
-                CurrentBoard?.SetLookInputServer(NetworkObject, throttle, lookDirection);
+            if (!TryGetComponent(out PlayerHealth h) || !h.IsAlive || h.IsKnockedDown) return;
+            var board = CurrentBoard;
+            if (board == null) return;
+            board.SetLookInputServer(NetworkObject, throttle, lookDirection);
+            board.SetMinigunTriggerServer(NetworkObject, held);
         }
-        [ServerRpc] private void RequestBoardShotServerRpc()
-        {
-            if (GameplaySessionController.IsServerGameOver ||
-                !TryGetComponent(out PlayerHealth health) || !health.IsAlive || health.IsKnockedDown || health.HasReviveInteraction) return;
-            if (CurrentBoard != null && CurrentBoard.TryShootServer(NetworkObject)) BoardShotTargetRpc(Owner);
-        }
-        [TargetRpc] private void BoardShotTargetRpc(NetworkConnection owner) => LocalBoardShotFired?.Invoke();
+
+        internal void NotifyBoardShot() => LocalBoardShotFired?.Invoke();
+
         [ServerRpc] private void RequestInteractionServerRpc(NetworkObject boardObject, bool magnet)
         {
             if (Time.time < m_nextServerInteraction || (magnet ? !CanUseMagnet : !CanMount) || boardObject == null || !boardObject.TryGetComponent(out MagneticHoverboardController board)) return;

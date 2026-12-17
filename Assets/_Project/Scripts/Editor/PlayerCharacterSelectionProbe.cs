@@ -69,8 +69,8 @@ namespace CouchGuys.Editor
         }
         private static void Require(bool value, string text) { if (!value) throw new Exception(text);File.AppendAllText(Result, "PASS: " + text + "\n"); }
         private static void Set(object target, string field, object value) => target.GetType().GetField(field,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(target,value);
-        private static Dictionary<int, NetworkObject> Choices(NetworkManager manager) =>
-            (Dictionary<int, NetworkObject>)typeof(NeighbourhoodPlayerSpawner).GetField("m_characterPrefabs",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(manager.GetComponentInChildren<NeighbourhoodPlayerSpawner>());
+        private static Dictionary<int, string> Choices(NetworkManager manager) =>
+            (Dictionary<int, string>)typeof(NeighbourhoodPlayerSpawner).GetField("m_characterChoices",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(manager.GetComponentInChildren<NeighbourhoodPlayerSpawner>());
 
         private static NetworkManager Manager()
         {
@@ -112,25 +112,28 @@ namespace CouchGuys.Editor
             right.onClick.Invoke();
             Require(catalog.SelectedIndex==1 && !robot.gameObject.activeSelf && anchor.GetComponentsInChildren<Renderer>().Any(r=>r.name=="Wheelie_Body"),"Next arrow swaps to saved Wheelie preview and persists selection");
             left.onClick.Invoke();Require(catalog.SelectedIndex==0 && robot.gameObject.activeSelf,"Previous arrow restores current player preview");
-            left.onClick.Invoke();Require(catalog.SelectedIndex==1,"Previous arrow wraps from first to last character");
+            left.onClick.Invoke();Require(catalog.SelectedIndex==catalog.Count-1,"Previous arrow wraps from first to last character");
             Object.Destroy(host);Object.Destroy(canvas.gameObject);Object.Destroy(anchor.gameObject);Object.Destroy(camera.gameObject);
             var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);ground.transform.position=Vector3.down*.5f;ground.transform.localScale=new Vector3(40,1,40);
+            catalog.Select(1);
             s_host=Manager();yield return null;
             s_host.ServerManager.StartConnection();s_host.ClientManager.StartConnection();
             until=EditorApplication.timeSinceStartup+15;
             while ((Choices(s_host).Count<1 || !s_host.ClientManager.Started) && EditorApplication.timeSinceStartup<until) yield return null;
-            Require(Choices(s_host).Count==1 && Choices(s_host).Values.First()==catalog[1].PlayerPrefab,"Host scene-load handshake selects Wheelie prefab");
+            Require(Choices(s_host).Count==1 && Choices(s_host).Values.First()==catalog[1].Id,"Host scene-load handshake selects Wheelie appearance");
             var owner=s_host.ServerManager.Clients.Values.First();
-            var wheelie=Object.Instantiate(Choices(s_host)[owner.ClientId],new Vector3(0,.1f,0),Quaternion.identity);
+            var wheelie=Object.Instantiate(s_host.GetComponentInChildren<NeighbourhoodPlayerSpawner>().PlayerPrefab,new Vector3(0,.1f,0),Quaternion.identity);
+            wheelie.GetComponent<PlayerCharacterAppearance>().PrepareForSpawn(Choices(s_host)[owner.ClientId]);
             s_host.ServerManager.Spawn(wheelie,owner);
             Require(wheelie.GetComponent<ThirdPersonPlayerController>()!=null && wheelie.GetComponent<WheelieController>()==null,"Spawned Wheelie is a playable player with no AI controller");
             catalog.Select(0);s_remote=Manager();yield return null;s_remote.ClientManager.StartConnection();
             until=EditorApplication.timeSinceStartup+15;
             while ((Choices(s_host).Count<2 || !s_remote.ClientManager.Objects.Spawned.ContainsKey(wheelie.ObjectId)) && EditorApplication.timeSinceStartup<until) yield return null;
-            Require(Choices(s_host).Count==2 && Choices(s_host).Values.Contains(catalog[0].PlayerPrefab),"Independent client selects original prefab without changing host selection");
-            Require(s_remote.ClientManager.Objects.Spawned.TryGetValue(wheelie.ObjectId,out var replica) && replica.GetComponent<WheeliePlayerPresentation>()!=null,"Independent client receives the selected Wheelie prefab");
+            Require(Choices(s_host).Count==2 && Choices(s_host).Values.Contains(catalog[0].Id),"Independent client selects original appearance without changing host selection");
+            Require(s_remote.ClientManager.Objects.Spawned.TryGetValue(wheelie.ObjectId,out var replica) && replica.GetComponent<PlayerCharacterAppearance>().CharacterId==catalog[1].Id,"Independent client receives the selected Wheelie appearance");
             var remoteOwner=s_host.ServerManager.Clients.Values.First(c=>c.ClientId!=owner.ClientId);
-            var original=Object.Instantiate(Choices(s_host)[remoteOwner.ClientId],new Vector3(3,.1f,0),Quaternion.identity);
+            var original=Object.Instantiate(s_host.GetComponentInChildren<NeighbourhoodPlayerSpawner>().PlayerPrefab,new Vector3(3,.1f,0),Quaternion.identity);
+            original.GetComponent<PlayerCharacterAppearance>().PrepareForSpawn(Choices(s_host)[remoteOwner.ClientId]);
             s_host.ServerManager.Spawn(original,remoteOwner);
             until=EditorApplication.timeSinceStartup+5;
             while (!s_remote.ClientManager.Objects.Spawned.ContainsKey(original.ObjectId) && EditorApplication.timeSinceStartup<until) yield return null;

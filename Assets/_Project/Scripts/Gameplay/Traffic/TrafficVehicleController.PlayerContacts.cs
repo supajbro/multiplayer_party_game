@@ -109,7 +109,9 @@ namespace CouchGuys.Gameplay.Traffic
             m_health.Value = 0f;
             // The wreck/VFX still launch normally. This contact must not damage or
             // knock down seated players through the explosion's character damage.
-            DestroyVehicleServer(false);
+            Component driver = vehicle.TryGetComponent(out TruckController truck) ? truck.Driver :
+                vehicle.TryGetComponent(out MagneticHoverboardController board) ? board.Driver : null;
+            DestroyVehicleServer(false, driver);
         }
 
         internal static bool IgnoreAndCheckContact(Rigidbody traffic, Rigidbody vehicle,

@@ -49,7 +49,8 @@ namespace CouchGuys.Gameplay.Depot
 
         private float m_rogueBackgroundGain = 1f, m_normalMusicGain = 1f, m_boostLevel;
         private bool m_boostStarted;
-        internal float BackgroundGain => m_rogueBackgroundGain * m_normalMusicGain;
+        private float m_rideBackgroundGain = 1f;
+        internal float BackgroundGain => m_rogueBackgroundGain * m_normalMusicGain * m_rideBackgroundGain;
 
         private enum Cycle { Playing, FadingOut, Silent }
         private Cycle m_cycle;
@@ -96,6 +97,11 @@ namespace CouchGuys.Gameplay.Depot
                 Suspend();
                 return;
             }
+            float boardLevel = localPlayer.TryGetComponent<PlayerHoverboardInteractor>(out var rider)
+                ? rider.RideMusicLevel : 0f;
+            float truckLevel = localPlayer.TryGetComponent<PlayerTruckInteractor>(out var occupant)
+                ? occupant.RideMusicLevel : 0f;
+            m_rideBackgroundGain = 1f - Mathf.Clamp01(boardLevel + truckLevel);
             bool boosted = localPlayer.TryGetComponent<PlayerSpeedBoost>(out var boost) &&
                 boost.isActiveAndEnabled && boost.Remaining > 0f;
             TickBoostMusic(boosted, Time.unscaledDeltaTime);
@@ -137,7 +143,7 @@ namespace CouchGuys.Gameplay.Depot
                 }
             }
             m_rogueSource.volume = Mathf.Clamp01(m_maximumVolume) * CouchGuys.UI.GameSettings.MusicGain *
-                Mathf.Clamp01(m_rogueVolumeMultiplier) * m_rogueLevel * m_normalMusicGain;
+                Mathf.Clamp01(m_rogueVolumeMultiplier) * m_rogueLevel * m_normalMusicGain * m_rideBackgroundGain;
         }
 
         private void TickBoostMusic(bool active, float delta)
@@ -167,7 +173,7 @@ namespace CouchGuys.Gameplay.Depot
                 }
             }
             m_boostSource.volume = Mathf.Clamp01(m_maximumVolume) * CouchGuys.UI.GameSettings.MusicGain *
-                Mathf.Clamp01(m_boostVolumeMultiplier) * m_boostLevel;
+                Mathf.Clamp01(m_boostVolumeMultiplier) * m_boostLevel * m_rideBackgroundGain;
         }
 
         // Called by the depot's existing update; no extra player searches, triggers or Update polling.
@@ -274,7 +280,7 @@ namespace CouchGuys.Gameplay.Depot
             m_nearbyCars.Clear();
             m_rogueLevel = 0f;
             m_rogueStarted = false;
-            m_rogueBackgroundGain = m_normalMusicGain = 1f;
+            m_rogueBackgroundGain = m_normalMusicGain = m_rideBackgroundGain = 1f;
             m_boostLevel = 0f;
             m_boostStarted = false;
             if (m_boostSource != null)

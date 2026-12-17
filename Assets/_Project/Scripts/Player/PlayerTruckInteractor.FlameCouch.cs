@@ -57,6 +57,7 @@ namespace CouchGuys.Player
         }
         public override void OnStopClient()
         {
+            m_rideMusic.Stop();
             if (m_flameApplied) ApplyFlameCouchState(null);
             base.OnStopClient();
         }

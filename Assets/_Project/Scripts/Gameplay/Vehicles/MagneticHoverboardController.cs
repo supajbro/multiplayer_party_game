@@ -134,6 +134,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private void OnDestroy()
         {
             ClearBlastVisuals();
+            StopSpinSound();
             m_couch.OnChange -= OnCargoChanged;
             m_health.OnChange -= OnHealthChanged;
             m_destroyed.OnChange -= OnDestroyedChanged;
@@ -194,6 +195,7 @@ namespace CouchGuys.Gameplay.Vehicles
         public override void OnStopClient()
         {
             ClearBlastVisuals();
+            StopSpinSound();
             if (m_engineAudio != null) m_engineAudio.StopLocal();
             base.OnStopClient();
         }
@@ -269,6 +271,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void FixedUpdate()
         {
+            if (IsServerInitialized && m_spinning) TickMinigunServer();
             if (CouchGuys.Gameplay.Weapons.BalloonLiftEffect.IsLifted(this)) return;
             if (IsServerInitialized && !IsDestroyed && !m_ready) { m_body.isKinematic = true; return; }
             if (!IsServerInitialized || IsDestroyed || m_settings == null || m_body.isKinematic) return;
@@ -543,7 +546,7 @@ namespace CouchGuys.Gameplay.Vehicles
             var pedestrian = collision.collider.GetComponentInParent<PedestrianController>();
             if (pedestrian != null)
             {
-                pedestrian.ApplyVehicleImpactServer(velocity.magnitude, collision.GetContact(0).point, velocity.normalized);
+                pedestrian.ApplyVehicleImpactServer(velocity.magnitude, collision.GetContact(0).point, velocity.normalized, offender: Driver);
                 return;
             }
             var player = collision.collider.GetComponentInParent<PlayerHealth>();

@@ -105,10 +105,12 @@ namespace CouchGuys.Gameplay.Weapons
             Destroy(source.gameObject, clip.length + .1f);
         }
 
-        public void PlayShot(PlayerWeaponType weaponType, Vector3 worldPosition, Transform spatialOrigin = null)
+        public void PlayShot(PlayerWeaponType weaponType, Vector3 worldPosition, Transform spatialOrigin = null,
+            AudioClip[] shotClips = null, float? shotVolume = null)
         {
             WeaponAudioSettings.Profile profile = GetProfile(weaponType);
-            AudioClip[] clips = profile?.Gunshots;
+            if (profile == null) return;
+            AudioClip[] clips = shotClips ?? profile.Gunshots;
             if (clips == null || clips.Length == 0 || m_settings.VoicePrefab == null)
             {
                 return;
@@ -126,10 +128,10 @@ namespace CouchGuys.Gameplay.Weapons
                 return;
             }
 
-            Voice voice = GetVoice(weaponType, profile);
+            Voice voice = GetVoice(weaponType, profile, clip.length);
             Configure(voice.Source, profile, worldPosition);
             voice.Source.pitch = Random.Range(profile.MinimumPitch, profile.MaximumPitch);
-            voice.Source.PlayOneShot(clip, profile.GunshotVolume);
+            voice.Source.PlayOneShot(clip, shotVolume ?? profile.GunshotVolume);
             voice.AvailableAt = AudioSettings.dspTime + clip.length / Mathf.Max(0.01f, voice.Source.pitch);
 
             if (weaponType == PlayerWeaponType.Shotgun && profile.PumpClip != null)
@@ -173,7 +175,7 @@ namespace CouchGuys.Gameplay.Weapons
         private WeaponAudioSettings.Profile GetProfile(PlayerWeaponType weaponType) =>
             m_settings != null ? m_settings.GetProfile(weaponType) : null;
 
-        private Voice GetVoice(PlayerWeaponType weaponType, WeaponAudioSettings.Profile profile)
+        private Voice GetVoice(PlayerWeaponType weaponType, WeaponAudioSettings.Profile profile, float shotLength = 0f)
         {
             if (!m_gunshotVoices.TryGetValue(weaponType, out List<Voice> voices))
             {
@@ -197,11 +199,9 @@ namespace CouchGuys.Gameplay.Weapons
             }
 
             // Keep the retained pool bounded without truncating a still-playing shot.
-            // Overflow voices remain at their shot position and expire after the longest clip.
+            // Overflow voices remain at their shot position and expire after the selected clip.
             AudioSource overflow = CreateSource($"{weaponType}Overflow");
-            float lifetime = profile.PumpClip != null ? profile.PumpClip.length : 0f;
-            foreach (AudioClip clip in profile.Gunshots)
-                if (clip != null) lifetime = Mathf.Max(lifetime, clip.length / profile.MinimumPitch);
+            float lifetime = shotLength > 0f ? shotLength / profile.MinimumPitch : profile.PumpClip.length;
             Destroy(overflow.gameObject, lifetime + .1f);
             return new Voice { Source = overflow };
         }

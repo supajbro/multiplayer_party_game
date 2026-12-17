@@ -49,6 +49,7 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void OnEnable()
         {
+            StartPolice();
             NetworkPlayerOwnership.ServerPlayerStarted += OnTrafficPlayerChanged;
             NetworkPlayerOwnership.ServerPlayerStopped += OnTrafficPlayerChanged;
             if (m_generator == null) return;
@@ -59,8 +60,10 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void OnDisable()
         {
+            Casualty -= RecordCasualty;
             NetworkPlayerOwnership.ServerPlayerStarted -= OnTrafficPlayerChanged;
             NetworkPlayerOwnership.ServerPlayerStopped -= OnTrafficPlayerChanged;
+            ClearPolice();
             ClearRogueCars();
             if (m_generator == null) return;
             m_generator.RegionClearing -= OnRegionClearing;
@@ -71,6 +74,7 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void Update()
         {
+            UpdatePolice();
             UpdateRogueSpawning();
             if (!m_regionReady || m_settings == null || !IsServerStarted()) return;
             if (Time.time >= m_nextPruneTime)
@@ -111,6 +115,7 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void OnRegionClearing(NeighbourhoodGenerator generator)
         {
+            ClearPolice();
             ClearRogueCars();
             m_regionReady = false;
             m_trafficStatus = "Waiting for neighbourhood generation.";

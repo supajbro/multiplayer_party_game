@@ -1,0 +1,25 @@
+using CouchGuys.Gameplay.Enemies;
+using FishNet.Object;
+using UnityEngine;
+
+namespace CouchGuys.Gameplay.Traffic
+{
+    [CreateAssetMenu(menuName = "Couch Guys/Traffic/Police Settings")]
+    public sealed class PoliceSettings : ScriptableObject
+    {
+        public NetworkObject Car;
+        public RogueCarSettings Driving;
+        [Min(1)] public int PedestrianHeat = 1;
+        [Min(1)] public int CarHeat = 2;
+        [Min(0)] public float CoolingDelay = 8f;
+        [Min(.1f)] public float CoolingInterval = 4f;
+        [Tooltip("Heat required for wanted levels one, two and three.")]
+        public Vector3Int Thresholds = new(3, 5, 8);
+        [Tooltip("Total units dispatched at each level, including cars already destroyed.")]
+        public Vector3Int SquadSizes = new(2, 3, 5);
+        [Min(.1f)] public float DispatchInterval = .65f;
+        [Min(.1f)] public float AttackSpacing = 1.5f;
+        [Min(0)] public float InterceptLead = .85f;
+        [Min(0)] public float FlankDistance = 9f;
+    }
+}

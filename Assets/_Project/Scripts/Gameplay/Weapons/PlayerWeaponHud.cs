@@ -85,7 +85,8 @@ namespace CouchGuys.Gameplay.Weapons
                             break;
                         }
                 m_view.m_downedPanel.Present(m_health.IsDowned, m_health.DownedRemaining,
-                    m_health.RespawnDelay, canBeRevived, m_health.IsBeingRevived, Time.unscaledDeltaTime);
+                    m_health.RespawnDelay, canBeRevived, m_health.IsBeingRevived, Time.unscaledDeltaTime,
+                    m_health.IsGivingUp, GameSettings.ReducedMotion);
             }
             RefreshDeliveryTimer();
             if (Time.unscaledTime >= m_nextSlowRefresh)

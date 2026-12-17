@@ -65,7 +65,7 @@ namespace CouchGuys.Gameplay.Pedestrians
         private readonly SyncVar<bool> m_punchKnockdown = new();
 
         [Server]
-        public void ApplyPunchImpactServer(float damage, Vector3 direction, float force, bool cross, float lift)
+        public void ApplyPunchImpactServer(float damage, Vector3 direction, float force, bool cross, float lift, Component offender = null)
         {
             if (!m_initialised || !IsAlive || (!cross && damage <= 0f)) return;
             Vector3 impulse = NpcImpactPhysics.Impulse(direction, force, cross ? lift : 0f);
@@ -80,7 +80,7 @@ namespace CouchGuys.Gameplay.Pedestrians
                 m_punchDeath.Value = true;
                 m_batAirborne.Value = true;
             }
-            ApplyBulletDamageServer(damage);
+            ApplyBulletDamageServer(damage, offender);
             if (!IsAlive) return;
             if (!cross && !wasFallen)
             {
@@ -148,12 +148,12 @@ namespace CouchGuys.Gameplay.Pedestrians
         }
 
         [Server]
-        public void ApplyBatImpactServer(float damage, Vector3 impulse)
+        public void ApplyBatImpactServer(float damage, Vector3 impulse, Component offender = null)
         {
             if (!m_initialised || !IsAlive) return;
             m_punchKnockdown.Value = false;
             m_punchKnockbackVelocity = Vector3.zero;
-            ApplyBulletDamageServer(damage);
+            ApplyBulletDamageServer(damage, offender);
             m_batImpulse.Value = impulse;
             m_batRecoverAfter = Time.time + .6f;
             m_batGroundedSince = 0f;
@@ -393,21 +393,21 @@ namespace CouchGuys.Gameplay.Pedestrians
         }
 
         public bool ApplyVehicleImpactServer(float speed, Vector3? impactPosition = null, Vector3? direction = null,
-            float? minimumSpeed = null)
+            float? minimumSpeed = null, Component offender = null)
         {
             if (!IsServerInitialized || !m_initialised || m_state.Value == MovementState.Dead ||
                 speed < Mathf.Max(0.01f, minimumSpeed ?? Mathf.Max(0.1f, m_settings.LethalVehicleSpeed))) return false;
             PlayBloodObserversRpc(impactPosition ?? transform.position + Vector3.up * 0.7f,
                 Vector3.up + (direction ?? Vector3.zero) * 0.35f, true);
-            DieServer();
+            DieServer(offender);
             return true;
         }
 
-        public void ApplyBulletDamageServer(float damage)
+        public void ApplyBulletDamageServer(float damage, Component offender = null)
         {
             if (!IsServerInitialized || !m_initialised || m_state.Value == MovementState.Dead || damage <= 0f) return;
             m_health = Mathf.Max(0f, m_health - damage);
-            if (m_health <= 0f) DieServer();
+            if (m_health <= 0f) DieServer(offender);
             else
             {
                 FrightenServer(transform.position - transform.forward);
@@ -415,20 +415,21 @@ namespace CouchGuys.Gameplay.Pedestrians
             }
         }
 
-        public void ApplyBulletDamageServer(float damage, Vector3 position, Vector3 direction)
+        public void ApplyBulletDamageServer(float damage, Vector3 position, Vector3 direction, Component offender = null)
         {
             if (!IsServerInitialized || !m_initialised || !IsAlive || damage <= 0f) return;
             PlayBloodObserversRpc(position, direction, false);
-            ApplyBulletDamageServer(damage);
+            ApplyBulletDamageServer(damage, offender);
         }
 
         [ObserversRpc]
         private void PlayBloodObserversRpc(Vector3 position, Vector3 direction, bool vehicle) =>
             CouchGuys.Gameplay.Weapons.BloodBurst.Play(position, direction, vehicle);
 
-        private void DieServer()
+        private void DieServer(Component offender)
         {
             m_state.Value = MovementState.Dead;
+            Traffic.TrafficManager.ReportCasualty(offender, false);
             PedestrianManager.ReportInjuryServer(transform.position, this);
             PlayDeathAudioObserversRpc(transform.position);
             m_despawnAt = Time.time + Mathf.Max(0.1f, m_settings.CorpseDuration);
@@ -465,7 +466,7 @@ namespace CouchGuys.Gameplay.Pedestrians
                     transform.position + Vector3.up * 0.7f, ForceMode.Impulse);
             }
             Vector3 position = other.ClosestPoint(transform.position + Vector3.up * 0.7f);
-            if (ApplyVehicleImpactServer(speed, position, velocity.normalized))
+            if (ApplyVehicleImpactServer(speed, position, velocity.normalized, offender: truck != null ? truck.TrafficOffender : board != null ? board.Driver : null))
             {
                 if (truck != null) truck.PlaySplatServer(position);
                 else if (car != null) car.PlaySplatServer(position);

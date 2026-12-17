@@ -31,7 +31,11 @@ namespace CouchGuys.Gameplay.Delivery
         [SerializeField, Min(0.5f)] private float m_dispenseClearance = 4f;
 
         private void OnDeliveriesChanged(SyncListOperation operation, int index,
-            DeliveryInstance previous, DeliveryInstance next, bool asServer) => DeliveriesChanged?.Invoke();
+            DeliveryInstance previous, DeliveryInstance next, bool asServer)
+        {
+            m_housePingsDirty = true;
+            DeliveriesChanged?.Invoke();
+        }
 
         public bool TryGetDelivery(int id, out DeliveryInstance delivery)
         {

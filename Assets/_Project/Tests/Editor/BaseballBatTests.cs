@@ -29,6 +29,7 @@ namespace CouchGuys.Tests.Editor
         public void SwingRetainsTwoHandGripAndDoesNotAnimateTheHoverRing(string prefab, bool wheelie)
         {
             var player=PrefabUtility.LoadPrefabContents("Assets/_Project/Prefabs/Players/"+prefab+".prefab");
+            SharedPlayerTestVisuals.Attach(player);
             try
             {
                 var animator=player.GetComponent<CouchGuyAnimationDriver>().Animator;

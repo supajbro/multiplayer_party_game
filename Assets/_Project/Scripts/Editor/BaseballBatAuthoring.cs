@@ -365,7 +365,10 @@ namespace CouchGuys.Editor
         public static void Validate()
         {
             var player=AssetDatabase.LoadAssetAtPath<GameObject>(Player);var so=new SerializedObject(player.GetComponent<PlayerWeaponController>());
-            var bat=so.FindProperty("m_weaponModels").GetArrayElementAtIndex(5).objectReferenceValue as Transform;
+            var catalog=AssetDatabase.LoadAssetAtPath<PlayerCharacterCatalog>("Assets/_Project/Resources/PlayerCharacters.asset");
+            var bat=catalog != null && catalog.Count > 0 && catalog[0].VisualPrefab != null
+                ? catalog[0].VisualPrefab.Weapons.m_weaponModels[5]
+                : so.FindProperty("m_weaponModels").GetArrayElementAtIndex(5).objectReferenceValue as Transform;
             if(bat==null || bat.parent.name!="Hand_L")throw new UnityException("Bat hand attachment missing.");
             if(bat.GetComponentsInChildren<Collider>(true).Length!=0)throw new UnityException("Equipped bat contains colliders.");
             var config=AssetDatabase.LoadAssetAtPath<BaseballBatAssets>(Config);

@@ -9,7 +9,7 @@ namespace CouchGuys.Player
     /// </summary>
     [DefaultExecutionOrder(150)]
     [DisallowMultipleComponent]
-    public sealed class RobotHoverVFX : MonoBehaviour
+    public sealed partial class RobotHoverVFX : MonoBehaviour
     {
         private const float GroundCastHeight = 0.45f;
         private const float GroundCastDistance = 4f;
@@ -80,6 +80,12 @@ namespace CouchGuys.Player
         public Vector3 RingWorldPosition => m_hoverRing != null ? m_hoverRing.position : transform.position;
 
         private void Awake()
+        {
+            m_visualAwake = true;
+            RefreshCharacterVisual();
+        }
+
+        private void RefreshCharacterVisual()
         {
             CacheReferences();
             m_health = GetComponent<PlayerHealth>();

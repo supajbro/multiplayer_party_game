@@ -53,7 +53,7 @@ namespace CouchGuys.Editor
                 characterController.height = 1.8f;
                 characterController.radius = 0.3f;
                 characterController.center = new Vector3(0f, 0.9f, 0f);
-                characterController.slopeLimit = 50f;
+                characterController.slopeLimit = 90f;
                 characterController.stepOffset = 0.3f;
                 characterController.skinWidth = 0.08f;
                 characterController.minMoveDistance = 0f;

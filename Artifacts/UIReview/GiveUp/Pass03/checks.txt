@@ -1,0 +1,7 @@
+PASS: Holding makes the bounce frequency 4x the normal frequency
+PASS: Holding adds vertical bounce
+PASS: Release immediately clears the vertical bounce
+PASS: Reduced motion removes scale and vertical motion while keeping the held prompt
+PASS: Reviving hides the unavailable hold key
+PASS: Revive message centers after hiding the key
+PASS: Hidden after respawn/revival

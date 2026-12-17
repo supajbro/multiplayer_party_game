@@ -87,8 +87,28 @@ namespace CouchGuys.Player
             base.OnStopServer();
         }
 
+        private readonly RideMusicPlayer m_rideMusic = new();
+        internal float RideMusicLevel => m_rideMusic.Level;
+        private void OnDisable() => m_rideMusic.Stop();
+
+        private void UpdateRideMusic()
+        {
+            if (!IsClientInitialized || !IsOwner)
+            {
+                m_rideMusic.Stop();
+                return;
+            }
+
+            var truck = CurrentTruck;
+            var settings = truck != null && truck.IsSpawned && !truck.IsDestroyed && !m_exitPending
+                ? truck.Settings : null;
+            m_rideMusic.Tick(transform, settings?.RideMusicPrefab, settings?.RideMusicVolume ?? 0f,
+                settings?.RideMusicFadeIn ?? 0f, settings?.RideMusicFadeOut ?? 0f);
+        }
+
         private void Update()
         {
+            UpdateRideMusic();
             if (!IsOwner || m_input == null) return;
             if (UpdateFlameCouchInteraction()) return;
             if (TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.HasPriorityWorldInteraction())

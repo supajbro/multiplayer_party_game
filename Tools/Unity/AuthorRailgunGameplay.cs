@@ -51,17 +51,6 @@ public static class AuthorRailgunGameplay
         var color=ps.colorOverLifetime;color.enabled=true;var gradient=new Gradient();gradient.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(smoke?.45f:1f,.12f),new GradientAlphaKey(0,1)});color.color=new ParticleSystem.MinMaxGradient(gradient);
         ps.GetComponent<ParticleSystemRenderer>().sharedMaterial=mat;return ps;
     }
-    static RectTransform Rect(Transform parent,string name,Vector2 pos,Vector2 size)
-    {var go=new GameObject(name,typeof(RectTransform));var rt=(RectTransform)go.transform;rt.SetParent(parent,false);rt.anchorMin=rt.anchorMax=new Vector2(.5f,.5f);rt.anchoredPosition=pos;rt.sizeDelta=size;return rt;}
-    static Text Text(Transform parent,string name,string value,Vector2 pos,Vector2 size,int fontSize,Color color)
-    {var t=Rect(parent,name,pos,size).gameObject.AddComponent<Text>();t.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");t.text=value;t.fontSize=fontSize;t.fontStyle=FontStyle.Bold;t.color=color;t.alignment=TextAnchor.MiddleLeft;t.raycastTarget=false;return t;}
-    static Slider Bar(Transform parent,string name,float y,Color c)
-    {
-        Text(parent,name+"Label",name.ToUpperInvariant(),new Vector2(-111,y),new Vector2(80,18),12,new Color(.75f,.83f,.94f));
-        var rt=Rect(parent,name,new Vector2(41,y),new Vector2(205,13));var bg=rt.gameObject.AddComponent<Image>();bg.color=new Color(.025f,.045f,.08f,.95f);bg.raycastTarget=false;
-        var fill=Rect(rt,"Fill",Vector2.zero,Vector2.zero);fill.anchorMin=Vector2.zero;fill.anchorMax=Vector2.one;fill.offsetMin=new Vector2(2,2);fill.offsetMax=new Vector2(-2,-2);var im=fill.gameObject.AddComponent<Image>();im.color=c;im.raycastTarget=false;
-        var slider=rt.gameObject.AddComponent<Slider>();slider.fillRect=fill;slider.minValue=0;slider.maxValue=1;slider.value=.65f;slider.interactable=false;slider.transition=Selectable.Transition.None;return slider;
-    }
     public static void Refine(int pass)
     {
         if(pass<3)return;
@@ -81,9 +70,6 @@ public static class AuthorRailgunGameplay
         PrefabUtility.SaveAsPrefabAsset(equipped,Folder+"GnomeRailgunEquipped.prefab");PrefabUtility.UnloadPrefabContents(equipped);
         if(pass>=4)
         {
-            var hudRoot=PrefabUtility.LoadPrefabContents(Hud);var hud=hudRoot.GetComponent<PlayerWeaponHudView>();Ref(hud,"m_railgunEnergyText",hud.GetComponentsInChildren<Text>(true).First(t=>t.name=="EnergyLabel"));Ref(hud,"m_railgunHeatText",hud.GetComponentsInChildren<Text>(true).First(t=>t.name=="HeatLabel"));
-            foreach(var t in hud.GetComponentsInChildren<Text>(true).Where(t=>t.name=="EnergyLabel"||t.name=="HeatLabel"))t.fontSize=11;
-            PrefabUtility.SaveAsPrefabAsset(hudRoot,Hud);PrefabUtility.UnloadPrefabContents(hudRoot);
             Ensure("Assets/_Project/Settings/Weapons");string reticlePath="Assets/_Project/Settings/Weapons/GnomeRailgunReticle.asset";var reticle=AssetDatabase.LoadAssetAtPath<ReticleSettings>(reticlePath);
             if(!reticle){reticle=ScriptableObject.CreateInstance<ReticleSettings>();AssetDatabase.CreateAsset(reticle,reticlePath);Float(reticle,"m_defaultSize",20);Float(reticle,"m_centreDotSize",3);Float(reticle,"m_shootingExpansion",16);}
             var config=AssetDatabase.LoadAssetAtPath<GnomeRailgunSettings>(Settings);var so=new SerializedObject(config);so.FindProperty("m_weapon").FindPropertyRelative("m_reticleSettings").objectReferenceValue=reticle;so.ApplyModifiedPropertiesWithoutUndo();
@@ -119,13 +105,6 @@ public static class AuthorRailgunGameplay
             var pickupSo=new SerializedObject(pickup.GetComponent<WeaponPickup>());pickupSo.FindProperty("m_weaponType").enumValueIndex=Array.IndexOf(Enum.GetValues(typeof(PlayerWeaponType)),PlayerWeaponType.GnomeRailgun);pickupSo.ApplyModifiedPropertiesWithoutUndo();
             foreach(var c in pickup.GetComponents<Collider>())Object.DestroyImmediate(c);var shape=pickup.AddComponent<BoxCollider>();shape.center=new Vector3(0,.138f,.171f);shape.size=new Vector3(.275f,.447f,.685f);
             var pickupPrefab=PrefabUtility.SaveAsPrefabAsset(pickup,Folder+"GnomeRailgunPickup.prefab");Object.DestroyImmediate(pickup);Ref(settings,"m_pickupPrefab",pickupPrefab);
-            // Extend the existing saved HUD, preserving every existing component and serialized field.
-            var hudRoot=PrefabUtility.LoadPrefabContents(Hud);var hud=hudRoot.GetComponent<PlayerWeaponHudView>();
-            var panel=Rect(hud.m_ammoPanel.transform,"RailgunEnergyAndHeat",new Vector2(0,70),new Vector2(330,116));var panelBg=panel.gameObject.AddComponent<Image>();panelBg.color=new Color(.025f,.045f,.085f,.94f);panelBg.raycastTarget=false;
-            var outline=panel.gameObject.AddComponent<Outline>();outline.effectColor=new Color(1f,.64f,.08f,.8f);outline.effectDistance=Vector2.one*2;
-            var title=Text(panel,"RailgunStatus","GNOME RAILGUN / HOLD TO CHARGE",new Vector2(0,37),new Vector2(306,25),14,new Color(1f,.78f,.28f));
-            Ref(hud,"m_railgunPanel",panel.gameObject);Ref(hud,"m_railgunStatus",title);Ref(hud,"m_railgunCharge",Bar(panel,"Charge",11,new Color(1f,.69f,.08f)));Ref(hud,"m_railgunEnergy",Bar(panel,"Energy",-15,new Color(.2f,.78f,1f)));Ref(hud,"m_railgunHeat",Bar(panel,"Heat",-41,new Color(1f,.21f,.10f)));panel.gameObject.SetActive(false);
-            PrefabUtility.SaveAsPrefabAsset(hudRoot,Hud);PrefabUtility.UnloadPrefabContents(hudRoot);
             foreach(string path in new[]{"Assets/_Project/Prefabs/Player.prefab","Assets/_Project/Prefabs/Players/Player.prefab","Assets/_Project/Prefabs/Players/HoverDeliveryPlayer.prefab"})
             {var prefab=PrefabUtility.LoadPrefabContents(path);foreach(var weapon in prefab.GetComponentsInChildren<PlayerWeaponController>(true))Ref(weapon,"m_railgunSettings",settings);PrefabUtility.SaveAsPrefabAsset(prefab,path);PrefabUtility.UnloadPrefabContents(prefab);}
             // Minimal network fixtures exercise actual controller code without unrelated world systems.

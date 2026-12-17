@@ -1,0 +1,9 @@
+Saved prefab and production reconciliation checks
+PASS: Resources configuration references the saved arrow prefab
+PASS: Only active destination houses have arrows; simultaneous tiers supported
+PASS: Arrow 0 uses its serialized delivery tier colour
+PASS: Arrow 0 contains no labels or distance text
+PASS: Arrow 1 uses its serialized delivery tier colour
+PASS: Arrow 1 contains no labels or distance text
+PASS: Arrow 2 uses its serialized delivery tier colour
+PASS: Arrow 2 contains no labels or distance text

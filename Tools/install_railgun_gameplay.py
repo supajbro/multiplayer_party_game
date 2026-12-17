@@ -43,7 +43,7 @@ for rel in ['Assets/_Project/Prefabs/Player.prefab','Assets/_Project/Prefabs/Pla
 p=ROOT/'Assets/_Project/Prefabs/UI/PlayerWeaponHud.prefab';raw=p.read_bytes();original=raw.decode('utf-8').replace('\r\n','\n');text=original;backup(p)
 source=(STAGE/p.relative_to(ROOT)).read_text();old=docmap(text);new=docmap(source)
 assert not old.keys()-new.keys(),'Authoring unexpectedly removed an existing HUD object'
-fields=['m_railgunPanel','m_railgunCharge','m_railgunEnergy','m_railgunHeat','m_railgunStatus','m_railgunEnergyText','m_railgunHeatText']
+fields=['m_railgunPanel','m_railgunEnergy','m_railgunHeat','m_railgunHeatFill','m_railgunHeatText']
 view=next(b for b in new.values() if '\n  m_railgunPanel:' in b)
 viewid=re.search(r'^--- !u!\d+ &(-?\d+)',view)[1];base=old[viewid];replacement=base
 for field in fields:

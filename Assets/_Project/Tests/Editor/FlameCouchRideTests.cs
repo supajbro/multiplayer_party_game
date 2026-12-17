@@ -130,6 +130,7 @@ namespace CouchGuys.Tests.Editor
         {
             var couch = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
             var robot = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Players/Player.prefab"));
+            SharedPlayerTestVisuals.Attach(robot);
             try
             {
                 string[] prefixes = { "Head", "Face", "Ear", "Neck", "Torso", "Chest", "Shoulder", "UpperArm", "Forearm", "Hand", "Elbow", "Hover", "Wrist", "Palm", "Finger", "Thumb" };

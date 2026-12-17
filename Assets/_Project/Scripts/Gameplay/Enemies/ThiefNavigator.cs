@@ -243,6 +243,43 @@ namespace CouchGuys.Gameplay.Enemies
             m_agent.isStopped = IsAlerting || (m_health != null && m_health.IsBeingKnockedBack);
         }
 
+        internal Traffic.TrafficManager.Pursuit PolicePursuit { get; set; }
+        private float m_evadeUntil;
+
+        private bool EvadePolice()
+        {
+            if (PolicePursuit == null || IsDeparting || IsAlerting || m_agent == null ||
+                !m_agent.enabled || !m_agent.isOnNavMesh || m_grappler != null) return false;
+            if (PolicePursuit.Closed) { PolicePursuit = null; return false; }
+            if (Time.time < m_evadeUntil) return true;
+            Vector3 away = Vector3.zero;
+            float nearest = 18f * 18f;
+            foreach (var car in PolicePursuit.Cars)
+            {
+                if (car == null) continue;
+                Vector3 delta = Vector3.ProjectOnPlane(transform.position - car.transform.position, Vector3.up);
+                if (delta.sqrMagnitude >= nearest) continue;
+                nearest = delta.sqrMagnitude;
+                away = delta.normalized;
+            }
+            if (away == Vector3.zero) return false;
+            for (int i = 0; i < 3; i++)
+            {
+                var point = transform.position + Quaternion.Euler(0f, i == 0 ? 0 : i == 1 ? 60 : -60, 0f) * away * 10f;
+                if (!NavMesh.SamplePosition(point, out var hit, 4f, m_agent.areaMask) || !HasPath(hit.position)) continue;
+                ReleaseCarriedCouchServer();
+                SetConstrainedCarryMovement(false);
+                m_agent.stoppingDistance = .5f;
+                m_destination = hit.position;
+                m_hasDestination = true;
+                ApplyDestination();
+                m_evadeUntil = Time.time + .6f;
+                m_nextRepositionTime = m_evadeUntil;
+                return true;
+            }
+            return false;
+        }
+
         private void Update()
         {
             if (!IsServerInitialized) return;
@@ -279,6 +316,8 @@ namespace CouchGuys.Gameplay.Enemies
                 if (!UpdateDepartureServer()) m_speaker.FollowGroupServer();
                 return;
             }
+
+            if (EvadePolice()) return;
 
             if (m_combatOnly)
             {

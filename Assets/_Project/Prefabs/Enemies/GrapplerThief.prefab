@@ -1730,7 +1730,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &5311601948896358613 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 8241161630082163814, guid: 0ebcf848d2c524847af4583de904d6a4, type: 3}
+  m_CorrespondingSourceObject: {fileID: 900000000000000101, guid: 0ebcf848d2c524847af4583de904d6a4, type: 3}
   m_PrefabInstance: {fileID: 4316952040956564659}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7004343504516825270 stripped

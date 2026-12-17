@@ -7,6 +7,12 @@ namespace CouchGuys.Gameplay.Vehicles
     [UnityEngine.Scripting.APIUpdating.MovedFrom(true, sourceNamespace: "CouchGuys.Gameplay.Vehicles", sourceAssembly: "Assembly-CSharp", sourceClassName: "VanSettings")]
     public sealed class TruckSettings : ScriptableObject
     {
+        [Header("Local ride music")]
+        public AudioSource RideMusicPrefab;
+        [Range(0f, 1f)] public float RideMusicVolume = .18f;
+        [Min(0f)] public float RideMusicFadeIn = .65f;
+        [Min(0f)] public float RideMusicFadeOut = .85f;
+
         [Header("Destruction")]
         public CouchGuys.Gameplay.Vehicles.VehicleDestructionSettings Destruction = new(16f, 8f, 8f);
 

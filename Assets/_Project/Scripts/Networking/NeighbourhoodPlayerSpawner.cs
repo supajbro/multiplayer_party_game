@@ -40,7 +40,7 @@ namespace CouchGuys.Networking
         private bool m_aiTeamSpawned;
         private readonly HashSet<int> m_pendingConnections = new HashSet<int>();
         private readonly HashSet<int> m_spawnedConnections = new HashSet<int>();
-        private readonly Dictionary<int, NetworkObject> m_characterPrefabs = new();
+        private readonly Dictionary<int, string> m_characterChoices = new();
 
         public NetworkObject PlayerPrefab => m_playerPrefab;
 
@@ -78,7 +78,7 @@ namespace CouchGuys.Networking
                 m_aiTeamSpawned = false;
                 m_pendingConnections.Clear();
                 m_spawnedConnections.Clear();
-                m_characterPrefabs.Clear();
+                m_characterChoices.Clear();
             }
         }
 
@@ -87,19 +87,14 @@ namespace CouchGuys.Networking
             if (args.ConnectionState != RemoteConnectionState.Stopped) return;
             m_pendingConnections.Remove(connection.ClientId);
             m_spawnedConnections.Remove(connection.ClientId);
-            m_characterPrefabs.Remove(connection.ClientId);
+            m_characterChoices.Remove(connection.ClientId);
         }
 
         private void OnPlayerCharacter(NetworkConnection connection, PlayerCharacterMessage message, Channel channel)
         {
             if (m_spawnedConnections.Contains(connection.ClientId) || m_characterCatalog == null || m_characterCatalog.Count == 0) return;
-            // Only resolve known saved assets; clients never supply prefab paths or object references.
-            int characterIndex = m_characterCatalog.FindIndex(message.CharacterId);
-            // The default character uses the prefab configured for this game mode.
-            NetworkObject characterPrefab = characterIndex == 0
-                ? m_playerPrefab
-                : m_characterCatalog[characterIndex].PlayerPrefab;
-            m_characterPrefabs[connection.ClientId] = characterPrefab != null ? characterPrefab : m_playerPrefab;
+            var character = m_characterCatalog.Resolve(message.CharacterId);
+            m_characterChoices[connection.ClientId] = character != null ? character.Id : string.Empty;
         }
 
         public void SetPlayerPrefab(NetworkObject playerPrefab)
@@ -229,16 +224,18 @@ namespace CouchGuys.Networking
 
             // The client's scene acknowledgement can arrive just before its character broadcast.
             float selectionTimeout = Time.realtimeSinceStartup + 5f;
-            while (m_characterCatalog != null && !m_characterPrefabs.ContainsKey(connection.ClientId) &&
+            while (m_characterCatalog != null && !m_characterChoices.ContainsKey(connection.ClientId) &&
                    connection.IsActive && Time.realtimeSinceStartup < selectionTimeout) yield return null;
             if (!connection.IsActive) { m_pendingConnections.Remove(connection.ClientId); yield break; }
-            NetworkObject selectedPrefab = m_characterPrefabs.TryGetValue(connection.ClientId, out var choice)
-                ? choice : m_playerPrefab;
+            string selectedCharacter = m_characterChoices.TryGetValue(connection.ClientId, out var choice)
+                ? choice : string.Empty;
             NetworkObject player = m_networkManager.GetPooledInstantiated(
-                selectedPrefab,
+                m_playerPrefab,
                 spawnPoint.position,
                 spawnPoint.rotation,
                 true);
+            if (player.TryGetComponent(out PlayerCharacterAppearance appearance))
+                appearance.PrepareForSpawn(selectedCharacter);
             m_networkManager.ServerManager.Spawn(player, connection);
             m_pendingConnections.Remove(connection.ClientId);
             m_spawnedConnections.Add(connection.ClientId);

@@ -289,32 +289,32 @@ namespace CouchGuys.Gameplay.Weapons
         private int m_presentedSlot = -1;
         [Header("Gnome Railgun")]
         [SerializeField] private GameObject m_railgunPanel;
-        [SerializeField] private Slider m_railgunCharge, m_railgunEnergy, m_railgunHeat;
-        [SerializeField] private Text m_railgunStatus;
-        [SerializeField] private Text m_railgunEnergyText, m_railgunHeatText;
-        public void PresentRailgun(bool visible, float charge, float energy, float heat, bool overheated, bool firing = false)
+        [SerializeField] private Slider m_railgunEnergy, m_railgunHeat;
+        [SerializeField] private Text m_railgunHeatText;
+        [SerializeField] private Image m_railgunHeatFill;
+        [SerializeField] private Color m_railgunHeatColour = new(1f, .76f, .35f);
+        [SerializeField] private Color m_railgunOverheatColour = new(1f, .39f, .32f);
+
+        public void PresentRailgun(bool visible, float energy, float heat, bool overheated)
         {
-            if(m_railgunPanel==null)return;
-            m_railgunPanel.SetActive(visible);if(!visible)return;
-            m_railgunCharge?.SetValueWithoutNotify(Mathf.Clamp01(charge));
-            m_railgunEnergy?.SetValueWithoutNotify(Mathf.Clamp01(energy));
-            m_railgunHeat?.SetValueWithoutNotify(Mathf.Clamp01(heat));
-            if(m_railgunEnergyText!=null)m_railgunEnergyText.text=$"ENERGY {energy*100f:0}%";
-            if(m_railgunHeatText!=null)m_railgunHeatText.text=$"HEAT {heat*100f:0}%";
-            if(m_railgunStatus!=null)
-            {
-                m_railgunStatus.text=overheated?"OVERHEATED  /  COOLING":energy<=0f?"ENERGY DEPLETED":firing?"GNOME RAILGUN  /  FIRING":charge>0f?$"GNOME RAILGUN  /  CHARGING {charge*100f:0}%":"GNOME RAILGUN  /  HOLD TO CHARGE";
-                m_railgunStatus.color=overheated?new Color(1f,.19f,.12f):new Color(1f,.78f,.28f);
-            }
+            if (m_railgunPanel == null) return;
+            m_railgunPanel.SetActive(visible);
+            if (!visible) return;
+
+            m_railgunEnergy.SetValueWithoutNotify(Mathf.Clamp01(energy));
+            m_railgunHeat.SetValueWithoutNotify(Mathf.Clamp01(heat));
+            Color tint = overheated ? m_railgunOverheatColour : m_railgunHeatColour;
+            m_railgunHeatText.text = overheated ? "OVERHEATED" : "HEAT";
+            m_railgunHeatText.color = tint;
+            m_railgunHeatFill.color = tint;
         }
 
         public void PresentWeapon(PlayerWeaponController weapons)
         {
             bool railgun = weapons.RailgunEquipped;
             var definition = weapons.RailgunDefinition?.Weapon;
-            PresentRailgun(railgun, weapons.RailgunChargeFraction,
-                definition!=null?weapons.RailgunEnergy/(float)definition.EnergyCapacity:0f,
-                weapons.RailgunHeatFraction,weapons.RailgunOverheated,weapons.RailgunFiring);
+            PresentRailgun(railgun, definition != null ? weapons.RailgunEnergy / (float)definition.EnergyCapacity : 0f,
+                weapons.RailgunHeatFraction, weapons.RailgunOverheated);
             PresentJetpack(weapons);
             if (m_healingQuantities != null)
                 for (int slot = 0; slot < m_healingQuantities.Length; slot++)

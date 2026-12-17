@@ -1,0 +1,1 @@
+PASS: Unique file IDs; all local references resolve; original IDs retained; unrelated HUD objects unchanged. New footer saved in Assets/_Project/Prefabs/UI/PlayerWeaponHud.prefab.

@@ -1,0 +1,5 @@
+PASS railgun energy and heat presentation
+PASS two railgun meters without charge or status UI
+PASS overheat warning and empty energy
+PASS cooling clears warning during charge
+PASS switching away hides railgun meters

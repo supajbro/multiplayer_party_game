@@ -5,14 +5,14 @@ namespace CouchGuys.Player
     /// <summary>Samples saved clips after the normal Animator, recoil and hover passes.
     /// Restores the underlying pose before the next Update; no gameplay transform is animated.</summary>
     [DefaultExecutionOrder(-100)]
-    public sealed class PlayerEmotePlayback : MonoBehaviour
+    public sealed partial class PlayerEmotePlayback : MonoBehaviour
     {
         [SerializeField] private Animator m_animator;
         [SerializeField] private Transform m_visualRoot;
         [SerializeField] private Vector3 m_visualCentre = new(0, 1.4f, 0);
         [SerializeField] private Transform[] m_bones;
         [System.Serializable]
-        private struct ClipOverride
+        public struct ClipOverride
         {
             public AnimationClip Source;
             public AnimationClip Replacement;
@@ -25,6 +25,12 @@ namespace CouchGuys.Player
         private bool m_applied;
 
         private void Awake()
+        {
+            m_visualAwake = true;
+            RefreshCharacterVisual();
+        }
+
+        private void RefreshCharacterVisual()
         {
             int count = m_bones != null ? m_bones.Length : 0;
             m_positions = new Vector3[count];

@@ -76,7 +76,7 @@ namespace CouchGuys.Gameplay.Weapons
                     truck.ApplyBulletDamageServer(settings.Damage); truck.ApplyBatLaunchServer(impulse, spin);
                     return true;
                 case TrafficVehicleController car:
-                    car.ApplyBulletDamageServer(settings.Damage); car.ApplyBatLaunchServer(impulse, spin);
+                    car.ApplyBulletDamageServer(settings.Damage, attacker); car.ApplyBatLaunchServer(impulse, spin);
                     return true;
                 default: return false;
             }

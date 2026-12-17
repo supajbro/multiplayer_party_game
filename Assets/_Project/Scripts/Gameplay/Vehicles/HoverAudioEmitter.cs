@@ -6,7 +6,7 @@ namespace CouchGuys.Gameplay.Vehicles
 {
     /// <summary>Plays one saved voice locally for each network instance, regardless of ownership.</summary>
     [DisallowMultipleComponent]
-    public sealed class HoverAudioEmitter : MonoBehaviour
+    public sealed partial class HoverAudioEmitter : MonoBehaviour
     {
         [Tooltip("Saved AudioSource at the hover ring or board. Configure the clip and 3D settings there.")]
         [SerializeField] private AudioSource m_source;
@@ -20,6 +20,12 @@ namespace CouchGuys.Gameplay.Vehicles
         private float m_volume;
 
         private void Awake()
+        {
+            m_visualAwake = true;
+            RefreshCharacterVisual();
+        }
+
+        private void RefreshCharacterVisual()
         {
             if (m_source == null) return;
             m_volume = m_source.volume;

@@ -1,0 +1,12 @@
+PASS: Normal countdown consumes 1 second per second
+PASS: Continuous hold consumes exactly 4 seconds in 1 second
+PASS: Release immediately restores normal speed without restoring lost time
+PASS: Pressing again resumes 4x from the current remaining time
+PASS: Lost release or disconnected owner expires after a bounded 0.35 second hold lease
+PASS: Revive start settles accelerated time exactly before pausing
+PASS: Holding cannot advance the paused revive countdown
+PASS: Interrupted revive resumes at normal speed with preserved remaining time
+PASS: Living players cannot accelerate a respawn timer
+PASS: AI teammates cannot give up
+PASS: An elapsed timer cannot start another hold
+PASS: Owner-only give-up RPC compiled through FishNet weaving

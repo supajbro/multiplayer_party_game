@@ -130,9 +130,9 @@ namespace CouchGuys.Tests.Editor
             Assert.That(board.DriverSettings, Is.SameAs(purchased));
             Assert.That(board.DriverAnchor.localPosition, Is.EqualTo(purchased.DriverPositionOffset));
             Assert.That(board.WeaponSettings, Is.SameAs(purchased));
-            Assert.That((float)Call(board, "BlastRadiusAtTime", 2f), Is.EqualTo(4f));
-            Assert.That(board.WeaponSettings.BlastDamage, Is.EqualTo(100f));
-            Assert.That(board.WeaponSettings.BlastCooldown, Is.EqualTo(.9f));
+            Assert.That(board.WeaponSettings.Minigun.BulletPrefab, Is.Not.Null);
+            Assert.That(board.WeaponSettings.SpinUpSeconds, Is.GreaterThan(0f));
+            Assert.That(board.WeaponSettings.Minigun.FireInterval, Is.LessThan(.1f));
             Assert.That(board.Health, Is.EqualTo(123f));
             Assert.That(board.Settings, Is.SameAs(original));
             Assert.That(board.Settings.MaximumHealth, Is.EqualTo(450f));

@@ -134,7 +134,23 @@ public static class ValidatePlayerHudLayout
             ((SyncVar<RailgunState>)Get(weapons, "m_railgunState")).Value = new RailgunState { Energy = 80, Heat = .3f };
             Present(10);
             Check(((GameObject)Get(view, "m_railgunPanel")).activeSelf && !view.m_ammoText.gameObject.activeSelf, "railgun energy and heat presentation");
+            var panel = (GameObject)Get(view, "m_railgunPanel");
+            var heatLabel = (Text)Get(view, "m_railgunHeatText");
+            var heatFill = (Image)Get(view, "m_railgunHeatFill");
+            Check(panel.GetComponentsInChildren<Slider>(true).Length == 2 &&
+                panel.GetComponentsInChildren<Text>(true).Length == 2 && heatLabel.text == "HEAT" &&
+                Mathf.Approximately(((Slider)Get(view, "m_railgunHeat")).value, .3f), "two railgun meters without charge or status UI");
+            Color normalHeat = heatFill.color;
+            var state = (SyncVar<RailgunState>)Get(weapons, "m_railgunState");
+            state.Value = new RailgunState { Energy = 0, Heat = 1f, Overheated = true };
+            view.PresentWeapon(weapons);
+            Check(heatLabel.text == "OVERHEATED" && heatFill.color != normalHeat &&
+                ((Slider)Get(view, "m_railgunEnergy")).value == 0f, "overheat warning and empty energy");
+            state.Value = new RailgunState { Energy = 80, Heat = .2f, Charging = true, Charge = .7f };
+            view.PresentWeapon(weapons);
+            Check(heatLabel.text == "HEAT" && heatFill.color == normalHeat, "cooling clears warning during charge");
             Present(6);
+            Check(!panel.activeSelf, "switching away hides railgun meters");
             Check(view.m_ammoText.text == "Health Drink  |  Click to use", "healing item name and use prompt");
             Present(-1);
             Check(!view.m_ammoPanel.activeSelf, "empty slot hides stale weapon and ammunition");

@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0426d19b49c7448aa9a06f6f769d48b5, type: 3}
+  m_Name: DeliveryPings
+  m_EditorClassIdentifier:
+  m_arrowPrefab: {fileID: 102, guid: acb06e0523e44985bdb1f824eaf6210b, type: 3}

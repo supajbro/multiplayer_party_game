@@ -1,0 +1,2 @@
+PASS: serialized hand/grip/gun/muzzle reference chain; unique IDs; 360 aiming rotations; maximum local handle error 0; muzzle distance from grip 0.442 world units.
+Unity animation/runtime validation blocked by licensing initialization.

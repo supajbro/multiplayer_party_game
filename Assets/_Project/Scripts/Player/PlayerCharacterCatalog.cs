@@ -15,7 +15,8 @@ namespace CouchGuys.Player
             public string Id;
             public string DisplayName;
             [TextArea] public string Description;
-            public NetworkObject PlayerPrefab;
+            [HideInInspector] public NetworkObject PlayerPrefab; // Legacy authoring source; runtime uses VisualPrefab.
+            public PlayerCharacterVisual VisualPrefab;
             public GameObject MenuVisualPrefab;
         }
 
@@ -24,10 +25,17 @@ namespace CouchGuys.Player
         public Character this[int index] => m_characters[index];
         public int SelectedIndex => FindIndex(PlayerPrefs.GetString(PreferenceKey, string.Empty));
 
+        public Character Resolve(string id)
+        {
+            if (Count == 0) return null;
+            Character selected = m_characters[FindIndex(id)];
+            return selected != null && selected.VisualPrefab != null ? selected : m_characters[0];
+        }
+
         public int FindIndex(string id)
         {
             for (int i = 0; i < Count; i++)
-                if (string.Equals(m_characters[i].Id, id, StringComparison.Ordinal)) return i;
+                if (m_characters[i] != null && string.Equals(m_characters[i].Id, id, StringComparison.Ordinal)) return i;
             return 0;
         }
 

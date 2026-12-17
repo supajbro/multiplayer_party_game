@@ -13,7 +13,7 @@ check(len(changed)==2,'Only HUD view references and existing ammo-panel child li
 for i,b in blocks.items():
     if i in before:continue
     for ref in re.findall(r'\{fileID: (-?\d+)\}',b):check(ref=='0' or ref in blocks,'New HUD local reference resolves '+ref)
-fields=['m_railgunPanel','m_railgunCharge','m_railgunEnergy','m_railgunHeat','m_railgunStatus','m_railgunEnergyText','m_railgunHeatText']
+fields=['m_railgunPanel','m_railgunEnergy','m_railgunHeat','m_railgunHeatFill','m_railgunHeatText']
 for field in fields:
     ref=re.search(r'^  '+field+r': \{fileID: (-?\d+)',hud,re.M)[1];check(ref in blocks,'Saved HUD field '+field)
 registry=(ROOT/'Assets/_Project/Settings/NetworkSpawnablePrefabs.asset').read_text()

@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73288e0222416cf478a65cf57466951e, type: 3}
   m_Name: MagneticHoverboardSettings
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.MagneticHoverboardSettings
+  RideMusicPrefab: {fileID: 8200000, guid: 4968d5b12c264c3c9c7424c99542fc60, type: 3}
+  RideMusicVolume: 0.21
+  RideMusicFadeIn: 0.65
+  RideMusicFadeOut: 0.85
   Destruction:
     ExplosionLaunchForce: 24
     RandomHorizontalForce: 14

@@ -142,7 +142,7 @@ namespace CouchGuys.Gameplay.Weapons
                     balloonBuddy.ApplyDamageServer(damage);
                     break;
                 case PedestrianController pedestrian:
-                    pedestrian.ApplyPunchImpactServer(damage, direction, force, cross, m_crossThiefLift);
+                    pedestrian.ApplyPunchImpactServer(damage, direction, force, cross, m_crossThiefLift, m_health);
                     break;
                 case MagneticHoverboardController board:
                     board.ApplyBulletDamageServer(damage, m_health);
@@ -153,7 +153,7 @@ namespace CouchGuys.Gameplay.Weapons
                     truck.ApplyBatLaunchServer(direction * force, Vector3.zero);
                     break;
                 case Traffic.TrafficVehicleController car:
-                    car.ApplyBulletDamageServer(damage);
+                    car.ApplyBulletDamageServer(damage, m_health);
                     car.ApplyBatLaunchServer(direction * force, Vector3.zero);
                     break;
             }
