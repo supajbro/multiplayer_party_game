@@ -71,7 +71,9 @@ namespace CouchGuys.Gameplay.Vehicles
         public Transform LeftGrip => m_leftGrip;
         public Transform RightGrip => m_rightGrip;
         public bool AllowsCouchMounting => m_settings != null && m_settings.AllowCouchMounting;
-        public bool AllowsDeckRiders => m_settings != null && m_settings.AllowDeckRiders && m_deckCollider != null && !IsDestroyed;
+        public bool AllowsDeckRiders => m_settings != null && m_settings.AllowDeckRiders && m_deckCollider != null && !IsDestroyed && Couch == null;
+        internal Vector3 RearDeckPoint => m_deckCollider.transform.TransformPoint(m_deckCollider.center +
+            new Vector3(0f, m_deckCollider.size.y * .5f, -m_deckCollider.size.z * .28f));
         public Vector3 DeckVelocity => m_body != null ? m_body.linearVelocity : Vector3.zero;
         public bool ContainsDeckFeet(Vector3 feet, float extraTolerance = 0f)
         {
@@ -276,7 +278,8 @@ namespace CouchGuys.Gameplay.Vehicles
             if (IsServerInitialized && !IsDestroyed && !m_ready) { m_body.isKinematic = true; return; }
             if (!IsServerInitialized || IsDestroyed || m_settings == null || m_body.isKinematic) return;
             if (m_batLaunch.Tick(m_body)) return;
-            if (Driver != null && (!Driver.IsSpawned || (!HasThiefDriver && !Driver.Owner.IsActive) ||
+            if (Driver != null && (!Driver.IsSpawned || (!HasThiefDriver && !Driver.Owner.IsActive &&
+                !(Driver.TryGetComponent(out DebugCouchBotController bot) && bot.IsAiTeammate)) ||
                 Driver.TryGetComponent(out ThiefHealth thiefHealth) && (!thiefHealth.IsAlive || thiefHealth.IsBeingKnockedBack) ||
                 Driver.TryGetComponent(out PlayerHealth h) && (!h.IsAlive || h.IsKnockedDown)))
             {

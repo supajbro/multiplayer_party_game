@@ -1509,9 +1509,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c134c14d4c24db99d2511483a116a56, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Networking.GamePerformanceRecorder
-  m_maxDurationSeconds: 300
-  m_maxFrames: 120000
-  m_maxOutputMegabytes: 128
+  m_maxDurationSeconds: 0
+  m_maxFrames: 0
+  m_maxOutputMegabytes: 0
   m_hitchThresholdMs: 50
   m_sourceRevision: unknown
 --- !u!114 &8820100000000100003
@@ -1531,8 +1531,8 @@ MonoBehaviour:
   m_quality: 1
   m_recordAudio: 1
   m_recordPerformance: 0
-  m_maxDurationSeconds: 300
-  m_maxFileMegabytes: 1024
+  m_maxDurationSeconds: 0
+  m_maxFileMegabytes: 0
   m_flipVertically: 0
 --- !u!114 &887760000001
 MonoBehaviour:

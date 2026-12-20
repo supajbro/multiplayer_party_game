@@ -152,12 +152,43 @@ namespace CouchGuys.Player
                 if (!board.InteractMagnetServer(this, out string reason)) FeedbackTargetRpc(Owner,reason);
                 else FeedbackTargetRpc(Owner,string.Empty);
             }
-            else if (board.TryMountServer(this))
+            else MountBoardServer(board);
+        }
+
+        private void MountBoardServer(MagneticHoverboardController board)
+        {
+            if (board.TryMountServer(this))
             {
                 ClearDeckRideServer();
-                m_board.Value = boardObject; m_exitPending = false; ApplyState();
+                m_board.Value = board.NetworkObject; m_exitPending = false; ApplyState();
             }
         }
+        internal bool TryBoardForAiServer(MagneticHoverboardController board, bool drive)
+        {
+            if (!IsServerInitialized || Owner.IsValid || !CanMount || board.gameObject.scene != gameObject.scene) return false;
+            if (drive)
+            {
+                MountBoardServer(board);
+                return CurrentBoard == board;
+            }
+            if (!CanRideDeck || !board.AllowsDeckRiders || board.Driver == null ||
+                Vector3.Distance(DeckFeet, board.RearDeckPoint) > board.Settings.MountRange) return false;
+            m_deckPose.Value = new HoverboardRiderPose
+            {
+                Board = board.NetworkObject,
+                Position = board.transform.InverseTransformPoint(board.RearDeckPoint - (DeckFeet - transform.position))
+            };
+            ApplyDeckState();
+            return true;
+        }
+
+        internal void LeaveBoardForAiServer()
+        {
+            if (!IsServerInitialized || Owner.IsValid) return;
+            if (IsMounted) ReleaseServer(true);
+            else ClearDeckRideServer();
+        }
+
         [ServerRpc] private void RequestExitServerRpc()
         {
             MagneticHoverboardController board=CurrentBoard;

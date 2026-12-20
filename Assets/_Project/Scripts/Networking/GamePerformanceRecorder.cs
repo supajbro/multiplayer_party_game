@@ -14,9 +14,9 @@ namespace CouchGuys.Networking
     [DefaultExecutionOrder(-32000), DisallowMultipleComponent]
     public sealed class GamePerformanceRecorder : MonoBehaviour
     {
-        [SerializeField, Min(10f)] private float m_maxDurationSeconds = 300f;
-        [SerializeField, Min(100)] private int m_maxFrames = 120000;
-        [SerializeField, Min(1)] private int m_maxOutputMegabytes = 128;
+        [SerializeField, Min(0f), Tooltip("Zero disables the time limit.")] private float m_maxDurationSeconds;
+        [SerializeField, Min(0), Tooltip("Zero disables the frame limit.")] private int m_maxFrames;
+        [SerializeField, Min(0), Tooltip("Zero disables the output size limit.")] private int m_maxOutputMegabytes;
         [SerializeField, Min(16f)] private float m_hitchThresholdMs = 50f;
         [Tooltip("Optional matching source revision for packaged builds. Build GUID is always recorded.")]
         [SerializeField] private string m_sourceRevision = "unknown";
@@ -115,8 +115,8 @@ namespace CouchGuys.Networking
                     quality_index = QualitySettings.GetQualityLevel(), target_fps = Application.targetFrameRate, vsync_count = QualitySettings.vSyncCount,
                     editor = Application.isEditor, development_build = UnityEngine.Debug.isDebugBuild,
                     frame_timing_stats_enabled = m_gpuTimingEnabled, scene = SceneManager.GetActiveScene().path,
-                    initial_network_role = Role, counter_availability = availability, source_identity = PerformanceSourceIdentity.Read(), max_duration_s = Mathf.Max(10f, m_maxDurationSeconds),
-                    max_frames = Mathf.Max(100, m_maxFrames), max_output_mb = Mathf.Max(1, m_maxOutputMegabytes),
+                    initial_network_role = Role, counter_availability = availability, source_identity = PerformanceSourceIdentity.Read(), max_duration_s = m_maxDurationSeconds,
+                    max_frames = m_maxFrames, max_output_mb = m_maxOutputMegabytes,
                     hitch_threshold_ms = Mathf.Max(16f, m_hitchThresholdMs), fixed_delta_s = Time.fixedDeltaTime, maximum_delta_s = Time.maximumDeltaTime };
                 string directory = Path.Combine(RecordingsDirectory, utc.ToString("yyyyMMdd-HHmmss-fff") + "-" + Guid.NewGuid().ToString("N").Substring(0, 8));
                 m_writer = new PerformanceReportWriter(directory, JsonUtility.ToJson(session, true), session.hitch_threshold_ms, session.max_output_mb * 1024L * 1024L);
@@ -193,8 +193,8 @@ namespace CouchGuys.Networking
             if (m_bufferCount == m_buffer.Length || seconds >= m_nextFlush) { Flush(); m_nextFlush = seconds + 1; }
             if (seconds >= m_nextContext) { CaptureContext(); m_nextContext = seconds + 1; }
             m_previousOverhead = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
-            if (seconds >= Mathf.Max(10f, m_maxDurationSeconds)) StopRecording("Duration limit reached");
-            else if (m_frameCount >= Mathf.Max(100, m_maxFrames)) StopRecording("Frame limit reached");
+            if (m_maxDurationSeconds > 0 && seconds >= m_maxDurationSeconds) StopRecording("Duration limit reached");
+            else if (m_maxFrames > 0 && m_frameCount >= m_maxFrames) StopRecording("Frame limit reached");
         }
         private void OnGUI()
         {

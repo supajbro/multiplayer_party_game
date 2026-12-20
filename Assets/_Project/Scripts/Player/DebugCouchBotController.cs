@@ -39,7 +39,10 @@ namespace CouchGuys.Player
             Dead,
             Revive,
             MoveToTrolley,
-            HoldTrolley
+            HoldTrolley,
+            ApproachVehicle,
+            DriveVehicle,
+            RideVehicle
         }
 
         private static readonly Dictionary<CouchCarryPoint, DebugCouchBotController>
@@ -156,7 +159,7 @@ namespace CouchGuys.Player
             if (!m_grappleFlying)
             {
                 SetConstrainedCarryMovement(false);
-                m_grappleAgentWasEnabled = m_agent != null && m_agent.enabled;
+                m_grappleAgentWasEnabled = m_supportAttached || (m_agent != null && m_agent.enabled);
             }
             m_grappleFlying = true;
             m_grappleFlightStartedAt = Time.time;
@@ -203,6 +206,10 @@ namespace CouchGuys.Player
                 (!m_health.IsAlive || m_health.IsKnockedDown || m_health.IsReturningToRing || m_grappleFlying || Time.time < m_vehicleImpactUntil))
                 ReleaseTrolleyHelper();
 
+            if (m_supportAttached && (!m_health.IsAlive || m_health.IsKnockedDown ||
+                m_health.IsReturningToRing || m_grappleFlying || Time.time < m_vehicleImpactUntil))
+                LeaveSupportVehicle(!m_grappleFlying && m_health.IsAlive);
+
             if (!m_weaponConfigured)
             {
                 m_weapon?.ConfigureAiWeaponServer(PlayerWeaponType.AssaultRifle);
@@ -239,6 +246,14 @@ namespace CouchGuys.Player
                 ApplyKnockback();
                 return;
             }
+
+            if (m_vehicleDrivingSettings != null && m_roleSettings != null &&
+                m_roleSettings.Role == AITeammateRole.HumanSupport)
+            {
+                ResolveLivingLeader();
+                if (TickVehicleSupport()) return;
+            }
+            else if (m_supportAttached) LeaveSupportVehicle();
 
             if (TickRoleBehaviour())
             {
@@ -1028,6 +1043,7 @@ namespace CouchGuys.Player
 
         internal void PrepareForDebugDespawnServer()
         {
+            if (m_supportAttached) LeaveSupportVehicle(false);
             ReleaseTrolleyHelper(false);
             m_carrier?.SetDebugBotMovementIntentServer(Vector3.zero);
             m_carrier?.ReleaseForAiServer();

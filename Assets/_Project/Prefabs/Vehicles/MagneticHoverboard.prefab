@@ -308,6 +308,7 @@ MonoBehaviour:
   m_leftGrip: {fileID: 2539405571198333848}
   m_rightGrip: {fileID: 3140090084161077714}
   m_cargoCollider: {fileID: 2130498420645647760}
+  m_deckCollider: {fileID: 3977178486031489003}
   m_chassisCollider: {fileID: 3977178486031489003}
   m_loadingPoints:
   - {fileID: 8000000000000001002}

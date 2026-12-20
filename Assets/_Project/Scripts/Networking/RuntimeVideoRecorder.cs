@@ -23,8 +23,8 @@ namespace CouchGuys.Networking
         [SerializeField, Range(0, 2)] private int m_quality = 1;
         [SerializeField] private bool m_recordAudio = true;
         [SerializeField] private bool m_recordPerformance;
-        [SerializeField, Min(10f)] private float m_maxDurationSeconds = 300;
-        [SerializeField, Min(16)] private int m_maxFileMegabytes = 1024;
+        [SerializeField, Min(0f), Tooltip("Zero disables the time limit.")] private float m_maxDurationSeconds;
+        [SerializeField, Min(0), Tooltip("Zero disables the file size limit.")] private int m_maxFileMegabytes;
         [Tooltip("Leave off for the tested Windows D3D11 path. Enable only if another graphics backend produces inverted frames.")]
         [SerializeField] private bool m_flipVertically;
         private static RuntimeVideoRecorder s_active;
@@ -158,11 +158,11 @@ namespace CouchGuys.Networking
                 if (m_captureError != null) StopRecording(m_captureError);
                 else if (m_encoder.Error != null) StopRecording("Encoder failed: " + m_encoder.Error);
                 else if (Screen.width != m_screenWidth || Screen.height != m_screenHeight) StopRecording("Screen resolution changed; start a new recording");
-                else if (ElapsedSeconds >= Mathf.Max(10f, m_maxDurationSeconds)) StopRecording("Recording duration limit reached");
+                else if (m_maxDurationSeconds > 0 && ElapsedSeconds >= m_maxDurationSeconds) StopRecording("Recording duration limit reached");
                 else if (ElapsedSeconds >= m_nextSnapshot)
                 {
                     m_nextSnapshot = ElapsedSeconds + 1; SaveSnapshot();
-                    try { if (new FileInfo(Path.Combine(m_directory, "Gameplay.mp4")).Length >= Mathf.Max(16, m_maxFileMegabytes) * 1024L * 1024L) StopRecording("Recording file size limit reached"); }
+                    try { if (m_maxFileMegabytes > 0 && new FileInfo(Path.Combine(m_directory, "Gameplay.mp4")).Length >= m_maxFileMegabytes * 1024L * 1024L) StopRecording("Recording file size limit reached"); }
                     catch (IOException) { }
                 }
             }

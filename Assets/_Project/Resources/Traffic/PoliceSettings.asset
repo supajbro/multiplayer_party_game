@@ -19,7 +19,7 @@ MonoBehaviour:
   CoolingDelay: 8
   CoolingInterval: 4
   Thresholds: {x: 3, y: 5, z: 8}
-  SquadSizes: {x: 2, y: 3, z: 5}
+  SquadSizes: {x: 4, y: 4, z: 5}
   DispatchInterval: 0.65
   AttackSpacing: 1.5
   InterceptLead: 0.85

@@ -128,13 +128,25 @@ namespace CouchGuys.Player
             if (!IsServerInitialized || Owner.IsValid || cart == null || !cart.IsSpawned ||
                 cart.gameObject.scene != gameObject.scene ||
                 !TryGetComponent(out DebugCouchBotController bot) || !bot.IsAiTeammate ||
-                bot.RoleSettings == null || bot.RoleSettings.Role != AITeammateRole.Trolley ||
+                bot.RoleSettings == null || (bot.RoleSettings.Role != AITeammateRole.Trolley && bot.RoleSettings.Role != AITeammateRole.HumanSupport) ||
                 !cart.TryGrab(this)) return false;
             CapturePushPose(cart);
             m_push.Value = cart.NetworkObject;
             ApplyState();
             return true;
         }
+        internal bool TryRideForAiServer(ShoppingTrolleyController cart)
+        {
+            if (!IsServerInitialized || Owner.IsValid || !CanPush || cart.Driver == null ||
+                Vector3.Distance(transform.position, cart.transform.position) > cart.Settings.InteractionRange) return false;
+            Vector3 floor = cart.transform.TransformPoint(Vector3.up * cart.Settings.BasketFloor);
+            m_localPosition.Value = cart.transform.InverseTransformPoint(floor - (Feet - transform.position));
+            m_localYaw.Value = 0f;
+            m_ride.Value = cart.NetworkObject;
+            ApplyState();
+            return true;
+        }
+
         internal void ReleaseTrolleyForAiServer()
         {
             if (IsServerInitialized && !Owner.IsValid) EndAttachments();

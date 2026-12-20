@@ -250,7 +250,17 @@ namespace CouchGuys.Player
         }
 
         [ServerRpc]
-        private void RequestEnterServerRpc(NetworkObject truckObject)
+        private void RequestEnterServerRpc(NetworkObject truckObject) => EnterTruckServer(truckObject);
+
+        internal bool TryEnterForAiServer(TruckController truck, int seat)
+        {
+            if (!IsServerInitialized || Owner.IsValid || truck.GetOccupant(seat) != null ||
+                truck.FindEntrySeat(transform.position) != seat) return false;
+            EnterTruckServer(truck.NetworkObject);
+            return CurrentTruck == truck;
+        }
+
+        private void EnterTruckServer(NetworkObject truckObject)
         {
             if (TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) return;
             if (CurrentFlameCouch != null || CurrentTruck != null || truckObject == null || !truckObject.TryGetComponent(out TruckController truck)) return;

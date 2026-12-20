@@ -48,6 +48,7 @@ namespace CouchGuys.Gameplay.Traffic
         private BoxCollider m_bodyCollider;
         private Vector3 m_impactVelocity;
         private VehicleAudioEmitter m_audio;
+        private PoliceCar m_patrol;
         private RogueCarSettings m_rogueSettings;
         private Component m_rammedVehicle;
 
@@ -89,6 +90,7 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void Awake()
         {
+            m_patrol = GetComponent<PoliceCar>();
             m_rigidbody ??= GetComponent<Rigidbody>();
             m_audio = GetComponent<VehicleAudioEmitter>();
             ConfigureGroundContact();
@@ -440,10 +442,23 @@ namespace CouchGuys.Gameplay.Traffic
             ApplyDamageServer(damage, offender);
         }
 
+        // Patrols share the RogueCar motor. Check the patrol identity before accepting a rogue.
+        private bool CanTakeDamageFrom(Component source)
+        {
+            if (m_patrol == null) return true;
+            if (source == null) return false;
+            if (source is TrafficVehicleController car)
+                return car.m_patrol == null && !car.IsOrdinaryTraffic && !car.IsDestroyed;
+            if (source is TruckController truck) source = truck.TrafficOffender;
+            if (source is MagneticHoverboardController board) source = board.Driver;
+            return source != null && (source is GetawayTruckController ||
+                source.TryGetComponent<PlayerHealth>(out _) || source.TryGetComponent<ThiefHealth>(out _));
+        }
+
         [Server]
         private void ApplyDamageServer(float damage, Component offender)
         {
-            if (damage <= 0f || m_destroyed.Value) return;
+            if (damage <= 0f || m_destroyed.Value || !CanTakeDamageFrom(offender)) return;
             KeepFullPhysicsForInteraction();
             m_health.Value = Mathf.Max(0f, m_health.Value - damage);
             if (m_health.Value <= 0f) DestroyVehicleServer(offender: offender);
@@ -452,31 +467,29 @@ namespace CouchGuys.Gameplay.Traffic
         [Server]
         internal void DestroyByFlameCouchServer()
         {
-            if (IsDestroyed) return;
-            m_health.Value = 0f;
             DestroyVehicleServer();
         }
 
         [Server]
-        private void DestroyVehicleServer(bool damageCharacters = true, Component offender = null)
+        private bool DestroyVehicleServer(bool damageCharacters = true, Component offender = null)
         {
-            if (m_destroyed.Value) return;
+            if (m_destroyed.Value || !CanTakeDamageFrom(offender)) return false;
             KeepFullPhysicsForInteraction();
+            m_health.Value = 0f;
             m_destroyed.Value = true;
             if (IsOrdinaryTraffic) TrafficManager.ReportCasualty(offender, true);
-            else if (TryGetComponent(out PoliceCar patrol)) patrol.ReportDestroyed();
+            else if (m_patrol != null) m_patrol.ReportDestroyed();
             m_serverDriving = false;
             m_wheelSteering.Value = 0f;
             if (damageCharacters) ApplyExplosionDamage();
             GetComponent<VehicleDestruction>().DestroyServer(m_rogueSettings != null ? m_rogueSettings.Destruction : m_settings.Destruction);
+            return true;
         }
 
         [Server]
         internal void DestroyAndLaunchServer(Vector3 away, float horizontalSpeed, float upwardSpeed, float tumbleSpeed, Component offender = null)
         {
-            if (m_destroyed.Value) return;
-            m_health.Value = 0f;
-            DestroyVehicleServer(offender: offender);
+            if (!DestroyVehicleServer(offender: offender)) return;
             // Add directional recoil to the shared explosion launch.
             away = Vector3.ProjectOnPlane(away, Vector3.up).normalized;
             m_rigidbody.isKinematic = false;
@@ -524,7 +537,7 @@ namespace CouchGuys.Gameplay.Traffic
                 if (target == null) target = collision.collider.GetComponentInParent<TruckController>();
                 if (target == null) target = RogueCar.GetMountedVehicle(collision.collider.GetComponentInParent<PlayerHealth>());
                 if (target != null && TryResolveRogueRamServer(target)) return;
-                rogue.HandleStructureCollisionServer(collision);
+                if (m_patrol == null) rogue.HandleStructureCollisionServer(collision);
                 if (IsDestroyed) return;
             }
             TrafficVehicleController other = collision.collider.GetComponentInParent<TrafficVehicleController>();
@@ -552,16 +565,16 @@ namespace CouchGuys.Gameplay.Traffic
             var board = target as MagneticHoverboardController;
             var truck = target as TruckController;
             bool occupiedBoard = board != null && board.IsServerInitialized && !board.IsDestroyed &&
-                board.Settings != null && board.HasPlayerDriver;
+                board.Settings != null && (board.HasPlayerDriver || (m_patrol != null && board.HasThiefDriver));
             bool occupiedTruck = truck != null && truck.IsServerInitialized && !truck.IsDestroyed &&
-                (truck.IsHoverTruck || GetComponent<PoliceCar>() != null) && truck.Settings != null && truck.IsOccupied;
+                (truck.IsHoverTruck || m_patrol != null) && truck.Settings != null && truck.IsOccupied;
             if (!occupiedBoard && !occupiedTruck) return false;
+            if (!CanTakeDamageFrom(target)) return false;
             if (DepotSafeZone.Intersects(transform.position, target.transform.position)) return true;
             if (TryGetComponent(out RogueCar rogue) && !rogue.CanRamVehicles) return true;
 
             m_rammedVehicle = target;
-            m_health.Value = 0f;
-            DestroyVehicleServer(false);
+            DestroyVehicleServer(false, target);
             if (occupiedBoard) board.ApplyRogueRamDamageServer(m_rogueSettings.VehicleRamDamageFraction);
             else truck.ApplyRogueRamDamageServer(m_rogueSettings.VehicleRamDamageFraction);
             return true;
@@ -575,9 +588,13 @@ namespace CouchGuys.Gameplay.Traffic
 
             // Resolve immediately on the server. The destroyed flag prevents the
             // other car's callback (and compound collider contacts) choosing again.
-            TrafficVehicleController victim = Random.value < 0.5f ? this : other;
-            victim.m_health.Value = 0f;
-            victim.DestroyVehicleServer();
+            bool canWreckThis = CanTakeDamageFrom(other);
+            bool canWreckOther = other.CanTakeDamageFrom(this);
+            if (!canWreckThis && !canWreckOther) return;
+            if (canWreckThis && (!canWreckOther || Random.value < 0.5f))
+                DestroyVehicleServer(offender: other);
+            else
+                other.DestroyVehicleServer(offender: this);
         }
 
         private void ApplyCharacterImpact(Collider collider, Vector3 velocity, float speed)

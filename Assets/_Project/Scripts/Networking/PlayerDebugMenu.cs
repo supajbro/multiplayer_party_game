@@ -186,7 +186,7 @@ namespace CouchGuys.Networking
                 catch (System.Exception e) { Debug.LogWarning("Cannot open recordings folder: " + e.Message); }
             }
             GUILayout.Label("Share the saved ZIP with an agent and the matching project version. Includes per-frame data, hitches, events and source guidance.", m_performanceTextStyle);
-            GUILayout.Label("Stops automatically after 5 minutes by default. Recording adds overhead.", m_performanceTextStyle);
+            GUILayout.Label("Select Stop and save report when finished. Recording adds overhead.", m_performanceTextStyle);
         }
 
         private void DrawFpsCounter()
@@ -257,7 +257,7 @@ namespace CouchGuys.Networking
             if (GUILayout.Button("Open latest file directory", GUILayout.Height(32))) OpenRecordingDirectory(m_videoRecorder.LastDirectory);
             GUI.enabled = previousEnabled;
             GUILayout.EndHorizontal();
-            GUILayout.Label("Saves MP4 video and timestamped bookmarks. Recording continues with the menu closed and stops after 5 minutes by default.", m_performanceTextStyle);
+            GUILayout.Label("Saves MP4 video and timestamped bookmarks. Recording continues with the menu closed. Select Stop and save recording when finished.", m_performanceTextStyle);
         }
 
         private static void OpenRecordingDirectory(string path)

@@ -106,7 +106,6 @@ namespace CouchGuys.Gameplay.Traffic
                 m_playerVehicleColliders, Time.fixedDeltaTime,
                 m_isDistantSimulation ? m_distantVelocity : m_rigidbody.linearVelocity);
             if (!touching || !IsServerInitialized || IsDestroyed || m_settings == null) return;
-            m_health.Value = 0f;
             // The wreck/VFX still launch normally. This contact must not damage or
             // knock down seated players through the explosion's character damage.
             Component driver = vehicle.TryGetComponent(out TruckController truck) ? truck.Driver :

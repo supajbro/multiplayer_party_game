@@ -82,15 +82,28 @@ namespace CouchGuys.Gameplay.Vehicles
         internal void TickWheelieDrivingServer(WheelieController wheelie, bool drive)
         {
             if (!IsServerInitialized || wheelie == null || Driver != wheelie.NetworkObject || IsDestroyed) return;
+            TickDeliveryDriving(wheelie.Settings, drive, false);
+        }
+
+        internal void TickSupportDrivingServer(PlayerTruckInteractor driver, WheelieSettings settings)
+        {
+            if (!IsServerInitialized || Driver != driver.NetworkObject || IsDestroyed) return;
+            TickDeliveryDriving(settings, true, true);
+        }
+
+        private void TickDeliveryDriving(WheelieSettings settings, bool drive, bool useActiveDestination)
+        {
             m_teammateDeliveries ??= FindFirstObjectByType<DeliveryManager>();
             // Recheck cargo every tick: unloading, failed jobs and a human taking the
             // driver's seat must stop autonomy immediately.
             DeliveryDestination destination = drive ? FindClosestLoadedDelivery(m_teammateDeliveries) : null;
-            if (destination == null) { SetWheelieInput(Vector2.zero, 0f); return; }
+            if (destination == null && useActiveDestination && m_teammateDeliveries != null)
+                destination = m_teammateDeliveries.ActiveDestination;
+            if (destination == null || destination.DropPosition == null) { SetWheelieInput(Vector2.zero, 0f); return; }
             if (destination != m_teammateDestination || m_teammateRoute == null)
             {
                 if (Time.time < m_nextTeammateRoute) { SetWheelieInput(Vector2.zero, 0f); return; }
-                m_nextTeammateRoute = Time.time + wheelie.Settings.DrivingRouteRefresh;
+                m_nextTeammateRoute = Time.time + settings.DrivingRouteRefresh;
                 m_teammateDestination = destination;
                 m_teammateRoute = null;
                 var generator = m_teammateDeliveries.GetComponent<NeighbourhoodGenerator>();
@@ -104,7 +117,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 { SetWheelieInput(Vector2.zero, 0f); return; }
                 m_teammateWaypoint = m_teammateRoute.Count > 1 ? 1 : 0;
             }
-            var settings = wheelie.Settings;
+
             while (m_teammateWaypoint < m_teammateRoute.Count &&
                 GetawayRouteFollower.ReachedWaypoint(m_teammateRoute, m_teammateWaypoint, transform.position,
                     settings.DrivingWaypointRadius, settings.DrivingWaypointRadius)) m_teammateWaypoint++;

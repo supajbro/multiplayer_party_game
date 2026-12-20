@@ -18,6 +18,7 @@ namespace CouchGuys.Tests.Editor
         [TestCase("Assets/_Project/Prefabs/Vehicles/ThiefGetawayTruck.prefab")]
         [TestCase("Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab")]
         [TestCase("Assets/_Project/Prefabs/Vehicles/TrafficCar.prefab")]
+        [TestCase("Assets/_Project/Prefabs/Vehicles/PoliceCar.prefab")]
         [TestCase("Assets/_Project/Prefabs/Enemies/RogueCar.prefab")]
         [TestCase("Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab")]
         [TestCase("Assets/_Project/Prefabs/Vehicles/Flamecouch.prefab")]
@@ -66,6 +67,16 @@ namespace CouchGuys.Tests.Editor
             Assert.That(transform.FindProperty("_clientAuthoritative").boolValue, Is.False);
             Assert.That(transform.FindProperty("_synchronizePosition").boolValue, Is.True);
             Assert.That(transform.FindProperty("_synchronizeRotation").boolValue, Is.True);
+        }
+
+        [Test]
+        public void DispatchedPoliceCarIsRegisteredForExplosionRpc()
+        {
+            var settings = Resources.Load<Gameplay.Traffic.PoliceSettings>("Traffic/PoliceSettings");
+            var registry = AssetDatabase.LoadAssetAtPath<FishNet.Managing.Object.SinglePrefabObjects>(
+                "Assets/_Project/Settings/NetworkSpawnablePrefabs.asset");
+            Assert.That(settings.Car, Is.Not.Null);
+            Assert.That(registry.Prefabs, Has.Exactly(1).EqualTo(settings.Car));
         }
 
         [TestCase(160f)]

@@ -16,7 +16,7 @@ namespace CouchGuys.Gameplay.Traffic
         [Tooltip("Heat required for wanted levels one, two and three.")]
         public Vector3Int Thresholds = new(3, 5, 8);
         [Tooltip("Total units dispatched at each level, including cars already destroyed.")]
-        public Vector3Int SquadSizes = new(2, 3, 5);
+        public Vector3Int SquadSizes = new(4, 4, 5);
         [Min(.1f)] public float DispatchInterval = .65f;
         [Min(.1f)] public float AttackSpacing = 1.5f;
         [Min(0)] public float InterceptLead = .85f;

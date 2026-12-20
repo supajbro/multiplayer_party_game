@@ -60,6 +60,10 @@ PrefabInstance:
       propertyPath: m_roleSettings
       value: 
       objectReference: {fileID: 11400000, guid: 000862d785d09854ea208d0b128fadd7, type: 2}
+    - target: {fileID: 8315246159304729164, guid: f6f46f4c366e46d4969817a026491b76, type: 3}
+      propertyPath: m_vehicleDrivingSettings
+      value:
+      objectReference: {fileID: 11400000, guid: 3f8abceb5a09e6f4181fcc8c28213211, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

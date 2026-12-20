@@ -340,7 +340,12 @@ namespace CouchGuys.Gameplay.Vehicles
                 SetRearDoorsServer(false);
             }
             SetOccupant(seatIndex, player.NetworkObject);
-            if (seatIndex == 0) m_driveInput = Vector2.zero;
+            if (seatIndex == 0)
+            {
+                m_driveInput = Vector2.zero;
+                m_teammateRoute = null;
+                m_nextTeammateRoute = 0f;
+            }
             return true;
         }
 

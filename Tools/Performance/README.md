@@ -1,6 +1,6 @@
 # Performance recording
 
-In gameplay, open **F2 > Performance > Start performance recording**. Close the menu and reproduce the problem. Press **F3** to annotate a hitch without opening the menu, or enter a note in the Performance tab. Select **Stop and save report**, then **Open recordings folder**. Recording stops automatically after 300 seconds, 120,000 frames or approximately 128 MB of raw output by default. Settings are serialized on `Assets/_Project/Prefabs/Players/Player.prefab`'s `GamePerformanceRecorder`.
+In gameplay, open **F2 > Performance > Start performance recording**. Close the menu and reproduce the problem. Press **F3** to annotate a hitch without opening the menu, or enter a note in the Performance tab. Select **Stop and save report**, then **Open recordings folder**. Recording continues until stopped by default. Set a positive duration, frame count or output size to enable the corresponding limit. Zero disables it. Settings are serialized on `Assets/_Project/Prefabs/Players/Player.prefab`'s `GamePerformanceRecorder`.
 
 Each unique directory under `Application.persistentDataPath/PerformanceRecordings` has a sibling ZIP. Share that ZIP with the matching project checkout. No upload occurs. The original files remain readable without extracting the ZIP.
 
