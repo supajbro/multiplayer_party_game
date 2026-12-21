@@ -99,6 +99,15 @@ namespace CouchGuys.Networking
         private float m_nextDebugActionTime;
         [SerializeField] private WheelieSettings m_wheelieSettings;
 
+        [ServerRpc]
+        public void DebugSetPlayerModelServerRpc(int index)
+        {
+            if (!CanUseDebugFeatures || GameplaySessionController.IsServerGameOver ||
+                Time.unscaledTime < m_nextDebugActionTime) return;
+            if (TryGetComponent(out PlayerCharacterAppearance appearance) && appearance.TrySetDebugModelServer(index))
+                m_nextDebugActionTime = Time.unscaledTime + 0.25f;
+        }
+
         // Ownership is required by FishNet: each client can request actions only for its own player.
         [ServerRpc]
         public void DebugSpawnServerRpc(int spawnIndex)

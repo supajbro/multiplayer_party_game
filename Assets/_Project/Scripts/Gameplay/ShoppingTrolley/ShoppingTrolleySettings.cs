@@ -26,7 +26,7 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
         [Header("Basket riding (trolley-local feet position)")]
         public Vector2 BasketHalfSize=new(.48f,.64f);
         public float BasketFloor=.62f;
-        [Min(0)] public float RiderHoverDrop=.8f;
+        [Min(0)] public float RiderHoverDrop=0f;
         [Min(.01f)] public float EnterHeight=.25f, ExitHeight=1f, ExitMargin=.24f;
         [Min(1)] public float MaximumRiderSpeed=14f;
         [Header("Networking and smoothing")]

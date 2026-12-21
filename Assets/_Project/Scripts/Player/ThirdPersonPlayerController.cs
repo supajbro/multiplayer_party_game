@@ -559,7 +559,7 @@ namespace CouchGuys.Player
                 // Follow the contacted surface at walking speed. Horizontal-only
                 // motion loses almost all progress against a very steep incline.
                 Vector3 normal = m_groundNormal.normalized;
-                velocity = Vector3.ProjectOnPlane(moveDirection, normal).normalized * m_currentSpeed;
+                velocity = CalculateGroundVelocity(moveDirection, normal, m_currentSpeed);
                 // Press into the surface without adding a downhill gravity component.
                 velocity -= normal * m_groundedForce;
             }
@@ -577,6 +577,13 @@ namespace CouchGuys.Player
                     m_maximumResistanceDistance)
                 : Vector3.zero;
             MoveWithExitRestriction(displacement + attachmentCorrection);
+        }
+
+        private static Vector3 CalculateGroundVelocity(Vector3 movement, Vector3 normal, float speed)
+        {
+            // Preserve grip resistance. At full extension only a tiny sideways
+            // component may remain, and restoring full speed makes it overshoot.
+            return Vector3.ProjectOnPlane(movement, normal).normalized * (speed * movement.magnitude);
         }
 
         private void UpdateLockedMovement()

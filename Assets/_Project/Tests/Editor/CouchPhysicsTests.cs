@@ -221,6 +221,44 @@ namespace CouchGuys.Tests.Editor
             Assert.That(pullingIntent, Is.EqualTo(pullingMovement));
         }
 
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(120)]
+        public void TautPull_GroundedCarrierConvergesWithoutCrossingGripAxis(int fps)
+        {
+            var motor = typeof(ThirdPersonPlayerController);
+            var resist = motor.GetMethod("ApplyDirectionalResistance", StaticPrivate);
+            var ground = motor.GetMethod("CalculateGroundVelocity", StaticPrivate);
+            var correct = motor.GetMethod("CalculateAttachmentCorrection", StaticPrivate);
+            Vector3 position = new Vector3(.01f, 0f, 1f).normalized;
+            for (int frame = 0; frame < fps; frame++)
+            {
+                float previousX = position.x;
+                Vector3 movement = (Vector3)resist.Invoke(null, new object[]
+                {
+                    Vector3.forward, position, Vector3.zero, Vector3.forward, .45f, .7f, 1f, .3f, null
+                });
+                Vector3 velocity = (Vector3)ground.Invoke(null, new object[] { movement, Vector3.up, 4f });
+                position += velocity / fps;
+                position += (Vector3)correct.Invoke(null, new object[]
+                {
+                    position, Vector3.zero, Vector3.forward, .45f, 1f
+                });
+                Assert.That(position.x, Is.InRange(0f, previousX), $"Frame {frame}");
+            }
+            Assert.That(position.x, Is.LessThan(.001f));
+        }
+
+        [Test]
+        public void GroundVelocity_PreservesUnconstrainedSpeedOnSlopes()
+        {
+            var ground = typeof(ThirdPersonPlayerController).GetMethod("CalculateGroundVelocity", StaticPrivate);
+            Vector3 normal = (Vector3.up - Vector3.forward).normalized;
+            Vector3 velocity = (Vector3)ground.Invoke(null, new object[] { Vector3.forward, normal, 4f });
+            Assert.That(velocity.magnitude, Is.EqualTo(4f).Within(.0001f));
+            Assert.That(Vector3.Dot(velocity, normal), Is.EqualTo(0f).Within(.0001f));
+        }
+
         [Test]
         public void HorizontalCarryForce_DoesNotDragPointMovingWithCarrierIntent()
         {

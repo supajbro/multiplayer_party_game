@@ -117,6 +117,7 @@ namespace CouchGuys.Editor
             var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);ground.transform.position=Vector3.down*.5f;ground.transform.localScale=new Vector3(40,1,40);
             catalog.Select(1);
             s_host=Manager();yield return null;
+            s_host.TransportManager.Transport.SetMaximumClients(2);
             s_host.ServerManager.StartConnection();s_host.ClientManager.StartConnection();
             until=EditorApplication.timeSinceStartup+15;
             while ((Choices(s_host).Count<1 || !s_host.ClientManager.Started) && EditorApplication.timeSinceStartup<until) yield return null;
@@ -138,6 +139,18 @@ namespace CouchGuys.Editor
             until=EditorApplication.timeSinceStartup+5;
             while (!s_remote.ClientManager.Objects.Spawned.ContainsKey(original.ObjectId) && EditorApplication.timeSinceStartup<until) yield return null;
             Require(s_remote.ClientManager.Objects.Spawned.TryGetValue(original.ObjectId,out var own) && own.IsOwner && own.GetComponent<ThirdPersonPlayerController>().enabled,"Remote client owns the selected original player and retains local controls");
+            var clientAppearance = own.GetComponent<PlayerCharacterAppearance>();
+            var serverAppearance = original.GetComponent<PlayerCharacterAppearance>();
+            var previousVisual = clientAppearance.Visual;
+            own.GetComponent<NetworkPlayerOwnership>().DebugSetPlayerModelServerRpc(1);
+            until = EditorApplication.timeSinceStartup + 10;
+            while ((serverAppearance.CharacterId != catalog[1].Id || clientAppearance.CharacterId != catalog[1].Id) &&
+                   EditorApplication.timeSinceStartup < until) yield return null;
+            Require(serverAppearance.CharacterId == catalog[1].Id && clientAppearance.CharacterId == catalog[1].Id &&
+                    clientAppearance.Visual != null && clientAppearance.Visual != previousVisual && own.IsOwner,
+                "Guest debug model switch replaces the visual on the same network player");
+            Require(catalog.SelectedIndex == 0 && Choices(s_host)[remoteOwner.ClientId] == catalog[0].Id,
+                "Debug model switch preserves menu and spawn choices");
             File.AppendAllText(Result,"PASS: ALL CHECKS COMPLETED\n");
         }
     }

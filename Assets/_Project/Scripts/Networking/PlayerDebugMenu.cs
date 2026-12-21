@@ -13,6 +13,8 @@ namespace CouchGuys.Networking
         private static PlayerDebugMenu s_openMenu;
         public static bool IsOpen => s_openMenu != null;
         private NetworkPlayerOwnership m_owner;
+        private PlayerCharacterAppearance m_appearance;
+        private string[] m_modelNames;
         private ThirdPersonPlayerController m_player;
         private ThirdPersonCameraController m_camera;
         private CursorLockMode m_previousLock;
@@ -46,6 +48,7 @@ namespace CouchGuys.Networking
         private void Awake()
         {
             m_owner = GetComponent<NetworkPlayerOwnership>();
+            m_appearance = GetComponent<PlayerCharacterAppearance>();
             m_player = GetComponent<ThirdPersonPlayerController>();
             m_camera = GetComponentInChildren<ThirdPersonCameraController>(true);
             m_performanceRecorder = GetComponent<GamePerformanceRecorder>();
@@ -272,6 +275,7 @@ namespace CouchGuys.Networking
 
         private void DrawPlayer()
         {
+            DrawPlayerModel();
             if (m_player != null)
             {
                 m_player.WalkSpeed = Slider("Walk speed", m_player.WalkSpeed, 0f, 30f);
@@ -292,6 +296,25 @@ namespace CouchGuys.Networking
             GUI.enabled = true;
             GUILayout.EndHorizontal();
             GUILayout.Label("Amount: 1–100,000");
+        }
+
+        private void DrawPlayerModel()
+        {
+            var catalog = m_appearance != null ? m_appearance.Catalog : null;
+            if (catalog == null || catalog.Count < 2) return;
+            if (m_modelNames == null || m_modelNames.Length != catalog.Count)
+            {
+                m_modelNames = new string[catalog.Count];
+                for (int i = 0; i < catalog.Count; i++)
+                    m_modelNames[i] = catalog[i]?.DisplayName ?? "Unavailable";
+            }
+
+            int current = catalog.FindIndex(m_appearance.CharacterId);
+            GUILayout.Label("Player model (temporary, visible to everyone)");
+            int selected = GUILayout.SelectionGrid(current, m_modelNames, Mathf.Min(3, catalog.Count),
+                GUILayout.Height(36f * ((catalog.Count + 2) / 3)));
+            if (selected != current) m_owner.DebugSetPlayerModelServerRpc(selected);
+            GUILayout.Space(8f);
         }
 
         private static float Slider(string label, float value, float minimum, float maximum)

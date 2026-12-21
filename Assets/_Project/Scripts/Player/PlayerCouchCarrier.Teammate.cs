@@ -12,6 +12,9 @@ namespace CouchGuys.Player
         [SerializeField, Min(.5f)] private float m_teammateRange = 2f;
         [SerializeField, Min(.5f)] private float m_holdDistance = 1.85f;
         [SerializeField, Min(0)] private float m_holdLift = .65f;
+        [SerializeField, Range(1f, 5f)] private float m_holdFrequencyHz = 2.1f;
+        [SerializeField, Range(.3f, 1f)] private float m_holdDampingRatio = .62f;
+        [SerializeField, Min(1f)] private float m_holdMaxSpeed = 16f;
         [SerializeField, Range(0, 1)] private float m_grabberSpeed = .8f;
         [SerializeField, Min(.1f)] private float m_escapeSeconds = .8f;
         [SerializeField, Min(0)] private float m_grabImmunity = 4f;
@@ -50,6 +53,7 @@ namespace CouchGuys.Player
         private bool m_throwHeld, m_usingPad;
         private Vector3 m_previousAim, m_lastServerAim;
         private float m_lastAimSample;
+        private Vector3 m_heldVelocity;
 
         internal float TeammateRange => m_teammateRange;
         internal bool HeldByTeammate => m_holder.Value != null;
@@ -205,8 +209,31 @@ namespace CouchGuys.Player
             if (flat.sqrMagnitude < .01f) flat = holder.transform.forward;
             Vector3 desired = holder.transform.position + flat.normalized * holder.m_holdDistance +
                 Vector3.up * Mathf.Max(.15f, holder.m_holdLift + aim.y * holder.m_holdDistance);
-            // The owner's normal network transform still publishes collision-resolved motion.
-            m_carrierCollider.Move(Vector3.ClampMagnitude(desired - transform.position, 16f * Time.deltaTime));
+            // Integrate locally on the passenger's movement authority, including server-owned bots.
+            float dt = Mathf.Min(Time.deltaTime, .1f);
+            if (dt <= 0f) return;
+            float omega = 2f * Mathf.PI * holder.m_holdFrequencyHz;
+            float damping = 2f * holder.m_holdDampingRatio * omega;
+            int steps = Mathf.CeilToInt(dt * 120f);
+            float step = dt / steps;
+            Vector3 offset = desired - transform.position;
+            Vector3 displacement = Vector3.zero;
+            for (int i = 0; i < steps; i++)
+            {
+                Vector3 acceleration = (offset - displacement) * (omega * omega)
+                    - damping * m_heldVelocity + Physics.gravity;
+                m_heldVelocity = Vector3.ClampMagnitude(m_heldVelocity + acceleration * step, holder.m_holdMaxSpeed);
+                displacement += m_heldVelocity * step;
+            }
+
+            // Remove momentum into obstacles while preserving motion along the surface.
+            Vector3 start = transform.position;
+            if (m_carrierCollider.Move(displacement) != CollisionFlags.None)
+            {
+                Vector3 blocked = displacement - (transform.position - start);
+                if (Vector3.Dot(m_heldVelocity, blocked) > 0f)
+                    m_heldVelocity = Vector3.ProjectOnPlane(m_heldVelocity, blocked);
+            }
         }
 
         private static bool ValidAim(Vector3 direction) => Mathf.Abs(direction.sqrMagnitude - 1f) < .01f;

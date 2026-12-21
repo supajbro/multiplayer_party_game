@@ -19,6 +19,19 @@ namespace CouchGuys.Player
         public string CharacterId => m_catalog != null ? m_catalog.Resolve(CharacterKey)?.Id ?? "couch-guy" : "couch-guy";
         private string CharacterKey => string.IsNullOrEmpty(m_characterId.Value) ? m_initialCharacterId : m_characterId.Value;
         public PlayerCharacterVisual Visual => m_visual;
+        public PlayerCharacterCatalog Catalog => m_catalog;
+
+        internal bool TrySetDebugModelServer(int index)
+        {
+            if (!IsServerInitialized || m_catalog == null || index < 0 || index >= m_catalog.Count) return false;
+            var choice = m_catalog[index];
+            if (choice == null || choice.VisualPrefab == null || string.IsNullOrEmpty(choice.Id) ||
+                choice.Id == CharacterId) return false;
+
+            // Only the live player's appearance changes. Leave lobby and spawn preferences alone.
+            m_characterId.Value = choice.Id;
+            return true;
+        }
 
         private void Awake()
         {

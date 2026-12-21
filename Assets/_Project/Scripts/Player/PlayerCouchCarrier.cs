@@ -110,6 +110,7 @@ namespace CouchGuys.Player
             m_playerController ??= GetComponent<ThirdPersonPlayerController>();
             m_carrierCollider = GetComponent<CharacterController>();
             m_carriedCouch.OnChange += OnCarriedCouchChanged;
+            m_holder.OnChange += (_, _, _) => m_heldVelocity = Vector3.zero;
         }
 
         private void Update()
