@@ -1,0 +1,9 @@
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:453:PASS paired HUD Boost
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:501:PASS paired HUD Cooling
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:549:PASS paired HUD Bright
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:597:PASS paired HUD Empty
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:645:PASS paired HUD Wide
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:693:PASS paired HUD Street
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:741:PASS paired HUD Town
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:789:PASS paired HUD Solo
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:816:Exception: HUD validation: empty delivery frame hidden by default

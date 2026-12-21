@@ -45,7 +45,7 @@ public static class CaptureRailgunGameplay
                 var old=Object.FindObjectsByType<RailgunPulse>(FindObjectsSortMode.None);foreach(var p in old)Object.DestroyImmediate(p.gameObject);
                 bool hot=state=="Overheated";float charge=state=="Charging"?.84f:0f;
                 visual.Present(charge,hot?1f:.36f,hot,1f);
-                view.PresentRailgun(true,hot?.4f:.8f,hot?1f:.36f,hot);
+                view.PresentRailgun(true,hot?.4f:.8f,hot?1f:.36f,hot,state=="Firing",settings.Weapon);
                 File.AppendAllText(output+"/Diagnostics.txt",state+" before render panelSelf="+panel.activeSelf+" hierarchy="+panel.activeInHierarchy+"\n");
                 if(hot)foreach(var ps in model.GetComponentsInChildren<ParticleSystem>()){ps.useAutoRandomSeed=false;ps.randomSeed=77;ps.Simulate(.95f,true,true);File.AppendAllText(output+"/Diagnostics.txt","Smoke particles="+ps.particleCount+"\n");}
                 else foreach(var ps in model.GetComponentsInChildren<ParticleSystem>())ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);

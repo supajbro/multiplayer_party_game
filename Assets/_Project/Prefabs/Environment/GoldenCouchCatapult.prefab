@@ -238,6 +238,12 @@ MonoBehaviour:
   m_warningLight: {fileID: 4919424192962433070}
   m_warningAudio: {fileID: 820000001}
   m_launchAudio: {fileID: 820000002}
+  m_aimPrefab: {fileID: 3134716289734315770, guid: 8e86d7d5cb1a2e34f80d37dfff0056ff, type: 3}
+  m_chargeSeconds: 1.5
+  m_minRange: 8
+  m_maxRange: 80
+  m_sensitivity: 0.12
+  m_seat: {fileID: 3478671158373698112}
 --- !u!1 &3879037209332392221
 GameObject:
   m_ObjectHideFlags: 0

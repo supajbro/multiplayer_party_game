@@ -17,6 +17,10 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private Text m_action;
         [SerializeField] private Image m_holdFill;
         [SerializeField] private GameObject m_holdTrack;
+        [SerializeField] private Image m_teammateBacking;
+        private bool m_teammate, m_displayingTeammate;
+        private int m_lastPercent = -1;
+        private static readonly string[] PercentLabels = new string[101];
         [Header("Transitions (unscaled seconds)")]
         [SerializeField, Min(0.01f)] private float m_appearDuration = 0.22f;
         [SerializeField, Min(0.01f)] private float m_disappearDuration = 0.18f;
@@ -42,8 +46,9 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         // Called once per local HUD frame, after interaction detection has run.
-        public void Present(string prompt, float progress, float duration)
+        public void Present(string prompt, float progress, float duration, bool teammate = false)
         {
+            m_teammate = teammate;
             if (!CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.InteractionPrompts)) prompt = null;
             bool visible = !string.IsNullOrEmpty(prompt);
             m_requested = prompt;
@@ -99,11 +104,26 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_holdTrack.activeSelf != hold) m_holdTrack.SetActive(hold);
             float fill = hold ? Mathf.Clamp01(progress / duration) : 0f;
             if (m_holdFill.fillAmount != fill) m_holdFill.fillAmount = fill;
+            if (m_displayingTeammate && visible)
+            {
+                int percent = Mathf.RoundToInt(fill * 100);
+                if (percent != m_lastPercent) m_key.text = PercentLabels[percent] ??= percent + "%";
+                m_lastPercent = percent;
+            }
         }
 
         private void ApplyContent(string prompt)
         {
             m_displayed = prompt;
+            m_displayingTeammate = m_teammate;
+            if (m_teammateBacking != null) m_teammateBacking.enabled = m_teammate;
+            if (m_teammate)
+            {
+                m_lastPercent = -1;
+                m_keycap.SetActive(true);
+                m_action.text = prompt;
+                return;
+            }
             bool hold = prompt.StartsWith("Hold ", StringComparison.Ordinal);
             bool press = prompt.StartsWith("Press ", StringComparison.Ordinal);
             int separator = hold || press ? prompt.IndexOf(" to ", StringComparison.Ordinal) : -1;

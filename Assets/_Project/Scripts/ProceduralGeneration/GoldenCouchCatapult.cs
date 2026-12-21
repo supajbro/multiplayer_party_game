@@ -8,7 +8,7 @@ namespace CouchGuys.ProceduralGeneration
 {
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-50)]
-    public sealed class GoldenCouchCatapult : MonoBehaviour
+    public sealed partial class GoldenCouchCatapult : MonoBehaviour
     {
         [SerializeField] private GoldenCouchCatapultSettings m_settings;
         [Header("Spawn sections")]
@@ -92,6 +92,7 @@ namespace CouchGuys.ProceduralGeneration
                 idle=Idle(m_cycle);length=idle+m_settings.WarningSeconds+m_settings.LaunchSeconds+m_settings.ResetSeconds;
             }
             float elapsed=(float)(clock-m_cycleStart), fire=idle+m_settings.WarningSeconds;
+            if (ManualCycle(clock, elapsed, fire)) return;
             m_heading=Noise(m_seed+m_cycle*101u+31u)*360f;
             float angle=m_settings.Angle(Noise(m_seed+m_cycle*101u+41u));
             PresentCycle(elapsed,idle,angle,m_heading);
@@ -184,6 +185,7 @@ namespace CouchGuys.ProceduralGeneration
         }
         private void OnDisable()
         {
+            ResetControl();
             StopAudio();
             m_lastWarning=uint.MaxValue;
             if(m_boardingColliders!=null)foreach(var hull in m_boardingColliders)if(hull!=null)hull.enabled=true;

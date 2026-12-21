@@ -22,8 +22,45 @@ namespace CouchGuys.Gameplay.Traffic
             public readonly List<PoliceCar> Cars = new();
             public int Heat, Level, Dispatched, Quota;
             public float CoolAt, DispatchAt, AttackAt;
+            public PolicePhase Phase;
+            public Vector3 LastKnown;
+            public bool Visible;
+            public float NextSightCheck, LostAt;
+            private float m_escapeAt;
+            private bool m_ended;
             // Dispatched counts every unit ever sent, including wrecks. Only escalation increases Quota.
-            public bool Closed => Level > 0 && Dispatched >= Quota && Cars.Count == 0;
+            public bool Closed => m_ended || Level > 0 && Dispatched >= Quota && Cars.Count == 0;
+
+            public void SetPhase(PolicePhase phase, bool levelChanged = false)
+            {
+                if (phase == Phase && !levelChanged) return;
+                Phase = phase;
+                if (Target is PlayerHealth player && player != null)
+                    player.NotifyWantedServer(phase, phase == PolicePhase.Clear ? 0 : Level);
+            }
+
+            public void End()
+            {
+                m_ended = true;
+                SetPhase(PolicePhase.Clear);
+            }
+
+            public bool Observe(float now, bool visible, Vector3 position, PoliceSettings settings)
+            {
+                Visible = visible;
+                if (visible)
+                {
+                    LastKnown = position;
+                    LostAt = now + settings.SightGrace;
+                    SetPhase(PolicePhase.Pursuit);
+                }
+                else if (Phase != PolicePhase.Searching && now >= LostAt)
+                {
+                    m_escapeAt = now + Mathf.Max(.1f, settings.SearchSeconds[Level - 1]);
+                    SetPhase(PolicePhase.Searching);
+                }
+                return Phase == PolicePhase.Searching && now >= m_escapeAt;
+            }
 
             public void Cool(float now, PoliceSettings settings)
             {
@@ -37,11 +74,18 @@ namespace CouchGuys.Gameplay.Traffic
             public void Record(float now, int amount, PoliceSettings settings)
             {
                 Cool(now, settings);
+                int previous = Level;
                 Heat += amount;
                 CoolAt = now + settings.CoolingDelay;
                 var thresholds = settings.Thresholds;
                 Level = Heat >= thresholds.z ? 3 : Heat >= thresholds.y ? 2 : Heat >= thresholds.x ? 1 : 0;
-                if (Level > 0) Quota = Mathf.Max(Mathf.Max(1, Quota), settings.SquadSizes[Level - 1]);
+                if (Level == 0) return;
+                if (previous == 0) DispatchAt = now + settings.DispatchDelay;
+                Quota = Mathf.Max(Mathf.Max(1, Quota), settings.SquadSizes[Level - 1]);
+                LastKnown = Target.transform.position;
+                NextSightCheck = now;
+                LostAt = (Dispatched == 0 ? Mathf.Max(now, DispatchAt) : now) + settings.SightGrace;
+                SetPhase(Dispatched == 0 ? PolicePhase.Dispatched : PolicePhase.Pursuit, previous != Level);
             }
         }
 
@@ -67,7 +111,11 @@ namespace CouchGuys.Gameplay.Traffic
         {
             if (!m_regionReady || m_police == null || m_police.Driving == null || m_police.Car == null) return;
             if (!m_pursuits.TryGetValue(actor, out var pursuit) || pursuit.Closed)
+            {
+                // The last patrol can be destroyed and a new incident reported before UpdatePolice.
+                pursuit?.End();
                 m_pursuits[actor] = pursuit = new Pursuit { Target = actor };
+            }
             pursuit.Record(Time.time, vehicle ? m_police.CarHeat : m_police.PedestrianHeat, m_police);
         }
 
@@ -88,9 +136,31 @@ namespace CouchGuys.Gameplay.Traffic
                     continue;
                 }
                 pursuit.Cool(Time.time, m_police);
-                if (pursuit.Heat == 0 || pursuit.Closed) { m_closedCases.Add(actor); continue; }
-                if (pursuit.Dispatched >= pursuit.Quota || Time.time < pursuit.DispatchAt ||
-                    DepotSafeZone.Contains(actor.transform.position)) continue;
+                if (pursuit.Heat == 0 || pursuit.Closed)
+                {
+                    pursuit.End();
+                    m_closedCases.Add(actor);
+                    continue;
+                }
+                if (pursuit.Level == 0) continue;
+                bool safe = DepotSafeZone.Contains(actor.transform.position);
+                // Also time out when no legal spawn is available or the offender enters the depot.
+                if (Time.time >= pursuit.NextSightCheck &&
+                    (pursuit.Dispatched > 0 || Time.time >= pursuit.LostAt))
+                {
+                    pursuit.NextSightCheck = Time.time + .2f;
+                    bool seen = false;
+                    if (!safe)
+                        foreach (var unit in pursuit.Cars)
+                            if (unit != null && unit.CanSeeTarget()) { seen = true; break; }
+                    if (pursuit.Observe(Time.time, seen, actor.transform.position, m_police))
+                    {
+                        ReleaseSquad(pursuit);
+                        m_closedCases.Add(actor);
+                        continue;
+                    }
+                }
+                if (pursuit.Dispatched >= pursuit.Quota || Time.time < pursuit.DispatchAt || safe) continue;
                 pursuit.DispatchAt = Time.time + Mathf.Max(.1f, m_police.DispatchInterval);
                 if (!FindPatrolRoad(pursuit, out var position, out var rotation)) continue;
                 NetworkObject car = Instantiate(m_police.Car, position, rotation);
@@ -106,6 +176,11 @@ namespace CouchGuys.Gameplay.Traffic
                 if (actor is ThiefHealth && actor.TryGetComponent(out ThiefNavigator navigator))
                     navigator.PolicePursuit = pursuit;
                 pursuit.Cars.Add(patrol);
+                if (pursuit.Phase == PolicePhase.Dispatched)
+                {
+                    pursuit.LostAt = Time.time + m_police.SightGrace;
+                    pursuit.SetPhase(PolicePhase.Pursuit);
+                }
             }
             foreach (var actor in m_closedCases) m_pursuits.Remove(actor);
         }
@@ -114,7 +189,7 @@ namespace CouchGuys.Gameplay.Traffic
         {
             position = default;
             rotation = Quaternion.identity;
-            var target = pursuit.Target.transform.position;
+            var target = pursuit.LastKnown;
             var settings = m_police.Driving;
             float best = float.PositiveInfinity;
             float minimum = Mathf.Max(settings.MinimumSpawnDistance, m_settings.MinimumPlayerSpawnDistance);
@@ -153,10 +228,15 @@ namespace CouchGuys.Gameplay.Traffic
 
         private static void ReleaseSquad(Pursuit pursuit)
         {
+            pursuit.End();
             if (!IsServerStarted()) return;
-            foreach (var car in pursuit.Cars)
+            for (int i = pursuit.Cars.Count - 1; i >= 0; i--)
+            {
+                var car = pursuit.Cars[i];
                 if (car != null && car.TryGetComponent(out NetworkObject obj) && obj.IsSpawned)
                     InstanceFinder.ServerManager.Despawn(obj, DespawnType.Destroy);
+            }
+            pursuit.Cars.Clear();
         }
 
         private void ClearPolice()

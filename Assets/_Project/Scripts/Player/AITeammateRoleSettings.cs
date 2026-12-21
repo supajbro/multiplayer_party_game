@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CouchGuys.Player
 {
-    public enum AITeammateRole { HumanSupport, Combat, Carrier, Support, Trolley }
+    public enum AITeammateRole { HumanSupport, Combat, Carrier, Support, Trolley, Grabber }
 
     [CreateAssetMenu(menuName = "Couch Guys/AI Teammate Role")]
     public sealed class AITeammateRoleSettings : ScriptableObject

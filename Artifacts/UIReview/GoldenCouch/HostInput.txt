@@ -1,0 +1,14 @@
+Manual launch host check
+PASS FishNet host connected
+player=(20040.00, 2.65, 19999.49) zone=Center: (20040.00, 2.23, 19999.52), Extents: (2.55, 1.20, 1.05) focused=False inputAllowed=True owner=True motor=True input=True available=True
+Interact performed 45
+PASS operator claimed via FishNet
+Interact performed 130
+PASS exit without launch
+Interact performed 250
+PASS reboard
+PASS mouse changes heading 138
+PASS launch with control released
+PASS forward movement along requested heading
+PASS boarding resumes after reset
+ALL CHECKS PASSED

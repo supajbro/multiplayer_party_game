@@ -74,7 +74,7 @@ namespace CouchGuys.ProceduralGeneration
             Vector3 goal = BaseballBatRobot.ResolveTargetBody(target).transform.position;
             Rect playable = CalculatePlayableLocalBounds();
             var agent = settings.Prefab.GetComponent<NavMeshAgent>();
-            var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+            var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask & DepotSafeZone.ThiefAreaMask };
             if (!NavMesh.SamplePosition(goal,out var targetNav,8f,filter)) return false;
             Physics.SyncTransforms();
             for (int i=0;i<settings.SpawnAttemptsPerFrame;i++)
@@ -90,7 +90,7 @@ namespace CouchGuys.ProceduralGeneration
                 float actualDistance = Vector3.ProjectOnPlane(nav.position-goal,Vector3.up).magnitude;
                 if (local.x < playable.xMin+inset || local.x > playable.xMax-inset || local.z < playable.yMin+inset ||
                     local.z > playable.yMax-inset || actualDistance < settings.SpawnDistance.x || actualDistance > settings.SpawnDistance.y ||
-                    DepotSafeZone.Contains(nav.position)) continue;
+                    DepotSafeZone.ContainsExpanded(nav.position, agent.radius)) continue;
                 var path = new NavMeshPath();
                 if (!NavMesh.CalculatePath(nav.position,targetNav.position,filter,path) || path.status != NavMeshPathStatus.PathComplete) continue;
                 if (Physics.CheckCapsule(nav.position+Vector3.up*(agent.radius+.06f),

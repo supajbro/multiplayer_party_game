@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="16" result="Passed" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.4345251">
+  <test-suite type="TestSuite" id="1000" name="RailgunGameplay" fullname="RailgunGameplay" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.434525" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1021" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/Jaden/Documents/MyUnityProjects/multiplayer_party_game/.utmp/map-art-unity/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.426657" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34452" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1022" name="CouchGuys" fullname="CouchGuys" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.425844" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1023" name="Tests" fullname="CouchGuys.Tests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.425280" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1024" name="Editor" fullname="CouchGuys.Tests.Editor" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.424673" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="MinimapNavigationTests" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.423666" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1017" name="AttachmentRequiresLocalOccupancyAndUpdatesOnUnload" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.AttachmentRequiresLocalOccupancyAndUpdatesOnUnload" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.044939" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1014" name="AttachmentRequiresLocalOccupancyAndUpdatesOnUnload(&quot;truck&quot;)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.AttachmentRequiresLocalOccupancyAndUpdatesOnUnload(&quot;truck&quot;)" methodname="AttachmentRequiresLocalOccupancyAndUpdatesOnUnload" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="2127757369" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.032327" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1015" name="AttachmentRequiresLocalOccupancyAndUpdatesOnUnload(&quot;sled&quot;)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.AttachmentRequiresLocalOccupancyAndUpdatesOnUnload(&quot;sled&quot;)" methodname="AttachmentRequiresLocalOccupancyAndUpdatesOnUnload" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1418122609" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.002279" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1016" name="AttachmentRequiresLocalOccupancyAndUpdatesOnUnload(&quot;hoverboard&quot;)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.AttachmentRequiresLocalOccupancyAndUpdatesOnUnload(&quot;hoverboard&quot;)" methodname="AttachmentRequiresLocalOccupancyAndUpdatesOnUnload" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="485721487" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.001945" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1020" name="CollinearDestinationsKeepDistinctNumbersInsideMinimap" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.CollinearDestinationsKeepDistinctNumbersInsideMinimap" methodname="CollinearDestinationsKeepDistinctNumbersInsideMinimap" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1399667936" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.005268" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="HeadingRotatesOnlyTriangleAndPreservesPlayerTint" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.HeadingRotatesOnlyTriangleAndPreservesPlayerTint" methodname="HeadingRotatesOnlyTriangleAndPreservesPlayerTint" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1167857800" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.022019" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1012" name="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.011636" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1008" name="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass(0.0f)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass(0.0f)" methodname="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="2016893310" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.004693" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1009" name="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass(90.0f)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass(90.0f)" methodname="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1713716298" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.001295" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1010" name="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass(180.0f)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass(180.0f)" methodname="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1069894624" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.001301" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1011" name="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass(270.0f)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass(270.0f)" methodname="HouseFrontFollowsWorldRotationAndTransparentPixelsPreserveGrass" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="2085199575" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.001230" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1013" name="PickupDropAndDespawnUseReplicatedCarryState" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.PickupDropAndDespawnUseReplicatedCarryState" methodname="PickupDropAndDespawnUseReplicatedCarryState" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1157420074" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.001023" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="PrimaryDefaultsToEarliestRetainsChoiceCyclesAndRecoversAfterRemoval" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.PrimaryDefaultsToEarliestRetainsChoiceCyclesAndRecoversAfterRemoval" methodname="PrimaryDefaultsToEarliestRetainsChoiceCyclesAndRecoversAfterRemoval" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1932720577" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.002747" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="SavedArtworkIsSmallTransparentReadableAndWiredOnEveryHouse" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.SavedArtworkIsSmallTransparentReadableAndWiredOnEveryHouse" methodname="SavedArtworkIsSmallTransparentReadableAndWiredOnEveryHouse" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="769371034" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.281787" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1005" name="SavedMapUsesIllustratedSceneryAndPickup" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.SavedMapUsesIllustratedSceneryAndPickup" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.018626" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1003" name="SavedMapUsesIllustratedSceneryAndPickup(&quot;Assets/_Project/Prefabs/Players/Player.prefab&quot;)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.SavedMapUsesIllustratedSceneryAndPickup(&quot;Assets/_Project/Prefabs/Players/Player.prefab&quot;)" methodname="SavedMapUsesIllustratedSceneryAndPickup" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1096448578" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.015258" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1004" name="SavedMapUsesIllustratedSceneryAndPickup(&quot;Assets/_Project/Prefabs/Player.prefab&quot;)" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.SavedMapUsesIllustratedSceneryAndPickup(&quot;Assets/_Project/Prefabs/Player.prefab&quot;)" methodname="SavedMapUsesIllustratedSceneryAndPickup" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1674517922" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.002055" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1019" name="SavedMarkerIsWiredAndPrimaryUsesOnlyExistingNavigationIndicator" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.SavedMarkerIsWiredAndPrimaryUsesOnlyExistingNavigationIndicator" methodname="SavedMarkerIsWiredAndPrimaryUsesOnlyExistingNavigationIndicator" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="134190541" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.001802" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1002" name="StaticBakeConnectsRoadTilesAndLeavesMiscellaneousPropsAsGrass" fullname="CouchGuys.Tests.Editor.MinimapNavigationTests.StaticBakeConnectsRoadTilesAndLeavesMiscellaneousPropsAsGrass" methodname="StaticBakeConnectsRoadTilesAndLeavesMiscellaneousPropsAsGrass" classname="CouchGuys.Tests.Editor.MinimapNavigationTests" runstate="Runnable" seed="1445890328" result="Passed" start-time="2026-12-20 09:00:10Z" end-time="2026-12-20 09:00:10Z" duration="0.023504" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Jaden/AppData/LocalLow/DefaultCompany/RailgunGameplay\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

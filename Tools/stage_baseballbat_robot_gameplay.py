@@ -18,6 +18,9 @@ if not (stage/'Packages/manifest.json').exists():
 transport=root/'Assets/ThirdParty/FishySteamworks'
 if transport.exists():
     shutil.copytree(transport,stage/'Assets/ThirdParty/FishySteamworks',dirs_exist_ok=True)
+capture=root/'Assets/CaptureAndPromote/Runtime'
+if capture.exists():
+    shutil.copytree(capture,stage/'Assets/CaptureRuntime',dirs_exist_ok=True)
 scripts = root/'Assets/_Project/Scripts'
 for path in scripts.rglob('*'):
     if not path.is_file() or any(p in ('Editor','Tests') for p in path.relative_to(scripts).parts): continue

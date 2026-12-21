@@ -121,6 +121,7 @@ MonoBehaviour:
   - {fileID: 7354334349625703673, guid: c76731e0e20d15b4f88288a9fdbca7ef, type: 3}
   - {fileID: 4220591809739183955, guid: dc48bf384e456e645985d09492dd3f4b, type: 3}
   - {fileID: 212384198320056155, guid: 941e561e1d3cff94dbda07a25daf9d45, type: 3}
+  - {fileID: 8418286540771944283, guid: ed87b58e2345476b9b2500713bd17a5a, type: 3}
   m_trolleyTeammatePrefab: {fileID: 212384198320056155, guid: 941e561e1d3cff94dbda07a25daf9d45, type: 3}
   m_spawnTrolleyTeammate: 1
 --- !u!114 &6103787389915878323

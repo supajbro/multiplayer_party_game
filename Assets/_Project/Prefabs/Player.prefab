@@ -2046,15 +2046,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49b1e3edba294a9b92b972e39fdbcb7b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Delivery.NeighbourhoodMap
-  m_visibleRadiusMetres: 65
-  m_textureResolution: 512
+  m_visibleRadiusMetres: 39
+  m_textureResolution: 1536
   m_actorRefreshInterval: 0.5
-  m_playerMarkerPrefab: {fileID: 0}
-  m_defaultHouseIcon: {fileID: 0}
-  m_sidewalkWidth: 1.5
+  m_playerMarkerPrefab: {fileID: 4903427795271201567, guid: f13f74b5c6913e843864c5f110feb588, type: 3}
+  m_defaultHouseIcon: {fileID: 2800000, guid: 8e25f1a772c7e4d4599d2260d3d25653, type: 3}
+  m_uprightHouses: 1
+  m_depotIcon: {fileID: 2800000, guid: 56f78779c4a1478a95bf758f61c52c9c, type: 3}
+  m_treeIcon: {fileID: 2800000, guid: b525254de0414ae09ec792bad1a1087b, type: 3}
+  m_hedgeIcon: {fileID: 2800000, guid: 8298cabe31464c0db574f2e5f92bf6b0, type: 3}
+  m_pickupIcon: {fileID: 21300000, guid: 7cb01f2cda244bb7a24190c80d405555, type: 3}
+  m_pickupSize: 45
+  m_sidewalkWidth: 2
   m_curbWidth: 0.25
   m_houseIconFill: 0.95
-  m_deliveryMarkerPrefab: {fileID: 0}
+  m_deliveryMarkerPrefab: {fileID: 101, guid: 8cd2766a89a242a49a0253b04bd2281c, type: 3}
   m_cycleDestination:
     m_Name: Cycle Delivery Destination
     m_Type: 1

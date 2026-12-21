@@ -9,7 +9,7 @@ namespace CouchGuys.UI
     {
         Reticle, HitMarkers, InteractionPrompts, DisplayMode, Resolution, Quality, VSync, FrameLimit,
         MasterVolume, MusicVolume, UiVolume, MuteUnfocused, MouseSensitivity, ControllerSensitivity,
-        InvertY, ReverseScroll, ReducedMotion, ReticleScale, SettingsTextScale, CameraShake, DynamicFov, Count
+        InvertY, ReverseScroll, ReducedMotion, ReticleScale, SettingsTextScale, CameraShake, DynamicFov, AllowTeammateGrabs, Count
     }
 
     [Serializable]
@@ -69,7 +69,7 @@ namespace CouchGuys.UI
         public static float Default(SettingKey key) => s_defaults != null ? s_defaults[key] : InitialDefault(key);
         private static float InitialDefault(SettingKey key) => key switch
         {
-            SettingKey.Reticle or SettingKey.HitMarkers or SettingKey.InteractionPrompts or SettingKey.CameraShake or SettingKey.DynamicFov => 1,
+            SettingKey.Reticle or SettingKey.HitMarkers or SettingKey.InteractionPrompts or SettingKey.CameraShake or SettingKey.DynamicFov or SettingKey.AllowTeammateGrabs => 1,
             SettingKey.DisplayMode => Screen.fullScreenMode == FullScreenMode.Windowed ? 0 : Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? 2 : 1,
             SettingKey.Resolution => Array.IndexOf(Resolutions, new Vector2Int(Screen.width, Screen.height)),
             SettingKey.Quality => QualitySettings.GetQualityLevel(),

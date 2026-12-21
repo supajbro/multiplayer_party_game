@@ -18,6 +18,7 @@ namespace CouchGuys.Gameplay.Weapons
         private const int GrappleChargeCapacity = 10000;
         private readonly float[] m_grappleDrainRemainders = new float[InventorySlotCount];
         private float m_nextGrappleChargeSync;
+        public bool GrappleLinked => m_grappleAttached.Value && !m_worldGrappleLocallyEnded;
         public float GrappleChargeFraction => Mathf.Clamp01(
             m_magazine[(int)PlayerWeaponType.GrappleGun] / (float)GrappleChargeCapacity);
 
@@ -82,7 +83,7 @@ namespace CouchGuys.Gameplay.Weapons
                 m_input == null || !m_input.isActiveAndEnabled ||
                 m_equippedIndex.Value != (int)PlayerWeaponType.GrappleGun ||
                 m_health == null || !m_health.IsAlive || m_health.IsKnockedDown ||
-                (m_couchCarrier != null && m_couchCarrier.IsCarrying) ||
+                (m_couchCarrier != null && m_couchCarrier.HandsBusy) ||
                 target == null || !target.IsSpawned || !target.gameObject.activeInHierarchy)
                 return false;
 
@@ -135,7 +136,7 @@ namespace CouchGuys.Gameplay.Weapons
                 m_magazine[(int)PlayerWeaponType.GrappleGun] > 0 &&
                 m_input != null && m_input.isActiveAndEnabled &&
                 m_health != null && m_health.IsAlive && !m_health.IsKnockedDown &&
-                !(m_couchCarrier != null && m_couchCarrier.IsCarrying);
+                !(m_couchCarrier != null && m_couchCarrier.HandsBusy);
             m_grappleMotor ??= GetComponent<ThirdPersonPlayerController>();
             if (m_observedGrappleShotId != m_grappleShotId.Value)
             {

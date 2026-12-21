@@ -22,12 +22,20 @@ namespace CouchGuys.Gameplay.Delivery
     {
         [Header("Layout")]
         [SerializeField, Min(5f)] private float m_visibleRadiusMetres = 65f;
-        [SerializeField, Range(128, 1024)] private int m_textureResolution = 512;
+        [SerializeField, Range(128, 2048)] private int m_textureResolution = 512;
         [SerializeField, Min(0.05f)] private float m_actorRefreshInterval = 0.5f;
 
         [Header("Minimap Artwork")]
         [SerializeField] private MinimapPlayerMarker m_playerMarkerPrefab;
         [SerializeField] private Texture2D m_defaultHouseIcon;
+        [SerializeField] private bool m_uprightHouses;
+        [SerializeField] private Texture2D m_depotIcon;
+        [SerializeField] private Texture2D m_treeIcon;
+        [SerializeField] private Texture2D m_hedgeIcon;
+        [SerializeField] private Sprite m_pickupIcon;
+        [SerializeField, Min(12f)] private float m_pickupSize = 40f;
+        [SerializeField] private Color32 m_lawn = new(186, 222, 102, 255);
+        [SerializeField] private Color32 m_lawnStripe = new(172, 211, 87, 255);
         [SerializeField, Min(0f)] private float m_sidewalkWidth = 1.5f;
         [SerializeField, Min(0.05f)] private float m_curbWidth = 0.25f;
         [SerializeField, Range(0.5f, 1.2f)] private float m_houseIconFill = 0.95f;
@@ -44,11 +52,10 @@ namespace CouchGuys.Gameplay.Delivery
         private PlayerTruckInteractor m_truckInteractor;
         private PlayerHoverboardInteractor m_hoverboardInteractor;
 
-        private static readonly Color32 Grass = new(89, 153, 65, 255);
-        private static readonly Color32 Road = new(49, 55, 68, 255);
-        private static readonly Color32 RoadEdge = new(223, 214, 191, 255);
-        private static readonly Color32 Curb = new(170, 173, 166, 255);
-        private static readonly Color32 Lane = new(242, 239, 220, 255);
+        private static readonly Color32 Road = new(64, 76, 106, 255);
+        private static readonly Color32 RoadEdge = new(250, 233, 211, 255);
+        private static readonly Color32 Curb = new(203, 183, 162, 255);
+        private static readonly Color32 Lane = new(255, 222, 99, 255);
         private static readonly Color32 Landmark = new(72, 177, 204, 255);
         private static readonly Color32 Depot = new(247, 206, 83, 255);
 
@@ -241,7 +248,7 @@ namespace CouchGuys.Gameplay.Delivery
             var localVisual = Instantiate(m_playerMarkerPrefab, m_markerLayer, false);
             m_actorMarkers[m_localHealth] = new ActorMarker
             {
-                Rect = (RectTransform)localVisual.transform, Visual = localVisual, Colour = local.color
+                Rect = (RectTransform)localVisual.transform, Visual = localVisual, Colour = Color.white
             };
             m_waypointImage = m_markerLayer.Find("DeliveryWaypoint").GetComponent<Image>();
             m_waypointImage.sprite = m_waypointSprite;
@@ -265,9 +272,34 @@ namespace CouchGuys.Gameplay.Delivery
 
         private void BuildStaticTexture()
         {
-            int resolution = Mathf.Clamp(m_textureResolution, 128, 1024);
+            int resolution = Mathf.Clamp(m_textureResolution, 128, 2048);
             Color32[] pixels = new Color32[resolution * resolution];
-            Array.Fill(pixels, Grass);
+            float tile = m_generator.TileSize;
+            float stripeWidth = tile * 0.32f;
+            for (int x = 0; x < resolution; x++)
+            {
+                float worldX = PixelToWorld(x, m_mapBounds.min.x, m_mapBounds.size.x, resolution);
+                pixels[x] = (Mathf.FloorToInt(worldX / stripeWidth) & 1) == 0 ? m_lawn : m_lawnStripe;
+            }
+            for (int row = 1; row < resolution; row++)
+                Array.Copy(pixels, 0, pixels, row * resolution, resolution);
+            // Lay both garage approaches under the streets so they end flush at the curb.
+            StartingArea start = m_generator.GeneratedStartingArea;
+            if (start != null && start.RoadConnection != null)
+            {
+                Vector3 approach = start.RoadConnection.position - start.transform.position;
+                approach.y = 0f;
+                if (approach.sqrMagnitude > 0.01f)
+                {
+                    Vector3 across = Vector3.Cross(Vector3.up, approach.normalized);
+                    float frontage = Mathf.Min(start.GridFootprint.x, start.GridFootprint.y) * tile * 0.8f;
+                    for (int side = -1; side <= 1; side += 2)
+                        DrawRect(pixels, resolution, start.transform.position + approach * 0.5f +
+                            across * (side * frontage * 0.21f), across, approach.normalized,
+                            new Vector2(frontage * 0.29f, approach.magnitude), new Color32(201, 188, 177, 255));
+                }
+            }
+
             IReadOnlyList<GeneratedRoad> roads = m_generator.GeneratedRoads;
             // Union all sidewalk/curb outlines before asphalt: adjacent tiles have no seams.
             for (int pass = 0; pass < 3; pass++)
@@ -275,16 +307,33 @@ namespace CouchGuys.Gameplay.Delivery
             {
                 GeneratedRoad road = roads[i];
                 if (road == null) continue;
+                float margin = pass == 0 ? m_sidewalkWidth : pass == 1 ? m_curbWidth : 0f;
+                Color32 colour = pass == 0 ? RoadEdge : pass == 1 ? Curb : Road;
                 DrawRect(pixels, resolution, road.transform.position, road.transform.right,
-                    road.transform.forward, Vector2.one * (m_generator.TileSize +
-                        (pass == 0 ? m_sidewalkWidth * 2f : pass == 1 ? m_curbWidth * 2f : 0f)),
-                    pass == 0 ? RoadEdge : pass == 1 ? Curb : Road);
+                    road.transform.forward, Vector2.one * (tile + margin * 2f), colour);
+                RoundJunctions(pixels, resolution, road, margin, colour);
             }
+            // Paint crossings last so a neighbouring lane dash cannot bleed through.
+            for (int pass = 0; pass < 2; pass++)
             for (int i = 0; i < roads.Count; i++)
-                if (roads[i] != null) DrawRoadDetails(pixels, resolution, roads[i]);
+            {
+                var road = roads[i];
+                if (road == null) continue;
+                int links = (int)road.Connections;
+                bool junction = (links & 5) != 0 && (links & 10) != 0;
+                if (junction == (pass == 1)) DrawRoadDetails(pixels, resolution, road, junction);
+            }
 
             IReadOnlyList<GeneratedProperty> properties = m_generator.GeneratedProperties;
             var iconPixels = new Dictionary<Texture2D, Color32[]>();
+            void Stamp(Texture2D icon, Vector3 position, float width, Transform house = null)
+            {
+                if (icon == null || !icon.isReadable) return;
+                if (!iconPixels.TryGetValue(icon, out var source))
+                    iconPixels.Add(icon, source = icon.GetPixels32());
+                DrawHouseIcon(pixels, resolution, position, house, Vector2.one * width, icon, source);
+            }
+
             for (int i = 0; i < properties.Count; i++)
             {
                 GeneratedProperty property = properties[i];
@@ -305,42 +354,93 @@ namespace CouchGuys.Gameplay.Delivery
                         Vector3.Cross(Vector3.up, driveway.normalized), driveway.normalized,
                         new Vector2(property.ReservedDrivewayWidth, driveway.magnitude), RoadEdge);
                 Texture2D icon = property.MinimapHouseIcon != null ? property.MinimapHouseIcon : m_defaultHouseIcon;
-                if (icon == null) continue;
-                if (!iconPixels.TryGetValue(icon, out var source))
-                {
-                    source = icon.GetPixels32();
-                    iconPixels.Add(icon, source);
-                }
                 Vector3 centre = property.VisualRoot != null ? property.VisualRoot.position : property.transform.position;
-                size = new Vector2(property.GridFootprint.x, property.GridFootprint.y) *
-                    (m_generator.TileSize * m_houseIconFill);
-                DrawHouseIcon(pixels, resolution, centre, property.transform, size, icon, source);
+                float width = Mathf.Min(property.GridFootprint.x, property.GridFootprint.y) * tile * m_houseIconFill;
+                Stamp(icon, centre, width, m_uprightHouses ? null : property.transform);
+                Vector3 garden = m_uprightHouses ? new Vector3(-0.28f, 0, -0.42f) :
+                    property.transform.right * 0.28f + property.transform.forward * 0.42f;
+                Stamp(m_hedgeIcon, centre + garden * width, width * 0.36f);
             }
 
-            StartingArea start = m_generator.GeneratedStartingArea;
             if (start != null)
             {
                 Vector2 size = new(start.GridFootprint.x * m_generator.TileSize * 0.8f,
                     start.GridFootprint.y * m_generator.TileSize * 0.8f);
-                DrawRect(pixels, resolution, start.transform.position, start.transform.right,
-                    start.transform.forward, size, Depot);
+                if (m_depotIcon != null && m_depotIcon.isReadable)
+                    Stamp(m_depotIcon, start.transform.position, Mathf.Min(size.x, size.y));
+                else
+                    DrawRect(pixels, resolution, start.transform.position, start.transform.right,
+                        start.transform.forward, size, Depot);
             }
 
-            m_mapTexture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, false)
+            // Only decorate empty lawn. Keep generated roads, driveways and landmarks clear.
+            var random = new System.Random(312);
+            for (float z = m_mapBounds.min.z + tile; z < m_mapBounds.max.z; z += tile * 1.7f)
+            for (float x = m_mapBounds.min.x + tile; x < m_mapBounds.max.x; x += tile * 1.7f)
+            {
+                float px = x + ((float)random.NextDouble() - 0.5f) * tile;
+                float pz = z + ((float)random.NextDouble() - 0.5f) * tile;
+                float width = tile * (0.65f + 0.35f * (float)random.NextDouble());
+                if (m_treeIcon != null && IsLawn(pixels, resolution, px, pz, width * 0.5f))
+                    Stamp(m_treeIcon, new Vector3(px, 0, pz), width);
+            }
+
+            m_mapTexture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, true)
             {
                 name = "Generated Neighbourhood Minimap",
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp
             };
             m_mapTexture.SetPixels32(pixels);
-            m_mapTexture.Apply(false, true);
+            m_mapTexture.Apply(true, true);
         }
 
-        private void DrawRoadDetails(Color32[] pixels, int resolution, GeneratedRoad road)
+        private bool IsLawn(Color32[] pixels, int resolution, float x, float z, float half)
+        {
+            int left = WorldToPixel(x - half, m_mapBounds.min.x, m_mapBounds.size.x, resolution);
+            int right = WorldToPixel(x + half, m_mapBounds.min.x, m_mapBounds.size.x, resolution);
+            int bottom = WorldToPixel(z - half, m_mapBounds.min.z, m_mapBounds.size.z, resolution);
+            int top = WorldToPixel(z + half, m_mapBounds.min.z, m_mapBounds.size.z, resolution);
+            for (int y = bottom; y <= top; y++)
+            for (int column = left; column <= right; column++)
+            {
+                Color32 pixel = pixels[y * resolution + column];
+                if (!SameColour(pixel, m_lawn) && !SameColour(pixel, m_lawnStripe)) return false;
+            }
+            return true;
+        }
+
+        private static bool SameColour(Color32 a, Color32 b) =>
+            a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+
+        // Fill the wedge between adjoining road arms, outside a quarter circle.
+        private void RoundJunctions(Color32[] pixels, int resolution, GeneratedRoad road, float margin, Color32 colour)
         {
             float tile = m_generator.TileSize;
-            // Two texels survive bilinear downsampling to the compact HUD.
-            float lineWidth = Mathf.Max(0.35f, Mathf.Max(m_mapBounds.size.x, m_mapBounds.size.z) / resolution * 2f);
+            float radius = tile * 0.35f - margin;
+            if (radius <= 0f) return;
+            int links = (int)road.Connections;
+            float step = Mathf.Min(m_mapBounds.size.x, m_mapBounds.size.z) / resolution;
+            for (int side = 0; side < 4; side++)
+            {
+                if ((links & (1 << side)) == 0 || (links & (1 << ((side + 1) % 4))) == 0) continue;
+                Vector3 a = side == 0 ? road.transform.forward : side == 1 ? road.transform.right :
+                    side == 2 ? -road.transform.forward : -road.transform.right;
+                Vector3 b = Vector3.Cross(Vector3.up, a);
+                Vector3 corner = road.transform.position + (a + b) * (tile * 0.5f + margin);
+                for (float d = 0; d < radius; d += step)
+                {
+                    float span = radius - Mathf.Sqrt(d * (2f * radius - d));
+                    DrawRect(pixels, resolution, corner + a * d + b * (span * 0.5f),
+                        a, b, new Vector2(step * 1.1f, span), colour);
+                }
+            }
+        }
+
+        private void DrawRoadDetails(Color32[] pixels, int resolution, GeneratedRoad road, bool junction)
+        {
+            float tile = m_generator.TileSize;
+            float lineWidth = Mathf.Max(tile * 0.09f, Mathf.Max(m_mapBounds.size.x, m_mapBounds.size.z) / resolution);
             for (int side = 0; side < 4; side++)
             {
                 Vector3 outward = side == 0 ? road.transform.forward : side == 1 ? road.transform.right :
@@ -349,9 +449,18 @@ namespace CouchGuys.Gameplay.Delivery
                 bool connected = ((int)road.Connections & (1 << side)) != 0;
                 if (connected)
                 {
-                    for (int dash = 0; dash < 2; dash++)
-                        DrawRect(pixels, resolution, road.transform.position + outward * tile * (0.22f + dash * 0.23f),
-                            tangent, outward, new Vector2(lineWidth, tile * 0.12f), Lane);
+                    if (junction)
+                    {
+                        DrawRect(pixels, resolution, road.transform.position + outward * tile * 0.85f,
+                            tangent, outward, new Vector2(tile * 0.22f, tile * 0.5f), Road);
+                        for (int stripe = 0; stripe < 4; stripe++)
+                            DrawRect(pixels, resolution, road.transform.position + outward * tile * 0.94f +
+                                tangent * (stripe - 1.5f) * tile * 0.195f, tangent, outward,
+                                new Vector2(tile * 0.11f, tile * 0.22f), Color.white);
+                    }
+                    else
+                        DrawRect(pixels, resolution, road.transform.position + outward * tile * 0.25f,
+                            tangent, outward, new Vector2(lineWidth, tile * 0.26f), Lane);
                 }
                 else if (m_sidewalkWidth > 0f)
                 {
@@ -366,17 +475,15 @@ namespace CouchGuys.Gameplay.Delivery
         private void DrawHouseIcon(Color32[] pixels, int resolution, Vector3 centre, Transform house,
             Vector2 size, Texture2D icon, Color32[] source)
         {
-            // Authored front is +Z; generated artwork has its front at the bottom.
-            Vector2 right = new(-house.right.x, -house.right.z);
-            Vector2 forward = new(-house.forward.x, -house.forward.z);
-            right.Normalize();
-            forward.Normalize();
-            Vector2 half = size * 0.5f;
-            float extentX = Mathf.Abs(right.x) * half.x + Mathf.Abs(forward.x) * half.y;
-            float extentZ = Mathf.Abs(right.y) * half.x + Mathf.Abs(forward.y) * half.y;
+            // A null orientation keeps illustrated facades upright on the north-up map.
+            Vector2 right = house == null ? Vector2.right : new Vector2(-house.right.x, -house.right.z).normalized;
+            Vector2 forward = house == null ? Vector2.up : new Vector2(-house.forward.x, -house.forward.z).normalized;
+            float shadow = house == null ? size.y * 0.045f : 0f;
+            float extentX = (Mathf.Abs(right.x) * size.x + Mathf.Abs(forward.x) * size.y) * 0.5f;
+            float extentZ = (Mathf.Abs(right.y) * size.x + Mathf.Abs(forward.y) * size.y) * 0.5f;
             int minX = WorldToPixel(centre.x - extentX, m_mapBounds.min.x, m_mapBounds.size.x, resolution);
             int maxX = WorldToPixel(centre.x + extentX, m_mapBounds.min.x, m_mapBounds.size.x, resolution);
-            int minY = WorldToPixel(centre.z - extentZ, m_mapBounds.min.z, m_mapBounds.size.z, resolution);
+            int minY = WorldToPixel(centre.z - extentZ - shadow, m_mapBounds.min.z, m_mapBounds.size.z, resolution);
             int maxY = WorldToPixel(centre.z + extentZ, m_mapBounds.min.z, m_mapBounds.size.z, resolution);
             for (int y = minY; y <= maxY; y++)
             for (int x = minX; x <= maxX; x++)
@@ -385,11 +492,17 @@ namespace CouchGuys.Gameplay.Delivery
                     PixelToWorld(y, m_mapBounds.min.z, m_mapBounds.size.z, resolution) - centre.z);
                 float u = Vector2.Dot(offset, right) / size.x + 0.5f;
                 float v = Vector2.Dot(offset, forward) / size.y + 0.5f;
-                if (u < 0f || u > 1f || v < 0f || v > 1f) continue;
-                int sx = Mathf.Clamp(Mathf.RoundToInt(u * (icon.width - 1)), 0, icon.width - 1);
-                int sy = Mathf.Clamp(Mathf.RoundToInt(v * (icon.height - 1)), 0, icon.height - 1);
-                Color32 sample = source[sy * icon.width + sx];
-                if (sample.a == 0) continue;
+                if (u < 0f || u > 1f || v > 1f) continue;
+                int sx = Mathf.RoundToInt(u * (icon.width - 1));
+                int sy = Mathf.RoundToInt(v * (icon.height - 1));
+                Color32 sample = sy < 0 ? default : source[sy * icon.width + sx];
+                if (sample.a == 0)
+                {
+                    if (shadow == 0f) continue;
+                    int shadowY = sy + Mathf.RoundToInt(shadow / size.y * (icon.height - 1));
+                    if ((uint)shadowY >= icon.height || source[shadowY * icon.width + sx].a < 128) continue;
+                    sample = new Color32(39, 40, 47, 65);
+                }
                 int index = y * resolution + x;
                 Color32 background = pixels[index];
                 int a = sample.a;
@@ -654,7 +767,8 @@ namespace CouchGuys.Gameplay.Delivery
                 Vector3 position = destinationMarker ? destination.transform.position : job.Couch.transform.position;
                 Vector2 offset = Offset(m_localHealth.transform.position, position);
                 marker.Rect.anchoredPosition = primary ? m_waypointRect.anchoredPosition :
-                    Vector2.ClampMagnitude(offset / m_visibleRadiusMetres, 0.92f) * m_markerRadius;
+                    Vector2.ClampMagnitude(offset / m_visibleRadiusMetres,
+                        destinationMarker ? 0.92f : Mathf.Max(0f, 1f - m_pickupSize * 0.55f / m_markerRadius)) * m_markerRadius;
                 if (destinationMarker && !primary)
                     marker.Rect.anchoredPosition = SeparateDestinationMarker(marker.Rect.anchoredPosition,
                         m_markerRadius * 0.92f);
@@ -698,12 +812,12 @@ namespace CouchGuys.Gameplay.Delivery
             var image = rect.GetComponent<Image>();
             // Existing waypoint supplies the primary highlight/edge arrow; this marker adds its number.
             image.enabled = !primary;
-            image.sprite = destination ? m_waypointSprite : m_hud.View.m_deliveryCouchSprite;
-            image.color = destination ? new Color(1f, 0.85f, 0.25f, 0.75f) : new Color(1f, 0.72f, 0.12f);
+            image.sprite = destination ? m_waypointSprite : m_pickupIcon != null ? m_pickupIcon : m_hud.View.m_deliveryCouchSprite;
+            image.color = destination ? new Color(1f, 0.85f, 0.25f, 0.75f) : Color.white;
             image.preserveAspect = true;
             rect.localRotation = Quaternion.identity;
             rect.sizeDelta = destination ? Vector2.one * (primary ? 34f : 34f * m_secondaryDestinationScale) :
-                new Vector2(28f, 22f);
+                Vector2.one * m_pickupSize;
             if (label == null) return;
             label.gameObject.SetActive(destination);
             if (destination)

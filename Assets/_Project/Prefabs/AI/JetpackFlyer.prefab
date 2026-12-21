@@ -13514,6 +13514,7 @@ MonoBehaviour:
   m_settings: {fileID: 11400000, guid: 749d7337fc4d49343bf1c244c2491aee, type: 2}
   m_body: {fileID: 5924027918282921700}
   m_mountedJetpack: {fileID: 4550016656733359823}
+  m_smokePrefab: {fileID: 3616435893044514107, guid: 3bb34fdc33a632a40b72ea3d7931977a, type: 3}
   m_bodyCollider: {fileID: 6724694620553982040}
   m_flightHitCollider: {fileID: 6125689741245378630}
   m_flightAudio: {fileID: 762952297177110493}

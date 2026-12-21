@@ -47,8 +47,27 @@ namespace CouchGuys.Input
         }
         public bool GameplaySuppressionRequested => m_gameplaySuppressed;
         public bool ScriptedRideActive => m_scriptedRide;
-        private bool GameplaySuppressed => m_gameplaySuppressed || MenuBlocked || m_emoteWheelOpen;
-        public bool CanOpenEmoteWheel => isActiveAndEnabled && (!m_gameplaySuppressed || m_scriptedRide) && !MenuBlocked && !m_emoteWheelOpen && Time.timeScale > 0f;
+        private Player.PlayerCouchCarrier m_carrier;
+        private bool GrabBusy => m_carrier != null && m_carrier.InTeammateGrab;
+        internal bool BreakFreeHeld => (m_jumpAction?.IsPressed() ?? false) || Gamepad.current?.buttonSouth.isPressed == true;
+        internal bool GrabInteract => m_consumedInteractFrame != Time.frameCount &&
+            ((m_interactAction?.WasPressedThisFrame() ?? false) || Gamepad.current?.buttonNorth.wasPressedThisFrame == true);
+        internal bool AimingCouch { get; set; }
+        internal float CouchHeading { get; set; }
+        internal bool CouchInputAvailable => isActiveAndEnabled && !MenuBlocked && !m_gameplaySuppressed &&
+            !m_emoteWheelOpen && Time.timeScale > 0 && (Application.isFocused || Application.isBatchMode);
+        internal bool CouchPad => Gamepad.current != null && (Gamepad.current.buttonWest.isPressed ||
+            Gamepad.current.rightTrigger.isPressed || Gamepad.current.rightStick.IsActuated(.15f));
+        internal bool CouchInteract => CouchInputAvailable && m_consumedInteractFrame != Time.frameCount &&
+            (VehicleInteractPressedThisFrame || (Gamepad.current?.buttonWest.wasPressedThisFrame ?? false));
+        internal void ConsumeCouchInteract() => m_consumedInteractFrame = Time.frameCount;
+        internal bool CouchFireDown => (m_shootAction?.WasPressedThisFrame() ?? false) ||
+            (Gamepad.current?.rightTrigger.wasPressedThisFrame ?? false);
+        internal bool CouchFireHeld => VehicleShootHeld || (Gamepad.current?.rightTrigger.isPressed ?? false);
+        internal Vector2 CouchLook => VehicleLook + CouchGuys.UI.GameSettings.AdjustLook(
+            Gamepad.current?.rightStick.ReadValue() ?? Vector2.zero, true) * (1000f * Time.deltaTime);
+        private bool GameplaySuppressed => AimingCouch || m_gameplaySuppressed || MenuBlocked || m_emoteWheelOpen;
+        public bool CanOpenEmoteWheel => !GrabBusy && !AimingCouch && isActiveAndEnabled && (!m_gameplaySuppressed || m_scriptedRide) && !MenuBlocked && !m_emoteWheelOpen && Time.timeScale > 0f;
         public bool CanContinueEmoteWheel => isActiveAndEnabled && (!m_gameplaySuppressed || m_scriptedRide) && !MenuBlocked && Time.timeScale > 0f;
         public bool EmotePressedThisFrame => m_emoteAction?.WasPressedThisFrame() ?? false;
         public bool EmoteHeld => m_emoteAction?.IsPressed() ?? false;
@@ -76,8 +95,8 @@ namespace CouchGuys.Input
         public Vector2 VehicleLook => MenuBlocked || m_emoteWheelOpen ? Vector2.zero : AdjustedLook();
         public bool ScriptedRideJumpPressedThisFrame => m_scriptedRide && !MenuBlocked && !m_emoteWheelOpen && (m_jumpAction?.WasPressedThisFrame() ?? false);
         /// <summary>Unfiltered interact state used to support hold-to-enter/exit while player gameplay is suppressed.</summary>
-        public bool VehicleInteractHeld => !MenuBlocked && (m_interactAction?.IsPressed() ?? false);
-        public bool VehicleInteractPressedThisFrame => m_consumedInteractFrame != Time.frameCount && !MenuBlocked && (m_interactAction?.WasPressedThisFrame() ?? false);
+        public bool VehicleInteractHeld => !GrabBusy && !MenuBlocked && (m_interactAction?.IsPressed() ?? false);
+        public bool VehicleInteractPressedThisFrame => !GrabBusy && m_consumedInteractFrame != Time.frameCount && !MenuBlocked && (m_interactAction?.WasPressedThisFrame() ?? false);
         public bool VehicleHornPressedThisFrame => !MenuBlocked && (Mouse.current?.leftButton.wasPressedThisFrame ?? false);
         public bool VehicleShootHeld => !MenuBlocked && (m_shootAction?.IsPressed() ?? false);
         public Vector2 Look => !GameplaySuppressed ? AdjustedLook() : Vector2.zero;
@@ -87,9 +106,9 @@ namespace CouchGuys.Input
         public bool GiveUpHeld => isActiveAndEnabled && !MenuBlocked && !m_emoteWheelOpen &&
             Application.isFocused && Time.timeScale > 0f && (Keyboard.current?.spaceKey.isPressed ?? false);
         public bool SprintHeld => !GameplaySuppressed && (m_sprintAction?.IsPressed() ?? false);
-        public bool InteractPressedThisFrame => m_consumedInteractFrame != Time.frameCount && !GameplaySuppressed && (m_interactAction?.WasPressedThisFrame() ?? false);
-        public bool ShootHeld => !GameplaySuppressed && (m_shootAction?.IsPressed() ?? false);
-        public bool ShootPressedThisFrame => !GameplaySuppressed && (m_shootAction?.WasPressedThisFrame() ?? false);
+        public bool InteractPressedThisFrame => !GrabBusy && !GameplaySuppressed && GrabInteract;
+        public bool ShootHeld => !GrabBusy && !GameplaySuppressed && (m_shootAction?.IsPressed() ?? false);
+        public bool ShootPressedThisFrame => !GrabBusy && !GameplaySuppressed && (m_shootAction?.WasPressedThisFrame() ?? false);
         public bool DropWeaponPressedThisFrame => !GameplaySuppressed && (Keyboard.current?.qKey.wasPressedThisFrame ?? false);
         public bool DropWeaponHeld => !GameplaySuppressed && (Keyboard.current?.qKey.isPressed ?? false);
         public bool DropWeaponReleasedThisFrame => !GameplaySuppressed && (Keyboard.current?.qKey.wasReleasedThisFrame ?? false);
@@ -147,6 +166,7 @@ namespace CouchGuys.Input
 
         private void Awake()
         {
+            m_carrier = GetComponent<Player.PlayerCouchCarrier>();
             if (m_inputActions != null)
             {
                 // Each network player needs an independent action-map instance. Disabling a

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using CouchGuys.Gameplay.Enemies;
+using CouchGuys.Gameplay.Depot;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Gameplay.Weapons;
 using CouchGuys.Player;
@@ -195,6 +196,18 @@ public static class ValidateBaseballBatRobot
         ((SyncVar<NetworkObject>)Get(target.GetComponent<PlayerTruckInteractor>(),"m_currentTruckObject")).Value=null;
         Check(vehicleRobot.TargetBody==target,"Exiting the truck resumes attacks against the same player");
         vehicleRobot.enabled=false; // Keep the original combat fixture from interrupting the drop checks.
+        var zone=new GameObject("Depot boundary regression");
+        zone.transform.position=new Vector3(32,0,55);
+        zone.AddComponent<Unity.AI.Navigation.NavMeshModifierVolume>().size=new Vector3(6,6,6);
+        zone.AddComponent<DepotSafeZone>();
+        var trapped=Object.Instantiate(settings.Prefab,zone.transform.position-Vector3.right*2,Quaternion.identity);
+        trapped.ConfigureServer(settings,target);host.ServerManager.Spawn(trapped.NetworkObject);
+        var agent=trapped.GetComponent<NavMeshAgent>();
+        Check((agent.areaMask & (1<<DepotSafeZone.NavigationArea))==0,"Robot excludes depot navigation area");
+        yield return new WaitForSeconds(.6f);
+        Check(!DepotSafeZone.ContainsExpanded(trapped.transform.position,agent.radius)&&agent.isOnNavMesh&&agent.hasPath,
+            "Robot displaced inside depot clears the boundary and resumes pursuit");
+        host.ServerManager.Despawn(trapped.NetworkObject);Object.Destroy(zone);
         var dropRobot=Object.Instantiate(settings.Prefab,new Vector3(25,0,70),Quaternion.identity);dropRobot.ConfigureServer(settings,target);host.ServerManager.Spawn(dropRobot.NetworkObject);dropRobot.enabled=false;
         var dropHealth=dropRobot.GetComponent<ThiefHealth>();
         int batsBeforeDeath=Bats(host).Length;
@@ -208,13 +221,34 @@ public static class ValidateBaseballBatRobot
         dropHealth.ApplyDamageServer(200,Vector3.back,0);
         Check(Bats(host).Length==batsBeforeDeath+1,"Further damage to the corpse cannot create duplicate bat drops");
         yield return new WaitForSeconds(.3f);
+        var visual=dropRobot.GetComponentInChildren<Animator>(true);
+        Check(!visual.enabled&&!dropRobot.GetComponentInChildren<BaseballBatPresentation>(true).gameObject.activeSelf&&
+            visual.transform.position.y>batDeathPosition.y+1.5f&&Vector3.Distance(dropRobot.transform.position,batDeathPosition)<.01f,
+            "Unarmed robot tumbles above the stationary death point");
+        Check(Object.FindObjectsByType<RocketExplosionVfx>(FindObjectsSortMode.None).Any(v=>Vector3.Distance(v.transform.position,batDeathPosition)<1.5f),
+            "Death explosion plays at the robot");
+        var observer=Robots(remote).First(r=>r.ObjectId==dropRobot.ObjectId);
+        Check(!observer.GetComponentInChildren<Animator>(true).enabled&&!observer.GetComponentInChildren<BaseballBatPresentation>(true).gameObject.activeSelf,
+            "Observer sees the unarmed tumbling robot");
         Check(Bats(remote).Any(p=>p.NetworkObject.ObjectId==droppedBat.NetworkObject.ObjectId),"Remote observer receives the single networked bat drop" );
+        float low=visual.transform.position.y;
+        until=Time.realtimeSinceStartup+1.5f;
+        while(visual&&visual.gameObject.activeSelf&&Time.realtimeSinceStartup<until)
+        {
+            low=Mathf.Min(low,visual.transform.position.y);
+            if(visual.transform.position.y>low+.35f)break;
+            yield return null;
+        }
+        Check(visual&&visual.transform.position.y>low+.35f&&low<batDeathPosition.y+1f,
+            "Robot rebounds from the floor after its initial launch");
         late=Manager("Bat robot late observer");yield return null;late.ClientManager.StartConnection();until=Time.realtimeSinceStartup+12;while((!late.IsClientStarted||host.ServerManager.Clients.Count<3)&&Time.realtimeSinceStartup<until)yield return null;Scenes();yield return new WaitForSeconds(.3f);
         Check(late.IsClientStarted&&Robots(late).Any(r=>r.Target&&r.Target.NetworkObject.ObjectId==target.NetworkObject.ObjectId),"Late observer receives the live robot and fixed target");
         Check(Bats(late).Any(p=>p.NetworkObject.ObjectId==droppedBat.NetworkObject.ObjectId),"Late joiner receives the existing collectible bat drop");
         yield return new WaitForSeconds(3f);
         Check(!dropRobot||!dropRobot.IsSpawned,"Dead enemy still despawns using existing enemy death cleanup");
         Check(droppedBat&&droppedBat.IsSpawned&&droppedBat.CanBePickedUp,"Bat pickup remains collectible after the corpse despawns");
+        Check(Vector3.ProjectOnPlane(droppedBat.transform.position-batDeathPosition,Vector3.up).magnitude<.75f,
+            "Bat settles at the death spot independently of the robot bounce");
         vehicleRobot.enabled=true;
         // Isolate target invalidation from the full game's game-over scene transition.
         ((SyncVar<float>)Get(target,"m_currentHealth")).Value=0;

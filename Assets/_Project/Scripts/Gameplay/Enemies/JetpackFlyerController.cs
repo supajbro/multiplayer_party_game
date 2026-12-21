@@ -13,6 +13,8 @@ namespace CouchGuys.Gameplay.Enemies
         [SerializeField] private JetpackFlyerSettings m_settings;
         [SerializeField] private Rigidbody m_body;
         [SerializeField] private GameObject m_mountedJetpack;
+        [SerializeField] private JetpackSmoke m_smokePrefab;
+        private JetpackSmoke m_smoke;
         [SerializeField] private Collider m_bodyCollider;
         [Tooltip("Generous airborne bullet target. Disabled as soon as the flyer is shot down; the body collider handles the crash and recovery.")]
         [SerializeField] private Collider m_flightHitCollider;
@@ -50,18 +52,31 @@ namespace CouchGuys.Gameplay.Enemies
             ChooseWaypoint();
         }
         public override void OnStartClient() { base.OnStartClient();ApplyPresentation(); }
-        public override void OnStopClient() { StopAudio();base.OnStopClient(); }
-        private void OnDisable() => StopAudio();
+        public override void OnStopClient() { StopFlightEffects();base.OnStopClient(); }
+        private void OnDisable() => StopFlightEffects();
         private void Update() => ApplyPresentation();
-        private void StopAudio() { if (m_flightAudio != null) m_flightAudio.Stop(); }
+        private void StopFlightEffects()
+        {
+            if (m_flightAudio != null) m_flightAudio.Stop();
+            if (m_smoke != null) m_smoke.Present(false);
+        }
         private void ApplyPresentation()
         {
             if (m_flightHitCollider != null && m_flightHitCollider.enabled != IsFlying)
                 m_flightHitCollider.enabled = IsFlying;
             if (m_mountedJetpack != null && m_mountedJetpack.activeSelf != m_showMountedPack.Value)
                 m_mountedJetpack.SetActive(m_showMountedPack.Value);
+            bool flying = IsClientInitialized && IsFlying;
+            bool emitting = flying && m_mountedJetpack != null && m_mountedJetpack.activeInHierarchy;
+            if (emitting && m_smoke == null && m_smokePrefab != null)
+            {
+                // Keep the trail visible as it dissipates after the pack is hidden.
+                m_smoke = Instantiate(m_smokePrefab, transform, false);
+                m_smoke.Follow(m_mountedJetpack.transform);
+            }
+            if (m_smoke != null) m_smoke.Present(emitting);
             if (m_flightAudio == null) return;
-            if (IsClientInitialized && IsFlying)
+            if (flying)
             {
                 if (!m_flightAudio.isPlaying) m_flightAudio.Play();
             }

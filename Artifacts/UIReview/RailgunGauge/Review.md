@@ -1,0 +1,9 @@
+# Railgun gauge review
+
+The targets were ArtSource/UI/RailgunConcept.png and RailgunScale.png. Headless Unity rendered the saved PlayerWeaponHud prefab in a staged project. The probe populated PlayerWeaponController with synthetic synchronized state and invoked PresentWeapon. The reticle is the capture harness reference. Street and Town use existing gameplay captures as backgrounds. These checks do not simulate a live host or guest.
+
+Each pass contains full frames and native crops with the Detail suffix. The 1920×1080 cases cover PairBoost, PairCooling, PairSolo, PairStreet and PairTown. PairBright is 1280×720 at full charge, PairEmpty is 1440×1080 at zero, and PairWide is 2560×1080 at 1%.
+
+1. [First pass](Pass01/PairBrightDetail.png) reproduced both rows at their fixed offsets. The gun and bolt lost their upper edges on the pale 720p backdrop.
+2. [Second pass](Pass02/PairBrightDetail.png) added edge contrast. The heavy dark rim around the segments competed with the existing jetpack track. The muzzle pulse touched the barrel at small sizes. All paired cases passed before the broader legacy layout suite stopped at its default empty delivery frame assertion. Delivery assets were outside scope and unchanged.
+3. [Final pass](Pass03/PairStreetDetail.png) restored the track shadow, softened the icon outlines and separated the pulse. The current project TMP font and number material were copied into staging again before this sweep. [Dual timers](Pass03/PairCoolingDetail.png) remain independent. The railgun retains its position [alone](Pass03/PairSoloDetail.png). All eight cases and the cooldown onset, final tenth, recovery, unequip and rebind [checks](Pass03/Checks.txt) passed. The new sprites and local prefab references resolved. No live multiplayer session or performance profiling was run.

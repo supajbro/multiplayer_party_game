@@ -39,7 +39,7 @@ namespace CouchGuys.Networking
             m_owner.IsClientInitialized && m_owner.CanUseDebugFeatures;
         private static readonly string[] Tabs = { "Player", "Spawnables", "AI teammates", "Performance", "Recording" };
         private static readonly string[] TeammateNames =
-            { "Human Support", "Combat", "Carrier", "Support", "Trolley" };
+            { "Human Support", "Combat", "Carrier", "Support", "Trolley", "Grabber" };
         private static readonly string[] SpawnNames =
             { "Pistol", "Assault Rifle", "Shotgun", "Truck", "Grapple Gun", "Rocket Launcher", "Baseball Bat", "Magnetic Hoverboard", "Spawn Wheelie Squad", "Jetpack", "Balloon Gun", "Gnome Railgun" };
 

@@ -3646,7 +3646,7 @@ NavMeshAgent:
   m_AutoRepath: 1
   m_Height: 1.9
   m_BaseOffset: 0
-  m_WalkableMask: 4294967295
+  m_WalkableMask: 4294967287
   m_ObstacleAvoidanceType: 4
 --- !u!114 &5522816740361142849
 MonoBehaviour:
@@ -3694,6 +3694,9 @@ MonoBehaviour:
   m_health: {fileID: 5522816740361142849}
   m_animator: {fileID: 6032321119426252381}
   m_batPresentation: {fileID: 6597616747512781997}
+  m_deathExplosion: {fileID: 9053460245295789429, guid: acba88a1e79a35045bbe01fadaa860ea, type: 3}
+  m_explosionRadius: 2.6
+  m_launchSpeed: 10
   m_hitMask:
     serializedVersion: 2
     m_Bits: 4294967295

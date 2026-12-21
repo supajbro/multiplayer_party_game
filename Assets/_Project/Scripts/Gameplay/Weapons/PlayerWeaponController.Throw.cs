@@ -18,7 +18,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private bool CanReleaseItemLocally => IsOwner && m_input != null && m_input.CanReleaseCarriedItem &&
             m_health != null && m_health.IsAlive && !m_health.IsKnockedDown &&
-            !(m_couchCarrier != null && m_couchCarrier.IsCarrying) && m_equippedIndex.Value >= 0;
+            !(m_couchCarrier != null && m_couchCarrier.HandsBusy) && m_equippedIndex.Value >= 0;
 
         private void UpdateItemReleaseInput()
         {

@@ -71,6 +71,15 @@ namespace CouchGuys.Player
             public bool Valid;
         }
 
+        private float m_powerMultiplier = 1f;
+        internal void SetTeammateAnchor(Vector3 centre) => m_attachmentOffset = centre;
+
+        internal void SetTeammatePower(float power, bool struggling)
+        {
+            float pulse = struggling && !UI.GameSettings.ReducedMotion ? .8f + .2f * Mathf.Sin(m_age * 18f) : 1f;
+            m_powerMultiplier = (1f + power) * pulse;
+        }
+
         public void ConfigureTrolley(Color colour,float intensity,float attach,float release)
         {m_colour=colour;m_intensity=intensity;m_attachTime=attach;m_dissipateTime=release;}
 
@@ -123,6 +132,16 @@ namespace CouchGuys.Player
             // Leave room for the moving bands to emerge from under long bodies like the sled.
             float minimumRadius = Mathf.Max(m_objectRingRadius * m_objectScale, Mathf.Max(extents.x, extents.y) * .85f);
             m_objectRingRadii = Vector2.Max(Vector2.one * minimumRadius, extents * 1.44f);
+        }
+
+        internal void BreakFreeBurst()
+        {
+            if (m_released || UI.GameSettings.ReducedMotion) return;
+            m_attachBurst.transform.position = m_end;
+            var main = m_attachBurst.main;
+            main.startColor = m_colour;
+            SetAppearance(m_burstRenderer, RenderMode.Spark, 1f, 0f, 0f);
+            m_attachBurst.Play();
         }
 
         public void Release()
@@ -356,7 +375,7 @@ namespace CouchGuys.Player
 
         private void SetAppearance(Renderer renderer, RenderMode mode, float fade, float phase, float time)
         {
-            m_properties.SetFloat(Intensity, m_turret ? m_turretIntensity : m_intensity);
+            m_properties.SetFloat(Intensity, m_turret ? m_turretIntensity : m_intensity * m_powerMultiplier);
             m_properties.SetColor(Tint, m_colour);
             m_properties.SetFloat(Mode, (float)mode);
             m_properties.SetVector(Animation, new Vector4(fade, phase, time, 0f));

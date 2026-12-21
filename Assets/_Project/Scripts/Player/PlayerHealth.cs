@@ -1,4 +1,5 @@
 using CouchGuys.Gameplay.Depot;
+using CouchGuys.Gameplay.Traffic;
 using System;
 using System.Collections.Generic;
 using CouchGuys.Networking;
@@ -16,6 +17,24 @@ namespace CouchGuys.Player
     [DisallowMultipleComponent]
     public sealed class PlayerHealth : NetworkBehaviour
     {
+        internal PolicePhase WantedPhase { get; private set; }
+        internal int WantedLevel { get; private set; }
+        internal event Action<PolicePhase, int> WantedChanged;
+
+        internal void NotifyWantedServer(PolicePhase phase, int level)
+        {
+            if (IsSpawned && Owner.IsValid && Owner.IsActive)
+                WantedTargetRpc(Owner, phase, level);
+        }
+
+        [TargetRpc]
+        private void WantedTargetRpc(NetworkConnection connection, PolicePhase phase, int level)
+        {
+            WantedPhase = phase;
+            WantedLevel = level;
+            WantedChanged?.Invoke(phase, level);
+        }
+
         private static readonly List<PlayerHealth> s_instances = new();
 
         [Header("Health")]
@@ -112,7 +131,7 @@ namespace CouchGuys.Player
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             ((IsAiTeammate && IsServerInitialized && !Owner.IsValid) ||
              (!IsAiTeammate && Owner.IsValid && Owner.IsActive)) &&
-            (m_carrier == null || !m_carrier.IsCarrying) && (m_truck == null || m_truck.CurrentTruck == null);
+            (m_carrier == null || !m_carrier.HandsBusy) && (m_truck == null || m_truck.CurrentTruck == null);
         public bool HasReviveInteraction => FindReviveTarget() != null;
         public bool IsKnockedDown => m_knockedDown.Value;
         // Use replicated mount state for every damage/launch entry point, not local control pause.
@@ -199,6 +218,8 @@ namespace CouchGuys.Player
         public override void OnStopClient()
         {
             StopDownedSmoke();
+            WantedPhase = PolicePhase.Clear;
+            WantedLevel = 0;
             base.OnStopClient();
         }
 

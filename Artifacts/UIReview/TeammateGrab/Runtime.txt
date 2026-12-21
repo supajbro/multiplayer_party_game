@@ -1,0 +1,35 @@
+AI teammates debug menu validation
+PASS: SoloNetworkBootstrap has saved Grabber prefab
+PASS: SoloNetworkBootstrap: Grabber is network registered
+PASS: Unknown role has no prefab
+PASS: SteamMultiplayerBootstrap has saved Grabber prefab
+PASS: SteamMultiplayerBootstrap: Grabber is network registered
+PASS: Unknown role has no prefab
+PASS: AI teammates debug tab exists
+PASS: Grab preference in Controls navigation
+PASS: Preference fits 1280
+PASS: Preference fits 1440
+PASS: Preference fits 1920
+PASS: Preference fits 2560
+PASS: FishNet host connected
+PASS: Grabber button RPC spawns exactly one bot
+PASS: Grabber retains configured behavior and server authority
+PASS: Grabber spawns near requester in gameplay scene
+PASS: Rapid duplicate request is throttled
+PASS: Grabber spawn reaches client
+PASS: Bot caught requester at (20000.00, -0.66, 20000.00) from (20000.00, 0.08, 20001.85)
+PASS: Still carried after six seconds, raised above floor
+PASS: Saved magnetic aura instantiated
+PASS: Cancelling short escape keeps attachment
+PASS: Held Jump breaks grab
+PASS: Immunity prevents immediate regrab
+PASS: Grabber retries after immunity at (20000.00, 0.08, 20000.61) target (20000.00, -0.66, 19999.66) nav True
+PASS: Turning off grabs frees player
+PASS: Tap E grabs bot at (20000.00, -0.39, 20000.95) from (20000.00, -0.66, 19999.10) facing (0.00, 0.00, 1.00) camera (0.00, -0.21, 0.98)
+PASS: Tap E drops bot
+PASS: Bot respects preference after immunity expires
+PASS: Regrab for throw
+PASS: Charged throw moves bot from (20000.00, -0.39, 20000.95) to (20000.00, 0.08, 20007.69)
+PASS: Thrown bot recovers and catches player
+PASS: Holder despawn frees requester
+COMPLETE

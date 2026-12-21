@@ -91,8 +91,10 @@ namespace CouchGuys.Tests.Editor
                 Color asphalt = copy.GetPixel(Mathf.RoundToInt(20f / 40 * 255), Mathf.RoundToInt(22f / 40 * 255));
                 Assert.That(Vector4.Distance(seam, asphalt), Is.LessThan(0.02f), "No grass/sidewalk seam between connected tiles.");
                 Color grass = copy.GetPixel(128, Mathf.RoundToInt(35f / 40 * 255));
-                Assert.That(grass.g, Is.GreaterThan(grass.r * 1.4f));
-                Assert.That(grass.g, Is.GreaterThan(grass.b * 1.4f));
+                Assert.That(Vector4.Distance(grass, (Color)Get<Color32>(map, "m_lawn")), Is.LessThan(0.025f));
+                Color stripe = copy.GetPixel(155, Mathf.RoundToInt(35f / 40 * 255));
+                Assert.That(Vector4.Distance(stripe, (Color)Get<Color32>(map, "m_lawnStripe")), Is.LessThan(0.025f));
+                Assert.That(Vector4.Distance(grass, stripe), Is.GreaterThan(0.03f));
             }
             finally
             {
@@ -102,6 +104,27 @@ namespace CouchGuys.Tests.Editor
                 Object.DestroyImmediate(raster);
                 Set(map, "m_mapTexture", null);
             }
+        }
+
+        [TestCase("Assets/_Project/Prefabs/Players/Player.prefab")]
+        [TestCase("Assets/_Project/Prefabs/Player.prefab")]
+        public void SavedMapUsesIllustratedSceneryAndPickup(string path)
+        {
+            var map = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<NeighbourhoodMap>();
+            foreach (string field in new[] { "m_depotIcon", "m_treeIcon", "m_hedgeIcon" })
+            {
+                var texture = Get<Texture2D>(map, field);
+                Assert.That(texture, Is.Not.Null, field);
+                Assert.That(texture.isReadable, Is.True, field);
+                Assert.That(texture.GetPixels32()[0].a, Is.Zero, field);
+            }
+            var icon = Get<Sprite>(map, "m_pickupIcon");
+            Assert.That(icon, Is.Not.Null);
+            var marker = Object.Instantiate(Get<RectTransform>(map, "m_deliveryMarkerPrefab"));
+            m_objects.Add(marker.gameObject);
+            Call(map, "StyleDeliveryMarker", marker, marker.GetComponentInChildren<Text>(true), 0, false, false);
+            Assert.That(marker.GetComponent<Image>().sprite, Is.EqualTo(icon));
+            Assert.That(marker.GetComponent<Image>().color, Is.EqualTo(Color.white));
         }
 
         [Test]

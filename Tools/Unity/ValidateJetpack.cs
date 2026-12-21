@@ -303,27 +303,29 @@ public static class JetpackValidation
         var hud = Object.Instantiate(AssetDatabase.LoadAssetAtPath<PlayerWeaponHudView>("Assets/_Project/Prefabs/UI/PlayerWeaponHud.prefab"));
         hud.PresentWeapon(inventory);
         var hudData = new SerializedObject(hud);
-        var flightSlider = (UnityEngine.UI.Slider)hudData.FindProperty("m_jetpackFlightSlider").objectReferenceValue;
-        var fuelSlider = (UnityEngine.UI.Slider)hudData.FindProperty("m_jetpackFuelSlider").objectReferenceValue;
-        var status = (UnityEngine.UI.Text)hudData.FindProperty("m_jetpackFlightText").objectReferenceValue;
-        Check(!inventory.JetpackSelected && hud.m_ammoPanel.activeSelf && flightSlider.gameObject.activeInHierarchy &&
-            fuelSlider.gameObject.activeInHierarchy && status.text == "JETPACK FLIGHT",
-            "Grapple-style saved flight and fuel bars stay visible while carrying with another slot selected");
-        Check(Mathf.Abs(flightSlider.value - inventory.JetpackFlightFraction) < .001f &&
-            Mathf.Abs(fuelSlider.value - inventory.JetpackFuelFraction) < .001f,
-            "HUD presents separate current-flight and lifetime-energy fractions");
+        var flight = (UnityEngine.UI.Image)hudData.FindProperty("m_jetpackFlight").objectReferenceValue;
+        var fuelText = (TMPro.TMP_Text)hudData.FindProperty("m_jetpackFuelPercent").objectReferenceValue;
+        var countdown = (TMPro.TMP_Text)hudData.FindProperty("m_jetpackCountdown").objectReferenceValue;
+        var exhaust = (GameObject)hudData.FindProperty("m_jetpackExhaust").objectReferenceValue;
+        Check(!inventory.JetpackSelected && hud.m_ammoPanel.activeSelf && flight.gameObject.activeInHierarchy &&
+            fuelText.gameObject.activeInHierarchy && exhaust.activeInHierarchy && !countdown.gameObject.activeSelf,
+            "Jetpack thrust and fuel stay visible while carrying with another slot selected");
+        Check(Mathf.Abs(flight.fillAmount - inventory.JetpackFlightFraction) < .001f &&
+            fuelText.text == Mathf.Max(1, Mathf.RoundToInt(inventory.JetpackFuelFraction * 100f)) + "%",
+            "HUD presents current flight and lifetime fuel separately");
         until = Time.time + 1f;
         while (replica.JetpackFlightFraction <= 0f && Time.time < until) yield return null;
         Check(replica.JetpackActive && replica.JetpackFlightFraction > 0f,
             "Current flight drain replicates to the independent client");
         Call(inventory, "StopJetpackServer");
         hud.PresentWeapon(inventory);
-        Check(status.text.Contains("COOLDOWN") && flightSlider.value < .01f && fuelSlider.value > 0f,
-            "Burst cutoff shows an empty cooldown bar and retains the separate fuel bar");
+        Check(countdown.gameObject.activeSelf && countdown.text.EndsWith("s") && !exhaust.activeSelf &&
+            flight.fillAmount < .01f && fuelText.text != "0%",
+            "Cooldown starts with an empty gauge and retains lifetime fuel");
         ((SyncVar<float>)typeof(PlayerWeaponController).GetField("m_jetpackFuel", Private).GetValue(inventory)).Value = 0f;
         hud.PresentWeapon(inventory);
-        Check(status.text == "JETPACK EMPTY" && flightSlider.value == 0f && fuelSlider.value == 0f,
-            "Permanent exhaustion visibly empties both bars");
+        Check(!countdown.gameObject.activeSelf && flight.fillAmount == 0f && fuelText.text == "0%",
+            "Permanent exhaustion clears the gauge and shows zero fuel");
         Call(partnerCarrier, "ReleaseCurrentCarryableServer");
         Object.DestroyImmediate(partnerFloor);
         partner.transform.position += Vector3.right * 20f;

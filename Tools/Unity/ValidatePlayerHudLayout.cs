@@ -63,7 +63,7 @@ public static class ValidatePlayerHudLayout
         Check(view.m_ammoText.rectTransform.anchoredPosition == new Vector2(0, -92), "ammo below reticle");
         Check(view.m_minimapRoot.anchorMin == new Vector2(1, 0) && view.m_minimapRoot.pivot == new Vector2(1, 0), "minimap anchored bottom right");
         Check(view.m_grappleChargeSlider != null && Get(view, "m_railgunPanel") is GameObject &&
-            Get(view, "m_jetpackFlightSlider") is Slider && Get(view, "m_jetpackFuelSlider") is Slider,
+            Get(view, "m_jetpackFlight") is Image && Get(view, "m_jetpackFuelPercent") is TMPro.TMP_Text,
             "special weapon gauge references preserved");
         Check(view.m_slotIcons.Length == 5 && view.m_slotOutlines.Length == 5, "five saved inventory slots");
         Check(view.m_deliveryDetail.transform.parent == view.m_deliveryTitle.transform.parent,
@@ -135,20 +135,32 @@ public static class ValidatePlayerHudLayout
             Present(10);
             Check(((GameObject)Get(view, "m_railgunPanel")).activeSelf && !view.m_ammoText.gameObject.activeSelf, "railgun energy and heat presentation");
             var panel = (GameObject)Get(view, "m_railgunPanel");
-            var heatLabel = (Text)Get(view, "m_railgunHeatText");
-            var heatFill = (Image)Get(view, "m_railgunHeatFill");
-            Check(panel.GetComponentsInChildren<Slider>(true).Length == 2 &&
-                panel.GetComponentsInChildren<Text>(true).Length == 2 && heatLabel.text == "HEAT" &&
-                Mathf.Approximately(((Slider)Get(view, "m_railgunHeat")).value, .3f), "two railgun meters without charge or status UI");
-            Color normalHeat = heatFill.color;
+            var countdown = (TMPro.TMP_Text)Get(view, "m_railgunCountdown");
+            var energy = (TMPro.TMP_Text)Get(view, "m_railgunEnergyPercent");
+            var reserveFill = (Image)Get(view, "m_railgunReserve");
+            var pulse = (Image)Get(view, "m_railgunPulse");
+            Check(energy.text == "80%" && !countdown.gameObject.activeSelf &&
+                Mathf.Approximately(reserveFill.fillAmount, .7f), "energy and remaining thermal capacity");
+            Color ready = reserveFill.color;
             var state = (SyncVar<RailgunState>)Get(weapons, "m_railgunState");
+            inventory[4] = (int)PlayerWeaponType.Jetpack;
+            ((SyncVar<float>)Get(weapons, "m_jetpackFuel")).Value = 18f;
+            ((SyncVar<float>)Get(weapons, "m_jetpackCooldown")).Value = 2f;
+            state.Value = new RailgunState { Energy = 44, Heat = .67f, Overheated = true };
+            view.PresentWeapon(weapons);
+            var jetTimer = (TMPro.TMP_Text)Get(view, "m_jetpackCountdown");
+            Check(countdown.gameObject.activeSelf && countdown.text == "1.8s" && reserveFill.color != ready &&
+                jetTimer.gameObject.activeSelf && jetTimer.text == "2.0s", "independent recovery timers");
             state.Value = new RailgunState { Energy = 0, Heat = 1f, Overheated = true };
             view.PresentWeapon(weapons);
-            Check(heatLabel.text == "OVERHEATED" && heatFill.color != normalHeat &&
-                ((Slider)Get(view, "m_railgunEnergy")).value == 0f, "overheat warning and empty energy");
-            state.Value = new RailgunState { Energy = 80, Heat = .2f, Charging = true, Charge = .7f };
+            Check(energy.text == "0%" && !countdown.gameObject.activeSelf && reserveFill.fillAmount == 0f,
+                "empty energy takes priority over cooling");
+            state.Value = new RailgunState { Energy = 80, Heat = .2f, Firing = true };
             view.PresentWeapon(weapons);
-            Check(heatLabel.text == "HEAT" && heatFill.color == normalHeat, "cooling clears warning during charge");
+            Check(!countdown.gameObject.activeSelf && reserveFill.color == ready && pulse.gameObject.activeSelf &&
+                jetTimer.gameObject.activeSelf, "railgun fires while jetpack cools");
+            inventory[4] = -1;
+            ((SyncVar<float>)Get(weapons, "m_jetpackCooldown")).Value = 0f;
             Present(6);
             Check(!panel.activeSelf, "switching away hides railgun meters");
             Check(view.m_ammoText.text == "Health Drink  |  Click to use", "healing item name and use prompt");
@@ -156,7 +168,7 @@ public static class ValidatePlayerHudLayout
             Check(!view.m_ammoPanel.activeSelf, "empty slot hides stale weapon and ammunition");
             inventory[4] = 100;
             view.PresentWeapon(weapons);
-            Check(view.m_ammoPanel.activeSelf && !view.m_ammoText.gameObject.activeSelf && ((Slider)Get(view, "m_jetpackFuelSlider")).gameObject.activeSelf,
+            Check(view.m_ammoPanel.activeSelf && !view.m_ammoText.gameObject.activeSelf && ((GameObject)Get(view, "m_jetpackGauge")).activeSelf,
                 "passive jetpack fuel remains visible with an empty selected slot");
             ((SyncVar<float>)Get(weapons, "m_jetpackFuel")).Value = 12f;
             Present(100);

@@ -23,7 +23,7 @@ namespace CouchGuys.Player
     [RequireComponent(typeof(ThirdPersonPlayerController))]
     [RequireComponent(typeof(NetworkObject))]
     [DisallowMultipleComponent]
-    public sealed class PlayerCouchCarrier : NetworkBehaviour, ICouchCarrierServer
+    public sealed partial class PlayerCouchCarrier : NetworkBehaviour, ICouchCarrierServer
     {
         [Header("References")]
         [SerializeField] private PlayerInputReader m_input;
@@ -91,7 +91,7 @@ namespace CouchGuys.Player
             : transform.position + Vector3.up * CarryHeight;
         internal Vector3 GetCarryInteractionOrigin(CouchCarryController couch) =>
             couch != null && couch.IsSled ? SledGrabOrigin : transform.position;
-        internal bool IsAvailableForServerCarry => IsSpawned && !IsCarrying &&
+        internal bool IsAvailableForServerCarry => IsSpawned && !HandsBusy &&
             !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.IsPushing) &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             (!TryGetComponent(out PlayerHealth health) || health.IsAlive);
@@ -114,6 +114,14 @@ namespace CouchGuys.Player
 
         private void Update()
         {
+            UpdateTeammateGrab();
+            if (HeldByTeammate) return;
+            if (HoldingTeammate)
+            {
+                if (IsOwner) UpdateMovementSpeed();
+                return;
+            }
+            UpdateCatapultOperator();
             if (TryGetComponent(out PlayerHealth health) && health.IsKnockedDown)
             {
                 return;
@@ -160,11 +168,19 @@ namespace CouchGuys.Player
         public override void OnStartClient()
         {
             base.OnStartClient();
+            if (IsOwner)
+            {
+                m_preferenceSent = false;
+                GameSettings.Changed += SendGrabPreference;
+                SendGrabPreference();
+            }
             UpdateCarriedCouchCollision(m_carriedCouch.Value);
         }
 
         public override void OnStopClient()
         {
+            GameSettings.Changed -= SendGrabPreference;
+            LeaveCatapult();
             if (IsOwner)
             {
                 m_dispatcherMenu?.CloseLocal(false, true);
@@ -175,6 +191,9 @@ namespace CouchGuys.Player
 
         public override void OnStopServer()
         {
+            LeaveCatapult();
+            ReleaseTeammateServer();
+            if (HeldByTeammate) m_holder.Value.GetComponent<PlayerCouchCarrier>().ReleaseTeammateServer();
             DeliveryManager deliveryManager = FindFirstObjectByType<DeliveryManager>();
             deliveryManager?.ReleaseDialogueLockServer(this);
             ReleaseCurrentCarryableServer();
@@ -450,6 +469,10 @@ namespace CouchGuys.Player
             {
                 RequestDepotDoorServerRpc();
             }
+            else if (AimedTeammate() is PlayerCouchCarrier teammate)
+            {
+                GrabTeammateServerRpc(teammate.NetworkObject);
+            }
         }
 
         // Share target selection with the prompt so it describes what pressing E will do.
@@ -609,7 +632,7 @@ namespace CouchGuys.Player
                 m_sledInteractionPrompt = $"Press E to pick up {rackPickup.DisplayName} | {rackPickup.MountedSled.CargoStatus}";
                 return;
             }
-            FindNearestInteraction(out CouchCarryPoint carryPoint, out _, out DeliveryNPC npc, out _, out _, false);
+            FindNearestInteraction(out CouchCarryPoint carryPoint, out var unload, out DeliveryNPC npc, out var pickupTarget, out _, false);
             if (npc != null)
             {
                 m_sledInteractionPrompt = $"Press E to talk to {npc.DisplayName}";
@@ -641,6 +664,11 @@ namespace CouchGuys.Player
                     m_sledInteractionPrompt = $"Press E to grab sled | {point.Sled.LoadingStatus}" + GetStoreItemHint(point.Sled);
                     return;
                 }
+            }
+            if (carryPoint == null && unload == null && pickupTarget == null && AimedTeammate() != null)
+            {
+                m_sledInteractionPrompt = m_usingPad ? "Press Y to Grab teammate" : "Press E to Grab teammate";
+                return;
             }
             var nearbySled = SledController.FindLoadingSled(transform.position + Vector3.up);
             m_sledInteractionPrompt = nearbySled != null ? nearbySled.LoadingStatus : string.Empty;
@@ -842,7 +870,7 @@ namespace CouchGuys.Player
         {
             if ((TryGetComponent(out PlayerHealth health) && health.IsKnockedDown) ||
                 (TryGetComponent(out PlayerStamina stamina) && !stamina.CanAttachToCouch) ||
-                IsCarrying || couchObject == null || !couchObject.IsSpawned ||
+                HandsBusy || couchObject == null || !couchObject.IsSpawned ||
                 !couchObject.TryGetComponent(out CouchCarryController couch))
             {
                 return;
@@ -1070,7 +1098,7 @@ namespace CouchGuys.Player
                 return;
             }
 
-            float targetMultiplier = 1f;
+            float targetMultiplier = HoldingTeammate ? m_grabberSpeed : 1f;
             m_playerController.ClearExternalMovementResistance();
             m_playerController.ClearExternalFacingTarget();
             m_playerController.SetExternalRotationLocked(false);

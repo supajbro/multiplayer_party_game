@@ -275,38 +275,126 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField, Min(0f)] private float m_ammoTransitionDuration = 0.15f;
         [SerializeField, Range(0.1f, 1f)] private float m_hiddenAmmoScale = 0.75f;
         [SerializeField, Min(0.1f)] private float m_ammoScale = 1f;
-        [SerializeField, Min(0f)] private float m_chargeResponse = 12f;
         private float m_ammoVisibility = 1f;
         [Header("Passive jetpack display")]
-        [SerializeField] private Slider m_jetpackFlightSlider;
-        [SerializeField] private Slider m_jetpackFuelSlider;
-        [SerializeField] private Text m_jetpackFlightText;
-        [SerializeField] private Text m_jetpackFuelText;
-        [SerializeField] private Color m_jetpackCooldownColour = new(1f, .65f, .15f, 1f);
-        [SerializeField] private Color m_jetpackEmptyColour = new(1f, .25f, .2f, 1f);
-        private bool m_jetpackVisible;
+        [SerializeField] private GameObject m_jetpackGauge;
+        [SerializeField] private Image m_jetpackFlight;
+        [SerializeField] private GameObject m_jetpackExhaust;
+        [SerializeField] private TMP_Text m_jetpackCountdown;
+        [SerializeField] private TMP_Text m_jetpackFuelPercent;
+        [SerializeField] private RectTransform m_jetpackFuelDrop;
+        [SerializeField, Min(0f)] private float m_jetpackFuelGap = 5f;
+        [SerializeField] private Color m_jetpackFlightColour = new(.349f, .863f, 1f);
+        [SerializeField] private Color m_jetpackFuelColour = new(1f, .965f, .898f);
+        [SerializeField] private Color m_jetpackCooldownColour = new(1f, .749f, .278f);
+        [SerializeField] private Color m_jetpackEmptyColour = new(1f, .51f, .459f);
+        private int m_lastFuelPercent = -1;
+        private int m_lastCooldownTenths = -1;
         private bool m_wasCharge;
         private int m_presentedSlot = -1;
-        [Header("Gnome Railgun")]
-        [SerializeField] private GameObject m_railgunPanel;
-        [SerializeField] private Slider m_railgunEnergy, m_railgunHeat;
-        [SerializeField] private Text m_railgunHeatText;
-        [SerializeField] private Image m_railgunHeatFill;
-        [SerializeField] private Color m_railgunHeatColour = new(1f, .76f, .35f);
-        [SerializeField] private Color m_railgunOverheatColour = new(1f, .39f, .32f);
+        [Header("Grapple Gun")]
+        [SerializeField] private Image m_grappleFill, m_grappleCollar, m_grappleCable, m_grappleBolt;
+        [SerializeField] private TMP_Text m_grappleStatus, m_grapplePercent;
+        [SerializeField, Range(1, 99)] private int m_grappleLowPercent = 20;
+        [SerializeField, Min(0f)] private float m_grappleBoltGap = 5f;
+        [SerializeField] private Color m_grappleReadyColour = new(.349f, .863f, 1f);
+        [SerializeField] private Color m_grappleLowColour = new(1f, .749f, .278f);
+        [SerializeField] private Color m_grappleEmptyColour = new(1f, .51f, .459f);
+        private int m_lastGrapplePercent = -1;
+        private string m_lastGrappleStatus;
 
-        public void PresentRailgun(bool visible, float energy, float heat, bool overheated)
+        private void PresentGrapple(bool visible, PlayerWeaponController weapons)
         {
-            if (m_railgunPanel == null) return;
-            m_railgunPanel.SetActive(visible);
+            if (m_grappleChargeSlider == null) return;
+            if (m_grappleChargeSlider.gameObject.activeSelf != visible)
+                m_grappleChargeSlider.gameObject.SetActive(visible);
             if (!visible) return;
 
-            m_railgunEnergy.SetValueWithoutNotify(Mathf.Clamp01(energy));
-            m_railgunHeat.SetValueWithoutNotify(Mathf.Clamp01(heat));
-            Color tint = overheated ? m_railgunOverheatColour : m_railgunHeatColour;
-            m_railgunHeatText.text = overheated ? "OVERHEATED" : "HEAT";
-            m_railgunHeatText.color = tint;
-            m_railgunHeatFill.color = tint;
+            float amount = weapons.GrappleChargeFraction;
+            bool empty = amount <= 0f;
+            // Keep the slanted leading edge visible at the last few percent.
+            m_grappleChargeSlider.SetValueWithoutNotify(empty ? 0f : Mathf.Max(.05f, amount));
+            bool linked = !empty && weapons.GrappleLinked;
+            int percent = empty ? 0 : Mathf.Max(1, Mathf.RoundToInt(amount * 100f));
+            if (percent != m_lastGrapplePercent)
+            {
+                m_lastGrapplePercent = percent;
+                m_grapplePercent.SetText("{0}%", percent);
+                PositionResourceIcon(m_grappleBolt.rectTransform, m_grapplePercent, m_grappleBoltGap);
+            }
+
+            if (m_grappleCable.gameObject.activeSelf != linked)
+                m_grappleCable.gameObject.SetActive(linked);
+            bool low = percent <= m_grappleLowPercent;
+            string status = empty ? "EMPTY" : low ? "LOW" : linked ? "LINKED" : "READY";
+            if (status == m_lastGrappleStatus) return;
+            m_lastGrappleStatus = status;
+            m_grappleStatus.text = status;
+            Color accent = empty ? m_grappleEmptyColour : low ? m_grappleLowColour : m_grappleReadyColour;
+            m_grappleStatus.color = m_grappleFill.color = m_grappleCollar.color = m_grappleCable.color = accent;
+        }
+
+        [Header("Gnome Railgun")]
+        [SerializeField] private GameObject m_railgunPanel;
+        [SerializeField] private Image m_railgunReserve, m_railgunCoils, m_railgunPulse, m_railgunBolt;
+        [SerializeField] private TMP_Text m_railgunCountdown, m_railgunEnergyPercent;
+        [SerializeField, Min(0f)] private float m_railgunBoltGap = 5f;
+        [SerializeField] private Color m_railgunReadyColour = new(.349f, .863f, 1f);
+        [SerializeField] private Color m_railgunEnergyColour = new(1f, .965f, .898f);
+        [SerializeField] private Color m_railgunCooldownColour = new(1f, .749f, .278f);
+        [SerializeField] private Color m_railgunEmptyColour = new(1f, .51f, .459f);
+        private int m_lastEnergyPercent = -1;
+        private int m_lastRailgunTenths = -1;
+
+        public void PresentRailgun(bool visible, float energy, float heat, bool overheated,
+            bool firing, WeaponDefinition definition)
+        {
+            if (m_railgunPanel == null) return;
+            if (m_railgunPanel.activeSelf != visible) m_railgunPanel.SetActive(visible);
+            if (!visible) return;
+
+            bool empty = energy <= 0f;
+            bool cooling = overheated && !empty;
+            bool pulse = firing && !empty && !cooling;
+            if (m_railgunPulse.gameObject.activeSelf != pulse) m_railgunPulse.gameObject.SetActive(pulse);
+            m_railgunPulse.color = m_railgunReadyColour;
+            m_railgunCoils.color = empty ? m_railgunEmptyColour :
+                cooling ? m_railgunCooldownColour : m_railgunReadyColour;
+            m_railgunReserve.color = m_railgunCoils.color;
+            m_railgunReserve.fillAmount = empty ? 0f : 1f - Mathf.Clamp01(heat);
+
+            int percent = empty ? 0 : Mathf.Max(1, Mathf.RoundToInt(Mathf.Clamp01(energy) * 100f));
+            if (percent != m_lastEnergyPercent)
+            {
+                m_lastEnergyPercent = percent;
+                m_railgunBolt.color = m_railgunEnergyPercent.color = empty ? m_railgunEmptyColour : m_railgunEnergyColour;
+                m_railgunEnergyPercent.SetText("{0}%", percent);
+                PositionResourceIcon(m_railgunBolt.rectTransform, m_railgunEnergyPercent, m_railgunBoltGap);
+            }
+
+            // Overheat clears at the recovery threshold, before the barrel is fully cool.
+            int tenths = 0;
+            if (cooling && definition != null && definition.CoolingRate > 0f)
+            {
+                float excess = (heat - definition.OverheatRecoveryFraction) * definition.MaximumHeat;
+                tenths = Mathf.Max(1, Mathf.CeilToInt(excess * 10f / definition.CoolingRate));
+            }
+            if (tenths == m_lastRailgunTenths) return;
+            m_lastRailgunTenths = tenths;
+            m_railgunCountdown.gameObject.SetActive(tenths > 0);
+            if (tenths > 0)
+            {
+                m_railgunCountdown.color = m_railgunCooldownColour;
+                m_railgunCountdown.SetText("{0}.{1}s", tenths / 10, tenths % 10);
+            }
+        }
+
+        private static void PositionResourceIcon(RectTransform icon, TMP_Text percent, float gap)
+        {
+            RectTransform label = percent.rectTransform;
+            Vector2 position = icon.anchoredPosition;
+            position.x = label.anchoredPosition.x + label.rect.xMax - percent.preferredWidth - gap - icon.rect.xMax;
+            icon.anchoredPosition = position;
         }
 
         public void PresentWeapon(PlayerWeaponController weapons)
@@ -314,7 +402,7 @@ namespace CouchGuys.Gameplay.Weapons
             bool railgun = weapons.RailgunEquipped;
             var definition = weapons.RailgunDefinition?.Weapon;
             PresentRailgun(railgun, definition != null ? weapons.RailgunEnergy / (float)definition.EnergyCapacity : 0f,
-                weapons.RailgunHeatFraction, weapons.RailgunOverheated);
+                weapons.RailgunHeatFraction, weapons.RailgunOverheated, weapons.RailgunFiring, definition);
             PresentJetpack(weapons);
             if (m_healingQuantities != null)
                 for (int slot = 0; slot < m_healingQuantities.Length; slot++)
@@ -322,7 +410,8 @@ namespace CouchGuys.Gameplay.Weapons
                     Text label = m_healingQuantities[slot];
                     if (label == null) continue;
                     int quantity = weapons.GetInventoryHealingQuantity(slot);
-                    bool jetpackSlot = weapons.GetInventoryWeaponIndex(slot) == (int)PlayerWeaponType.Jetpack;
+                    bool jetpackSlot = weapons.GetInventoryWeaponIndex(slot) == (int)PlayerWeaponType.Jetpack &&
+                        weapons.JetpackDefinition?.SlotIcon == null;
                     label.gameObject.SetActive(jetpackSlot || quantity > 1);
                     label.text = jetpackSlot ? "JET" : quantity > 1 ? quantity.ToString() : string.Empty;
                 }
@@ -336,14 +425,14 @@ namespace CouchGuys.Gameplay.Weapons
             m_presentedSlot = weapons.SelectedHotbarSlot;
             m_wasCharge = charge;
             m_ammoPanel.SetActive(weapons.HasJetpack || jetpack || healing || (equipped && !melee));
-            m_ammoText.gameObject.SetActive(!railgun && (healing || (equipped && !charge)));
+            m_ammoText.gameObject.SetActive(!jetpack && !railgun && (healing || (equipped && !charge)));
             m_ammoText.color = m_weaponColour;
-            string ammo = jetpack ? (weapons.JetpackFuelSeconds <= 0f ? "Jetpack | Empty" :
-                weapons.JetpackActive ? $"Jetpack | Flying | {weapons.JetpackFuelSeconds:0.0}s fuel" :
-                weapons.JetpackCooldownSeconds > 0f ? $"Jetpack | Cooldown {weapons.JetpackCooldownSeconds:0.0}s" :
-                $"Jetpack | Jump in air | {weapons.JetpackFuelSeconds:0.0}s fuel") : healing ? $"{weapons.EquippedWeaponName}  |  Click to use" :
-                $"{weapons.CurrentMagazine} <size={Mathf.RoundToInt(m_ammoText.fontSize * m_reserveTextScale)}><color=#{ColorUtility.ToHtmlStringRGBA(m_reserveColour)}>/ {weapons.CurrentReserve}</color></size>";
-            if (!charge && m_ammoText.text != ammo) m_ammoText.text = ammo;
+            if (m_ammoText.gameObject.activeSelf)
+            {
+                string ammo = healing ? $"{weapons.EquippedWeaponName}  |  Click to use" :
+                    $"{weapons.CurrentMagazine} <size={Mathf.RoundToInt(m_ammoText.fontSize * m_reserveTextScale)}><color=#{ColorUtility.ToHtmlStringRGBA(m_reserveColour)}>/ {weapons.CurrentReserve}</color></size>";
+                if (m_ammoText.text != ammo) m_ammoText.text = ammo;
+            }
             float target = healing || (equipped && !charge && !reloading) ? 1f : 0f;
             m_ammoVisibility = switched ? target : Mathf.MoveTowards(m_ammoVisibility, target,
                 m_ammoTransitionDuration > 0f ? Time.unscaledDeltaTime / m_ammoTransitionDuration : 1f);
@@ -359,55 +448,44 @@ namespace CouchGuys.Gameplay.Weapons
                 m_reloadRing.color = m_weaponColour;
                 m_reloadRing.Progress = reloading ? weapons.ReloadProgress : 0f;
             }
-            if (m_grappleChargeSlider != null)
-            {
-                m_grappleChargeSlider.gameObject.SetActive(charge);
-                float value = weapons.GrappleChargeFraction;
-                float displayed = switched || m_chargeResponse <= 0f || value <= m_grappleChargeSlider.value ? value : Mathf.Lerp(
-                    m_grappleChargeSlider.value, value, 1f - Mathf.Exp(-m_chargeResponse * Time.unscaledDeltaTime));
-                m_grappleChargeSlider.SetValueWithoutNotify(displayed);
-                if (m_grappleChargeSlider.fillRect != null)
-                    m_grappleChargeSlider.fillRect.GetComponent<Image>().color = m_weaponColour;
-            }
+            PresentGrapple(charge, weapons);
         }
 
         private void PresentJetpack(PlayerWeaponController weapons)
         {
+            if (m_jetpackGauge == null) return;
             bool visible = weapons.HasJetpack;
+            if (m_jetpackGauge.activeSelf != visible) m_jetpackGauge.SetActive(visible);
+            if (!visible) return;
+
             bool empty = weapons.JetpackFuelSeconds <= 0f;
-            bool cooling = weapons.JetpackCooldownSeconds > 0f;
-            Color colour = empty ? m_jetpackEmptyColour : cooling ? m_jetpackCooldownColour : m_weaponColour;
-            float flight = empty ? 0f : cooling ? weapons.JetpackCooldownProgress : weapons.JetpackFlightFraction;
-            PresentJetpackBar(m_jetpackFlightSlider, visible, flight, colour);
-            PresentJetpackBar(m_jetpackFuelSlider, visible, weapons.JetpackFuelFraction, empty ? m_jetpackEmptyColour : m_weaponColour);
-            if (m_jetpackFlightText != null)
-            {
-                m_jetpackFlightText.gameObject.SetActive(visible);
-                m_jetpackFlightText.color = colour;
-                m_jetpackFlightText.text = empty ? "JETPACK EMPTY" : cooling ? $"JETPACK COOLDOWN {weapons.JetpackCooldownSeconds:0.0}s" :
-                    weapons.JetpackActive ? "JETPACK FLIGHT" : "JETPACK READY";
-            }
-            if (m_jetpackFuelText != null)
-            {
-                m_jetpackFuelText.gameObject.SetActive(visible);
-                m_jetpackFuelText.color = empty ? m_jetpackEmptyColour : m_weaponColour;
-                m_jetpackFuelText.text = $"FUEL {weapons.JetpackFuelFraction * 100f:0}%";
-            }
-            m_jetpackVisible = visible;
-        }
+            bool cooling = !empty && weapons.JetpackCooldownSeconds > 0f;
+            bool boosting = !empty && !cooling && weapons.JetpackActive;
+            if (m_jetpackExhaust.activeSelf != boosting) m_jetpackExhaust.SetActive(boosting);
+            m_jetpackFlight.color = cooling ? m_jetpackCooldownColour : m_jetpackFlightColour;
+            m_jetpackFlight.fillAmount = empty ? 0f :
+                cooling ? weapons.JetpackCooldownProgress : weapons.JetpackFlightFraction;
 
-        private void PresentJetpackBar(Slider slider, bool visible, float value, Color colour)
-        {
-            if (slider == null) return;
-            slider.gameObject.SetActive(visible);
-            // Match the grapple bar: depletion is immediate, recovery is smoothed.
-            slider.SetValueWithoutNotify(!m_jetpackVisible || m_chargeResponse <= 0f || value <= slider.value ? value :
-                Mathf.Lerp(slider.value, value, 1f - Mathf.Exp(-m_chargeResponse * Time.unscaledDeltaTime)));
-            if (slider.fillRect == null) return;
-            slider.fillRect.GetComponent<Image>().color = colour;
-            Style(slider.fillRect.GetComponent<Outline>(), slider.fillRect.GetComponent<Shadow>());
-        }
+            // Reserve zero for an exhausted pack, even during the last fraction of a second.
+            int percent = empty ? 0 : Mathf.Max(1, Mathf.RoundToInt(weapons.JetpackFuelFraction * 100f));
+            if (percent != m_lastFuelPercent)
+            {
+                m_lastFuelPercent = percent;
+                m_jetpackFuelPercent.color = empty ? m_jetpackEmptyColour : m_jetpackFuelColour;
+                m_jetpackFuelPercent.SetText("{0}%", percent);
+                PositionResourceIcon(m_jetpackFuelDrop, m_jetpackFuelPercent, m_jetpackFuelGap);
+            }
 
+            int tenths = cooling ? Mathf.CeilToInt(weapons.JetpackCooldownSeconds * 10f) : 0;
+            if (tenths == m_lastCooldownTenths) return;
+            m_lastCooldownTenths = tenths;
+            m_jetpackCountdown.gameObject.SetActive(cooling);
+            if (cooling)
+            {
+                m_jetpackCountdown.color = m_jetpackCooldownColour;
+                m_jetpackCountdown.SetText("{0}.{1}s", tenths / 10, tenths % 10);
+            }
+        }
         private void Style(Outline glow, Shadow shadow)
         {
             if (glow != null)

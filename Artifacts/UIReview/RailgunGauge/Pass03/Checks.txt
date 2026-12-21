@@ -1,0 +1,9 @@
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:455:PASS paired HUD Boost
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:503:PASS paired transitions and rebind
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:517:PASS paired HUD Cooling
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:565:PASS paired HUD Bright
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:613:PASS paired HUD Empty
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:661:PASS paired HUD Wide
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:709:PASS paired HUD Street
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:757:PASS paired HUD Town
+C:\Users\Jaden\Documents\MyUnityProjects\multiplayer_party_game\Temp\RailgunGameplay\Logs\JetReview.log:805:PASS paired HUD Solo

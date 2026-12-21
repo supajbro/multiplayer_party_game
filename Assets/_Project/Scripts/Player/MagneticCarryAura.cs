@@ -22,6 +22,7 @@ namespace CouchGuys.Player
         private Collider[] m_couchColliders;
         private Vector3 m_previousPosition, m_lean;
         private bool m_usingTurret;
+        private readonly Transform[] m_thigh = new Transform[2];
 
         private void Awake()
         {
@@ -39,6 +40,7 @@ namespace CouchGuys.Player
             {
                 string side = i == 0 ? "L" : "R";
                 string mixamoSide = i == 0 ? "Left" : "Right";
+                m_thigh[i] = Find(rig, "UpperLeg_" + side) ?? Find(rig, "Thigh_" + side) ?? Find(rig, "mixamorig:" + mixamoSide + "UpLeg");
                 m_upper[i] = Find(rig, "UpperArm_" + side) ?? Find(rig, "mixamorig:" + mixamoSide + "Arm") ?? Find(rig, "UpperArm." + side);
                 m_lower[i] = Find(rig, "LowerArm_" + side) ?? Find(rig, "mixamorig:" + mixamoSide + "ForeArm") ?? Find(rig, "LowerArm." + side);
                 m_hands[i] = Find(rig, "Hand_" + side) ?? Find(rig, "mixamorig:" + mixamoSide + "Hand") ?? Find(rig, "Hand." + side);
@@ -53,6 +55,8 @@ namespace CouchGuys.Player
             var point = couch != null && !couch.IsLoaded
                 ? couch.GetPoint(m_thief != null ? m_thief.CarriedPointIndex : m_carrier.CarriedPointIndex) : null;
             Transform target = point != null ? point.transform : null;
+            Transform teammate = m_carrier != null ? m_carrier.GrabTarget : null;
+            if (teammate != null) target = teammate;
             var truck = m_truckInteractor != null ? m_truckInteractor.CurrentTruck : null;
             bool usingTurret = truck != null && !m_truckInteractor.IsDriver;
             if (usingTurret) target = truck.GetTurretAuraTarget(m_truckInteractor.CurrentSeatIndex);
@@ -77,13 +81,27 @@ namespace CouchGuys.Player
                     // Instantiate a saved, fully authored effect. Never construct its hierarchy here.
                     m_effect = Instantiate(m_auraPrefab);
                     m_effect.Attach(m_hands[0], m_hands[1], m_torso, target, transform,
-                        trolley!=null?trolley.transform:usingTurret?target:couch.transform,
-                        usingTurret?null:trolley!=null?new Bounds(Vector3.up*.7f,new Vector3(1.3f,1.4f,2f)):couch.CargoBounds, usingTurret);
+                        teammate != null ? teammate : trolley!=null?trolley.transform:usingTurret?target:couch.transform,
+                        teammate != null ? new Bounds(Vector3.up, new Vector3(1.2f, 2f, 1.2f)) : usingTurret?null:trolley!=null?new Bounds(Vector3.up*.7f,new Vector3(1.3f,1.4f,2f)):couch.CargoBounds, usingTurret);
+                    if (teammate != null) m_effect.SetTeammateAnchor(teammate.GetComponent<CharacterController>().center);
                     if(trolley!=null)m_effect.ConfigureTrolley(trolley.Settings.AuraColour,trolley.Settings.AuraIntensity,trolley.Settings.AuraAttachTime,trolley.Settings.AuraReleaseTime);
                 }
             }
             Vector3 velocity = (transform.position - m_previousPosition) / Mathf.Max(Time.deltaTime, .0001f);
             m_previousPosition = transform.position;
+            if (teammate != null && m_effect != null)
+                m_effect.SetTeammatePower(m_carrier.AuraPower, m_carrier.TargetStruggling);
+            if (m_carrier != null && m_carrier.HeldByTeammate && !UI.GameSettings.ReducedMotion)
+            {
+                float swing = Mathf.Clamp(Vector3.Dot(transform.forward, velocity), -8f, 8f);
+                float wave = m_carrier.Struggling ? Mathf.Sin(Time.time * 20f) * 24f : Mathf.Sin(Time.time * 4f) * 6f;
+                for (int i = 0; i < 2; ++i)
+                {
+                    float kick = (i == 0 ? wave : -wave) + swing * 2f;
+                    // The animation driver poses the arms using the active character's rig.
+                    if (m_thigh[i] != null) m_thigh[i].localRotation *= Quaternion.Euler(-kick, 0, 0);
+                }
+            }
             if (target == null) return;
             if (usingTurret) return;
             if (velocity.sqrMagnitude > 225f) velocity = Vector3.zero;
@@ -127,6 +145,11 @@ namespace CouchGuys.Player
             Vector3 reachable = upper.position + forward * d;
             lower.rotation = Quaternion.FromToRotation(hand.position - lower.position, reachable - lower.position) * lower.rotation;
             hand.rotation = wrist;
+        }
+
+        internal void BreakFreeBurst()
+        {
+            if (m_effect != null) m_effect.BreakFreeBurst();
         }
 
         private void OnDisable()

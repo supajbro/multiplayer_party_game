@@ -28,6 +28,7 @@ namespace CouchGuys.Gameplay.Weapons
         private MagneticHoverboardController m_healthHoverboard;
         private PlayerWeaponController m_weapons;
         private PlayerHealth m_health;
+        private Traffic.WantedHud m_wanted;
         private PlayerStamina m_stamina;
         private PlayerSpeedBoost m_speedBoost;
         private DeliveryManager m_delivery;
@@ -132,6 +133,12 @@ namespace CouchGuys.Gameplay.Weapons
         private void BindEvents()
         {
             m_health.HealthChanged += OnHealthChanged;
+            m_wanted = m_view.GetComponentInChildren<Traffic.WantedHud>(true);
+            if (m_wanted != null)
+            {
+                m_health.WantedChanged += m_wanted.Present;
+                m_wanted.Present(m_health.WantedPhase, m_health.WantedLevel);
+            }
             m_stamina.StaminaChanged += OnStaminaChanged;
             OnHealthChanged(m_health.CurrentHealth, m_health.MaximumHealth);
             OnStaminaChanged(m_stamina.CurrentStamina, m_stamina.MaximumStamina);
@@ -317,12 +324,13 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_view.m_interactionPrompt != null)
             {
                 float progress = 0f, duration = 0f;
-                string prompt = m_health.GetRevivePrompt(out progress, out duration);
+                string prompt = m_carrier != null ? m_carrier.TeammatePrompt(out progress, out duration) : null;
+                if (prompt == null) prompt = m_health.GetRevivePrompt(out progress, out duration);
                 if (prompt == null && m_weapons != null)
                     prompt = m_weapons.GetItemReleasePrompt(out progress, out duration);
                 if (prompt == null && !m_health.IsKnockedDown && m_vehicleHud != null)
                     prompt = m_vehicleHud.GetInteractionPrompt(out progress, out duration);
-                m_view.m_interactionPrompt.Present(prompt, progress, duration);
+                m_view.m_interactionPrompt.Present(prompt, progress, duration, m_carrier != null && m_carrier.InTeammateGrab);
             }
         }
 
@@ -368,6 +376,8 @@ namespace CouchGuys.Gameplay.Weapons
             if (!ReferenceEquals(m_healthHoverboard, null)) m_healthHoverboard.HealthChanged -= OnVehicleHealthChanged;
             m_healthHoverboard = null;
             if (m_health != null) m_health.HealthChanged -= OnHealthChanged;
+            if (m_health != null && !ReferenceEquals(m_wanted, null)) m_health.WantedChanged -= m_wanted.Present;
+            m_wanted = null;
             if (m_stamina != null) m_stamina.StaminaChanged -= OnStaminaChanged;
             if (m_canvasRoot != null) Destroy(m_canvasRoot);
             m_canvasRoot = null;

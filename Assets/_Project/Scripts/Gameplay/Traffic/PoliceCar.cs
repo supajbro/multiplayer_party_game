@@ -43,7 +43,7 @@ namespace CouchGuys.Gameplay.Traffic
             m_policy = policy;
             m_roads = roads;
             m_slot = slot;
-            m_lastPosition = pursuit.Target.transform.position;
+            m_lastPosition = pursuit.LastKnown;
             m_readyAt = Time.time + policy.AttackSpacing;
         }
 
@@ -51,6 +51,39 @@ namespace CouchGuys.Gameplay.Traffic
         {
             m_case?.Cars.Remove(this);
             m_case = null;
+        }
+
+        private readonly RaycastHit[] m_sightHits = new RaycastHit[16];
+        private bool m_investigating;
+
+        private static Component Mount(FishNet.Object.NetworkBehaviour actor)
+        {
+            if (actor is GetawayTruckController) return actor;
+            var player = actor as PlayerHealth;
+            var mount = RogueCar.GetMountedVehicle(player);
+            if (mount == null && player != null && player.TryGetComponent(out PlayerTruckInteractor passenger))
+                mount = passenger.CurrentTruck;
+            return mount;
+        }
+
+        internal bool CanSeeTarget()
+        {
+            var actor = m_case.Target;
+            if (actor is PlayerHealth player && !player.IsEnemyTargetable) return false;
+            Component mount = Mount(actor);
+            Vector3 origin = transform.position + Vector3.up * 1.4f;
+            Transform target = mount != null ? mount.transform : actor.transform;
+            Vector3 line = target.position + Vector3.up - origin;
+            if (line.sqrMagnitude > m_policy.SightRange * m_policy.SightRange) return false;
+            int count = Physics.RaycastNonAlloc(origin, line.normalized, m_sightHits, line.magnitude,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var hit = m_sightHits[i].collider.transform;
+                if (!hit.IsChildOf(transform) && !hit.IsChildOf(target) && !hit.IsChildOf(actor.transform))
+                    return false;
+            }
+            return count < m_sightHits.Length;
         }
 
         internal void Drive(RogueVehicleMotor motor, RogueCarSettings settings)
@@ -63,6 +96,29 @@ namespace CouchGuys.Gameplay.Traffic
             }
             var actor = m_case?.Target;
             var player = actor as PlayerHealth;
+            if (actor != null && actor.IsSpawned && !m_case.Visible)
+            {
+                m_cue.CancelServer();
+                m_velocity = Vector3.zero;
+                m_lastPosition = m_case.LastKnown;
+                if (!m_investigating) m_replanAt = 0;
+                m_investigating = true;
+                Vector3 delta = Vector3.ProjectOnPlane(m_lastPosition - transform.position, Vector3.up);
+                if (delta.sqrMagnitude < 25f) motor.Stop(settings, true);
+                else if (!FollowRoad(motor, settings, m_lastPosition))
+                {
+                    if (DepotSafeZone.Intersects(transform.position, m_lastPosition)) motor.Stop(settings, true);
+                    else motor.Drive(settings, m_lastPosition, settings.VehiclePursuitSpeed, 0f, Time.fixedDeltaTime);
+                }
+                return;
+            }
+            if (m_investigating)
+            {
+                m_investigating = false;
+                m_route = null;
+                m_replanAt = 0;
+                m_lastPosition = actor != null ? actor.transform.position : transform.position;
+            }
             if (actor == null || !actor.IsSpawned || player != null && !player.IsEnemyTargetable ||
                 actor is ThiefHealth thief && !thief.IsAlive ||
                 DepotSafeZone.Contains(actor.transform.position))
@@ -72,9 +128,7 @@ namespace CouchGuys.Gameplay.Traffic
                 m_readyAt = Time.time + 1f;
                 return;
             }
-            Component mounted = actor is GetawayTruckController ? actor : RogueCar.GetMountedVehicle(player);
-            if (mounted == null && player != null && player.TryGetComponent(out PlayerTruckInteractor passenger))
-                mounted = passenger.CurrentTruck;
+            Component mounted = Mount(actor);
             Vector3 target = mounted != null ? mounted.transform.position : actor.transform.position;
             Vector3 offset = Vector3.ProjectOnPlane(target - transform.position, Vector3.up);
             Vector3 movement = Vector3.ProjectOnPlane(target - m_lastPosition, Vector3.up);

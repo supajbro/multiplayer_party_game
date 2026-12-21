@@ -15,7 +15,7 @@ namespace CouchGuys.Player
     public sealed class RobotFaceExpressionController : RobotFaceDisplay
     {
         [Header("Gameplay Expression Timing")]
-        [SerializeField, Min(0.05f)] private float m_surprisedDuration = 0.65f;
+        [SerializeField, Min(0.05f)] private float m_surprisedDuration = 0.95f;
         [SerializeField, Min(0.05f)] private float m_angryHoldDuration = 0.32f;
         private PlayerHealth m_health;
         private PlayerCouchCarrier m_carrier;
@@ -63,7 +63,8 @@ namespace CouchGuys.Player
             bool receivingRevive = ready && m_health.IsBeingRevived;
             if (downed && !receivingRevive) return RobotFaceExpression.Downed;
             if (receivingRevive || now < m_rebootUntil) return RobotFaceExpression.Reviving;
-            if (now < m_damageUntil) return RobotFaceExpression.Surprised;
+            if (now < m_damageUntil || (m_carrier != null && m_carrier.HeldByTeammate))
+                return RobotFaceExpression.Surprised;
             if (ready && m_health.IsAlive && m_health.CurrentHealth <= m_health.MaximumHealth * LowHealthFraction)
                 return RobotFaceExpression.Damaged;
             if (m_emoteExpression.HasValue)
@@ -71,7 +72,8 @@ namespace CouchGuys.Player
                     ? RobotFaceExpression.Celebrating : m_emoteExpression.Value;
             if (now < m_punchUntil) return RobotFaceExpression.Focused;
             if (now < m_angryUntil) return RobotFaceExpression.Angry;
-            if (m_carrier != null && m_carrier.IsCarrying) return RobotFaceExpression.Focused;
+            if (m_carrier != null && (m_carrier.IsCarrying || m_carrier.HoldingTeammate))
+                return RobotFaceExpression.Focused;
             return RobotFaceExpression.Happy;
         }
     }

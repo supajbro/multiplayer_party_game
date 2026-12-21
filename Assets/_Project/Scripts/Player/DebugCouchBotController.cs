@@ -147,6 +147,13 @@ namespace CouchGuys.Player
         private float m_grappleFlightDrag;
         private float m_grappleFlightGravity;
 
+        internal void ApplyTeammateThrowServer(Vector3 velocity)
+        {
+            // Match the player's -25 m/s² motor gravity while the bot is off the NavMesh.
+            m_externalVelocity = Vector3.zero;
+            ApplyGrappleFlickServer(velocity, velocity.magnitude, 2f, 25f / Mathf.Max(1f, -Physics.gravity.y));
+        }
+
         internal void ApplyEnemyGrappleThrowServer(Vector3 velocity, float drag)
         {
             m_externalVelocity = Vector3.zero;
@@ -182,13 +189,17 @@ namespace CouchGuys.Player
                 Time.time < m_grappleFlightStartedAt + 0.15f) return;
             m_externalVelocity.y = -2f;
             NavMeshHit landing = default;
-            if (m_grappleAgentWasEnabled && (!NavMesh.SamplePosition(transform.position, out landing,
-                1f, m_agent.areaMask) || Mathf.Abs(landing.position.y - transform.position.y) > 0.5f)) return;
+            // Robot roots can be below ground when the capsule lands. Sample at its sole.
+            Vector3 feet = transform.TransformPoint(m_characterController.center -
+                Vector3.up * (m_characterController.height * .5f));
+            if (m_grappleAgentWasEnabled && (!NavMesh.SamplePosition(feet, out landing,
+                1f, m_agent.areaMask) || Mathf.Abs(landing.position.y - feet.y) > .5f)) return;
             m_grappleFlying = false;
             m_externalVelocity.y = 0f;
             m_verticalVelocity = 0f;
             if (m_grappleAgentWasEnabled)
             {
+                transform.position = landing.position;
                 m_agent.enabled = true;
                 m_agent.Warp(landing.position);
             }
@@ -231,6 +242,11 @@ namespace CouchGuys.Player
                 m_grappleFlying = false;
                 return;
             }
+            if (m_carrier.HeldByTeammate)
+            {
+                m_carrier.MoveHeldTeammate();
+                return;
+            }
             if (m_grappleFlying)
             {
                 m_carrier.SetDebugBotMovementIntentServer(Vector3.zero);
@@ -254,6 +270,12 @@ namespace CouchGuys.Player
                 if (TickVehicleSupport()) return;
             }
             else if (m_supportAttached) LeaveSupportVehicle();
+
+            if (m_roleSettings != null && m_roleSettings.Role == AITeammateRole.Grabber)
+            {
+                TickGrabber();
+                return;
+            }
 
             if (TickRoleBehaviour())
             {
@@ -351,6 +373,24 @@ namespace CouchGuys.Player
             return m_isInitialised && m_settings != null && m_networkObject != null &&
                    m_networkObject.IsServerInitialized && !m_networkObject.Owner.IsValid &&
                    m_health != null && m_carrier != null && m_agent != null;
+        }
+
+        private void TickGrabber()
+        {
+            // Keep the original requester as the target even while they respawn.
+            if (m_carrier.HoldingTeammate || m_leader == null || !m_leader.IsSpawned || !m_leader.IsAlive)
+            {
+                StopAgent();
+                return;
+            }
+            Vector3 delta = m_leader.transform.position - transform.position;
+            Vector3 flat = Vector3.ProjectOnPlane(delta, Vector3.up);
+            if (flat.sqrMagnitude > .001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(flat), 540f * Time.deltaTime);
+            if (delta.sqrMagnitude <= m_carrier.TeammateRange * m_carrier.TeammateRange &&
+                m_carrier.TryGrabTeammateServer(m_leader.GetComponent<PlayerCouchCarrier>()))
+                StopAgent();
+            else SetDestination(m_leader.transform.position, m_settings.ApproachSpeed, 1.3f);
         }
 
         private void TickFollowPlayer()

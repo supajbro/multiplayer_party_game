@@ -355,11 +355,14 @@ namespace CouchGuys.Player
             }
         }
 
+        private PlayerCouchCarrier m_teammateCarrier;
+        private bool m_wasHeld;
         private PlayerShoppingTrolleyInteractor m_trolleyInteractor;
         private PlayerHoverboardInteractor m_hoverboardInteractor;
         private Vector3 m_hoverboardDisplacement;
         private void Awake()
         {
+            m_teammateCarrier = GetComponent<PlayerCouchCarrier>();
             m_trolleyInteractor=GetComponent<PlayerShoppingTrolleyInteractor>();
             m_hoverboardInteractor=GetComponent<PlayerHoverboardInteractor>();
             m_characterController = GetComponent<CharacterController>();
@@ -382,7 +385,33 @@ namespace CouchGuys.Player
                 if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
                 return;
             }
+            if (m_teammateCarrier != null && m_teammateCarrier.HeldByTeammate)
+            {
+                if (!m_wasHeld)
+                {
+                    ClearSledPlatform();
+                    if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
+                    MovementIntent = Vector3.zero;
+                    m_currentSpeed = m_verticalVelocity = 0f;
+                    m_externalVelocity = Vector3.zero;
+                    m_grappleFlightUntil = 0f;
+                }
+                m_wasHeld = true;
+                m_teammateCarrier.MoveHeldTeammate();
+                return;
+            }
+            m_wasHeld = false;
             if (WaitForCatapultTakeoff()) return;
+            if (m_input.AimingCouch && !CatapultInFlight)
+            {
+                MovementIntent = Vector3.zero;
+                m_currentSpeed = 0f;
+                m_verticalVelocity = 0f;
+                m_externalVelocity = Vector3.zero;
+                IsSprinting = false;
+                transform.rotation = Quaternion.Euler(0f, m_input.CouchHeading, 0f);
+                return;
+            }
             UpdateVerticalMovement();
             m_hoverboardDisplacement = m_hoverboardInteractor != null
                 ? m_hoverboardInteractor.ConsumeDeckDisplacement(m_verticalVelocity > 0f) : Vector3.zero;

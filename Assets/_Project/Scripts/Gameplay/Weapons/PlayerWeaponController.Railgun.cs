@@ -64,7 +64,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (!IsOwner || !IsClientInitialized) return;
             bool held = RailgunEquipped && m_input != null && m_input.isActiveAndEnabled && m_input.ShootHeld &&
                 m_health != null && m_health.IsAlive && !m_health.IsKnockedDown &&
-                !(m_couchCarrier != null && m_couchCarrier.IsCarrying) &&
+                !(m_couchCarrier != null && m_couchCarrier.HandsBusy) &&
                 !CouchGuys.Networking.PlayerDebugMenu.IsOpen && !CouchGuys.Networking.GameplaySessionController.BlocksLocalInput &&
                 !CouchGuys.UI.DispatcherMenuController.IsLocalInteractionActive;
             if (!held && !m_sentRailgunHeld || held && m_sentRailgunHeld && Time.unscaledTime < m_nextRailgunInput) return;

@@ -431,11 +431,15 @@ namespace CouchGuys.Gameplay.Enemies
                 m_dead.Value = true;
                 PlayDeathAudioObserversRpc(transform.position);
                 float chance = m_settings != null ? m_settings.Health.WeaponDropChance : 35f;
-                if (TryGetComponent(out BaseballBatRobot _))
+                if (TryGetComponent(out BaseballBatRobot robot))
+                {
+                    Vector3 deathPosition = transform.position;
                     CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
                         CouchGuys.Gameplay.Weapons.PlayerWeaponType.BaseballBat,
-                        transform.position + Vector3.up, transform.rotation, Vector3.zero,
+                        deathPosition + Vector3.up, transform.rotation, Vector3.zero,
                         scene: gameObject.scene);
+                    robot.PlayDeathServer(deathPosition);
+                }
                 else if (TryGetComponent(out GrapplerThief _))
                     CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
                         CouchGuys.Gameplay.Weapons.PlayerWeaponType.GrappleGun,

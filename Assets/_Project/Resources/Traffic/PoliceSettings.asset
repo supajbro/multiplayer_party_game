@@ -14,13 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Traffic.PoliceSettings
   Car: {fileID: 4087385694241014534, guid: 93113cb5ed2e4c65b1ede4f956f3504d, type: 3}
   Driving: {fileID: 11400000, guid: 403872a53a5f4c17a8373d03d0c33a52, type: 2}
-  PedestrianHeat: 1
-  CarHeat: 2
+  PedestrianHeat: 2
+  CarHeat: 1
   CoolingDelay: 8
   CoolingInterval: 4
-  Thresholds: {x: 3, y: 5, z: 8}
-  SquadSizes: {x: 4, y: 4, z: 5}
-  DispatchInterval: 0.65
+  Thresholds: {x: 2, y: 6, z: 12}
+  SquadSizes: {x: 1, y: 3, z: 5}
+  DispatchDelay: 5
+  DispatchInterval: 3
+  SightRange: 65
+  SightGrace: 1.5
+  SearchSeconds: {x: 10, y: 20, z: 30}
   AttackSpacing: 1.5
   InterceptLead: 0.85
   FlankDistance: 9

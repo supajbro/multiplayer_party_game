@@ -318,6 +318,11 @@ namespace CouchGuys.CameraSystem
                 Mathf.Min(m_pitch, m_minimumVerticalAngle),
                 Mathf.Max(m_pitch, m_maximumVerticalAngle));
 
+            if (m_input.AimingCouch)
+            {
+                m_yaw = m_input.CouchHeading - 8f;
+                m_pitch = 5f;
+            }
             Quaternion desiredRotation = Quaternion.Euler(m_pitch, m_yaw, 0f);
             Vector3 desiredPosition = CalculateCollisionPosition(pivot, desiredRotation);
             if (constrained)
@@ -501,6 +506,8 @@ namespace CouchGuys.CameraSystem
 
         private Vector3 GetOrbitOffset(Quaternion aimRotation, float distance)
         {
+            if (m_input != null && m_input.AimingCouch)
+                return aimRotation * new Vector3(4f, 0, -distance) + Vector3.up * 3.2f;
             float pitch = Mathf.DeltaAngle(0f, aimRotation.eulerAngles.x);
             float upwardBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 60f, -pitch));
             float shoulder = m_shoulderOffset + (m_shoulderOffset < 0f ? -1f : 1f) *
@@ -517,6 +524,7 @@ namespace CouchGuys.CameraSystem
         {
             if (m_preferredDistance <= 0f) m_preferredDistance = m_cameraDistance;
             float target = m_cameraDistance * (m_carriedCouchRoot != null ? m_couchCarryDistanceMultiplier : 1f);
+            if (m_input != null && m_input.AimingCouch) target = 10f;
             m_preferredDistance = Mathf.Lerp(m_preferredDistance, target,
                 1f - Mathf.Exp(-m_returnSmoothingSpeed * deltaTime));
         }
@@ -586,6 +594,8 @@ namespace CouchGuys.CameraSystem
         private bool IsIgnoredBoomCollider(Transform colliderTransform)
         {
             return IsPlayerCollider(colliderTransform) ||
+                (m_input != null && m_input.AimingCouch &&
+                    colliderTransform.GetComponentInParent<ProceduralGeneration.GoldenCouchCatapult>() != null) ||
                 (m_carriedCouchRoot != null && colliderTransform.IsChildOf(m_carriedCouchRoot));
         }
 

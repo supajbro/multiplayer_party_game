@@ -58,6 +58,9 @@ namespace CouchGuys.Tests.Editor
             capsule.radius = source.radius;
             capsule.center = source.center;
             capsule.skinWidth = source.skinWidth;
+            capsule.slopeLimit = source.slopeLimit;
+            capsule.stepOffset = source.stepOffset;
+            capsule.minMoveDistance = source.minMoveDistance;
             typeof(PlayerShoppingTrolleyInteractor).GetField("m_capsule", Fields).SetValue(player, capsule);
             Place(player, localFeet);
             return player;
@@ -78,6 +81,41 @@ namespace CouchGuys.Tests.Editor
             bool moved = (bool)typeof(ShoppingTrolleyController).GetMethod("TryMove", Fields).Invoke(m_cart, args);
             if (moved) m_cart.transform.SetPositionAndRotation((Vector3)args[3], (Quaternion)args[2]);
             return moved;
+        }
+
+        [TestCase("Player")]
+        [TestCase("WheeliePlayer")]
+        [TestCase("HoverDeliveryPlayer")]
+        public void NormalJumpLandsInsideSavedBasket(string prefabName)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/Prefabs/Environment/ShoppingTrolley/ShoppingTrolley.prefab");
+            var basket = Object.Instantiate(prefab, m_cart.transform.position, Quaternion.identity);
+            m_objects.Add(basket);
+            var cart = basket.GetComponent<ShoppingTrolleyController>();
+            var movement = AssetDatabase.LoadAssetAtPath<GameObject>(
+                $"Assets/_Project/Prefabs/Players/{prefabName}.prefab").GetComponent<ThirdPersonPlayerController>();
+            var player = Passenger(prefabName, Vector3.zero);
+            var capsule = player.GetComponent<CharacterController>();
+            const float dt = 1f / 60f;
+            const float distance = 2f;
+            foreach (var side in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
+            foreach (float speed in new[] { movement.WalkSpeed, movement.RunSpeed })
+            {
+                Place(player, side * distance + Vector3.up * capsule.skinWidth);
+                Physics.SyncTransforms();
+                capsule.Move(Vector3.down * .1f);
+                float vertical = Mathf.Sqrt(-2f * movement.Gravity * movement.JumpHeight);
+                for (int frame = 0; frame < 60; frame++)
+                {
+                    // Release movement at the intended landing point, even if a rim blocked progress.
+                    float travel = Mathf.Clamp(distance - frame * speed * dt, 0, speed * dt);
+                    vertical = capsule.isGrounded && vertical < 0 ? -2f : vertical + movement.Gravity * dt;
+                    capsule.Move(Vector3.up * (vertical * dt) - side * travel);
+                }
+                Assert.That(capsule.isGrounded && cart.ContainsFeet(player.Feet, false), Is.True,
+                    $"Approach {side} at {speed} m/s ended at {basket.transform.InverseTransformPoint(player.Feet)}");
+            }
         }
 
         [Test]

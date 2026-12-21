@@ -114,9 +114,10 @@ namespace CouchGuys.Player
         private void OnEnable()
         {
             CacheReferences();
+            ResetBodyMotion();
             m_previousPosition = transform.position;
             m_hasPositionSample = true;
-            m_wasCarrying = m_couchCarrier != null && m_couchCarrier.IsCarrying;
+            m_wasCarrying = m_couchCarrier != null && (m_couchCarrier.IsCarrying || m_couchCarrier.HoldingTeammate);
 
             if (m_animator != null)
             {
@@ -136,14 +137,14 @@ namespace CouchGuys.Player
                 m_batHealth ??= GetComponent<PlayerHealth>();
                 bool punching = Time.time < m_punchUntil && m_equippedWeapon == 0 && !IsInVehicle && !m_holdingItem &&
                     (m_batHealth == null || m_batHealth.IsAlive && !m_batHealth.IsKnockedDown) &&
-                    !(m_couchCarrier != null && m_couchCarrier.IsCarrying);
+                    !(m_couchCarrier != null && m_couchCarrier.HandsBusy);
                 if (!punching) m_punchUntil = 0f;
                 m_animator.SetLayerWeight(m_punchLayer, Mathf.MoveTowards(m_animator.GetLayerWeight(m_punchLayer),
                     punching ? 1f : 0f, Time.deltaTime * (punching ? 20f : 12f)));
             }
             if (m_animator == null || !m_hasWeaponAimParameter) return;
             bool aiming = m_equippedWeapon > 0 && !IsInVehicle &&
-                !(m_couchCarrier != null && m_couchCarrier.IsCarrying) &&
+                !(m_couchCarrier != null && m_couchCarrier.HandsBusy) &&
                 Time.time < m_weaponAimUntil;
             // Feed before Animator evaluation; all observers use the existing shot
             // callback and replicated movement, with no cosmetic RPC or SyncVar.
@@ -164,6 +165,8 @@ namespace CouchGuys.Player
 
             UpdateMovementParameters();
             UpdateCarryingParameters();
+            if (m_animator.isActiveAndEnabled && Time.deltaTime > 0f)
+                ApplyBodyMotion(Time.deltaTime);
             if(m_trolleyLeftGrip!=null && m_trolleyRightGrip!=null)
             {
                 ReachGrip(m_upperArmLeft,m_lowerArmLeft,m_handLeft,m_trolleyRightGrip);
@@ -188,7 +191,7 @@ namespace CouchGuys.Player
             {
                 ApplyProceduralRecoil();
                 if (m_weaponSupportGrip != null && m_equippedWeapon > 0 &&
-                    !(m_couchCarrier != null && m_couchCarrier.IsCarrying))
+                    !(m_couchCarrier != null && m_couchCarrier.HandsBusy))
                     ReachGrip(m_upperArmRight, m_lowerArmRight, m_handRight, m_weaponSupportGrip);
             }
         }
@@ -232,6 +235,7 @@ namespace CouchGuys.Player
         /// <summary>Plays the authored hit reaction without affecting gameplay state.</summary>
         public void PlayHitReaction()
         {
+            m_hitTime = Time.time;
             GetComponent<PlayerEmoteController>()?.RequestInterrupt();
             m_animator?.SetTrigger(HitHash);
         }
@@ -274,7 +278,7 @@ namespace CouchGuys.Player
             m_batHealth ??= GetComponent<PlayerHealth>();
             bool active = m_batEquipped && !IsInVehicle &&
                 (m_batHealth == null || m_batHealth.IsAlive && !m_batHealth.IsKnockedDown) &&
-                !(m_couchCarrier != null && m_couchCarrier.IsCarrying);
+                !(m_couchCarrier != null && m_couchCarrier.HandsBusy);
             if (!active) m_batSwingUntil = 0f;
             if (m_batWasSwinging && Time.time >= m_batSwingUntil)
             {
@@ -339,6 +343,7 @@ namespace CouchGuys.Player
             float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
             if (IsInVehicle)
             {
+                m_motionVelocity = Vector3.zero;
                 m_previousPosition = currentPosition;
                 m_hasPositionSample = true;
                 NormalizedMovementSpeed = 0f;
@@ -357,11 +362,20 @@ namespace CouchGuys.Player
             if (worldVelocity.magnitude >= m_teleportSpeed)
             {
                 worldVelocity = Vector3.zero;
+                m_fastVelocity = m_slowVelocity = Vector3.zero;
             }
+            // The airborne animator suppresses locomotion when held. Keep the real
+            // horizontal velocity for the dangling arms and torso.
+            m_motionVelocity = Vector3.ProjectOnPlane(worldVelocity, Vector3.up);
 
             bool isGrounded = m_playerController == null || !m_playerController.enabled
                 ? Mathf.Abs(worldVelocity.y) < 0.15f
                 : m_playerController.IsGrounded;
+            if (m_couchCarrier != null && m_couchCarrier.HeldByTeammate)
+            {
+                isGrounded = false;
+                worldVelocity = Vector3.zero;
+            }
             worldVelocity = Vector3.ProjectOnPlane(worldVelocity, Vector3.up);
 
             Vector3 localVelocity = transform.InverseTransformDirection(worldVelocity);
@@ -390,7 +404,7 @@ namespace CouchGuys.Player
 
         private void UpdateCarryingParameters()
         {
-            bool isCarrying = m_couchCarrier != null && m_couchCarrier.IsCarrying;
+            bool isCarrying = m_couchCarrier != null && (m_couchCarrier.IsCarrying || m_couchCarrier.HoldingTeammate);
             m_animator.SetBool(CarryingHash, isCarrying);
 
             if (isCarrying == m_wasCarrying)
@@ -433,7 +447,7 @@ namespace CouchGuys.Player
             int layer = m_animator.GetLayerIndex("Reloads");
             if (layer < 0) return;
             bool reloading = m_weaponController.IsReloading && !IsInVehicle &&
-                !(m_couchCarrier != null && m_couchCarrier.IsCarrying);
+                !(m_couchCarrier != null && m_couchCarrier.HandsBusy);
             m_animator.SetFloat(ReloadProgressHash, m_weaponController.ReloadProgress);
             int weapon = (int)m_weaponController.EquippedWeapon;
             if (reloading && (!m_wasReloading || m_reloadWeapon != weapon))
@@ -449,7 +463,7 @@ namespace CouchGuys.Player
 
         private void ApplyProceduralRecoil()
         {
-            if (m_recoilAmount <= 0.0001f || (m_couchCarrier != null && m_couchCarrier.IsCarrying))
+            if (m_recoilAmount <= 0.0001f || (m_couchCarrier != null && m_couchCarrier.HandsBusy))
             {
                 m_recoilAmount = 0f;
                 return;

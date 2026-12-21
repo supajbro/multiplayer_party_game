@@ -127,7 +127,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_batSwinging || Time.time < m_switchCompleteAt;
         public bool CanHandleWeaponServer => m_wheelieSettings == null && IsServerInitialized && m_health != null && m_health.IsAlive &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
-            !m_health.IsKnockedDown && !(m_couchCarrier != null && m_couchCarrier.IsCarrying) &&
+            !m_health.IsKnockedDown && !(m_couchCarrier != null && m_couchCarrier.HandsBusy) &&
             !(TryGetComponent(out PlayerTruckInteractor truck) && (truck.CurrentTruck != null || truck.CurrentFlameCouch != null));
         public int SelectedHotbarSlot => Mathf.Clamp(m_selectedHotbarSlot.Value, 0, InventorySlotCount - 1);
         public int GetInventoryWeaponIndex(int slot) => slot >= 0 && slot < m_inventory.Count ? m_inventory[slot] : -1;
@@ -257,7 +257,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void UpdateCarryModelVisibility()
         {
-            bool carrying = (m_couchCarrier != null && m_couchCarrier.IsCarrying) || WheelieIsHelping;
+            bool carrying = (m_couchCarrier != null && m_couchCarrier.HandsBusy) || WheelieIsHelping;
             if (carrying == m_modelsHiddenForCarry) return;
             m_modelsHiddenForCarry = carrying;
             SetModelVisibility(m_equippedIndex.Value);
@@ -301,7 +301,7 @@ namespace CouchGuys.Gameplay.Weapons
                 return;
             }
             if (!HasEquippedWeapon && m_input.ShootPressedThisFrame && Time.time >= m_nextLocalRequestTime &&
-                !(m_couchCarrier != null && m_couchCarrier.IsCarrying))
+                !(m_couchCarrier != null && m_couchCarrier.HandsBusy))
             {
                 RequestPunchServerRpc();
                 m_nextLocalRequestTime = Time.time + 0.08f;
@@ -313,7 +313,7 @@ namespace CouchGuys.Gameplay.Weapons
             bool wantsFire = weapon != null &&
                 (weapon.Automatic ? m_input.ShootHeld : m_input.ShootPressedThisFrame);
             if (!wantsFire || m_localReloading || Time.time < m_nextLocalRequestTime ||
-                (m_couchCarrier != null && m_couchCarrier.IsCarrying))
+                (m_couchCarrier != null && m_couchCarrier.HandsBusy))
             {
                 return;
             }
@@ -576,7 +576,7 @@ namespace CouchGuys.Gameplay.Weapons
                 m_reserve[index] = weapon.MagazineCapacity;
             if (weapon == null || weapon.Type == PlayerWeaponType.GnomeRailgun || weapon.Type == PlayerWeaponType.GrappleGun || weapon.Type == PlayerWeaponType.BaseballBat || m_reloadingIndex >= 0 || Time.time < m_switchCompleteAt ||
                 m_magazine[index] >= weapon.MagazineCapacity || m_reserve[index] <= 0 ||
-                !m_health.IsAlive || (m_couchCarrier != null && m_couchCarrier.IsCarrying)) return;
+                !m_health.IsAlive || (m_couchCarrier != null && m_couchCarrier.HandsBusy)) return;
 
             EndRifleBurstServer();
             m_reloadingIndex = index;
@@ -712,7 +712,7 @@ namespace CouchGuys.Gameplay.Weapons
             WeaponDefinition weapon = GetWeapon(index);
             if (weapon == null || weapon.Type == PlayerWeaponType.GnomeRailgun || weapon.Type == PlayerWeaponType.GrappleGun || weapon.Type == PlayerWeaponType.BaseballBat || index != GetInventoryWeaponIndex(SelectedHotbarSlot) || m_reloadingIndex >= 0 || Time.time < m_switchCompleteAt ||
                 Time.time < m_nextServerFireTime[index] || !m_health.IsAlive || m_health.IsKnockedDown ||
-                (m_couchCarrier != null && m_couchCarrier.IsCarrying) ||
+                (m_couchCarrier != null && m_couchCarrier.HandsBusy) ||
                 (aimOrigin - m_health.AimPoint).sqrMagnitude >
                 m_maximumAimOriginDistance * m_maximumAimOriginDistance ||
                 !IsFinite(aimOrigin) || !IsFinite(aimDirection) || aimDirection.sqrMagnitude < 0.5f)
@@ -1178,7 +1178,7 @@ namespace CouchGuys.Gameplay.Weapons
             bool interrupted = m_input == null || !m_input.isActiveAndEnabled || !m_input.ShootHeld ||
                 m_health == null || !m_health.IsAlive || m_health.IsKnockedDown ||
                 m_equippedIndex.Value != (int)PlayerWeaponType.AssaultRifle || m_localReloading ||
-                (m_couchCarrier != null && m_couchCarrier.IsCarrying);
+                (m_couchCarrier != null && m_couchCarrier.HandsBusy);
             if (interrupted)
                 EndLocalRifleBurst();
         }
@@ -1235,7 +1235,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void SetModelVisibility(int equippedIndex)
         {
-            if ((m_couchCarrier != null && m_couchCarrier.IsCarrying) || WheelieIsHelping) equippedIndex = -1;
+            if ((m_couchCarrier != null && m_couchCarrier.HandsBusy) || WheelieIsHelping) equippedIndex = -1;
             if (m_healingModels != null)
                 for (int i = 0; i < m_healingModels.Length; i++)
                     if (m_healingModels[i] != null)
