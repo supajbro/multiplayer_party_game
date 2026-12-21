@@ -43,6 +43,7 @@ namespace CouchGuys.Gameplay.Pedestrians
         private Vector3 m_lastVisualPosition;
         private float m_lastMotionTime;
         private float m_health;
+        internal float CurrentHealth => m_health;
         private float m_nextVehicleImpactTime;
         private bool m_initialised;
         private bool m_findingReturn;

@@ -76,6 +76,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_bound = true;
             m_weapons.LocalShotFired += OnShotFired;
             m_weapons.LocalHitConfirmed += OnHitConfirmed;
+            m_weapons.LocalDamageDealt += OnDamage;
             if (m_hoverboard != null) m_hoverboard.LocalBoardShotFired += OnBoardShotFired;
             if (m_reticlePrefab != null)
             {
@@ -111,6 +112,11 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void OnBoardShotFired() => OnShotFired(PlayerWeaponType.Shotgun);
 
+        private void OnDamage(int id, Vector3 point, float damage, bool lethal)
+        {
+            if (m_networkObject.IsOwner && m_view != null) m_view.ShowDamage(id, point, damage, lethal, m_camera);
+        }
+
         private void OnHitConfirmed(bool elimination) => m_view?.PlayHitMarker(elimination);
 
         private void OnDestroy()
@@ -120,6 +126,7 @@ namespace CouchGuys.Gameplay.Weapons
             {
                 m_weapons.LocalShotFired -= OnShotFired;
                 m_weapons.LocalHitConfirmed -= OnHitConfirmed;
+                m_weapons.LocalDamageDealt -= OnDamage;
             }
             if (m_view != null) Destroy(m_view.gameObject);
         }

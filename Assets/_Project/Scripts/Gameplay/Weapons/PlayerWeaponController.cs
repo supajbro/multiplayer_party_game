@@ -99,6 +99,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         public event System.Action<PlayerWeaponType> LocalShotFired;
         public event System.Action<PlayerWeaponType> ShotPresented;
+        private readonly Dictionary<Component, DamageSample> m_damageSamples = new();
         public event System.Action<bool> LocalHitConfirmed;
         public event System.Action<ReticleSettings> LocalReticleChanged;
 
@@ -812,6 +813,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_truckDamage.Clear();
             m_hoverboardDamage.Clear();
             m_trafficVehicleDamage.Clear();
+            m_damageSamples.Clear();
             bool jetpackFlyerHit = false;
             bool jetpackFlyerDowned = false;
             int pelletCount = forcedHit.HasValue ? 1 : weapon.Pellets;
@@ -845,12 +847,18 @@ namespace CouchGuys.Gameplay.Weapons
                     continue;
                 }
                 var angryGnome = nearest.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.AngryGnome>();
-                if(angryGnome!=null){angryGnome.ApplyDamageServer(damage,forward);continue;}
+                if (angryGnome != null)
+                {
+                    RecordImpact(angryGnome, nearest.point);
+                    angryGnome.ApplyDamageServer(damage, forward);
+                    continue;
+                }
                 var jetpackFlyer = nearest.collider.GetComponentInParent<JetpackFlyerController>();
                 if (jetpackFlyer != null)
                 {
                     if (damage > 0f && jetpackFlyer.IsFlying)
                     {
+                        RecordImpact(jetpackFlyer, nearest.point);
                         jetpackFlyer.ApplyDamageServer(damage, forward * weapon.Knockback * damageScale);
                         jetpackFlyerHit = true;
                         jetpackFlyerDowned |= !jetpackFlyer.IsFlying;
@@ -871,6 +879,7 @@ namespace CouchGuys.Gameplay.Weapons
                 if (pedestrian != null)
                 {
                     if (!m_bloodHits.ContainsKey(pedestrian)) m_bloodHits.Add(pedestrian, nearest);
+                    RecordImpact(pedestrian, nearest.point);
                     m_pedestrianDamage.TryGetValue(pedestrian, out float total);
                     m_pedestrianDamage[pedestrian] = total + damage;
                     continue;
@@ -878,6 +887,7 @@ namespace CouchGuys.Gameplay.Weapons
                 PlayerHealth player = nearest.collider.GetComponentInParent<PlayerHealth>();
                 if (player != null && player != m_health)
                 {
+                    RecordImpact(player, nearest.point);
                     m_playerDamage.TryGetValue(player, out float total);
                     m_playerDamage[player] = total + damage;
                     continue;
@@ -885,6 +895,7 @@ namespace CouchGuys.Gameplay.Weapons
                 var balloonBuddy = nearest.collider.GetComponentInParent<CouchGuys.Gameplay.Balloon.BalloonBuddy>();
                 if (balloonBuddy != null)
                 {
+                    RecordImpact(balloonBuddy, nearest.point);
                     m_balloonBuddyDamage.TryGetValue(balloonBuddy, out float total);
                     m_balloonBuddyDamage[balloonBuddy] = total + damage;
                     continue;
@@ -893,6 +904,7 @@ namespace CouchGuys.Gameplay.Weapons
                 if (thief != null)
                 {
                     if (!m_bloodHits.ContainsKey(thief)) m_bloodHits.Add(thief, nearest);
+                    RecordImpact(thief, nearest.point);
                     m_thiefDamage.TryGetValue(thief, out float total);
                     m_thiefDamage[thief] = total + damage;
                     continue;
@@ -900,6 +912,7 @@ namespace CouchGuys.Gameplay.Weapons
                 var hoverboard = nearest.collider.GetComponentInParent<MagneticHoverboardController>();
                 if (hoverboard != null)
                 {
+                    RecordImpact(hoverboard, nearest.point);
                     m_hoverboardDamage.TryGetValue(hoverboard, out float total);
                     m_hoverboardDamage[hoverboard] = total + damage;
                     continue;
@@ -907,6 +920,7 @@ namespace CouchGuys.Gameplay.Weapons
                 TruckController truck = nearest.collider.GetComponentInParent<TruckController>();
                 if (truck != null)
                 {
+                    RecordImpact(truck, nearest.point);
                     m_truckDamage.TryGetValue(truck, out float total);
                     m_truckDamage[truck] = total + damage;
                     continue;
@@ -915,6 +929,7 @@ namespace CouchGuys.Gameplay.Weapons
                     nearest.collider.GetComponentInParent<TrafficVehicleController>();
                 if (trafficVehicle != null)
                 {
+                    RecordImpact(trafficVehicle, nearest.point);
                     m_trafficVehicleDamage.TryGetValue(trafficVehicle, out float total);
                     m_trafficVehicleDamage[trafficVehicle] = total + damage;
                 }
@@ -961,7 +976,15 @@ namespace CouchGuys.Gameplay.Weapons
             }
             foreach (KeyValuePair<TrafficVehicleController, float> entry in m_trafficVehicleDamage)
                 entry.Key.ApplyBulletDamageServer(entry.Value, m_health);
+            foreach (var sample in m_damageSamples.Values) sample.Report(this);
+            m_damageSamples.Clear();
             return ends;
+        }
+
+        private void RecordImpact(Component target, Vector3 point)
+        {
+            if (Owner.IsValid && !m_damageSamples.ContainsKey(target))
+                m_damageSamples.Add(target, new DamageSample(target, point));
         }
 
         private static WeaponImpactSurface ClassifySurface(Collider collider)

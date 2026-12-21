@@ -23,6 +23,37 @@ namespace CouchGuys.Tests.Editor
                 .FindProperty("m_swingSound").objectReferenceValue,Is.Not.Null);
         }
 
+        [Test]
+        public void WheelieRaisesAndHoldsTheBatBeforeImpact()
+        {
+            var visual = PrefabUtility.LoadPrefabContents("Assets/_Project/Prefabs/Players/Visuals/WheelieVisual.prefab");
+            try
+            {
+                var animator = visual.GetComponentInChildren<Animator>(true);
+                var bat = visual.GetComponent<PlayerCharacterVisual>().Weapons.m_weaponModels[(int)PlayerWeaponType.BaseballBat];
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                int layer = animator.GetLayerIndex("Baseball Bat");
+                animator.SetLayerWeight(layer, 1f);
+                animator.Play("Bat_Ready", layer, 0f);
+                animator.Update(.1f);
+                float readyHeight = bat.position.y;
+                animator.CrossFadeInFixedTime("Bat_Swing", 1f / 60f, layer, 0f);
+                animator.Update(0f);
+                for (int frame = 1; frame <= 70; frame++)
+                {
+                    animator.Update(.01f);
+                    if (frame == 32 || frame == 58)
+                    {
+                        Assert.That(bat.position.y, Is.GreaterThan(readyHeight + .20f));
+                        Assert.That(bat.forward.z, Is.LessThan(-.2f));
+                    }
+                }
+                Assert.That(bat.forward.z, Is.GreaterThan(.95f), "Bat should face forward at impact.");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(visual); }
+        }
+
         [TestCase("Player", false)]
         [TestCase("WheeliePlayer", true)]
         [TestCase("HoverDeliveryPlayer", false)]

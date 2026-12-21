@@ -92,7 +92,12 @@ namespace CouchGuys.Gameplay.Weapons
         private void ApplyBatHitServer(Component target, Vector3 away, Vector3 point)
         {
             BaseballBatAssets settings = m_baseballBatAssets;
-            if (BaseballBatCombat.ApplyPlayerOrVehicleHitServer(target, away, settings, m_health)) return;
+            var sample = new DamageSample(target, point);
+            if (BaseballBatCombat.ApplyPlayerOrVehicleHitServer(target, away, settings, m_health))
+            {
+                sample.Report(this);
+                return;
+            }
             switch (target)
             {
                 case CouchGuys.Gameplay.Gnomes.GardenGnome gnome:
@@ -115,6 +120,7 @@ namespace CouchGuys.Gameplay.Weapons
                     pedestrian.ApplyBatImpactServer(settings.Damage, away * settings.NpcKnockback + Vector3.up * settings.NpcLift, m_health);
                     break;
             }
+            sample.Report(this);
         }
 
         [ObserversRpc(RunLocally = true)]

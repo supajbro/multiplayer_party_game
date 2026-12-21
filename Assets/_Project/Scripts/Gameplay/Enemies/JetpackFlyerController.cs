@@ -25,6 +25,7 @@ namespace CouchGuys.Gameplay.Enemies
         private Bounds m_roamBounds;
         private Vector3 m_waypoint;
         private float m_speed, m_health, m_waypointDeadline, m_landedAt, m_cleanupAt = float.PositiveInfinity;
+        internal float CurrentHealth => m_health;
         private bool m_configured;
         private float m_lastGroundContact;
         private readonly RaycastHit[] m_obstacles = new RaycastHit[32];

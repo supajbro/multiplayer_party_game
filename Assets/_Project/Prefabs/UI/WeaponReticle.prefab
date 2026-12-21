@@ -926,6 +926,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Weapons.WeaponReticleView
   m_canvasGroup: {fileID: 854595832883398191}
+  m_damagePrefab: {fileID: 1929399713619963398, guid: 4601b2b4d53e97a43b01bd8a698179b2, type: 3}
+  m_maxNumbers: 12
   m_centreDot: {fileID: 1370390373581696046}
   m_crosshairLines:
   - {fileID: 7541574134424446056}

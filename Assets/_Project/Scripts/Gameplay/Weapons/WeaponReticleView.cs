@@ -13,6 +13,28 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private CanvasGroup m_hitMarkerGroup;
         [SerializeField] private Image[] m_hitMarkerLines = new Image[4];
 
+        [SerializeField] private DamageNumber m_damagePrefab;
+        [SerializeField, Range(1, 32)] private int m_maxNumbers = 12;
+        private readonly System.Collections.Generic.List<DamageNumber> m_numbers = new();
+
+        public void ShowDamage(int id, Vector3 point, float damage, bool lethal, Camera camera)
+        {
+            if (!m_damagePrefab || !camera || !CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.DamageNumbers)) return;
+            DamageNumber slot = null, oldest = null;
+            foreach (var number in m_numbers)
+            {
+                if (!number.gameObject.activeSelf) slot = number;
+                else if (number.Target == id) { slot = number; break; }
+                else if (oldest == null || number.LastHit < oldest.LastHit) oldest = number;
+            }
+            if (slot == null && m_numbers.Count < m_maxNumbers)
+            {
+                slot = Instantiate(m_damagePrefab, transform, false);
+                m_numbers.Add(slot);
+            }
+            (slot ?? oldest).Show(id, point, damage, lethal, camera, Time.unscaledTime, m_numbers);
+        }
+
         private ReticleSettings m_settings;
         private float m_hitMarkerEndsAt;
         private float m_hitMarkerStartedAt;

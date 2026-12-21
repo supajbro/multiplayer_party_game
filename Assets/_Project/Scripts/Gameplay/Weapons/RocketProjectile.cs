@@ -187,6 +187,7 @@ namespace CouchGuys.Gameplay.Weapons
                 float strength = Mathf.Lerp(.35f, 1f, Mathf.Clamp01(1f - entry.Value / m_weapon.ExplosionRadius));
                 float force = m_weapon.Knockback * strength;
                 float lift = m_weapon.ExplosionUpwardForce * strength;
+                var sample = new PlayerWeaponController.DamageSample(entry.Key, entry.Key.transform.position);
                 switch (entry.Key)
                 {
                     case CouchGuys.Gameplay.Gnomes.GardenGnome gnome: gnome.ApplyDamageServer(damage, direction, (Component)m_shooter??m_enemyShooter); break;
@@ -204,6 +205,7 @@ namespace CouchGuys.Gameplay.Weapons
                     case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage, m_shooter); break;
                     case TrafficVehicleController traffic: traffic.ApplyBulletDamageServer(damage, (Component)m_shooter ?? m_enemyShooter); break;
                 }
+                sample.Report(m_weaponOwner);
             }
             PlayExplosionObserversRpc(position, m_weapon.ExplosionRadius,
                 m_explosionPrefab != null ? m_explosionPrefab.ChooseIndex() : -1);

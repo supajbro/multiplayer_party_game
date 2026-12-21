@@ -221,6 +221,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 }
                 if (!blocked) targets[target] = point;
             }
+            var weapons = shooter != null ? shooter.GetComponent<PlayerWeaponController>() : null;
             PlayerHealth attacker = shooter != null ? shooter.GetComponent<PlayerHealth>() : null;
             foreach (var entry in targets)
             {
@@ -229,6 +230,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 float damage = Mathf.Max(0f, WeaponSettings.BlastDamage);
                 Vector3 direction = (entry.Key.transform.position - position).normalized;
                 float force = Mathf.Max(0f, WeaponSettings.BlastKnockback), lift = Mathf.Max(0f, WeaponSettings.BlastUpwardForce);
+                var sample = new PlayerWeaponController.DamageSample(entry.Key, entry.Value);
                 switch (entry.Key)
                 {
                     case CouchGuys.Gameplay.Gnomes.GardenGnome gnome: gnome.ApplyDamageServer(damage, direction, attacker); break;
@@ -243,6 +245,7 @@ namespace CouchGuys.Gameplay.Vehicles
                     case CouchGuys.Gameplay.Balloon.BalloonBuddy buddy: buddy.ApplyDamageServer(damage); break;
                     case DeliveryNPC npc: npc.ReactToAttackServer(direction, force, 1f); break;
                 }
+                sample.Report(weapons);
             }
         }
 

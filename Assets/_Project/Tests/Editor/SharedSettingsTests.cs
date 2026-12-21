@@ -1,5 +1,6 @@
 using System.Linq;
 using CouchGuys.UI;
+using CouchGuys.Gameplay.Weapons;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -59,6 +60,39 @@ namespace CouchGuys.Tests.Editor
             var a=GameSettings.Saved;var b=a.Copy();b[SettingKey.MasterVolume]=.12f;Assert.That(GameSettings.VideoChanged(a,b),Is.False);
             b.Width+=100;Assert.That(GameSettings.VideoChanged(a,b),Is.True);
         }
+        [Test] public void DamageNumbersMergePerTargetAndIgnoreHitMarkerPreference()
+        {
+            var saved = GameSettings.Saved;
+            var view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<WeaponReticleView>(
+                "Assets/_Project/Prefabs/UI/WeaponReticle.prefab"));
+            var camera = new GameObject("Damage test camera", typeof(Camera)).GetComponent<Camera>();
+            try
+            {
+                var data = GameSettings.Defaults();
+                Assert.That(data[SettingKey.DamageNumbers], Is.EqualTo(1));
+                data[SettingKey.HitMarkers] = 0;
+                GameSettings.Preview(data);
+                Vector3 point = Vector3.forward * 10;
+                view.ShowDamage(1, point, 12, false, camera);
+                view.ShowDamage(1, point, 12, false, camera);
+                var label = view.GetComponentsInChildren<DamageNumber>().Single().GetComponent<TMPro.TMP_Text>();
+                Assert.That(label.text, Is.EqualTo("24"));
+                view.ShowDamage(2, point, 9, true, camera);
+                Assert.That(view.GetComponentsInChildren<DamageNumber>().Length, Is.EqualTo(2));
+                data[SettingKey.DamageNumbers] = 0;
+                data[SettingKey.HitMarkers] = 1;
+                GameSettings.Preview(data);
+                view.ShowDamage(3, point, 8, false, camera);
+                Assert.That(view.GetComponentsInChildren<DamageNumber>(true).Length, Is.EqualTo(2));
+            }
+            finally
+            {
+                Object.DestroyImmediate(view.gameObject);
+                Object.DestroyImmediate(camera.gameObject);
+                GameSettings.Preview(saved, true);
+            }
+        }
+
         [Test] public void ReticlePreferenceScalesGeometryAndKeepsHitMarkersIndependent()
         {
             var saved=GameSettings.Saved;

@@ -119,6 +119,7 @@ namespace CouchGuys.Gameplay.Weapons
             float damage = m_punchDamage * (cross ? m_crossDamageMultiplier : 1f);
             float force = m_punchKnockback * (cross ? m_crossKnockbackMultiplier : 1f);
             Vector3 direction = transform.forward;
+            var sample = new DamageSample(nearest, point);
             switch (nearest)
             {
                 case CouchGuys.Gameplay.Gnomes.GardenGnome gnome:
@@ -157,6 +158,7 @@ namespace CouchGuys.Gameplay.Weapons
                     car.ApplyBatLaunchServer(direction * force, Vector3.zero);
                     break;
             }
+            sample.Report(this);
             PunchImpactObserversRpc(point, -direction);
             PlayPunchSoundObserversRpc(cross, true, transform.position);
         }
