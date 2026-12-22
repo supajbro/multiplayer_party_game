@@ -10,6 +10,7 @@ using UnityEngine.UI;
 namespace CouchGuys.Gameplay.Weapons
 {
     /// <summary>Owner-only HUD behaviour backed by an editable canvas prefab.</summary>
+    [DefaultExecutionOrder(250)] // After the local camera (200), before world beacons (310).
     [RequireComponent(typeof(NetworkObject), typeof(PlayerWeaponController), typeof(PlayerHealth))]
     [RequireComponent(typeof(PlayerStamina))]
     [DisallowMultipleComponent]
@@ -32,7 +33,6 @@ namespace CouchGuys.Gameplay.Weapons
         private PlayerStamina m_stamina;
         private PlayerSpeedBoost m_speedBoost;
         private DeliveryManager m_delivery;
-        private SuburbsChapterManager m_chapter;
         private GameObject m_canvasRoot;
         private bool m_hudBuilt;
         private bool m_hiddenForDispatcher, m_activeBeforeDispatcher;
@@ -47,8 +47,7 @@ namespace CouchGuys.Gameplay.Weapons
         private readonly List<int> m_removedTimers = new();
         private readonly List<DeliveryInstance> m_sortedDeliveries = new();
         private PlayerCouchCarrier m_carrier;
-        private bool m_timerLayoutDirty;
-        private Vector2 m_timerCanvasSize;
+        private readonly List<Rect> m_pingBounds = new();
         private int m_seenFailureSequence;
         private float m_failureVisibleUntil;
 
@@ -89,11 +88,10 @@ namespace CouchGuys.Gameplay.Weapons
                     m_health.RespawnDelay, canBeRevived, m_health.IsBeingRevived, Time.unscaledDeltaTime,
                     m_health.IsGivingUp, GameSettings.ReducedMotion);
             }
-            RefreshDeliveryTimer();
             if (Time.unscaledTime >= m_nextSlowRefresh)
             {
                 ResolveWorldReferences();
-                RefreshDeliveryAndCurrency();
+                RefreshDeliveryObjective();
                 m_nextSlowRefresh = Time.unscaledTime + 0.25f;
             }
             m_view.PresentCurrency(m_delivery != null ? m_delivery.CurrentCurrency : 0, Time.unscaledDeltaTime);
@@ -161,7 +159,6 @@ namespace CouchGuys.Gameplay.Weapons
                     SyncDeliveryTimers();
                 }
             }
-            if (m_chapter == null) m_chapter = FindFirstObjectByType<SuburbsChapterManager>();
         }
 
         private void OnHealthChanged(float current, float maximum)
@@ -189,6 +186,7 @@ namespace CouchGuys.Gameplay.Weapons
                         index == (int)PlayerWeaponType.Jetpack ? m_weapons.JetpackDefinition?.SlotIcon :
                         item != null ? item.SlotIcon : null;
                     icon.enabled = icon.sprite != null;
+                    m_view.ShowEmptySlot(slot, !icon.enabled);
                 }
             }
             m_view.PresentHotbar(m_weapons.SelectedHotbarSlot);
@@ -196,9 +194,8 @@ namespace CouchGuys.Gameplay.Weapons
             m_view.PresentWeapon(m_weapons);
         }
 
-        private void RefreshDeliveryAndCurrency()
+        private void RefreshDeliveryObjective()
         {
-            int completed = m_chapter != null ? m_chapter.CompletedDeliveryCount : 0;
             DeliveryDestination destination = m_delivery != null ? m_delivery.GetDestinationForCouch(m_carrier != null ? m_carrier.CarriedCouch : null) : null;
             bool active = m_delivery != null && m_delivery.HasActiveDelivery;
             m_view.m_deliveryDetail.gameObject.SetActive(m_delivery != null && !active && destination == null);
@@ -222,8 +219,6 @@ namespace CouchGuys.Gameplay.Weapons
         private void RefreshDeliveryTimer()
         {
             if (m_view.m_deliveryTimerTemplate == null) return;
-            m_view.m_deliveryTimerTemplate.gameObject.SetActive(false);
-            if (m_timerLayoutDirty || m_timerCanvasSize != ((RectTransform)m_view.transform).rect.size) LayoutDeliveryTimers();
             int carriedId = m_carrier != null && m_carrier.CarriedCouch != null ? m_carrier.CarriedCouch.DeliveryId : 0;
             if (m_delivery != null)
                 foreach (var job in m_delivery.Deliveries)
@@ -241,7 +236,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void SyncDeliveryTimers()
         {
-            if (m_view != null) RefreshDeliveryAndCurrency();
+            if (m_view != null) RefreshDeliveryObjective();
             if (m_view == null || m_delivery == null || m_view.m_deliveryTimerTemplate == null) return;
             var template = m_view.m_deliveryTimerTemplate;
             template.gameObject.SetActive(false);
@@ -251,10 +246,12 @@ namespace CouchGuys.Gameplay.Weapons
                 m_sortedDeliveries.Add(job);
                 if (m_deliveryTimers.ContainsKey(job.Id)) continue;
                 var timer = Instantiate(template, template.transform.parent, false);
-                timer.Bind(job.Id, $"{(DeliveryTier)job.TierIndex} {job.Id:00}".ToUpperInvariant());
+                timer.Bind(job.Id, $"{job.Id:00}");
                 timer.gameObject.SetActive(true);
                 m_deliveryTimers.Add(job.Id, timer);
             }
+            foreach (var job in m_sortedDeliveries)
+                m_deliveryTimers[job.Id].ShowIdentifier(m_sortedDeliveries.Count > 1);
             m_removedTimers.Clear();
             foreach (var entry in m_deliveryTimers)
                 if (!m_delivery.TryGetDelivery(entry.Key, out _))
@@ -271,42 +268,21 @@ namespace CouchGuys.Gameplay.Weapons
                 m_view.m_deliveryCount.text = m_sortedDeliveries.Count.ToString();
             if (m_view.m_deliveryEmptyState != null)
                 m_view.m_deliveryEmptyState.SetActive(m_sortedDeliveries.Count == 0);
-            m_timerLayoutDirty = true;
         }
 
         private void LayoutDeliveryTimers()
         {
-            m_timerLayoutDirty = false;
-            var template = (RectTransform)m_view.m_deliveryTimerTemplate.transform;
-            m_timerCanvasSize = ((RectTransform)m_view.transform).rect.size;
-            float stride = template.rect.height * Mathf.Abs(template.localScale.y) + m_view.m_deliveryTimerSpacing;
-            if (m_view.m_deliveryTimerFrame != null && m_view.m_deliveryTimerContent != null)
+            if (m_delivery == null || m_sortedDeliveries.Count == 0) return;
+            var camera = CouchGuys.Networking.NetworkPlayerOwnership.LocalPlayer?.PlayerCamera;
+            m_pingBounds.Clear();
+            foreach (var job in m_sortedDeliveries)
             {
-                // Resize only the saved panel; the delivery rows retain their existing presentation.
-                var frame = m_view.m_deliveryTimerFrame;
-                Vector2 padding = m_view.m_deliveryTimerVerticalPadding;
-                float widthScale = Mathf.Min(1f, m_view.m_deliveryTimerContent.rect.width /
-                    Mathf.Max(1f, template.rect.width * Mathf.Abs(template.localScale.x)));
-                float rowsHeight = Mathf.Max(0f, m_sortedDeliveries.Count * stride - m_view.m_deliveryTimerSpacing) * widthScale;
-                float desiredHeight = m_sortedDeliveries.Count == 0 ? m_view.m_deliveryTimerEmptyHeight : rowsHeight;
-                float maxHeight = Mathf.Max(1f, m_timerCanvasSize.y + frame.anchoredPosition.y -
-                    m_view.m_deliveryTimerBottomMargin - padding.x - padding.y);
-                float contentHeight = Mathf.Min(desiredHeight, maxHeight);
-                m_view.m_deliveryTimerContent.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentHeight);
-                frame.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, padding.x + contentHeight + padding.y);
-            }
-            float available = Mathf.Max(1f, m_timerCanvasSize.y + template.anchoredPosition.y - m_view.m_deliveryTimerBottomMargin);
-            if (m_view.m_deliveryTimerContent != null)
-                available = Mathf.Max(1f, m_view.m_deliveryTimerContent.rect.height + template.anchoredPosition.y);
-            float scale = Mathf.Min(1f, available / Mathf.Max(1f, m_sortedDeliveries.Count * stride - m_view.m_deliveryTimerSpacing));
-            if (m_view.m_deliveryTimerContent != null)
-                scale = Mathf.Min(scale, m_view.m_deliveryTimerContent.rect.width / Mathf.Max(1f, template.rect.width * Mathf.Abs(template.localScale.x)));
-            for (int i = 0; i < m_sortedDeliveries.Count; i++)
-            {
-                if (!m_deliveryTimers.TryGetValue(m_sortedDeliveries[i].Id, out var timer)) continue;
-                var rect = (RectTransform)timer.transform;
-                rect.anchoredPosition = template.anchoredPosition + Vector2.down * (i * stride * scale);
-                rect.localScale = template.localScale * scale;
+                var ping = m_delivery.GetHousePing(job.DestinationIndex);
+                Vector3 viewport = camera != null && ping != null
+                    ? camera.WorldToViewportPoint(ping.ClaimAnchor())
+                    : new Vector3(.5f, .93f, 1f);
+                var timer = m_deliveryTimers[job.Id];
+                timer.Place(viewport, m_pingBounds, m_view.m_deliveryTimerSpacing);
             }
         }
 
@@ -325,6 +301,8 @@ namespace CouchGuys.Gameplay.Weapons
                 m_canvasRoot.SetActive(m_activeBeforeDispatcher);
             m_hiddenForDispatcher = hideForDispatcher;
             if (m_hiddenForDispatcher) return;
+            RefreshDeliveryTimer();
+            LayoutDeliveryTimers();
             if (m_view.m_interactionPrompt != null)
             {
                 float progress = 0f, duration = 0f;
@@ -334,7 +312,9 @@ namespace CouchGuys.Gameplay.Weapons
                     prompt = m_weapons.GetItemReleasePrompt(out progress, out duration);
                 if (prompt == null && !m_health.IsKnockedDown && m_vehicleHud != null)
                     prompt = m_vehicleHud.GetInteractionPrompt(out progress, out duration);
-                m_view.m_interactionPrompt.Present(prompt, progress, duration, m_carrier != null && m_carrier.InTeammateGrab);
+                m_view.m_interactionPrompt.Present(prompt, progress, duration, m_carrier != null && m_carrier.InTeammateGrab,
+                    m_carrier != null ? m_carrier.CouchPromptTarget : null,
+                    CouchGuys.Networking.NetworkPlayerOwnership.LocalPlayer?.PlayerCamera);
             }
         }
 
@@ -391,6 +371,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_delivery != null) m_delivery.DeliveriesChanged -= SyncDeliveryTimers;
             m_delivery = null;
             m_deliveryTimers.Clear();
+            m_sortedDeliveries.Clear();
             m_nextSlowRefresh = 0f;
         }
 

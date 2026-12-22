@@ -18,6 +18,7 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private Image m_holdFill;
         [SerializeField] private GameObject m_holdTrack;
         [SerializeField] private Image m_teammateBacking;
+        [SerializeField] private RectTransform m_pickupKey;
         private bool m_teammate, m_displayingTeammate;
         private int m_lastPercent = -1;
         private static readonly string[] PercentLabels = new string[101];
@@ -46,10 +47,30 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         // Called once per local HUD frame, after interaction detection has run.
-        public void Present(string prompt, float progress, float duration, bool teammate = false)
+        public void Present(string prompt, float progress, float duration, bool teammate = false,
+            Transform pickupTarget = null, Camera playerCamera = null)
         {
             m_teammate = teammate;
             if (!CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.InteractionPrompts)) prompt = null;
+            if (m_pickupKey != null)
+            {
+                bool pickup = prompt == CouchGuys.Player.PlayerCouchCarrier.CarryPrompt;
+                if (pickup)
+                {
+                    // Keep the key on screen even when a nearby carry point is behind the player.
+                    Vector3 point = pickupTarget != null && playerCamera != null
+                        ? playerCamera.WorldToViewportPoint(pickupTarget.position) : Vector3.zero;
+                    Rect bounds = ((RectTransform)m_pickupKey.parent).rect;
+                    Vector2 local = bounds.min + Vector2.Scale(point, bounds.size);
+                    Vector2 inset = m_pickupKey.rect.size * .5f;
+                    bounds.min += inset;
+                    bounds.max -= inset;
+                    m_pickupKey.localPosition = point.z > 0 && bounds.Contains(local)
+                        ? local : ((RectTransform)transform).localPosition;
+                    prompt = null;
+                }
+                if (m_pickupKey.gameObject.activeSelf != pickup) m_pickupKey.gameObject.SetActive(pickup);
+            }
             bool visible = !string.IsNullOrEmpty(prompt);
             m_requested = prompt;
             if (visible != m_visible)

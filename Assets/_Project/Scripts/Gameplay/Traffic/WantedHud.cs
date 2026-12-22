@@ -11,6 +11,7 @@ namespace CouchGuys.Gameplay.Traffic
     {
         [SerializeField] private Graphic[] m_stars;
         [SerializeField] private TMP_Text m_status;
+        [SerializeField] private GameObject m_statusBacking;
         [SerializeField] private AudioSource m_distantSiren;
         [SerializeField] private Color m_red = new(1f, .32f, .29f);
         [SerializeField] private Color m_blue = new(.22f, .78f, 1f);
@@ -38,6 +39,8 @@ namespace CouchGuys.Gameplay.Traffic
                 PolicePhase.Searching => "SEARCHING",
                 _ => "POLICE EVADED"
             };
+            m_status.gameObject.SetActive(phase != PolicePhase.Pursuit);
+            if (m_statusBacking != null) m_statusBacking.SetActive(m_status.gameObject.activeSelf);
             m_status.color = evaded ? m_clear : Color.white;
             if (phase == PolicePhase.Dispatched && Application.isPlaying && isActiveAndEnabled)
             {

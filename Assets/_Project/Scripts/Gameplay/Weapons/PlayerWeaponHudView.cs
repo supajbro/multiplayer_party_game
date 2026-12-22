@@ -124,7 +124,19 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField, Min(0f)] public float m_deliveryTimerSpacing = 4f;
         [SerializeField, Min(0f)] public float m_deliveryTimerBottomMargin = 204f;
 
+        [SerializeField] private GameObject[] m_emptySlots;
+
+        public void ShowEmptySlot(int slot, bool empty)
+        {
+            if (m_emptySlots == null || slot >= m_emptySlots.Length) return;
+            var dot = m_emptySlots[slot];
+            if (dot != null && dot.activeSelf != empty) dot.SetActive(empty);
+        }
+
         [Header("Currency feedback")]
+        [SerializeField] private GameObject m_balance;
+        [SerializeField, Min(0)] private float m_balanceDuration = 3f;
+        private float m_balanceRemaining;
         [Tooltip("Seconds to count to a new balance. Zero applies it immediately.")]
         [SerializeField, Min(0f)] private float m_currencyAnimationDuration = 0.5f;
         [Tooltip("Peak text scale relative to its authored scale.")]
@@ -151,6 +163,13 @@ namespace CouchGuys.Gameplay.Weapons
                 m_currencyElapsed = m_currencyAnimationDuration;
                 m_currencyText.text = $"$ {amount:N0}";
                 return;
+            }
+
+            if (m_balance != null)
+            {
+                m_balanceRemaining = amount != m_currencyTarget ? m_balanceDuration :
+                    Mathf.Max(0f, m_balanceRemaining - deltaTime);
+                if (m_balance.activeSelf != (m_balanceRemaining > 0f)) m_balance.SetActive(m_balanceRemaining > 0f);
             }
 
             if (amount != m_currencyTarget)

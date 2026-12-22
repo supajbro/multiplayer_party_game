@@ -19,6 +19,14 @@ namespace CouchGuys.UI
         private DeliveryDestination m_destination;
         private Vector3 m_anchor;
         private float m_phase;
+        private int m_hudFrame = -1;
+
+        // The local HUD draws a timed badge in place of the standalone world beacon.
+        public Vector3 ClaimAnchor()
+        {
+            m_hudFrame = Time.frameCount;
+            return m_anchor + Vector3.up * m_roofClearance;
+        }
 
         public void Bind(DeliveryDestination destination, Color colour)
         {
@@ -58,7 +66,7 @@ namespace CouchGuys.UI
         // Also used by non-interactive rendering to sample the actual prefab and motion.
         public void Present(Camera camera, float deltaTime)
         {
-            bool visible = m_destination != null && m_destination.isActiveAndEnabled &&
+            bool visible = m_hudFrame != Time.frameCount && m_destination != null && m_destination.isActiveAndEnabled &&
                 camera != null && camera.isActiveAndEnabled;
             if (!visible)
             {

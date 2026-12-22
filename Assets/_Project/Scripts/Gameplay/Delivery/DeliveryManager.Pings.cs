@@ -13,6 +13,9 @@ namespace CouchGuys.Gameplay.Delivery
         private readonly List<int> m_removedHousePings = new();
         private bool m_housePingsDirty = true;
 
+        public DeliveryHouseArrow GetHousePing(int destinationIndex) =>
+            m_housePings.TryGetValue(destinationIndex, out var ping) ? ping : null;
+
         private void RefreshHousePings()
         {
             if (!IsClientInitialized || !m_housePingsDirty || !m_generator.HasGeneratedNeighbourhood) return;

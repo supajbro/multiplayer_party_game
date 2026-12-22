@@ -267,7 +267,7 @@ namespace CouchGuys.Tests.Editor
 
         [TestCase(1920, 1080)]
         [TestCase(1280, 720)]
-        public void SnapshotReconstructsFiveDistinctOrderedTimersWithoutDuplicates(int width, int height)
+        public void SnapshotReconstructsFiveDistinctPingTimersWithoutDuplicates(int width, int height)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<PlayerWeaponHudView>("Assets/_Project/Prefabs/UI/PlayerWeaponHud.prefab");
             Assert.That(prefab, Is.Not.Null);
@@ -293,23 +293,24 @@ namespace CouchGuys.Tests.Editor
                 Assert.That(view.m_deliveryEmptyState.activeSelf, Is.False);
                 Assert.That(view.m_deliveryTimerTemplate.gameObject.activeSelf, Is.False);
                 Assert.That(view.GetComponentsInChildren<DeliveryTimerHudView>(true).Length, Is.EqualTo(6));
-                int[] order = { 2, 4, 3, 1, 5 };
-                RectTransform previous = null;
-                foreach (int id in order)
+                var bounds = view.m_deliveryTimerContent.rect;
+                foreach (Vector3 target in new[] { new Vector3(.5f, .6f, 1f), new Vector3(.5f, .5f, -1f),
+                             new Vector3(-1f, .9f, 1f), new Vector3(2f, .9f, 1f), new Vector3(.5f, 2f, 1f) })
                 {
-                    var rect = (RectTransform)timers[id].transform;
-                    Assert.That(timers[id].DeliveryId, Is.EqualTo(id));
-                    if (previous == null)
-                        Assert.That(rect.anchoredPosition, Is.EqualTo(((RectTransform)view.m_deliveryTimerTemplate.transform).anchoredPosition));
-                    else
-                        Assert.That(rect.anchoredPosition.y + rect.rect.height * rect.localScale.y,
-                            Is.LessThanOrEqualTo(previous.anchoredPosition.y));
-                    Assert.That(rect.parent, Is.EqualTo(view.m_deliveryTimerContent));
-                    Assert.That(-rect.anchoredPosition.y + rect.rect.height * rect.localScale.y,
-                        Is.LessThanOrEqualTo(view.m_deliveryTimerContent.rect.height + 0.01f));
-                    Assert.That(rect.rect.width * rect.localScale.x,
-                        Is.LessThanOrEqualTo(view.m_deliveryTimerContent.rect.width + 0.01f));
-                    previous = rect;
+                    var occupied = new List<Rect>();
+                    foreach (var pair in timers)
+                    {
+                        var timer = pair.Value;
+                        Assert.That(timer.DeliveryId, Is.EqualTo(pair.Key));
+                        Assert.That(timer.transform.parent, Is.EqualTo(view.m_deliveryTimerContent));
+                        timer.Place(target, occupied, view.m_deliveryTimerSpacing);
+                        Assert.That(occupied.Count, Is.GreaterThan(0));
+                        Rect badge = occupied.Last();
+                        Assert.That(bounds.Contains(badge.min) && bounds.Contains(badge.max), Is.True);
+                        Assert.That(occupied.Take(occupied.Count - 1).Any(other => other.Overlaps(badge)), Is.False);
+                        Assert.That(((RectTransform)timer.transform).anchoredPosition, Is.EqualTo(badge.center));
+                    }
+                    Assert.That(occupied.Count, Is.EqualTo(5));
                 }
                 Call(hud, "SyncDeliveryTimers");
                 Assert.That(view.GetComponentsInChildren<DeliveryTimerHudView>(true).Length, Is.EqualTo(6));

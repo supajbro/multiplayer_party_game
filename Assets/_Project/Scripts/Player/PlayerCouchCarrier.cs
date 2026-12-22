@@ -72,6 +72,8 @@ namespace CouchGuys.Player
         private float m_nextInteractionPromptRefresh;
         private NetworkObject m_promptCarriedCouch;
         private string m_sledInteractionPrompt = string.Empty;
+        public Transform CouchPromptTarget { get; private set; }
+        public const string CarryPrompt = "Press E to carry couch";
         private string m_sledFeedback;
         private float m_sledFeedbackUntil;
 
@@ -603,6 +605,7 @@ namespace CouchGuys.Player
             if (!force && m_promptCarriedCouch == m_carriedCouch.Value &&
                 Time.unscaledTime < m_nextInteractionPromptRefresh) return;
             m_promptCarriedCouch = m_carriedCouch.Value;
+            CouchPromptTarget = null;
             m_nextInteractionPromptRefresh = Time.unscaledTime + Mathf.Max(0.02f, m_interactionPromptRefreshInterval);
             if (!IsCarrying)
             {
@@ -641,7 +644,8 @@ namespace CouchGuys.Player
             if (carryPoint != null && !carryPoint.Couch.IsSled &&
                 (!TryGetComponent(out PlayerStamina stamina) || stamina.CanAttachToCouch))
             {
-                m_sledInteractionPrompt = "Press E to carry couch";
+                CouchPromptTarget = carryPoint.transform;
+                m_sledInteractionPrompt = CarryPrompt;
                 return;
             }
             foreach (var sled in SledController.ActiveSleds)
