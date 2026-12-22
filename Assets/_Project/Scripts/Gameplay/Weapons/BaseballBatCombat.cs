@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CouchGuys.Gameplay.Couch;
 using CouchGuys.Gameplay.Pedestrians;
 using CouchGuys.Gameplay.Traffic;
 using CouchGuys.Gameplay.Vehicles;
@@ -37,16 +38,38 @@ namespace CouchGuys.Gameplay.Weapons
             Vector3 end = origin + direction * reach;
             foreach (var collider in Physics.OverlapCapsule(start, end, settings.SweepRadius, mask, QueryTriggerInteraction.Collide))
             {
-                Component target = RocketProjectile.FindDamageTarget(collider);
-                if (target == null || target.transform.IsChildOf(attacker) || victims.Contains(target) ||
-                    (onlyTarget != null && target != onlyTarget)) continue;
+                Component target = FindBatTarget(collider);
+                if (onlyTarget == null || target == onlyTarget || target is CouchCarryController)
+                    TryHit(collider, target);
+            }
+
+            // The authored grip is 1.27 m high, while low couch backs are only 0.83 m tall.
+            Vector3 drop = Vector3.down * .4f;
+            foreach (var collider in Physics.OverlapCapsule(start + drop, end + drop, settings.SweepRadius, mask, QueryTriggerInteraction.Ignore))
+            {
+                if (collider.attachedRigidbody != null && collider.attachedRigidbody.TryGetComponent(out CouchCarryController couch))
+                    TryHit(collider, couch);
+            }
+
+            void TryHit(Collider collider, Component target)
+            {
+                if (target == null || target.transform.IsChildOf(attacker) || victims.Contains(target)) return;
+                if (target is CouchCarryController couch && !couch.CanBatLaunch) return;
                 Vector3 point = collider.ClosestPoint(origin + direction * settings.Range);
-                if (!HasLineOfSight(origin, point, target, attacker, mask)) continue;
+                if (!HasLineOfSight(origin, point, target, attacker, mask)) return;
                 victims.Add(target);
                 Vector3 away = Vector3.ProjectOnPlane(target.transform.position - attacker.position, Vector3.up);
                 if (away.sqrMagnitude < .001f) away = forward;
                 hit(target, away.normalized, point);
             }
+        }
+
+        private static Component FindBatTarget(Collider collider)
+        {
+            if (!collider.isTrigger && collider.attachedRigidbody != null &&
+                collider.attachedRigidbody.TryGetComponent(out CouchCarryController couch) && !couch.IsSled)
+                return couch;
+            return RocketProjectile.FindDamageTarget(collider);
         }
 
         public static bool HasLineOfSight(Vector3 origin, Vector3 point, Component target, Transform attacker, LayerMask mask)
@@ -55,7 +78,8 @@ namespace CouchGuys.Gameplay.Weapons
             foreach (var hit in Physics.RaycastAll(origin, offset.normalized, offset.magnitude, mask, QueryTriggerInteraction.Collide))
             {
                 if (hit.collider.transform.IsChildOf(attacker) || !PedestrianController.IsBulletHit(hit.collider)) continue;
-                if (RocketProjectile.FindDamageTarget(hit.collider) != target) return false;
+                if (hit.collider.transform == target.transform) continue;
+                if (FindBatTarget(hit.collider) != target) return false;
             }
             return true;
         }
@@ -69,6 +93,8 @@ namespace CouchGuys.Gameplay.Weapons
                 case PlayerHealth player:
                     player.ApplyBatImpactServer(settings.Damage, away, settings.PlayerKnockback, settings.PlayerLift);
                     return true;
+                case CouchCarryController couch:
+                    return couch.TryBatLaunchServer(impulse, spin);
                 case MagneticHoverboardController board:
                     board.ApplyBulletDamageServer(settings.Damage, attacker); board.ApplyBatLaunchServer(impulse, spin);
                     return true;

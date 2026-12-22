@@ -53,11 +53,6 @@ namespace CouchGuys.Player
         [Header("External Impacts")]
         [SerializeField, Min(0f)] private float m_knockbackDamping = 8f;
 
-        private const float CouchBounceHeight = 2.7f;
-        private const float MinimumCouchLandingSpeed = 1.5f;
-        private const float CouchBounceCooldown = 0.22f;
-        private const float MaximumBounceUpwardSpeed = 13f;
-
         private Gameplay.Weapons.PlayerWeaponController m_jetpackInventory;
         private bool m_jetpackWasFlying;
         private CharacterController m_characterController;
@@ -75,15 +70,13 @@ namespace CouchGuys.Player
         private float m_maximumResistanceDistance;
         private float m_inwardResistanceSpeedMultiplier = 1f;
         private Vector3 m_resistanceOutwardDirection;
-        // CharacterController supplies this through its normal collision callback;
-        // retaining it avoids an additional ground raycast every frame.
+        // Only validated foot contacts from the last Move count as support.
         private Vector3 m_groundNormal = Vector3.zero;
         private Vector3 m_externalVelocity;
         private float m_vehicleImpactUntil;
         private bool m_movementLocked;
         private bool m_externalControlPaused;
         private bool m_externalRotationLocked;
-        private float m_nextCouchBounceTime;
         private float m_nextPillowBounceTime;
         private double m_nextFountainLaunchTime;
         private bool m_fountainTakeoffPending;
@@ -91,7 +84,7 @@ namespace CouchGuys.Player
         // Upward travel along an incline can omit CharacterController's Below flag
         // even while its lower capsule remains in contact with the ground.
         public bool IsGrounded => m_characterController != null &&
-            (m_characterController.isGrounded || (m_verticalVelocity <= 0f && m_groundNormal.y > 0f));
+            m_verticalVelocity <= 0f && m_groundNormal.y > 0f;
         public Vector3 MovementIntent { get; private set; }
         public bool MovementLocked => m_movementLocked;
         public bool ExternalControlPaused => m_externalControlPaused;
@@ -553,20 +546,7 @@ namespace CouchGuys.Player
                 }
             }
 
-            Vector3 velocity = moveDirection * m_currentSpeed;
-            if (IsGrounded && m_verticalVelocity <= 0f && m_groundNormal.y > 0f)
-            {
-                // Follow the contacted surface at walking speed. Horizontal-only
-                // motion loses almost all progress against a very steep incline.
-                Vector3 normal = m_groundNormal.normalized;
-                velocity = CalculateGroundVelocity(moveDirection, normal, m_currentSpeed);
-                // Press into the surface without adding a downhill gravity component.
-                velocity -= normal * m_groundedForce;
-            }
-            else
-            {
-                velocity.y = m_verticalVelocity;
-            }
+            Vector3 velocity = CalculateMotorVelocity(SpinningCouch != null ? Vector3.zero : moveDirection);
             Vector3 displacement = (velocity + m_externalVelocity) * Time.deltaTime;
             Vector3 attachmentCorrection = m_resistanceAnchor != null
                 ? CalculateAttachmentCorrection(
@@ -577,6 +557,17 @@ namespace CouchGuys.Player
                     m_maximumResistanceDistance)
                 : Vector3.zero;
             MoveWithExitRestriction(displacement + attachmentCorrection);
+        }
+
+        private Vector3 CalculateMotorVelocity(Vector3 direction)
+        {
+            if (!IsGrounded)
+                return direction * m_currentSpeed + Vector3.up * m_verticalVelocity;
+
+            // Follow steep ramps at walking speed, but never steer into the
+            // surface horizontally just to maintain contact.
+            return CalculateGroundVelocity(direction, m_groundNormal, m_currentSpeed)
+                + Vector3.down * m_groundedForce;
         }
 
         private static Vector3 CalculateGroundVelocity(Vector3 movement, Vector3 normal, float speed)
@@ -596,10 +587,12 @@ namespace CouchGuys.Player
         }
 
         private float m_exitSlideLimit = float.PositiveInfinity;
+        private Vector3 m_attemptedVelocity;
 
         private void MoveWithExitRestriction(Vector3 displacement)
         {
             displacement += ConsumeSledPlatformDisplacement();
+            displacement += ConsumeSpinOrbit();
             displacement += m_hoverboardDisplacement;
             m_hoverboardDisplacement = Vector3.zero;
             if(m_trolleyInteractor!=null)displacement+=m_trolleyInteractor.ConsumePlatformDisplacement();
@@ -615,10 +608,11 @@ namespace CouchGuys.Player
             if (!CatapultInFlight && TryGetComponent(out PlayerCouchCarrier carrier))
                 displacement = carrier.ConstrainJetpackCarryDisplacement(displacement);
             // Only contacts from this Move may carry the player on the next frame.
-            // Walking off, jumping and collisions with ordinary ground release the sled.
+            // Walking off, jumping and collisions with ordinary ground release the platform.
             ClearSledPlatform();
             // Only supporting contacts from this Move may ground the next frame.
             m_groundNormal = Vector3.zero;
+            m_attemptedVelocity = displacement / Mathf.Max(.0001f, Time.deltaTime);
             m_characterController.Move(displacement);
         }
 
@@ -653,18 +647,39 @@ namespace CouchGuys.Player
             return 1f - slowdown;
         }
 
+        private static bool HasSupportingFace(Collider surface, Vector3 point, Vector3 normal)
+        {
+            if (normal.y <= 0f) return false;
+            if (normal.y >= 0.9999f) return true;
+
+            // The capsule can report an upward normal around a sharp edge. Check
+            // that the face continues a short distance downhill, even on steep ramps.
+            const float probe = 0.025f;
+            Vector3 downhill = Vector3.ProjectOnPlane(Vector3.down, normal).normalized;
+            Ray ray = new Ray(point + (downhill + normal) * probe, -normal);
+            return surface.Raycast(ray, out RaycastHit face, 2f * probe) &&
+                face.normal.y > 0.001f && Vector3.Dot(face.normal, normal) > 0.98f;
+        }
+
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
-            RecordSledPlatformContact(hit.collider, hit.normal);
+            if (Mathf.Abs(hit.normal.y) < .55f && hit.collider.TryGetComponent(out PicketFencePanel panel))
+            {
+                Vector3 outward = Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized;
+                float rebound = panel.HitPlayer(-Vector3.Dot(m_attemptedVelocity, outward), -outward);
+                if (rebound > 0) ApplyExternalImpulse(outward * rebound, true);
+            }
             float supportHeight = m_characterController.center.y - m_characterController.height * 0.5f +
                 m_characterController.radius + m_characterController.skinWidth;
             if (hit.normal.y > m_groundNormal.y &&
-                transform.InverseTransformPoint(hit.point).y <= supportHeight)
+                transform.InverseTransformPoint(hit.point).y <= supportHeight &&
+                HasSupportingFace(hit.collider, hit.point, hit.normal))
             {
+                RecordSledPlatformContact(hit.collider, hit.normal);
                 m_groundNormal = hit.normal;
             }
 
-            if (!TryBounceFromPillow(hit.collider, hit.normal)) TryBounceFromCouch(hit);
+            TryBounceFromPillow(hit.collider, hit.normal);
         }
 
         private bool TryBounceFromPillow(Collider surface, Vector3 normal)
@@ -681,38 +696,6 @@ namespace CouchGuys.Player
             ApplyVerticalBounce(pillow.BounceHeight);
             m_nextPillowBounceTime = Time.time + pillow.BounceCooldown;
             return true;
-        }
-
-        private void TryBounceFromCouch(ControllerColliderHit hit)
-        {
-            if (Time.time < m_nextCouchBounceTime || m_externalControlPaused ||
-                hit.normal.y < 0.65f || m_verticalVelocity > -MinimumCouchLandingSpeed ||
-                hit.collider == null)
-            {
-                return;
-            }
-
-            CouchCarryController couch = hit.collider.GetComponentInParent<CouchCarryController>();
-            if (couch == null || couch.IsSled || couch.IsLoaded)
-            {
-                return;
-            }
-
-            float landingSpeed = -m_verticalVelocity;
-            float bounceSpeed = Mathf.Sqrt(CouchBounceHeight * -2f * m_gravity);
-            // Preserve a modest amount of upward couch motion without allowing a fast
-            // tumbling couch to create an extreme player launch.
-            float inheritedUpwardSpeed = Mathf.Clamp(couch.CurrentVelocity.y, 0f, 3f);
-            m_verticalVelocity = Mathf.Min(
-                Mathf.Max(m_verticalVelocity, bounceSpeed + inheritedUpwardSpeed),
-                MaximumBounceUpwardSpeed);
-            m_nextCouchBounceTime = Time.time + CouchBounceCooldown;
-
-            if (TryGetComponent(out PlayerCouchCarrier carrier))
-            {
-                Vector3 playerVelocity = MovementIntent * m_currentSpeed + Vector3.down * landingSpeed;
-                carrier.NotifyCouchBounce(couch, landingSpeed, playerVelocity);
-            }
         }
 
         internal static Vector3 ApplyDirectionalResistance(

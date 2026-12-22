@@ -17,7 +17,8 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField, Range(1, 32)] private int m_maxNumbers = 12;
         private readonly System.Collections.Generic.List<DamageNumber> m_numbers = new();
 
-        public void ShowDamage(int id, Vector3 point, float damage, bool lethal, Camera camera)
+        public void ShowDamage(int id, Vector3 point, float damage, bool lethal, Camera camera,
+            PlayerWeaponType weapon = PlayerWeaponType.Pistol)
         {
             if (!m_damagePrefab || !camera || !CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.DamageNumbers)) return;
             DamageNumber slot = null, oldest = null;
@@ -32,7 +33,7 @@ namespace CouchGuys.Gameplay.Weapons
                 slot = Instantiate(m_damagePrefab, transform, false);
                 m_numbers.Add(slot);
             }
-            (slot ?? oldest).Show(id, point, damage, lethal, camera, Time.unscaledTime, m_numbers);
+            (slot ?? oldest).Show(id, point, damage, lethal, camera, Time.unscaledTime, m_numbers, weapon);
         }
 
         private ReticleSettings m_settings;

@@ -13,7 +13,7 @@ namespace CouchGuys.Gameplay.Weapons
 {
     public sealed partial class PlayerWeaponController
     {
-        public event System.Action<int, Vector3, float, bool> LocalDamageDealt;
+        public event System.Action<int, Vector3, float, bool, PlayerWeaponType> LocalDamageDealt;
 
         // Snapshot each target before resolving damage. Only the server knows the
         // actual loss after armour, immunity, vehicle multipliers and overkill.
@@ -46,19 +46,19 @@ namespace CouchGuys.Gameplay.Weapons
                 _ => 0f
             };
 
-            internal void Report(PlayerWeaponController shooter)
+            internal void Report(PlayerWeaponController shooter, PlayerWeaponType weapon = PlayerWeaponType.Pistol)
             {
                 if (before <= 0 || shooter == null || !shooter.Owner.IsValid || target == shooter.m_health) return;
                 float after = target == null ? 0f : Mathf.Max(0f, Health(target));
                 if (after < before)
-                    shooter.DamageDealtTargetRpc(shooter.Owner, id, point, before - after, after <= 0);
+                    shooter.DamageDealtTargetRpc(shooter.Owner, id, point, before - after, after <= 0, weapon);
             }
         }
 
         [TargetRpc]
-        private void DamageDealtTargetRpc(NetworkConnection connection, int targetId, Vector3 point, float amount, bool lethal)
+        private void DamageDealtTargetRpc(NetworkConnection connection, int targetId, Vector3 point, float amount, bool lethal, PlayerWeaponType weapon)
         {
-            if (IsOwner) LocalDamageDealt?.Invoke(targetId, point, amount, lethal);
+            if (IsOwner) LocalDamageDealt?.Invoke(targetId, point, amount, lethal, weapon);
         }
     }
 }

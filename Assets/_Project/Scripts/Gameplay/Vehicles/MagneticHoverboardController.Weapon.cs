@@ -245,7 +245,7 @@ namespace CouchGuys.Gameplay.Vehicles
                     case CouchGuys.Gameplay.Balloon.BalloonBuddy buddy: buddy.ApplyDamageServer(damage); break;
                     case DeliveryNPC npc: npc.ReactToAttackServer(direction, force, 1f); break;
                 }
-                sample.Report(weapons);
+                sample.Report(weapons, PlayerWeaponType.RocketLauncher);
             }
         }
 

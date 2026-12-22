@@ -1,0 +1,7 @@
+PASS: Saved view and three portrait controls resolve through scene/prefab.
+PASS: No missing scripts on character selection.
+PASS: Every saved portrait has its actual rendered model sprite.
+PASS: Exit Game resolves and is enabled
+PASS: Two-way navigation
+PASS: Exit hint
+NOTE: Offline runtime validation; live Steam crew publication and two-account return-to-lobby behavior were not exercised.

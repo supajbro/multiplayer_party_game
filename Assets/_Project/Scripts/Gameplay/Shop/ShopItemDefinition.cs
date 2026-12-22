@@ -8,7 +8,8 @@ namespace CouchGuys.Gameplay.Shop
         Weapon,
         Equipment,
         PlayerUpgrade,
-        Cosmetic
+        Cosmetic,
+        FlameCouch
     }
 
     /// <summary>Display and transaction data for one repeatable shop purchase.</summary>

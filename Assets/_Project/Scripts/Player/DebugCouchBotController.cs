@@ -42,7 +42,8 @@ namespace CouchGuys.Player
             HoldTrolley,
             ApproachVehicle,
             DriveVehicle,
-            RideVehicle
+            RideVehicle,
+            CollectWeapon
         }
 
         private static readonly Dictionary<CouchCarryPoint, DebugCouchBotController>
@@ -223,7 +224,9 @@ namespace CouchGuys.Player
 
             if (!m_weaponConfigured)
             {
-                m_weapon?.ConfigureAiWeaponServer(PlayerWeaponType.AssaultRifle);
+                // PlayerWeaponController starts with an empty inventory.
+                if (m_roleSettings == null || m_roleSettings.Role != AITeammateRole.HumanSupport)
+                    m_weapon?.ConfigureAiWeaponServer(PlayerWeaponType.AssaultRifle);
                 m_weaponConfigured = true;
             }
 
@@ -597,6 +600,10 @@ namespace CouchGuys.Player
                 m_combatTarget.transform.position - transform.position,
                 Vector3.up);
             float combatRange = m_settings.CombatRange;
+            bool melee = m_weapon != null && (!m_weapon.HasEquippedWeapon ||
+                m_weapon.EquippedWeapon == PlayerWeaponType.BaseballBat);
+            if (melee) combatRange = m_weapon.AiMeleeRange;
+            else if (m_weapon != null) combatRange = Mathf.Min(combatRange, m_weapon.CurrentWeaponRange);
             if (offset.sqrMagnitude > combatRange * combatRange)
             {
                 SetDestination(
@@ -608,6 +615,12 @@ namespace CouchGuys.Player
 
             StopAgent();
             FaceDirection(offset);
+            if (melee)
+            {
+                if (Vector3.Dot(transform.forward, offset.normalized) > .8f)
+                    m_weapon.AttackMeleeForAiServer();
+                return;
+            }
             m_weapon?.TryFireAtThiefServer(m_combatTarget);
         }
 

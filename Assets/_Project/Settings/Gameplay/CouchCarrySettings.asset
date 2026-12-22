@@ -19,3 +19,10 @@ MonoBehaviour:
   m_fourPlayerMoveSpeed: 3
   m_sprintSpeedMultiplier: 1.75
   m_exhaustedSpeedReduction: 0.15
+  m_spinDelay: 0.55
+  m_spinDegreesPerSecond: 185
+  m_spinRampSeconds: 1.4
+  m_ramSpeedFraction: 0.62
+  m_impactForce: 8
+  m_rogueCarRamDamage: 40
+  m_hitCooldown: 0.85

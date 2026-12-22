@@ -364,6 +364,12 @@ namespace CouchGuys.Gameplay.Vehicles
             if (player == null) return;
             int seatIndex = GetSeatIndex(player.NetworkObject);
             if (seatIndex < 0) return;
+            if (player.TryGetComponent(out PlayerHealth health))
+            {
+                int id = health.GetInstanceID();
+                m_nextCharacterImpactTime.TryGetValue(id, out float next);
+                m_nextCharacterImpactTime[id] = Mathf.Max(next, Time.time + m_settings.ExitImpactGracePeriod);
+            }
             SetOccupant(seatIndex, null);
             if (seatIndex == 0) m_driveInput = Vector2.zero;
         }

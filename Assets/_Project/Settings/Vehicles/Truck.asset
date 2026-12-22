@@ -42,6 +42,7 @@ MonoBehaviour:
   m_collisionDamageMultiplier: 5
   m_maximumCollisionDamage: 55
   m_collisionDamageCooldown: 0.4
+  m_exitImpactGracePeriod: 1
   m_minimumCharacterImpactSpeed: 2.5
   m_characterImpactDamageMultiplier: 6
   m_characterKnockbackForce: 12

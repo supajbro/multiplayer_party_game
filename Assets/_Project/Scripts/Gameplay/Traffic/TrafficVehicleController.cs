@@ -456,12 +456,27 @@ namespace CouchGuys.Gameplay.Traffic
         }
 
         [Server]
-        private void ApplyDamageServer(float damage, Component offender)
+        private void ApplyDamageServer(float damage, Component offender, bool damageCharacters = true)
         {
             if (damage <= 0f || m_destroyed.Value || !CanTakeDamageFrom(offender)) return;
             KeepFullPhysicsForInteraction();
             m_health.Value = Mathf.Max(0f, m_health.Value - damage);
-            if (m_health.Value <= 0f) DestroyVehicleServer(offender: offender);
+            if (m_health.Value <= 0f) DestroyVehicleServer(damageCharacters, offender);
+        }
+
+        [Server]
+        internal void ApplyCouchRamServer(float rogueDamage, Vector3 impulse, Vector3 spin, Component offender)
+        {
+            if (IsDestroyed) return;
+            // Patrols share the rogue motor but retain their launch reaction.
+            if (m_patrol != null)
+            {
+                ApplyBatLaunchServer(impulse, spin);
+                return;
+            }
+            // Only the couch's direct hits should hurt characters, including on a finishing blow.
+            if (IsOrdinaryTraffic) DestroyVehicleServer(false, offender);
+            else ApplyDamageServer(rogueDamage, offender, damageCharacters: false);
         }
 
         [Server]

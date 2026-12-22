@@ -526,7 +526,7 @@ namespace CouchGuys.Gameplay.Delivery
             rotation = default;
             WeaponShopTerminal terminal = null;
             if (npc == null && player != null && m_dialogues.TryGetValue(player, out var session) &&
-                session.Terminal != null && session.Terminal.Category == ShopItemCategory.Vehicle)
+                session.Terminal != null && session.Terminal.Category is ShopItemCategory.Vehicle or ShopItemCategory.FlameCouch)
                 terminal = session.Terminal;
             if (npc == null && terminal == null) return false;
             Transform source = npc != null ? npc.transform : terminal.transform;

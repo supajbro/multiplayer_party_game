@@ -186,7 +186,10 @@ namespace CouchGuys.Gameplay.Weapons
             float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
 
         [ServerRpc]
-        private void StartGrappleServerRpc(Vector3 aimOrigin, Vector3 aimDirection)
+        private void StartGrappleServerRpc(Vector3 aimOrigin, Vector3 aimDirection) =>
+            StartGrappleServer(aimOrigin, aimDirection);
+
+        private void StartGrappleServer(Vector3 aimOrigin, Vector3 aimDirection)
         {
             int index = (int)PlayerWeaponType.GrappleGun;
             WeaponDefinition weapon = GetWeapon(index);
@@ -291,7 +294,9 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         [ServerRpc]
-        private void ThrowGrappleServerRpc(uint shotId, Vector3 aim)
+        private void ThrowGrappleServerRpc(uint shotId, Vector3 aim) => ThrowGrappleServer(shotId, aim);
+
+        private void ThrowGrappleServer(uint shotId, Vector3 aim)
         {
             NetworkObject target = m_grappleTarget.Value;
             if (!CanHandleWeaponServer || m_equippedIndex.Value != (int)PlayerWeaponType.GrappleGun ||

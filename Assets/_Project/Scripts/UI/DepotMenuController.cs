@@ -41,6 +41,7 @@ namespace CouchGuys.UI
         public Button HostButton;
         public Button JoinButton;
         public Button CustomiseButton;
+        public Button ExitGameButton;
         [Header("Host")]
         public Button PublicButton;
         public Button FriendsButton;
@@ -186,6 +187,7 @@ namespace CouchGuys.UI
             VolumeSlider.SetValueWithoutNotify(GameSettings.Get(SettingKey.MasterVolume));
             ReducedMotionToggle.SetIsOnWithoutNotify(GameSettings.ReducedMotion);
             Bind(HostButton, OpenHost); Bind(JoinButton, OpenJoin); Bind(CustomiseButton, OpenCustomise);
+            Bind(ExitGameButton, Application.Quit);
             Bind(SettingsButton, OpenSettings); Bind(HostBack, Back); Bind(JoinBack, Back);
             Bind(PublicButton, () => SetVisibility(true)); Bind(FriendsButton, () => SetVisibility(false));
             for (int i = 0; i < PlayerLimitButtons.Length; i++) { int limit = i + 2; Bind(PlayerLimitButtons[i], () => SetLimit(limit)); }

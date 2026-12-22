@@ -249,6 +249,113 @@ namespace CouchGuys.Tests.Editor
             Assert.That(position.x, Is.LessThan(.001f));
         }
 
+        [TestCase(0f)]
+        [TestCase(30f)]
+        [TestCase(60f)]
+        public void IdleMotor_StaysStillOnSupportedSurface(float angle)
+        {
+            var floor = new GameObject("Ramp");
+            var player = new GameObject("Idle player");
+            try
+            {
+                var box = floor.AddComponent<BoxCollider>();
+                box.size = new Vector3(10, 1, 10);
+                floor.transform.rotation = Quaternion.Euler(0, 0, angle);
+                Vector3 normal = floor.transform.up;
+                Vector3 point = new Vector3(100, 100, 100);
+                floor.transform.position = point - normal * .5f;
+                var capsule = player.AddComponent<CharacterController>();
+                capsule.height = 1.33f;
+                capsule.radius = .6f;
+                capsule.slopeLimit = 90f;
+                capsule.skinWidth = .08f;
+                player.transform.position = point + normal * .6f + Vector3.up * .065f;
+                Physics.SyncTransforms();
+                var type = typeof(ThirdPersonPlayerController);
+                var support = type.GetMethod("HasSupportingFace", StaticPrivate);
+                Assert.That(support.Invoke(null, new object[] { box, point, normal }), Is.True);
+                var motor = player.AddComponent<ThirdPersonPlayerController>();
+                const BindingFlags instance = BindingFlags.NonPublic | BindingFlags.Instance;
+                type.GetField("m_characterController", instance).SetValue(motor, capsule);
+                type.GetField("m_groundNormal", instance).SetValue(motor, normal);
+                type.GetField("m_currentSpeed", instance).SetValue(motor, 4.5f);
+                var velocity = (Vector3)type.GetMethod("CalculateMotorVelocity", instance)
+                    .Invoke(motor, new object[] { Vector3.zero });
+                Assert.That(velocity, Is.EqualTo(Vector3.down * 2f));
+                for (int i = 0; i < 10; i++) capsule.Move(velocity / 60);
+                Vector3 start = player.transform.position;
+                for (int i = 0; i < 120; i++) capsule.Move(velocity / 60);
+                Assert.That(Vector3.Distance(start, player.transform.position), Is.LessThan(.005f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(player);
+                Object.DestroyImmediate(floor);
+            }
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator WalkingOffBox_KeepsOutwardSpeedAndLosesSupport()
+        {
+            // ControllerColliderHit callbacks require play mode.
+            yield return new UnityEngine.TestTools.EnterPlayMode();
+            var floor = new GameObject("Box");
+            var player = new GameObject("Walking player");
+            try
+            {
+                var box = floor.AddComponent<BoxCollider>();
+                box.size = new Vector3(4, 2, 4);
+                floor.transform.position = new Vector3(98, 99, 100);
+                player.transform.position = new Vector3(99.5f, 101, 100);
+                var capsule = player.AddComponent<CharacterController>();
+                capsule.radius = .6f;
+                capsule.slopeLimit = 90f;
+                var motor = player.AddComponent<ThirdPersonPlayerController>();
+                Physics.SyncTransforms();
+                const BindingFlags instance = BindingFlags.NonPublic | BindingFlags.Instance;
+                var type = motor.GetType();
+                type.GetField("m_characterController", instance).SetValue(motor, capsule);
+                type.GetField("m_currentSpeed", instance).SetValue(motor, 1f);
+                type.GetField("m_verticalVelocity", instance).SetValue(motor, -2f);
+                var move = type.GetMethod("MoveWithExitRestriction", instance);
+                var velocity = type.GetMethod("CalculateMotorVelocity", instance);
+                move.Invoke(motor, new object[] { Vector3.down * .2f });
+                Assert.That(motor.IsGrounded, Is.True);
+                for (int i = 0; i < 90; i++)
+                {
+                    Vector3 speed = (Vector3)velocity.Invoke(motor, new object[] { Vector3.right });
+                    Assert.That(speed.x, Is.EqualTo(1f).Within(.001f));
+                    move.Invoke(motor, new object[] { speed / 60 });
+                }
+                Assert.That(motor.IsGrounded, Is.False);
+                Assert.That(player.transform.position.x, Is.GreaterThan(100.9f));
+                Assert.That(player.transform.position.y, Is.LessThan(100.5f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(player);
+                Object.DestroyImmediate(floor);
+            }
+            yield return new UnityEngine.TestTools.ExitPlayMode();
+        }
+
+        [TestCase(15f)]
+        [TestCase(45f)]
+        [TestCase(80f)]
+        public void BoxEdge_DoesNotCountAsARamp(float angle)
+        {
+            var floor = new GameObject("Ledge");
+            try
+            {
+                var box = floor.AddComponent<BoxCollider>();
+                Physics.SyncTransforms();
+                var support = typeof(ThirdPersonPlayerController).GetMethod("HasSupportingFace", StaticPrivate);
+                var normal = Quaternion.Euler(0, 0, -angle) * Vector3.up;
+                Assert.That(support.Invoke(null, new object[] { box, new Vector3(.5f, .5f, 0), normal }), Is.False);
+            }
+            finally { Object.DestroyImmediate(floor); }
+        }
+
         [Test]
         public void GroundVelocity_PreservesUnconstrainedSpeedOnSlopes()
         {

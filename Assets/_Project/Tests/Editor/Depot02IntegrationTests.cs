@@ -119,12 +119,12 @@ namespace CouchGuys.Tests.Editor
             finally {Object.DestroyImmediate(host);UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);}
         }
         [Test]
-        public void RuntimeRegionSelectionConnectsDepot02ToGeneratorAndDispatcher()
+        public void RuntimeRegionSelectionConnectsDepot03ToGeneratorAndDispatcher()
         {
             var region=AssetDatabase.LoadAssetAtPath<RegionDefinition>("Assets/_Project/Settings/Regions/Region_Suburbs.asset");
-            Assert.That(AssetDatabase.GetAssetPath(region.StartingAreaPrefab),Is.EqualTo(CouchGuys.Editor.Depot02PrefabBuilder.PrefabPath));
+            Assert.That(AssetDatabase.GetAssetPath(region.StartingAreaPrefab),Is.EqualTo("Assets/_Project/Prefabs/World/depot_03.prefab"));
             var scene=UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
-            var host=new GameObject("Depot02_RuntimeSelectionTest");
+            var host=new GameObject("Depot03_RuntimeSelectionTest");
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(host,scene);
             host.transform.SetPositionAndRotation(new Vector3(83,3,-27),Quaternion.Euler(0,67,0));
             try
@@ -138,6 +138,7 @@ namespace CouchGuys.Tests.Editor
                 var area=(StartingArea)type.GetMethod("CreateStartingArea",flags).Invoke(generator,null);
                 type.GetProperty("GeneratedStartingArea").SetValue(generator,area);
                 Assert.That(area.Depot,Is.Not.Null);
+                Assert.That(area.transform.Find("Suburbs Exit - display bay"),Is.Not.Null);
                 Assert.That(area.Depot.HasConveyor,Is.True);
                 Assert.That(area.Depot.ConveyorPath.Count,Is.GreaterThan(20));
                 Assert.That(area.PlayerSpawnPoints.All(p=>p!=null&&p.IsChildOf(area.transform)),Is.True);
@@ -273,8 +274,8 @@ namespace CouchGuys.Tests.Editor
                 File.WriteAllText("Temp/depot02-road-tests.txt","");
                 foreach(float yaw in new[]{0f,90f,180f,270f})tests.DepotExitConnectsToEntireGeneratedRoadGraph(22884574,yaw);
                 tests.DepotExitConnectsToEntireGeneratedRoadGraph(12345,0);tests.DepotExitConnectsToEntireGeneratedRoadGraph(87654321,0);
-                tests.ConveyorCurvesSupportTheRouteAndAimAtTheMarkedDropZone();tests.RuntimeRegionSelectionConnectsDepot02ToGeneratorAndDispatcher();tests.LayoutAndGameplayReferencesMatchNewPlan();tests.BothDoorsAnimateWithCollisionAfterWorldRotation();tests.AutomaticDoorDetectsPlayersAndClosesAfterDelay();
-                File.WriteAllText("Temp/depot02-tests.txt","PASS: runtime region selection, generated depot_02, dispatcher/DeliveryManager and spawn/conveyor connections, new reference layout, one roller/one glass entrance, connected gameplay references, truck spawn and doorway clearance, rotated door motion/collision, automatic detection and close delay.");Debug.Log("Depot 02 integration checks passed");
+                tests.ConveyorCurvesSupportTheRouteAndAimAtTheMarkedDropZone();tests.RuntimeRegionSelectionConnectsDepot03ToGeneratorAndDispatcher();tests.LayoutAndGameplayReferencesMatchNewPlan();tests.BothDoorsAnimateWithCollisionAfterWorldRotation();tests.AutomaticDoorDetectsPlayersAndClosesAfterDelay();
+                File.WriteAllText("Temp/depot02-tests.txt","PASS: runtime region selection, generated depot_03, dispatcher/DeliveryManager and spawn/conveyor connections, new reference layout, one roller/one glass entrance, connected gameplay references, truck spawn and doorway clearance, rotated door motion/collision, automatic detection and close delay.");Debug.Log("Depot 02 integration checks passed");
             }
             catch(Exception e){File.WriteAllText("Temp/depot02-tests.txt",e.ToString());throw;}
         }

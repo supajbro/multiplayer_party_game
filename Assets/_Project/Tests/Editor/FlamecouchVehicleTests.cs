@@ -25,7 +25,16 @@ namespace CouchGuys.Tests.Editor
             var item = catalogue.Find("flamecouch");
             Assert.That(item, Is.Not.Null);
             Assert.That(item.Price, Is.EqualTo(100000));
-            Assert.That(item.Category, Is.EqualTo(ShopItemCategory.Vehicle));
+            Assert.That(item.Category, Is.EqualTo(ShopItemCategory.FlameCouch));
+            var depot = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/World/depot_03.prefab");
+            var terminals = depot.GetComponentsInChildren<WeaponShopTerminal>();
+            var exit = terminals.Single(t => t.Category == ShopItemCategory.FlameCouch);
+            Assert.That(exit.Menu, Is.Not.Null);
+            Assert.That(catalogue.Items.Where(i => DeliveryManager.IsShopItemAllowed(i, true, exit.Category)),
+                Is.EqualTo(new[] { item }));
+            var vehicles = terminals.Single(t => t.Category == ShopItemCategory.Vehicle);
+            Assert.That(DeliveryManager.IsShopItemAllowed(item, true, vehicles.Category), Is.False);
+            Assert.That(catalogue.Items.Any(i => DeliveryManager.IsShopItemAllowed(i, true, vehicles.Category)), Is.True);
             Assert.That(item.Icon, Is.Not.Null);
             Assert.That(catalogue.Items.Count(value => value == item), Is.EqualTo(1));
             Assert.That(item.PurchaseBehaviour, Is.TypeOf<VehiclePurchaseBehaviour>());
@@ -77,7 +86,7 @@ namespace CouchGuys.Tests.Editor
         public void SavedDepotHasSpaceForTheFlamecouchPurchase()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/_Project/Prefabs/World/depot_02.prefab");
+                "Assets/_Project/Prefabs/World/depot_03.prefab");
             var depotObject = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             var managerObject = new GameObject("Flamecouch depot spawn test");
             try

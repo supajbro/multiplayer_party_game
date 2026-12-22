@@ -25,6 +25,7 @@ namespace CouchGuys.Gameplay.Couch
                 if(carrier is PlayerCouchCarrier player && player.TryGetComponent(out PlayerHealth health))
                     launched|=health.TryCatapultLaunchServer(velocity,duration,cooldown,launchAt);
             if(!launched)return false;
+            LaunchSurfersObserversRpc(velocity, launchAt);
             m_catapultFlight.Value=true;m_catapultUntil=Time.time+duration+.2f;m_catapultStarted=Time.time+.2f;m_catapultGravity=gravity;
             m_catapultDamping=m_rigidbody.linearDamping;m_rigidbody.linearDamping=0;
             m_catapultAt=launchAt;m_catapultPending=true;m_catapultVelocity=velocity;

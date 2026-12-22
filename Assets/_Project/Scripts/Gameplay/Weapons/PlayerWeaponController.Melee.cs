@@ -3,6 +3,7 @@ using CouchGuys.Gameplay.Delivery;
 using CouchGuys.Gameplay.Pedestrians;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Player;
+using CouchGuys.ProceduralGeneration;
 using FishNet.Object;
 using UnityEngine;
 
@@ -26,7 +27,19 @@ namespace CouchGuys.Gameplay.Weapons
             EquippedHealingItem == null && Time.time >= m_switchCompleteAt;
 
         [ServerRpc]
-        private void RequestPunchServerRpc()
+        private void RequestPunchServerRpc() => RequestPunchServer();
+
+        internal float AiMeleeRange => HasEquippedWeapon && m_baseballBatAssets != null
+            ? m_baseballBatAssets.Range : m_punchRange;
+
+        internal void AttackMeleeForAiServer()
+        {
+            if (!IsServerInitialized || Owner.IsValid) return;
+            if (!HasEquippedWeapon) RequestPunchServer();
+            else if (EquippedWeapon == PlayerWeaponType.BaseballBat) TryBeginBatSwingServer();
+        }
+
+        private void RequestPunchServer()
         {
             GetComponent<PlayerEmoteController>()?.InterruptServer();
             // Advance first so requests arriving on recovery boundaries see the current state.
@@ -99,6 +112,8 @@ namespace CouchGuys.Gameplay.Weapons
             {
                 if (collider.isTrigger && collider.GetComponentInParent<PedestrianController>() == null) continue;
                 Component target = RocketProjectile.FindDamageTarget(collider);
+                if (m_health.IsAiTeammate && target is not ThiefHealth) continue;
+                if (target == null) target = collider.GetComponent<PicketFencePanel>();
                 if (target == null || target == m_health || target.transform.IsChildOf(transform)) continue;
                 if (target is PlayerHealth player && !player.IsAlive ||
                     target is ThiefHealth thief && !thief.IsAlive ||
@@ -119,6 +134,12 @@ namespace CouchGuys.Gameplay.Weapons
             float damage = m_punchDamage * (cross ? m_crossDamageMultiplier : 1f);
             float force = m_punchKnockback * (cross ? m_crossKnockbackMultiplier : 1f);
             Vector3 direction = transform.forward;
+            if (nearest is PicketFencePanel fence)
+            {
+                fence.Break(direction);
+                PunchImpactObserversRpc(point, -direction);
+                return;
+            }
             var sample = new DamageSample(nearest, point);
             switch (nearest)
             {

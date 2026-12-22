@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CouchGuys.Gameplay.Couch;
 using CouchGuys.Gameplay.Delivery;
 using CouchGuys.Gameplay.Vehicles;
+using CouchGuys.Gameplay.Weapons;
 using CouchGuys.ProceduralGeneration;
 using UnityEngine;
 using UnityEngine.AI;
@@ -18,6 +19,11 @@ namespace CouchGuys.Player
 
         private float m_defendUntil;
         private float m_stateLockedUntil;
+        private WeaponPickup m_weaponDrop;
+        private float m_nextDropScan;
+        private float m_dropDeadline;
+        private WeaponPickup m_blockedDrop;
+        private float m_retryDropAt;
         private PlayerHealth m_reviveTarget;
         private float m_reviveStarted;
         private readonly Dictionary<PlayerHealth, float> m_reviveRetryAt = new();
@@ -61,6 +67,8 @@ namespace CouchGuys.Player
             if (TryTickRevival(humanSupport)) return true;
             Vector3 guardPosition = objective != null ? objective.transform.position :
                 m_leader != null ? m_leader.transform.position : transform.position;
+            if (m_roleSettings.Role == AITeammateRole.HumanSupport &&
+                TryCollectEnemyWeapon(guardPosition)) return true;
             bool canFight = m_roleSettings.Role == AITeammateRole.Combat || humanSupport ||
                             Time.time < m_defendUntil;
             if (canFight)
@@ -108,6 +116,58 @@ namespace CouchGuys.Player
             }
             State = m_carrier.GetCarriedCouchServer() == objective ? AiState.CarryCouch : AiState.MoveToCouch;
             if (State == AiState.CarryCouch) TickCarryCouch(); else TickMoveToCouch();
+            return true;
+        }
+
+        private bool TryCollectEnemyWeapon(Vector3 guardPosition)
+        {
+            if (m_weapon == null || !m_weapon.CanHandleWeaponServer) return false;
+            if (m_weapon.HasEquippedWeapon)
+            {
+                m_weapon.DropDepletedAiWeaponServer();
+                if (m_weapon.HasEquippedWeapon) return false;
+            }
+
+            float leash = m_roleSettings.MaximumCombatChaseDistance;
+            if ((transform.position - guardPosition).sqrMagnitude > leash * leash) return false;
+            if (m_weaponDrop != null && (!m_weaponDrop.AvailableEnemyDrop ||
+                (m_weaponDrop.InteractionPosition - guardPosition).sqrMagnitude > leash * leash))
+                m_weaponDrop = null;
+            if (m_weaponDrop == null)
+            {
+                if (Time.time < m_nextDropScan) return false;
+                m_nextDropScan = Time.time + m_settings.EnemyDetectionInterval;
+                float nearest = m_roleSettings.CombatDetectionRange * m_roleSettings.CombatDetectionRange;
+                foreach (var drop in WeaponPickup.ActivePickups)
+                {
+                    if (drop == null || (drop == m_blockedDrop && Time.time < m_retryDropAt) ||
+                        !drop.AvailableEnemyDrop || drop.gameObject.scene != gameObject.scene ||
+                        (drop.InteractionPosition - guardPosition).sqrMagnitude > leash * leash) continue;
+                    float distance = (drop.InteractionPosition - transform.position).sqrMagnitude;
+                    if (distance >= nearest) continue;
+                    nearest = distance;
+                    m_weaponDrop = drop;
+                }
+                if (m_weaponDrop == null) return false;
+                m_dropDeadline = Time.time + 2f + Mathf.Sqrt(nearest) / Mathf.Max(.1f, m_settings.ApproachSpeed);
+            }
+
+            if (m_weaponDrop.TryPickupServer(m_weapon))
+            {
+                m_weaponDrop = null;
+                StopAgent();
+                return false;
+            }
+            // A blocked or unreachable drop must not keep the bot out of combat.
+            if (Time.time >= m_dropDeadline)
+            {
+                m_blockedDrop = m_weaponDrop;
+                m_retryDropAt = Time.time + 10f;
+                m_weaponDrop = null;
+                return false;
+            }
+            State = AiState.CollectWeapon;
+            SetDestination(m_weaponDrop.InteractionPosition, m_settings.ApproachSpeed, .5f);
             return true;
         }
 

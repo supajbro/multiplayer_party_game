@@ -35,9 +35,51 @@ namespace CouchGuys.ProceduralGeneration
         private bool m_selectingAuthoritativeState;
         private float m_nextStreetlightSync;
         private readonly List<StreetlightPose> m_streetlightPoses = new();
+        // Signed, one-based indices preserve the impact side without networking every panel.
+        private readonly SyncList<int> m_brokenPanels = new();
+        private int m_appliedBreaks;
+        private bool m_fencesReady;
+
+        internal void RecordFenceBreak(int index, int sign)
+        {
+            m_brokenPanels.Add((index + 1) * sign);
+        }
+
+        [ServerRpc(RequireOwnership = false)]
+        internal void RequestFenceBreak(int index, FishNet.Connection.NetworkConnection sender = null)
+        {
+            if (sender == null || !m_generator.IsGenerationReady ||
+                (uint)index >= m_generator.FencePanels.Count) return;
+            var panel = m_generator.FencePanels[index];
+            if (!panel.gameObject.activeSelf) return;
+            foreach (var owned in sender.Objects)
+            {
+                if (owned == null || !owned.TryGetComponent<Player.ThirdPersonPlayerController>(out _)) continue;
+                Vector3 delta = panel.GetComponent<BoxCollider>().ClosestPoint(owned.transform.position) - owned.transform.position;
+                if (delta.sqrMagnitude <= 4f) panel.Break(panel.transform.position - owned.transform.position);
+                return;
+            }
+        }
 
         private void Update()
         {
+            if (IsClientInitialized && !IsServerInitialized && m_generator != null)
+            {
+                if (!m_generator.IsGenerationReady)
+                {
+                    m_appliedBreaks = 0;
+                    m_fencesReady = false;
+                    return;
+                }
+                while (m_appliedBreaks < m_brokenPanels.Count)
+                {
+                    int value = m_brokenPanels[m_appliedBreaks++];
+                    int index = Mathf.Abs(value) - 1;
+                    if ((uint)index < m_generator.FencePanels.Count)
+                        m_generator.FencePanels[index].Scatter(value > 0 ? 1 : -1, m_fencesReady);
+                }
+                m_fencesReady = true;
+            }
             if (!IsServerInitialized || m_generator == null || !m_generator.IsGenerationReady ||
                 Time.unscaledTime < m_nextStreetlightSync) return;
             m_nextStreetlightSync = Time.unscaledTime + 0.1f;
@@ -167,6 +209,9 @@ namespace CouchGuys.ProceduralGeneration
             }
 
             m_appliedSeed = seed;
+            if (IsServerInitialized) m_brokenPanels.Clear();
+            m_appliedBreaks = 0;
+            m_fencesReady = false;
             m_appliedRegionIndex = regionIndex;
             if (GameLaunchContext.UseLoadingFlow)
                 m_generator.GenerateAsync(seed);

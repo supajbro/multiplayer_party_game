@@ -16,6 +16,8 @@ namespace CouchGuys.Player
         private PlayerEmoteController m_emotes;
         private PlayerStamina m_stamina;
         private Vector3 m_motionVelocity, m_fastVelocity, m_slowVelocity;
+        private int m_lastGripCount;
+        private float m_recoilPitch, m_recoilSpeed;
         private float m_hitTime, m_swingPhase, m_heldBlend, m_struggleBlend, m_effortPhase;
 
         private void ResetBodyMotion()
@@ -69,6 +71,25 @@ namespace CouchGuys.Player
                 roll += Mathf.Sin(m_effortPhase) * rock;
                 pitch += rock * (.8f - .4f * Mathf.Cos(2f * m_effortPhase));
                 twist = Mathf.Cos(m_effortPhase) * rock;
+            }
+
+            var couch = m_couchCarrier != null ? m_couchCarrier.CarriedCouch : null;
+            if (couch != null && !couch.IsSled)
+            {
+                int grips = couch.ActiveCarrierCount;
+                if (grips < m_lastGripCount) m_recoilSpeed -= 225f;
+                m_lastGripCount = grips;
+                float step = Mathf.Min(.033f, dt);
+                float tension = Mathf.Clamp(-surge.z * 28f, -16f, 16f);
+                m_recoilSpeed += ((tension - m_recoilPitch) * 180f - m_recoilSpeed * 9f) * step;
+                m_recoilPitch = Mathf.Clamp(m_recoilPitch + m_recoilSpeed * step, -20f, 20f);
+                pitch += m_recoilPitch;
+                roll += Mathf.Clamp(-surge.x * 18f, -12f, 12f);
+            }
+            else
+            {
+                m_lastGripCount = 0;
+                m_recoilPitch = m_recoilSpeed = 0f;
             }
 
             float age = Time.time - m_hitTime;

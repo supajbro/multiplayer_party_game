@@ -24,6 +24,23 @@ namespace CouchGuys.Gameplay.Couch
         [SerializeField, Range(0f, 1f), Tooltip("Fraction of carry speed lost by an exhausted player.")]
         private float m_exhaustedSpeedReduction = 0.75f;
 
+        [Header("Couch tricks")]
+        [SerializeField, Min(.1f)] private float m_spinDelay = .55f;
+        [SerializeField, Range(45f, 270f)] private float m_spinDegreesPerSecond = 185f;
+        [SerializeField, Min(.1f)] private float m_spinRampSeconds = 1.4f;
+        [SerializeField, Range(.1f, 1f)] private float m_ramSpeedFraction = .62f;
+        [SerializeField, Min(0f)] private float m_impactForce = 8f;
+        [SerializeField, Min(0f)] private float m_rogueCarRamDamage = 40f;
+        [SerializeField, Min(.1f)] private float m_hitCooldown = .85f;
+
+        internal float SpinDelay => m_spinDelay;
+        internal float SpinSpeed => m_spinDegreesPerSecond * Mathf.Deg2Rad;
+        internal float SpinRampSeconds => m_spinRampSeconds;
+        internal float RamSpeedFraction => m_ramSpeedFraction;
+        internal float ImpactForce => m_impactForce;
+        internal float RogueCarRamDamage => m_rogueCarRamDamage;
+        internal float HitCooldown => m_hitCooldown;
+
         public float ExhaustedSpeedMultiplier => 1f - Mathf.Clamp01(m_exhaustedSpeedReduction);
         public float MaxCarryDistance => m_maxCarryDistance;
         public float SprintSpeedMultiplier => Mathf.Max(1f, m_sprintSpeedMultiplier);

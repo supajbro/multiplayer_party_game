@@ -66,6 +66,7 @@ namespace CouchGuys.ProceduralGeneration
                 CreateModularDriveway(property, modules);
                 CreateModularFrontPath(property, modules);
             }
+            CreateYardFences();
         }
 
         private void CreateModularDriveway(

@@ -24,7 +24,7 @@ namespace CouchGuys.Feedback
         private PlayerEmoteController m_emote;
         private CouchCarryController m_couch;
         private ShoppingTrolleyController m_trolley;
-        private InteractionAudioVoice m_motion, m_charge, m_beam, m_pull, m_revive;
+        private InteractionAudioVoice.Handle m_motion, m_charge, m_beam, m_pull, m_revive;
         private bool m_ready, m_alive, m_knocked, m_exhausted, m_emoting, m_loaded, m_reloading;
         private bool m_grapple, m_overheat, m_throwReady;
         private int m_carriers, m_slot, m_item, m_magazine;
@@ -55,7 +55,7 @@ namespace CouchGuys.Feedback
         private void Play(InteractionCue cue, bool local = false, float strength = 1f) =>
             InteractionAudioVoice.Play(cue, transform.position, m_volume * strength, local);
 
-        private void Loop(ref InteractionAudioVoice voice, InteractionCue cue, bool active, float strength = 1f, bool local = false) =>
+        private void Loop(ref InteractionAudioVoice.Handle voice, InteractionCue cue, bool active, float strength = 1f, bool local = false) =>
             InteractionAudioVoice.SetLoop(ref voice, cue, transform, active, strength * m_volume, local);
 
         private void LateUpdate()
@@ -137,14 +137,14 @@ namespace CouchGuys.Feedback
             }
             m_grapple = grapple; m_overheat = overheated;
             Loop(ref m_pull, InteractionCue.GrapplePull, alive && !knocked && grapple, m_weapon.GrapplePullVolume);
-            if (m_pull != null) m_pull.SetPitch(m_weapon.GrapplePullPitch);
+            if (m_pull.Valid) m_pull.SetPitch(m_weapon.GrapplePullPitch);
             Loop(ref m_beam, InteractionCue.RailgunBeam, alive && m_weapon.RailgunFiring);
             bool throwing = m_network.IsOwner && m_weapon.InteractionThrowCharging;
             InteractionCue charge = throwing ? InteractionCue.ThrowCharge : InteractionCue.RailgunCharge;
-            if (m_charge != null && m_charge.Cue != charge) { m_charge.Stop(); m_charge = null; }
+            if (m_charge.Valid && m_charge.Cue != charge) { m_charge.Stop(); m_charge = default; }
             Loop(ref m_charge, charge, alive && !knocked && (throwing || m_weapon.InteractionRailgunCharging),
                 throwing ? .65f : Mathf.Lerp(.3f, 1f, m_weapon.RailgunChargeFraction), throwing);
-            if (m_charge != null) m_charge.SetPitch(Mathf.Lerp(.8f, 1.5f,
+            if (m_charge.Valid) m_charge.SetPitch(Mathf.Lerp(.8f, 1.5f,
                 throwing ? m_weapon.InteractionThrowFraction : m_weapon.RailgunChargeFraction));
             if (!m_network.IsOwner) return;
             bool reloading = m_weapon.IsReloading;

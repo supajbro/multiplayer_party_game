@@ -28,7 +28,7 @@ namespace CouchGuys.Gameplay.Weapons
         private bool m_firstStep = true;
         private bool m_exploded;
         private bool m_isEnemyProjectile;
-        private readonly Dictionary<Component, float> m_distances = new();
+        private readonly Dictionary<Component, (float distance, Vector3 point)> m_impacts = new();
 
         public override void OnStartClient()
         {
@@ -163,31 +163,32 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_exploded) return;
             m_exploded = true; // Set before any damage callback can trigger death/drop/despawn behaviour.
             Component direct = FindDamageTarget(directCollider);
-            m_distances.Clear();
+            m_impacts.Clear();
             foreach (Collider collider in Physics.OverlapSphere(position, m_weapon.ExplosionRadius,
                          m_mask, QueryTriggerInteraction.Collide))
             {
                 Component target = FindDamageTarget(collider);
                 if (target == null) continue;
-                float distance = Vector3.Distance(position, collider.ClosestPoint(position));
-                if (!m_distances.TryGetValue(target, out float previous) || distance < previous)
-                    m_distances[target] = distance;
+                Vector3 point = collider.ClosestPoint(position);
+                float distance = Vector3.Distance(position, point);
+                if (!m_impacts.TryGetValue(target, out var previous) || distance < previous.distance)
+                    m_impacts[target] = (distance, point);
             }
-            if (direct != null) m_distances[direct] = 0f;
-            foreach (var entry in m_distances)
+            if (direct != null) m_impacts[direct] = (0f, directCollider.ClosestPoint(position));
+            foreach (var entry in m_impacts)
             {
                 if (entry.Key == null || (m_isEnemyProjectile && DepotSafeZone.Intersects(position, entry.Key.transform.position))) continue;
-                float damage = DamageAtDistance(m_weapon.ExplosionDamage, m_weapon.ExplosionRadius, entry.Value);
+                float damage = DamageAtDistance(m_weapon.ExplosionDamage, m_weapon.ExplosionRadius, entry.Value.distance);
                 if (entry.Key == direct) damage += m_weapon.DamagePerPellet;
                 if (damage <= 0f) continue;
                 Vector3 direction = Vector3.ProjectOnPlane(entry.Key.transform.position - position, Vector3.up);
                 if (direction.sqrMagnitude < .001f) direction = Vector3.ProjectOnPlane(m_velocity, Vector3.up);
                 if (direction.sqrMagnitude < .001f) direction = Vector3.forward;
                 direction.Normalize();
-                float strength = Mathf.Lerp(.35f, 1f, Mathf.Clamp01(1f - entry.Value / m_weapon.ExplosionRadius));
+                float strength = Mathf.Lerp(.35f, 1f, Mathf.Clamp01(1f - entry.Value.distance / m_weapon.ExplosionRadius));
                 float force = m_weapon.Knockback * strength;
                 float lift = m_weapon.ExplosionUpwardForce * strength;
-                var sample = new PlayerWeaponController.DamageSample(entry.Key, entry.Key.transform.position);
+                var sample = new PlayerWeaponController.DamageSample(entry.Key, entry.Value.point);
                 switch (entry.Key)
                 {
                     case CouchGuys.Gameplay.Gnomes.GardenGnome gnome: gnome.ApplyDamageServer(damage, direction, (Component)m_shooter??m_enemyShooter); break;
@@ -205,7 +206,7 @@ namespace CouchGuys.Gameplay.Weapons
                     case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage, m_shooter); break;
                     case TrafficVehicleController traffic: traffic.ApplyBulletDamageServer(damage, (Component)m_shooter ?? m_enemyShooter); break;
                 }
-                sample.Report(m_weaponOwner);
+                sample.Report(m_weaponOwner, PlayerWeaponType.RocketLauncher);
             }
             PlayExplosionObserversRpc(position, m_weapon.ExplosionRadius,
                 m_explosionPrefab != null ? m_explosionPrefab.ChooseIndex() : -1);

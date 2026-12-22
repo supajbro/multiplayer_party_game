@@ -1,4 +1,4 @@
-using System;
+using CouchGuys.Feedback;
 using UnityEngine;
 
 namespace CouchGuys.Gameplay.Weapons
@@ -12,28 +12,38 @@ namespace CouchGuys.Gameplay.Weapons
         private Vector3 m_end;
         private float m_speed;
         private float m_expiresAt;
-        private Action<WeaponProjectileVisual> m_onComplete;
+        internal LocalEffectPool.Item PoolItem;
+        private PlayerWeaponEffects m_owner;
+        private WeaponDefinition m_weapon;
+        private Vector3[] m_ends, m_normals;
+        private byte[] m_surfaces;
+        private int m_impact;
         private TrailRenderer m_trail;
+        private Renderer m_renderer;
+        private MaterialPropertyBlock m_properties;
 
-        private void Awake() => m_trail = GetComponentInChildren<TrailRenderer>(true);
-
-        public void Launch(Vector3 start, Vector3 end, WeaponDefinition weapon,
-            Action<WeaponProjectileVisual> onComplete)
+        internal void Launch(PlayerWeaponEffects owner, Vector3 start, Vector3[] ends, Vector3[] normals,
+            byte[] surfaces, WeaponDefinition weapon, int index, bool visible)
         {
-            m_end = end;
+            m_owner = owner;
+            m_weapon = weapon;
+            m_ends = ends;
+            m_normals = normals;
+            m_surfaces = surfaces;
+            m_impact = visible ? index : -1;
+            Vector3 end = m_end = ends[index];
             m_speed = Mathf.Max(1f, weapon.BulletSpeed);
             m_expiresAt = Time.time + Mathf.Max(0.05f, weapon.BulletLifetime);
-            m_onComplete = onComplete;
             transform.SetPositionAndRotation(start,
                 (end - start).sqrMagnitude > 0.0001f
                     ? Quaternion.LookRotation((end - start).normalized, Vector3.up)
                     : Quaternion.identity);
             transform.localScale = weapon.BulletSize;
 
-            Renderer renderer = GetComponentInChildren<Renderer>(true);
+            var renderer = m_renderer ??= GetComponentInChildren<Renderer>(true);
             if (renderer != null && m_tintMeshWithWeaponColour)
             {
-                MaterialPropertyBlock properties = new();
+                var properties = m_properties ??= new MaterialPropertyBlock();
                 renderer.GetPropertyBlock(properties);
                 properties.SetColor("_BaseColor", weapon.BulletColour);
                 properties.SetColor("_Color", weapon.BulletColour);
@@ -70,10 +80,22 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void Complete()
         {
-            if (m_trail != null) m_trail.emitting = false;
-            Action<WeaponProjectileVisual> callback = m_onComplete;
-            m_onComplete = null;
-            callback?.Invoke(this);
+            if (m_owner != null) m_owner.Finish(this, m_weapon, m_ends, m_normals, m_surfaces, m_impact);
+            Cancel();
+        }
+
+        internal void Cancel()
+        {
+            m_owner = null;
+            m_weapon = null;
+            m_ends = m_normals = null;
+            m_surfaces = null;
+            if (m_trail != null)
+            {
+                m_trail.emitting = false;
+                m_trail.Clear();
+            }
+            PoolItem.Release();
         }
     }
 }

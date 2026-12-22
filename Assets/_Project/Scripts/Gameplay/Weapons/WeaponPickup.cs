@@ -23,6 +23,9 @@ namespace CouchGuys.Gameplay.Weapons
     public sealed partial class WeaponPickup : NetworkBehaviour
     {
         internal static readonly HashSet<WeaponPickup> ActivePickups = new();
+        private bool m_enemyDrop;
+        internal bool AvailableEnemyDrop => m_enemyDrop && IsSpawned && CanBePickedUp &&
+            !m_guidedThrow && !m_fountainDropping.Value && MountedSled == null;
         internal static event System.Action<Vector3, Scene> FountainRewardSpawnedClient;
         private void OnEnable() => ActivePickups.Add(this);
         private void OnDisable() => ActivePickups.Remove(this);
@@ -206,11 +209,12 @@ namespace CouchGuys.Gameplay.Weapons
         public static WeaponPickup SpawnServer(PlayerWeaponType type, Vector3 position, Quaternion rotation,
             Vector3 velocity, int magazine = -1, int reserve = -1,
             float jetpackFuel = -1f, float jetpackReadyAt = 0f, float railgunHeat = 0f, bool railgunOverheated = false,
-            Scene scene = default)
+            Scene scene = default, bool enemyDrop = false)
         {
             if (!InstanceFinder.IsServerStarted) return null;
             WeaponPickup pickup = InstantiateWeapon(type, position, rotation);
             if (pickup == null) return null;
+            pickup.m_enemyDrop = enemyDrop;
             pickup.m_jetpackFuel = jetpackFuel;
             pickup.m_jetpackReadyAt = jetpackReadyAt;
             pickup.m_magazine = magazine;

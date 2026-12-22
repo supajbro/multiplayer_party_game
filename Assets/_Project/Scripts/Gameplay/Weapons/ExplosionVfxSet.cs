@@ -22,11 +22,10 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_prefabs == null || index < 0 || index >= m_prefabs.Length || m_prefabs[index] == null)
                 return;
 
-            // Instantiate the saved hierarchy, including its particles, light and animation.
-            GameObject effect = Instantiate(m_prefabs[index], position, Quaternion.identity);
-            effect.transform.localScale *= Mathf.Max(.01f, radius) / Mathf.Max(.1f, m_referenceRadius)
+            float scale = Mathf.Max(.01f, radius) / Mathf.Max(.1f, m_referenceRadius)
                 * Mathf.Max(.01f, m_sizeMultiplier);
-            Destroy(effect, Mathf.Max(.1f, m_lifetime));
+            CouchGuys.Feedback.LocalEffectPool.Current?.Play(m_prefabs[index], position, Quaternion.identity,
+                Vector3.one * scale, Mathf.Max(.1f, m_lifetime), explosion: true);
         }
     }
 }

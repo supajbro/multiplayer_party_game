@@ -18,7 +18,7 @@ namespace CouchGuys.Gameplay.Healing
         private int m_usingSlot = -1;
         private float m_completeAt, m_nextGesture;
         private GameObject m_useEffect;
-        private CouchGuys.Feedback.InteractionAudioVoice m_useVoice;
+        private CouchGuys.Feedback.InteractionAudioVoice.Handle m_useVoice;
         public bool IsUsing => m_usingId.Value >= 0;
 
         private void Awake()
@@ -32,15 +32,15 @@ namespace CouchGuys.Gameplay.Healing
         {
             m_usingId.OnChange -= OnUseChanged;
             if (m_useEffect != null) Destroy(m_useEffect);
-            if (m_useVoice != null) m_useVoice.Stop();
+            m_useVoice.Stop();
         }
         public override void OnStartServer() { base.OnStartServer(); m_usingId.Value = -1; }
         public override void OnStartClient() { base.OnStartClient(); PresentUse(m_usingId.Value); }
         public override void OnStopClient() { PresentUse(-1); base.OnStopClient(); }
         private void OnDisable()
         {
-            if (m_useVoice != null) m_useVoice.Stop();
-            m_useVoice = null;
+            m_useVoice.Stop();
+            m_useVoice = default;
         }
 
         [ServerRpc]
@@ -94,8 +94,8 @@ namespace CouchGuys.Gameplay.Healing
         private void PresentUse(int id)
         {
             if (m_useEffect != null) Destroy(m_useEffect);
-            if (m_useVoice != null) m_useVoice.Stop();
-            m_useVoice = null;
+            m_useVoice.Stop();
+            m_useVoice = default;
             var settings = HealingItemCatalogue.Load()?.Find(id);
             m_animation?.SetHoldingItem(settings != null);
             if (settings == null) return;

@@ -257,3 +257,15 @@ MonoBehaviour:
     PitchVariation: 0
     MinimumDistance: 6
     MaximumDistance: 22
+  - Id: 40
+    Clip: {fileID: 8300000, guid: 00774a462c9442d68ca9605729830278, type: 3}
+    Volume: 0.64
+    PitchVariation: 0.065
+    MinimumDistance: 5
+    MaximumDistance: 17
+  - Id: 41
+    Clip: {fileID: 8300000, guid: bd0584664a834a59a115993a11ca9ae7, type: 3}
+    Volume: 0.68
+    PitchVariation: 0.055
+    MinimumDistance: 6
+    MaximumDistance: 28

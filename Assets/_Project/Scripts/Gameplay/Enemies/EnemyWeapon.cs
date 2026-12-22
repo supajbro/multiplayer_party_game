@@ -110,7 +110,7 @@ namespace CouchGuys.Gameplay.Enemies
                 return null;
             }
         }
-        private Material m_tracerMaterial;
+
         private ThiefAnimationDriver m_animationDriver;
         private NavMeshAgent m_agent;
         private WeaponAudioEmitter m_audio;
@@ -139,8 +139,6 @@ namespace CouchGuys.Gameplay.Enemies
             m_audio = GetComponent<WeaponAudioEmitter>();
             if (m_audio == null) m_audio = gameObject.AddComponent<WeaponAudioEmitter>();
             m_aimDirection = transform.forward;
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader != null) m_tracerMaterial = new Material(shader);
         }
 
         private void LateUpdate()
@@ -148,11 +146,6 @@ namespace CouchGuys.Gameplay.Enemies
             bool visible = m_navigator == null || !m_navigator.IsCarrying;
             foreach (var renderer in m_heldWeaponRenderers)
                 if (renderer != null) renderer.forceRenderingOff = !visible;
-        }
-
-        private void OnDestroy()
-        {
-            if (m_tracerMaterial != null) Destroy(m_tracerMaterial);
         }
 
         private void OnDisable()
@@ -505,15 +498,10 @@ namespace CouchGuys.Gameplay.Enemies
         {
             m_animationDriver?.TriggerShoot();
             m_audio?.PlayShot((PlayerWeaponType)m_weaponType, origin, m_muzzle);
-            if (ends == null) return;
-            for (int i = 0; i < ends.Length; i++)
-            {
-                GameObject bullet = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                bullet.name = $"{m_weaponType}BulletVisual";
-                if (bullet.TryGetComponent(out Collider collider)) Destroy(collider);
-                bullet.AddComponent<EnemyBulletVisual>().Initialise(
-                    origin, ends[i], m_tracerDuration, m_tracerWidth, m_tracerMaterial, m_tracerColour);
-            }
+            if (!IsClientInitialized || ends == null || ends.Length == 0) return;
+            var pool = CouchGuys.Feedback.LocalEffectPool.Current;
+            foreach (var end in ends)
+                pool?.Trace(origin, end, m_tracerDuration, m_tracerWidth, m_tracerColour);
         }
 
         [Server]

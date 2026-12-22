@@ -192,6 +192,7 @@ namespace CouchGuys.Gameplay.Weapons
             base.OnStartClient();
             ApplyEquippedWeapon(m_equippedIndex.Value);
             if (IsOwner) RequestWeaponStateServerRpc();
+            CouchGuys.Feedback.LocalEffectPool.Current?.WarmOnce(m_weapons);
         }
 
         private void Update()
@@ -667,6 +668,15 @@ namespace CouchGuys.Gameplay.Weapons
             m_switchCompleteAt = Time.time;
         }
 
+        internal void DropDepletedAiWeaponServer()
+        {
+            int index = m_equippedIndex.Value;
+            if (!IsServerInitialized || Owner.IsValid || !ValidIndex(index) ||
+                EquippedWeapon == PlayerWeaponType.BaseballBat || m_magazine[index] > 0 ||
+                (EquippedWeapon != PlayerWeaponType.GrappleGun && m_reserve[index] > 0)) return;
+            DropOwnedWeaponServer();
+        }
+
         internal bool TryFireAtThiefServer(ThiefHealth target)
         {
             if (!IsServerInitialized || Owner.IsValid ||
@@ -697,6 +707,20 @@ namespace CouchGuys.Gameplay.Weapons
                 return false;
             }
 
+            if (weapon.Type == PlayerWeaponType.GrappleGun)
+            {
+                // Unowned bots have no client to hold the tether or request a throw.
+                StartGrappleServer(origin, direction.normalized);
+                if (!m_grappleAttached.Value) return false;
+                if (m_grappleTarget.Value == target.NetworkObject)
+                {
+                    DepleteGrappleCharge();
+                    ThrowGrappleServer(m_grappleShotId.Value, direction.normalized);
+                }
+                if (!m_grappleAttached.Value) return true;
+                StopGrappleServer();
+                return false;
+            }
             m_animationDriver?.SetPointing(true);
             return TryFireServer(origin, direction.normalized);
         }
@@ -976,7 +1000,7 @@ namespace CouchGuys.Gameplay.Weapons
             }
             foreach (KeyValuePair<TrafficVehicleController, float> entry in m_trafficVehicleDamage)
                 entry.Key.ApplyBulletDamageServer(entry.Value, m_health);
-            foreach (var sample in m_damageSamples.Values) sample.Report(this);
+            foreach (var sample in m_damageSamples.Values) sample.Report(this, weapon.Type);
             m_damageSamples.Clear();
             return ends;
         }
@@ -1160,7 +1184,7 @@ namespace CouchGuys.Gameplay.Weapons
         {
             WeaponDefinition weapon = AssaultRifleDefinition;
             m_audio?.PlayShot(PlayerWeaponType.AssaultRifle, muzzle, null);
-            m_effects?.PlayShot(weapon, muzzle, ends, normals, surfaces, IsOwner);
+            if (IsClientInitialized) m_effects?.PlayShot(weapon, muzzle, ends, normals, surfaces, IsOwner);
             if (IsOwner) LocalShotFired?.Invoke(PlayerWeaponType.AssaultRifle);
         }
 
@@ -1177,7 +1201,7 @@ namespace CouchGuys.Gameplay.Weapons
                 : muzzle;
             if (weapon?.Type != PlayerWeaponType.GnomeRailgun && !IsOwner && weapon != null)
                 m_audio?.PlayShot(weapon.Type == PlayerWeaponType.BalloonGun ? m_balloonSettings.ShotAudioProfile : weapon.Type, visualMuzzle, m_muzzles[weaponIndex]);
-            m_effects?.PlayShot(weapon, visualMuzzle, ends, normals, surfaces, IsOwner);
+            if (IsClientInitialized) m_effects?.PlayShot(weapon, visualMuzzle, ends, normals, surfaces, IsOwner);
             m_animationDriver?.PlayWeaponShot(weaponIndex == (int)PlayerWeaponType.GnomeRailgun ? PlayerWeaponType.Shotgun : weaponIndex == (int)PlayerWeaponType.BalloonGun ? PlayerWeaponType.Pistol : (PlayerWeaponType)weaponIndex);
             m_faceExpression ??= GetComponent<RobotFaceExpressionController>();
             m_faceExpression?.NotifyShot((PlayerWeaponType)weaponIndex);

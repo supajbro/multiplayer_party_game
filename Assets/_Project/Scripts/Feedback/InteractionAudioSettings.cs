@@ -11,7 +11,7 @@ namespace CouchGuys.Feedback
         BoardEnter, BoardExit, TrolleyGrab, TrolleyRelease, TrolleyRoll,
         GrappleAttach, GrapplePull, GrappleRelease, Depleted,
         RailgunCharge, RailgunBeam, Overheat, Cooled, Recycle, Emote, Hit, Elimination, HealingUse,
-        SpeedBoostPickup
+        SpeedBoostPickup, FenceBump, FenceBreak
     }
 
     [CreateAssetMenu(menuName = "Couch Guys/Interaction Audio")]

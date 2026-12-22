@@ -59,6 +59,9 @@ namespace CouchGuys.Player
         private Vector2 m_playerRingRadii, m_objectRingRadii;
         private float m_fade, m_age, m_emit, m_phase, m_waveTime, m_waveHeight, m_nextGroundSample;
         private float m_playerScale = 1f, m_objectScale = 1f, m_ribbonScale;
+        private Gameplay.Couch.CouchCarryController m_elasticCouch;
+        private float m_extension, m_springSpeed, m_lastLength;
+        private int m_lastGrips;
         private uint m_particleSeed;
         private bool m_attached, m_released, m_turret, m_ownsObjectRing;
         private GroundSample m_playerGround, m_objectGround;
@@ -103,6 +106,8 @@ namespace CouchGuys.Player
             m_target = target;
             m_playerRoot = playerRoot != null ? playerRoot : body != null ? body.root : null;
             m_objectRoot = objectRoot != null ? objectRoot : target;
+            if (!turret && m_objectRoot != null)
+                m_objectRoot.TryGetComponent(out m_elasticCouch);
             m_turret = turret;
             m_attached = true;
             m_fade = turret ? 1f : 0f;
@@ -199,6 +204,22 @@ namespace CouchGuys.Player
             m_waveUp = Vector3.Cross(m_waveSide, axis);
             m_waveHeight = Mathf.Min(m_curveHeight * m_playerScale, length * .19f);
             m_ribbonScale = m_playerScale * Mathf.Lerp(.45f, 1f, length / m_playerScale);
+            if (m_elasticCouch == null || m_elasticCouch.IsSled || UI.GameSettings.ReducedMotion) return;
+
+            // Both ends stay pinned. Stretch thins the ribbon and a sudden release
+            // sends a damped wave through the remaining links.
+            float dt = Mathf.Min(Time.deltaTime, .033f);
+            int grips = m_elasticCouch.ActiveCarrierCount;
+            if (grips < m_lastGrips) m_springSpeed -= 9f;
+            m_lastGrips = grips;
+            if (m_lastLength > 0f)
+                m_springSpeed += Mathf.Clamp((length - m_lastLength) * 5f, -2f, 2f);
+            m_lastLength = length;
+            float tension = Mathf.InverseLerp(.45f, Mathf.Max(1f, m_elasticCouch.MaxCarryDistance), length);
+            m_springSpeed += ((tension - m_extension) * 125f - m_springSpeed * 8f) * dt;
+            m_extension = Mathf.Clamp(m_extension + m_springSpeed * dt, -.65f, 1.35f);
+            m_ribbonScale *= 1f - .4f * m_extension;
+            m_waveHeight *= 1f - .65f * m_extension + Mathf.Min(1.8f, Mathf.Abs(m_springSpeed) * .23f);
         }
 
         private void DrawCarry()

@@ -2063,6 +2063,7 @@ MonoBehaviour:
   HostButton: {fileID: 8546207756964328176}
   JoinButton: {fileID: 1880476414092348230}
   CustomiseButton: {fileID: 7298945796920603713}
+  ExitGameButton: {fileID: 6107144510268284322}
   PublicButton: {fileID: 4878139780863108772}
   FriendsButton: {fileID: 6786677171017238060}
   PlayerLimitButtons:
@@ -3556,6 +3557,17 @@ RectTransform:
 --- !u!114 &7298945796920603713 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 37378647223365917, guid: e03d38fbb2f3bec45b30ac80ccc04999, type: 3}
+  m_PrefabInstance: {fileID: 7336323289727796572}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &6107144510268284322 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3535102208915937534, guid: e03d38fbb2f3bec45b30ac80ccc04999, type: 3}
   m_PrefabInstance: {fileID: 7336323289727796572}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}

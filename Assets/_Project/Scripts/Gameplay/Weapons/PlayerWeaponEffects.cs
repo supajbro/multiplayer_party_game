@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using CouchGuys.Feedback;
 
 namespace CouchGuys.Gameplay.Weapons
 {
@@ -7,9 +8,6 @@ namespace CouchGuys.Gameplay.Weapons
     [DisallowMultipleComponent]
     public sealed class PlayerWeaponEffects : MonoBehaviour
     {
-        private const int InitialProjectilePool = 16;
-        private const int InitialEffectPool = 8;
-
         [Header("Surface Impact Prefabs")]
         [SerializeField] private GameObject m_terrainImpactPrefab;
         [SerializeField] private GameObject m_wallImpactPrefab;
@@ -20,10 +18,9 @@ namespace CouchGuys.Gameplay.Weapons
         private float m_shotgunImpactSpacing = .4f;
         [SerializeField, Range(.1f, 1f)] private float m_shotgunImpactScale = .65f;
 
-        private readonly Dictionary<GameObject, Queue<GameObject>> m_pools = new();
-        private readonly Dictionary<GameObject, GameObject> m_instancePrefabs = new();
         private readonly HashSet<GameObject> m_invalidProjectilePrefabs = new();
-        private readonly HashSet<GameObject> m_active = new();
+        private readonly HashSet<WeaponProjectileVisual> m_active = new();
+        private bool[] m_visibleImpacts = System.Array.Empty<bool>();
         private CouchGuys.Feedback.PlayerGameFeel m_gameFeel;
 
         private void Awake()
@@ -33,19 +30,16 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void OnDisable()
         {
-            StopAllCoroutines();
-            foreach (GameObject instance in new List<GameObject>(m_active)) Return(instance);
+            foreach (var projectile in m_active)
+                if (projectile != null) projectile.Cancel();
+            m_active.Clear();
         }
 
-        private void OnDestroy()
+        internal void Finish(WeaponProjectileVisual projectile, WeaponDefinition weapon,
+            Vector3[] ends, Vector3[] normals, byte[] surfaces, int index)
         {
-            // Active effects are detached so moving the shooter cannot drag the hit or tracer.
-            foreach (GameObject instance in m_instancePrefabs.Keys)
-                if (instance != null)
-                {
-                    if (Application.isPlaying) Destroy(instance);
-                    else DestroyImmediate(instance);
-                }
+            m_active.Remove(projectile);
+            if (index >= 0) PlayImpact(weapon, ends, normals, surfaces, index);
         }
 
         public void PlayShot(WeaponDefinition weapon, Vector3 muzzle, Vector3[] ends,
@@ -64,26 +58,25 @@ namespace CouchGuys.Gameplay.Weapons
 
 
             bool[] visibleImpacts = SelectVisibleImpacts(weapon, ends, normals, surfaces);
+            var pool = ValidProjectile(weapon.BulletPrefab) ? LocalEffectPool.Current : null;
             for (int index = 0; index < ends.Length; index++)
             {
-                int capturedIndex = index;
-                WeaponProjectileVisual projectile = GetProjectile(weapon.BulletPrefab);
+                WeaponProjectileVisual projectile = pool?.TakeProjectile(weapon.BulletPrefab);
                 if (projectile == null)
                 {
-                    if (visibleImpacts[capturedIndex]) PlayImpact(weapon, ends, normals, surfaces, capturedIndex);
+                    if (visibleImpacts[index]) PlayImpact(weapon, ends, normals, surfaces, index);
                     continue;
                 }
-                projectile.Launch(muzzle, ends[index], weapon, completed =>
-                {
-                    ReturnProjectile(completed);
-                    if (visibleImpacts[capturedIndex]) PlayImpact(weapon, ends, normals, surfaces, capturedIndex);
-                });
+                m_active.Add(projectile);
+                projectile.Launch(this, muzzle, ends, normals, surfaces, weapon, index, visibleImpacts[index]);
             }
         }
 
         private bool[] SelectVisibleImpacts(WeaponDefinition weapon, Vector3[] ends, Vector3[] normals, byte[] surfaces)
         {
-            var visible = new bool[ends.Length];
+            // Launch copies the flag, so no in-flight pellet retains this scratch buffer.
+            if (m_visibleImpacts.Length < ends.Length) m_visibleImpacts = new bool[ends.Length];
+            var visible = m_visibleImpacts;
             for (int i = 0; i < ends.Length; i++)
             {
                 visible[i] = true;
@@ -101,10 +94,10 @@ namespace CouchGuys.Gameplay.Weapons
             return visible;
         }
 
-        private WeaponProjectileVisual GetProjectile(GameObject prefab)
+        private bool ValidProjectile(GameObject prefab)
         {
-            if (prefab == null) return null;
-            if (prefab.GetComponent<WeaponProjectileVisual>() == null)
+            if (prefab == null) return false;
+            if (!prefab.TryGetComponent<WeaponProjectileVisual>(out _))
             {
                 if (m_invalidProjectilePrefabs.Add(prefab))
                 {
@@ -113,14 +106,10 @@ namespace CouchGuys.Gameplay.Weapons
                         "Assign a projectile prefab instead of a weapon, character, building, or environment model.",
                         this);
                 }
-                return null;
+                return false;
             }
-            GameObject instance = Get(prefab, InitialProjectilePool);
-            WeaponProjectileVisual projectile = instance.GetComponent<WeaponProjectileVisual>();
-            return projectile;
+            return true;
         }
-
-        private void ReturnProjectile(WeaponProjectileVisual projectile) => Return(projectile.gameObject);
 
         private void PlayImpact(WeaponDefinition weapon, Vector3[] ends, Vector3[] normals,
             byte[] surfaces, int index)
@@ -148,55 +137,9 @@ namespace CouchGuys.Gameplay.Weapons
         private void SpawnTimedEffect(GameObject prefab, Vector3 position, Vector3 forward, Vector3 scale)
         {
             if (prefab == null) return;
-            GameObject instance = Get(prefab, InitialEffectPool);
-            instance.transform.SetPositionAndRotation(position,
-                forward.sqrMagnitude > 0.001f ? Quaternion.LookRotation(forward, Vector3.up) : Quaternion.identity);
-            instance.transform.localScale = Vector3.Scale(scale, prefab.transform.localScale);
-            foreach (ParticleSystem particles in instance.GetComponentsInChildren<ParticleSystem>(true))
-            {
-                particles.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
-                particles.Play(false);
-            }
-            var timing = instance.GetComponent<WeaponEffectLifetime>();
-            StartCoroutine(ReturnAfter(instance, timing != null ? timing.Lifetime : m_effectLifetime));
-        }
-
-        private System.Collections.IEnumerator ReturnAfter(GameObject instance, float delay)
-        {
-            yield return new WaitForSeconds(delay);
-            Return(instance);
-        }
-
-        private GameObject Get(GameObject prefab, int warmCount)
-        {
-            if (!m_pools.TryGetValue(prefab, out Queue<GameObject> pool))
-            {
-                pool = new Queue<GameObject>(warmCount);
-                m_pools.Add(prefab, pool);
-                for (int i = 0; i < warmCount; i++) pool.Enqueue(Create(prefab));
-            }
-            GameObject instance = pool.Count > 0 ? pool.Dequeue() : Create(prefab);
-            instance.transform.SetParent(null, true);
-            m_active.Add(instance);
-            instance.SetActive(true);
-            return instance;
-        }
-
-        private GameObject Create(GameObject prefab)
-        {
-            GameObject instance = Instantiate(prefab, transform);
-            instance.name = prefab.name + "_Pooled";
-            instance.SetActive(false);
-            m_instancePrefabs[instance] = prefab;
-            return instance;
-        }
-
-        private void Return(GameObject instance)
-        {
-            if (instance == null || !m_active.Remove(instance) || !m_instancePrefabs.TryGetValue(instance, out GameObject prefab)) return;
-            instance.SetActive(false);
-            instance.transform.SetParent(transform, false);
-            m_pools[prefab].Enqueue(instance);
+            LocalEffectPool.Current?.Play(prefab, position,
+                forward.sqrMagnitude > .001f ? Quaternion.LookRotation(forward, Vector3.up) : Quaternion.identity,
+                scale, m_effectLifetime);
         }
     }
 }

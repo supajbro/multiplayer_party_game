@@ -112,9 +112,9 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void OnBoardShotFired() => OnShotFired(PlayerWeaponType.Shotgun);
 
-        private void OnDamage(int id, Vector3 point, float damage, bool lethal)
+        private void OnDamage(int id, Vector3 point, float damage, bool lethal, PlayerWeaponType weapon)
         {
-            if (m_networkObject.IsOwner && m_view != null) m_view.ShowDamage(id, point, damage, lethal, m_camera);
+            if (m_networkObject.IsOwner && m_view != null) m_view.ShowDamage(id, point, damage, lethal, m_camera, weapon);
         }
 
         private void OnHitConfirmed(bool elimination) => m_view?.PlayHitMarker(elimination);

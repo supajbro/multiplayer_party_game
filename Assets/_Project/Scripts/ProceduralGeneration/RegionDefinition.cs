@@ -35,6 +35,14 @@ namespace CouchGuys.ProceduralGeneration
 
         [Tooltip("Equal-weight variants used only for easy house slots. Empty preserves the existing house.")]
         [SerializeField] private GameObject[] m_easyHouseVariants = Array.Empty<GameObject>();
+        [SerializeField] private PicketFencePanel m_fencePanel;
+        [SerializeField, Min(1f)] private float m_yardMargin = 2.4f;
+        [SerializeField, Min(2f)] private float m_frontYardDepth = 7f;
+        [SerializeField, Min(2f)] private float m_gateWidth = 3.4f;
+        public PicketFencePanel FencePanel => m_fencePanel;
+        public float YardMargin => m_yardMargin;
+        public float FrontYardDepth => m_frontYardDepth;
+        public float GateWidth => m_gateWidth;
         public GameObject[] EasyHouseVariants => m_easyHouseVariants;
 
         [Tooltip("Equal-weight variants for standard medium delivery houses. Empty preserves the existing house. Excludes easy houses and mansions.")]

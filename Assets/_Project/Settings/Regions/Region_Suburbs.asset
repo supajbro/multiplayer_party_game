@@ -126,9 +126,13 @@ MonoBehaviour:
   - {fileID: 2038927126481807055, guid: 71428dd5478758e488012140f51f73c0, type: 3}
   - {fileID: 7446332652584344945, guid: fac88f3d511c80b429e881e1e72a2691, type: 3}
   m_groundPrefab: {fileID: 0}
-  m_startingAreaPrefab: {fileID: 2422709034906193783, guid: b80d882ee067c0d4f9080596e5cec0c2, type: 3}
+  m_startingAreaPrefab: {fileID: 2422709034906193783, guid: 93df85891ea3c974f968062d78a99e7b, type: 3}
   m_deliveryNpcPrefab: {fileID: 100000, guid: 745a18178b59482a906e0b428dbcb8ce, type: 3}
   m_mansionPrefab: {fileID: 4271396772608569660, guid: 2b7a3bbfba241044cae6b210d5d811e0, type: 3}
+  m_fencePanel: {fileID: 2280213710655122498, guid: c6dfbd541a066cc47bbd452949ed4561, type: 3}
+  m_yardMargin: 2.4
+  m_frontYardDepth: 7
+  m_gateWidth: 3.4
   m_easyHouseVariants:
   - {fileID: 100000, guid: b8b918f438cf4837ba31ec4e98de36a3, type: 3}
   - {fileID: 2181625618289386113, guid: c114e23197d34214d9bfe7364942d271, type: 3}

@@ -80,6 +80,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void ApplySweptBatHitServer(Component target, Vector3 away, Vector3 point)
         {
+            if (m_health.IsAiTeammate && target is not ThiefHealth) return;
             ApplyBatHitServer(target, away, point);
             BatImpactObserversRpc(point, -away);
         }
@@ -95,7 +96,7 @@ namespace CouchGuys.Gameplay.Weapons
             var sample = new DamageSample(target, point);
             if (BaseballBatCombat.ApplyPlayerOrVehicleHitServer(target, away, settings, m_health))
             {
-                sample.Report(this);
+                sample.Report(this, PlayerWeaponType.BaseballBat);
                 return;
             }
             switch (target)
@@ -120,7 +121,7 @@ namespace CouchGuys.Gameplay.Weapons
                     pedestrian.ApplyBatImpactServer(settings.Damage, away * settings.NpcKnockback + Vector3.up * settings.NpcLift, m_health);
                     break;
             }
-            sample.Report(this);
+            sample.Report(this, PlayerWeaponType.BaseballBat);
         }
 
         [ObserversRpc(RunLocally = true)]

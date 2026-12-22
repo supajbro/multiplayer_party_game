@@ -115,6 +115,7 @@ namespace CouchGuys.Player
         private void ClearDeckRideServer()
         {
             if (!IsServerInitialized) return;
+            ResolveDeck(m_deckPose.Value.Board)?.ProtectExitingRiderServer(NetworkObject);
             m_deckPose.Value = default;
             m_predictedDeck = null;
             m_deckExitPending = false;

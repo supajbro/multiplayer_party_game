@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 746524988273283002}
   - component: {fileID: 1118883718801690964}
-  - component: {fileID: 510978572149478794}
-  - component: {fileID: 8063921433141464905}
+  - component: {fileID: 6137504027836041223}
+  - component: {fileID: 6137504027836041224}
   - component: {fileID: 1929399713619963398}
   m_Layer: 5
   m_Name: DamageNumber
@@ -31,7 +31,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6137504027836041222}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -51,7 +52,7 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 1
---- !u!222 &510978572149478794
+--- !u!222 &6137504027836041223
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -59,13 +60,80 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7254678252035371574}
   m_CullTransparentMesh: 1
---- !u!114 &8063921433141464905
+--- !u!114 &6137504027836041224
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7254678252035371574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75bcdf2373bc4f0ca1080fe1734c1189, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Weapons.DamageImpactGraphic
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 0
+  m_cyan: {r: 0.35, g: 0.86, b: 1, a: 1}
+  m_flashTime: 0.075
+  m_sparkTime: 0.19
+  m_trailTime: 0.185
+  m_radius: 46
+  m_sparks: 6
+--- !u!1 &6137504027836041221
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6137504027836041222}
+  - component: {fileID: 510978572149478794}
+  - component: {fileID: 8063921433141464905}
+  m_Layer: 5
+  m_Name: Digits
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &6137504027836041222
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6137504027836041221}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 746524988273283002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 210, y: 84}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &510978572149478794
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6137504027836041221}
+  m_CullTransparentMesh: 1
+--- !u!114 &8063921433141464905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6137504027836041221}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
@@ -167,10 +235,19 @@ MonoBehaviour:
   m_group: {fileID: 1118883718801690964}
   m_normal: {r: 1, g: 0.953, b: 0.847, a: 1}
   m_finish: {r: 1, g: 0.749, b: 0.278, a: 1}
-  m_offset: {x: 112, y: 62}
+  m_impact: {fileID: 6137504027836041224}
+  m_offset: {x: 108, y: 100}
   m_spacing: 62
-  m_duration: 0.6
+  m_duration: 0.68
   m_mergeWindow: 0.23
-  m_rise: 42
-  m_pop: 1.2
+  m_launchTime: 0.19
+  m_peakTime: 0.31
+  m_popTime: 0.085
+  m_drop: 24
+  m_tilt: 11
+  m_pop: 1.22
   m_finishScale: 1.16
+  m_finishHang: 0.12
+  m_shotgunScale: 1.14
+  m_batReach: 1.35
+  m_batLift: 1.32

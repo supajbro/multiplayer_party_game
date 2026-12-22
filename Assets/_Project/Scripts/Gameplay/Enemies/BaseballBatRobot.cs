@@ -204,7 +204,8 @@ namespace CouchGuys.Gameplay.Enemies
         }
         private void ApplyHitServer(Component target, Vector3 away, Vector3 point)
         {
-            if (!IsServerInitialized || target != TargetBody || Target == null || !Target.IsEnemyTargetable) return;
+            if (!IsServerInitialized || Target == null || !Target.IsEnemyTargetable) return;
+            if (target != TargetBody && !(target is CouchGuys.Gameplay.Couch.CouchCarryController)) return;
             if (BaseballBatCombat.ApplyPlayerOrVehicleHitServer(target,away,m_settings.Bat)) PlayImpactObserversRpc();
         }
         internal void PlayDeathServer(Vector3 position)

@@ -236,9 +236,20 @@ namespace CouchGuys.Gameplay.Vehicles
         [Server] public void ReleaseDriverServer(NetworkObject player)
         {
             if (Driver != player) return;
+            ProtectExitingRiderServer(player);
             m_driver.Value = null; m_input = Vector2.zero;
             ResetWeaponLook();
         }
+
+        [Server]
+        internal void ProtectExitingRiderServer(NetworkObject rider)
+        {
+            if (rider == null || m_settings.DamageSettings == null || !rider.TryGetComponent(out PlayerHealth health)) return;
+            int id = health.GetInstanceID();
+            m_nextCharacterImpactTime.TryGetValue(id, out float next);
+            m_nextCharacterImpactTime[id] = Mathf.Max(next, Time.time + m_settings.DamageSettings.ExitImpactGracePeriod);
+        }
+
         [Server] internal bool TryMountCombatDriverServer(ThiefNavigator thief)
         {
             if (!IsServerInitialized || IsDestroyed || Driver != null || thief == null ||

@@ -168,15 +168,34 @@ namespace CouchGuys.Gameplay.Couch
         private float m_grappleFlickSpeedLimitUntil;
         private float m_grappleFlickSpeedLimit;
 
+        internal bool CanBatLaunch => !IsSled && !IsLoaded && IsPickupAvailable && !CatapultInFlight &&
+            m_rigidbody != null && !m_rigidbody.isKinematic;
+
+        [Server]
+        internal bool TryBatLaunchServer(Vector3 impulse, Vector3 spin)
+        {
+            if (!CanBatLaunch) return false;
+            // Grips would immediately clamp the launch to walking speed.
+            ReleaseAllOccupantsServer();
+            UpdateCarriedPhysicsState(false);
+            ApplyLaunchImpulse(impulse, spin, FreeMaximumSpeed);
+            return true;
+        }
+
         [Server]
         internal void ApplyGrappleFlickServer(Vector3 impulse, Vector3 spin, float maximumSpeed, float duration)
         {
             if (IsLoaded || !IsPickupAvailable || m_rigidbody == null || m_rigidbody.isKinematic) return;
             m_grappleFlickSpeedLimit = Mathf.Max(FreeMaximumSpeed, maximumSpeed);
             m_grappleFlickSpeedLimitUntil = Time.time + duration;
-            // Preserve carrier constraints. A free couch gets full ballistic momentum.
+            ApplyLaunchImpulse(impulse, spin, maximumSpeed);
+        }
+
+        private void ApplyLaunchImpulse(Vector3 impulse, Vector3 spin, float maximumSpeed)
+        {
             m_rigidbody.linearVelocity = Vector3.ClampMagnitude(m_rigidbody.linearVelocity + impulse, maximumSpeed);
             m_rigidbody.AddTorque(spin, ForceMode.VelocityChange);
+            if (!IsSled) LaunchSurfersObserversRpc(m_rigidbody.linearVelocity, 0d);
             m_rigidbody.WakeUp();
         }
         public float Weight => CouchWeight;
@@ -471,6 +490,8 @@ namespace CouchGuys.Gameplay.Couch
 
         private void FixedUpdate()
         {
+            if (IsServerInitialized && (IsLoaded || !IsPickupAvailable || CatapultInFlight ||
+                BalloonLiftEffect.IsLifted(this))) StopSpin();
             UpdateHoverboardTransportServer();
             UpdateTrolleyTransportServer();
             if (BalloonLiftEffect.IsLifted(this)) return;
@@ -525,6 +546,8 @@ namespace CouchGuys.Gameplay.Couch
             // Average the bonus across all attached carriers; it never stacks per player.
             if (m_settings != null)
                 configuredSpeed *= m_settings.GetSprintSpeedMultiplier(sprintingCarrierCount, carrierCount);
+            UpdateCarryTricks(carrierCount, movingCarrierCount, sprintingCarrierCount,
+                combinedMovementIntent, totalIntentMagnitude, configuredSpeed);
             float weightForce = CouchWeight * Mathf.Abs(Physics.gravity.y);
             // Static support remains below gravity so the couch cannot float without
             // a positive grip-height error contributing spring lift.
@@ -574,7 +597,7 @@ namespace CouchGuys.Gameplay.Couch
                     configuredSpeed * staminaSpeed,
                     perCarrierEfficiency * staminaSpeed,
                     cooperationForceScale);
-                horizontalForce = PreserveDownhillMotion(horizontalForce, gripDownhillResistance);
+                horizontalForce = IsSpinning ? Vector3.zero : PreserveDownhillMotion(horizontalForce, gripDownhillResistance);
 
                 float heightError = targetPosition.y - pointPosition.y;
                 float liftForce = CalculateGripLift(IsSled, supportPerCarrier, heightError, pointVelocity.y);
@@ -719,6 +742,14 @@ namespace CouchGuys.Gameplay.Couch
 
             Vector3 localVelocity = transform.InverseTransformDirection(m_visualWorldVelocity);
             Vector3 localAcceleration = transform.InverseTransformDirection(acceleration);
+            if (visuallyCarried && !IsSled && !UI.GameSettings.ReducedMotion)
+            {
+                // Compress the upholstery on sudden braking without moving the riding surface.
+                float braking = -Vector3.Dot(localVelocity.normalized, localAcceleration);
+                float squash = Mathf.Clamp01(braking / 65f) * Mathf.Clamp01(localVelocity.magnitude / 2f);
+                m_visualScaleVelocity += Vector3.Scale(m_modelBaseScale,
+                    new Vector3(.5f, -1f, .5f)) * (squash * 35f * dt);
+            }
             Vector3 targetEuler = new Vector3(
                 Mathf.Clamp(-localVelocity.z * 1.1f - localAcceleration.z * 0.08f, -8f, 8f),
                 0f,
@@ -911,6 +942,7 @@ namespace CouchGuys.Gameplay.Couch
                 return;
             }
 
+            StopSpin();
             m_serverOccupants[pointIndex] = null;
             SetOccupantObjectId(pointIndex, -1);
             occupant.ClearCarriedCouchServer(this, pointIndex);
@@ -1992,33 +2024,6 @@ namespace CouchGuys.Gameplay.Couch
             // Let the collision solver dissipate impact energy. Adding spin here
             // can keep feeding energy into successive landings.
             PlayImpactReactionObserversRpc(impactSpeed, contact.normal);
-        }
-
-        [Server]
-        internal void ApplyPlayerBounceServer(float landingSpeed, Vector3 playerVelocity)
-        {
-            if (!IsServerInitialized || IsSled || IsLoaded || m_rigidbody == null || m_rigidbody.isKinematic)
-            {
-                return;
-            }
-
-            float strength = Mathf.Clamp(landingSpeed, 2f, 12f);
-            Vector3 inheritedPlanarVelocity = Vector3.ClampMagnitude(
-                Vector3.ProjectOnPlane(playerVelocity, Vector3.up), 8f);
-            m_rigidbody.AddForce(
-                Vector3.down * (0.55f + strength * 0.1f) + inheritedPlanarVelocity * 0.05f,
-                ForceMode.VelocityChange);
-            PlayBounceReactionObserversRpc(strength);
-        }
-
-        [ObserversRpc(RunLocally = true)]
-        private void PlayBounceReactionObserversRpc(float strength)
-        {
-            float squash = Mathf.Lerp(0.08f, 0.18f, Mathf.InverseLerp(2f, 12f, strength));
-            m_visualScaleVelocity += new Vector3(m_modelBaseScale.x * squash,
-                -m_modelBaseScale.y * squash * 1.8f, m_modelBaseScale.z * squash);
-            m_visualImpulseEuler += new Vector3(Random.Range(-2.5f, 2.5f), 0f,
-                Random.Range(-3.5f, 3.5f));
         }
 
         [ObserversRpc(RunLocally = true)]

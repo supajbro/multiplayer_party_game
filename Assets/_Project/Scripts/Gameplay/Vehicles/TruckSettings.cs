@@ -51,6 +51,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField, Min(0f), Tooltip("Truck damage per m/s above the obstacle collision threshold.")] private float m_collisionDamageMultiplier = 4f;
         [SerializeField, Min(0f)] private float m_maximumCollisionDamage = 45f;
         [SerializeField, Min(0f), Tooltip("Minimum time before the same collision can deal damage again.")] private float m_collisionDamageCooldown = 0.4f;
+        [SerializeField, Min(0f), Tooltip("Seconds after exit when this vehicle cannot damage or knock back its former rider.")] private float m_exitImpactGracePeriod = 1f;
         [SerializeField, Min(0f), Tooltip("Minimum horizontal truck impact speed in m/s before a character takes damage. Slower contact only pushes.")] private float m_minimumCharacterImpactSpeed = 2.5f;
         [SerializeField, Min(0f), Tooltip("Character damage per m/s above the impact threshold.")] private float m_characterImpactDamageMultiplier = 6f;
         [SerializeField, Min(0f), Tooltip("Horizontal knockback strength at a full-speed character impact.")] private float m_characterKnockbackForce = 12f;
@@ -115,6 +116,7 @@ namespace CouchGuys.Gameplay.Vehicles
         public float LowFuelWarningThreshold => m_lowFuelWarningThreshold; public float MaxHealth => m_maxHealth;
         public float MinimumCollisionDamageSpeed => m_minimumCollisionDamageSpeed; public float CollisionDamageMultiplier => m_collisionDamageMultiplier;
         public float MaximumCollisionDamage => m_maximumCollisionDamage; public float CollisionDamageCooldown => m_collisionDamageCooldown;
+        public float ExitImpactGracePeriod => m_exitImpactGracePeriod;
         public float MinimumCharacterImpactSpeed => m_minimumCharacterImpactSpeed;
         public float CharacterImpactDamageMultiplier => m_characterImpactDamageMultiplier;
         public float CharacterKnockbackForce => m_characterKnockbackForce;

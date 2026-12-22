@@ -16,6 +16,6 @@ MonoBehaviour:
   m_displayName: Flame Couch
   m_description: Boards the whole team, then takes an automatic high-speed ride to the hilltop.
   m_price: 100000
-  m_category: 0
+  m_category: 5
   m_icon: {fileID: 21300000, guid: 91995565b2c1522780f80a2392babcf0, type: 3}
   m_purchaseBehaviour: {fileID: 11400000, guid: 889de150bb2d6f9409ade31bc1de6db4, type: 2}

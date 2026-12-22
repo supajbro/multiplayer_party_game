@@ -11,12 +11,10 @@ namespace CouchGuys.Gameplay.Enemies
         private float m_duration;
         private float m_elapsed;
 
-        public void Initialise(
-            Vector3 start,
-            Vector3 end,
-            float duration,
-            float width,
-            Material material,
+        private MeshRenderer m_renderer;
+        private MaterialPropertyBlock m_properties;
+
+        internal void Initialise(Vector3 start, Vector3 end, float duration, float width,
             Color colour)
         {
             m_start = start;
@@ -25,29 +23,16 @@ namespace CouchGuys.Gameplay.Enemies
             m_elapsed = 0f;
 
             Vector3 direction = end - start;
-            transform.position = start;
-            if (direction.sqrMagnitude > 0.0001f)
-            {
-                transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
-            }
-
-            // Unity cubes point down local Z after LookRotation. Keep them chunky
-            // enough to read during chaotic gameplay without resembling a laser.
+            transform.SetPositionAndRotation(start, direction.sqrMagnitude > .0001f
+                ? Quaternion.LookRotation(direction, Vector3.up) : Quaternion.identity);
             float visualWidth = Mathf.Max(0.025f, width * 2f);
             transform.localScale = new Vector3(visualWidth, visualWidth, visualWidth * 4f);
 
-            if (TryGetComponent(out MeshRenderer meshRenderer))
-            {
-                meshRenderer.sharedMaterial = material;
-                MaterialPropertyBlock properties = new MaterialPropertyBlock();
-                properties.SetColor("_Color", colour);
-                properties.SetColor("_BaseColor", colour);
-                meshRenderer.SetPropertyBlock(properties);
-                meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                meshRenderer.receiveShadows = false;
-            }
-
-            Destroy(gameObject, m_duration + 0.05f);
+            m_renderer ??= GetComponent<MeshRenderer>();
+            m_properties ??= new MaterialPropertyBlock();
+            m_properties.SetColor("_Color", colour);
+            m_properties.SetColor("_BaseColor", colour);
+            m_renderer.SetPropertyBlock(m_properties);
         }
 
         private void Update()
@@ -55,10 +40,6 @@ namespace CouchGuys.Gameplay.Enemies
             m_elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(m_elapsed / m_duration);
             transform.position = Vector3.Lerp(m_start, m_end, progress);
-            if (progress >= 1f)
-            {
-                Destroy(gameObject);
-            }
         }
     }
 }
