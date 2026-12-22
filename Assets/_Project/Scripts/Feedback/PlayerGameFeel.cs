@@ -17,7 +17,7 @@ namespace CouchGuys.Feedback
         [SerializeField] private Camera m_camera;
         [SerializeField] private UnityEngine.Rendering.Volume m_rideVolume;
         private FlameCouchSettings m_rideSettings;
-        private float m_rideFade, m_arrivalTime;
+        private float m_rideFade;
         private NetworkObject m_network;
         private ThirdPersonCameraController m_orbit;
         private ThirdPersonPlayerController m_motor;
@@ -161,7 +161,7 @@ namespace CouchGuys.Feedback
             GameObject vehicle = CurrentVehicle;
             var ride = m_truck != null ? m_truck.CurrentFlameCouch : null;
             m_rideSettings = ride != null ? ride.Settings : null;
-            UpdateRideFade(ride, dt);
+            UpdateRideFade(ride);
             float speed = 0f, maximum = 1f;
             if (vehicle != null && m_health != null && m_health.IsAlive)
             {
@@ -194,19 +194,18 @@ namespace CouchGuys.Feedback
             View()?.SetDriving(m_driveIntensity, m_streakIntensity);
         }
 
-        private void UpdateRideFade(FlameCouchController ride, float dt)
+        private void UpdateRideFade(FlameCouchController ride)
         {
             if (m_rideSettings != null && ride.Phase == FlameCouchRidePhase.Climbing)
             {
                 m_rideFade = Mathf.Max(m_rideFade, m_rideSettings.RideFade(ride.DistanceToRideEnd));
             }
-            else if (m_rideSettings != null && ride.Phase == FlameCouchRidePhase.Arrived && m_rideFade > 0f)
+            else if (m_rideSettings != null && ride.IsTransferring)
             {
-                // Hold through the final stop, then reveal the dismount prompt.
-                m_arrivalTime += dt;
-                m_rideFade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.6f, 1.4f, m_arrivalTime));
+                m_rideFade = ride.Phase == FlameCouchRidePhase.LoadingWater ? 1f :
+                    1f - Mathf.SmoothStep(0f, 1f, ride.ArrivalSeconds / .35f);
             }
-            else m_arrivalTime = m_rideFade = 0f;
+            else m_rideFade = 0f;
         }
 
         private void OnGUI()
@@ -307,7 +306,7 @@ namespace CouchGuys.Feedback
         {
             if (m_rideVolume != null) m_rideVolume.weight = 0f;
             m_rideSettings = null;
-            m_arrivalTime = m_rideFade = 0f;
+            m_rideFade = 0f;
             if (m_cameraMotion != null) m_cameraMotion.SetLocalPositionAndRotation(m_motionBasePosition, m_motionBaseRotation);
             m_bump = m_bumpVelocity = Vector3.zero;
             m_hasPosition = false;

@@ -14,7 +14,7 @@ namespace CouchGuys.Player
         private readonly SyncVar<int> m_flameSeat = new(-1);
         private readonly SyncVar<uint> m_flameHopTick = new(uint.MaxValue);
         private FlameCouchController m_appliedFlameCouch;
-        private bool m_flameApplied, m_flameExitPending;
+        private bool m_flameApplied, m_flameExitPending, m_revealAligned, m_inFlight;
         private NetworkTransform m_flameNetworkTransform;
         private float m_nextFlameHop;
         private float m_nextFlameViewReport;
@@ -143,7 +143,7 @@ namespace CouchGuys.Player
         private void RequestFlameHopServerRpc()
         {
             var couch = CurrentFlameCouch;
-            if (couch == null || couch.Settings == null || Time.time < m_nextFlameHop) return;
+            if (couch == null || couch.Settings == null || couch.IsTransferring || Time.time < m_nextFlameHop) return;
             m_nextFlameHop = Time.time + Mathf.Max(.1f, couch.Settings.HopDuration);
             m_flameHopTick.Value = TimeManager.Tick;
         }
@@ -155,6 +155,20 @@ namespace CouchGuys.Player
             if (!TryFindFlameExit(couch, out Vector3 position) && !forced)
             { ShowVehicleFeedbackServer("Flame Couch exit is blocked"); return; }
             Quaternion rotation = Quaternion.Euler(0f, couch.transform.eulerAngles.y, 0f);
+            FinishFlameRideServer(couch, position, rotation);
+        }
+
+        [Server]
+        public void LandFromFlameCouchServer(FlameCouchController couch, Vector3 ground, Quaternion rotation)
+        {
+            if (CurrentFlameCouch != couch) return;
+            if (m_characterController != null)
+                ground.y += m_characterController.height * .5f - m_characterController.center.y + .05f;
+            FinishFlameRideServer(couch, ground, rotation);
+        }
+
+        private void FinishFlameRideServer(FlameCouchController couch, Vector3 position, Quaternion rotation)
+        {
             couch.RemovePassengerServer(this);
             m_flameCouch.Value = null; m_flameCouchId.Value = -1; m_flameSeat.Value = -1; m_flameHopTick.Value = uint.MaxValue;
             m_controller?.Teleport(position, rotation);
@@ -209,8 +223,39 @@ namespace CouchGuys.Player
             ApplyFlameCouchState(couch);
             var seat = couch.GetSeat(m_flameSeat.Value);
             if (seat == null || couch.Settings == null) return true;
+            var arrival = WaterRegionArrival.Active;
+            if (couch.Phase == FlameCouchRidePhase.Launch && arrival != null)
+            {
+                float elapsed = couch.ArrivalSeconds;
+                if (!m_revealAligned && IsOwner)
+                {
+                    var s = couch.Settings;
+                    m_cameraController?.FollowVehicle(couch.CameraTarget, s.CameraDistance, s.CameraHeight, s.LookSensitivity,
+                        s.MinimumPitch, s.MaximumPitch, s.CameraFollowSmoothing, s.CameraRotationSmoothing, s.CameraCollisionRadius,
+                        alignToTarget: true, initialPitch: 19f, compensateTranslation: true);
+                    m_revealAligned = true;
+                }
+                if (elapsed >= arrival.RevealSeconds)
+                {
+                    // Keep movement locked and transform replication suspended until touchdown.
+                    if (!m_inFlight)
+                    {
+                        m_inFlight = true;
+                        m_animationDriver?.SetVehicleSeated(false, false);
+                        if (IsOwner) m_cameraController?.FollowPlayer();
+                    }
+                    Vector3 offset = Quaternion.Inverse(couch.transform.rotation) *
+                        (seat.position + seat.rotation * couch.Settings.SeatedRootOffset - couch.transform.position);
+                    Vector3 position = arrival.FlightPosition(m_flameSeat.Value, offset, elapsed);
+                    if (m_characterController != null)
+                        position.y += (m_characterController.height * .5f - m_characterController.center.y + .05f) *
+                            Mathf.InverseLerp(arrival.RevealSeconds, arrival.Duration, elapsed);
+                    transform.SetPositionAndRotation(position, arrival.Heading);
+                    return true;
+                }
+            }
             float hop = 0f;
-            if (m_flameHopTick.Value != uint.MaxValue && TimeManager != null)
+            if (!couch.IsTransferring && m_flameHopTick.Value != uint.MaxValue && TimeManager != null)
             {
                 float t = (float)TimeManager.TimePassed(m_flameHopTick.Value, false) / Mathf.Max(.1f, couch.Settings.HopDuration);
                 if (t >= 0f && t <= 1f) hop = 4f * couch.Settings.HopHeight * t * (1f - t);
@@ -227,6 +272,7 @@ namespace CouchGuys.Player
                 (!IsOwner || m_input == null || m_input.ScriptedRideActive);
             if (seated && m_flameApplied && m_appliedFlameCouch == couch && controlsMatch || !seated && !m_flameApplied) return;
             m_flameApplied = seated; m_appliedFlameCouch = couch;
+            m_inFlight = m_revealAligned = false;
             // Seat state supplies the pose on every peer. Independent world-space
             // packets describe an older couch pose and must not also move the rider.
             if (m_flameNetworkTransform != null)

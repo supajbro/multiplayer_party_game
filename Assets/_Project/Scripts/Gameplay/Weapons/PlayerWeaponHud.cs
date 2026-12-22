@@ -108,11 +108,15 @@ namespace CouchGuys.Gameplay.Weapons
         {
             if (!isActiveAndEnabled) return false;
             bool owner = m_networkObject != null && m_networkObject.IsOwner && !m_health.IsAiTeammate;
-            if (!owner)
+            // The standalone canvas and its delivery timers belong to the old scene.
+            // Drop those bindings while the player travels and rebind on landing.
+            var ride = m_truck != null ? m_truck.CurrentFlameCouch : null;
+            if (!owner || (ride != null && ride.IsTransferring))
             {
-                if (m_view != null) ReleaseHud();
+                if (m_hudBuilt) ReleaseHud();
                 return false;
             }
+            if (m_hudBuilt && m_view == null) ReleaseHud();
             if (!m_hudBuilt)
             {
                 if (m_hudPrefab == null)
@@ -308,7 +312,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void LateUpdate()
         {
-            if (!m_hudBuilt) return;
+            if (!m_hudBuilt || m_view == null) return;
             RefreshMountedVehicle();
             var dispatcher = DispatcherMenuController.Active;
             bool hideForDispatcher = dispatcher != null && dispatcher.Owner == m_carrier;

@@ -67,7 +67,7 @@ namespace CouchGuys.Networking
         private void Update()
         {
             if (m_network.ServerManager.Started && !m_restarting &&
-                SceneManager.GetSceneByName("SampleScene").isLoaded)
+                (SceneManager.GetSceneByName("SampleScene").isLoaded || Gameplay.Vehicles.WaterRegionArrival.Active != null))
             {
                 EvaluateGameOverServer();
                 m_votes.RemoveWhere(id => !m_network.ServerManager.Clients.TryGetValue(id, out var c) || !c.IsActive);
@@ -262,7 +262,7 @@ namespace CouchGuys.Networking
             m_votes.Clear();
             if (m_gameOverMenu != null) m_gameOverMenu.gameObject.SetActive(false);
             bool joiningMultiplayer = GameLaunchContext.Mode == GameLaunchMode.Multiplayer && LoadingScreenController.BlocksGameplayInput;
-            if (!m_exiting && (joiningMultiplayer || SceneManager.GetSceneByName("SampleScene").isLoaded ||
+            if (!m_exiting && (joiningMultiplayer || Gameplay.Vehicles.WaterRegionArrival.Active != null || SceneManager.GetSceneByName("SampleScene").isLoaded ||
                 SceneManager.GetSceneByName("RetryTransition").isLoaded)) ExitGame();
         }
 

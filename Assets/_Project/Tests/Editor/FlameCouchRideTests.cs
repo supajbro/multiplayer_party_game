@@ -12,6 +12,7 @@ using FishNet.Component.Transforming;
 using FishNet.Object;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -49,6 +50,40 @@ namespace CouchGuys.Tests.Editor
             Assert.That(UphillExitRestrictionConfiguration.Load().Prefab.AllowsScriptedRide(ride), Is.True);
         }
 
+        [Test]
+        public void WaterRegionLaunchesEachSeatOntoItsOwnPartOfTheIsland()
+        {
+            const string path = "Assets/Scenes/WaterRegion.unity";
+            Assert.That(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == path), Is.True);
+            var couch = AssetDatabase.LoadAssetAtPath<FlameCouchController>(PrefabPath);
+            Assert.That(new SerializedObject(couch).FindProperty("m_travelToWater").boolValue, Is.True);
+            var scene = EditorSceneManager.OpenPreviewScene(path);
+            try
+            {
+                var roots = scene.GetRootGameObjects();
+                var arrival = roots.SelectMany(root => root.GetComponentsInChildren<WaterRegionArrival>()).Single();
+                var ground = roots.SelectMany(root => root.GetComponentsInChildren<MeshCollider>()).Single();
+                for (int i = 0; i < 4; i++)
+                {
+                    var offset = couch.GetSeat(i).position - couch.transform.position;
+                    var start = arrival.FlightPosition(i, offset, arrival.RevealSeconds);
+                    var mid = arrival.FlightPosition(i, offset, (arrival.RevealSeconds + arrival.Duration) * .5f);
+                    var end = arrival.FlightPosition(i, offset, arrival.Duration);
+                    Assert.That(Vector3.Distance(start, arrival.CouchPosition(arrival.RevealSeconds) + arrival.Heading * offset), Is.LessThan(.001f));
+                    Assert.That(mid.y, Is.GreaterThan(start.y));
+                    Assert.That(Vector3.Distance(end, arrival.Landing(i)), Is.LessThan(.001f));
+                    Assert.That(ground.enabled, Is.True);
+                    var localEnd = ground.transform.InverseTransformPoint(end);
+                    var bounds = ground.sharedMesh.bounds;
+                    Assert.That(localEnd.y, Is.EqualTo(bounds.center.y).Within(.001f));
+                    Assert.That(localEnd.x, Is.InRange(bounds.min.x, bounds.max.x));
+                    Assert.That(localEnd.z, Is.InRange(bounds.min.z, bounds.max.z));
+                    if (i > 0) Assert.That(Vector3.Distance(end, arrival.Landing(i - 1)), Is.GreaterThan(1.2f));
+                }
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
         [TestCase(CardinalDirection.North)] [TestCase(CardinalDirection.East)]
         [TestCase(CardinalDirection.South)] [TestCase(CardinalDirection.West)]
         public void RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtTunnelEnd(CardinalDirection direction)
@@ -63,9 +98,13 @@ namespace CouchGuys.Tests.Editor
                 var generator = fixture.Generator;
                 var pose = NeighbourhoodBorderGenerator.TunnelPose(generator, generator.SummitExitPortal);
                 float extent = generator.SummitTunnelForwardExtent;
-                Assert.That(extent, Is.GreaterThan(settings.BlackoutLead + settings.FadeDistance));
+                Assert.That(extent, Is.EqualTo(1194f));
+                Assert.That(extent, Is.EqualTo(settings.BlackoutLead + settings.FadeDistance));
+                Assert.That(settings.BlackoutLead, Is.GreaterThan(1000f));
                 Vector3 origin = pose.position + Vector3.up * settings.HoverClearance;
                 Assert.That(Vector3.Distance(end, origin + pose.forward * extent), Is.LessThan(.001f));
+                route.Sample(route.Length - extent, out var tunnelStart, out _);
+                Assert.That(Vector3.Distance(tunnelStart, origin), Is.LessThan(.01f));
                 route.Sample(route.Length - extent * .5f, out var middle, out _);
                 Assert.That(Vector3.Distance(middle, origin + pose.forward * (extent * .5f)), Is.LessThan(.01f));
                 Assert.That(settings.RideFade(extent), Is.Zero);
@@ -367,6 +406,7 @@ namespace CouchGuys.Tests.Editor
             type.GetField("<GeneratedStartingArea>k__BackingField", Hidden).SetValue(generator, starting);
             type.GetMethod("GenerateGuaranteedCentralRoad", Hidden).Invoke(generator, null);
             type.GetMethod("GenerateUphillExitRoad", Hidden).Invoke(generator, null);
+            type.GetMethod("CalculateRoadConnections", Hidden).Invoke(generator, null);
             var coordinates = (List<GridCoordinate>)type.GetField("m_roadOrder", Hidden).GetValue(generator);
             var roads = (List<GeneratedRoad>)generator.GeneratedRoads;
             foreach (var coordinate in coordinates)

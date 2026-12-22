@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace CouchGuys.Gameplay.Vehicles
 {
-    public enum FlameCouchRidePhase : byte { Boarding, OpeningGarage, LeavingDepot, MainRoadPause, Climbing, Arrived }
+    public enum FlameCouchRidePhase : byte { Boarding, OpeningGarage, LeavingDepot, MainRoadPause, Climbing, Arrived, LoadingWater, Launch }
 
     /// <summary>Server-owned scripted escape. Passengers never supply steering or throttle.</summary>
     [DisallowMultipleComponent, RequireComponent(typeof(NetworkObject), typeof(Rigidbody))]
@@ -20,6 +20,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField] private Rigidbody m_body;
         [Tooltip("Smooth the authoritative physics pose between fixed steps. Remote clients use NetworkTransform smoothing instead.")]
         [SerializeField] private bool m_interpolateOnServer = true;
+        [SerializeField] private bool m_travelToWater = true;
         [SerializeField] private Transform[] m_seats = new Transform[4];
         [SerializeField] private Transform[] m_entries = new Transform[4];
         [SerializeField] private Transform m_cameraTarget;
@@ -157,6 +158,7 @@ namespace CouchGuys.Gameplay.Vehicles
                     Occupant(i).Value = null;
                 }
             }
+            if (IsTransferring) { UpdateWaterTransferServer(); return; }
             if (Phase != FlameCouchRidePhase.Boarding && Phase != FlameCouchRidePhase.Arrived && OccupiedSeatCount == 0)
             { m_speed = 0f; m_smokeSpeed.Value = 0f; m_route = null; m_phase.Value = FlameCouchRidePhase.Boarding; return; }
             if (Phase == FlameCouchRidePhase.Boarding)
@@ -197,7 +199,8 @@ namespace CouchGuys.Gameplay.Vehicles
             float remaining = Mathf.Max(0f, end - m_distance);
             float topSpeed = Phase == FlameCouchRidePhase.LeavingDepot ? m_settings.DepotSpeed : m_settings.MaximumSpeed;
             float braking = Mathf.Max(.1f, m_settings.Braking);
-            float target = Mathf.Min(Mathf.Max(.1f, topSpeed), Mathf.Sqrt(2f * braking * remaining));
+            bool throughTunnel = m_travelToWater && Phase == FlameCouchRidePhase.Climbing;
+            float target = throughTunnel ? topSpeed : Mathf.Min(Mathf.Max(.1f, topSpeed), Mathf.Sqrt(2f * braking * remaining));
             float acceleration = Phase == FlameCouchRidePhase.LeavingDepot ? m_settings.DepotAcceleration : m_settings.Acceleration;
             float oldSpeed = m_speed;
             m_speed = Mathf.MoveTowards(m_speed, target, Mathf.Max(.1f, target < m_speed ? braking : acceleration) * Time.fixedDeltaTime);
@@ -217,6 +220,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 m_pauseRemaining = Mathf.Max(0f, m_settings.MainRoadPause);
                 m_phase.Value = FlameCouchRidePhase.MainRoadPause;
             }
+            else if (throughTunnel) BeginWaterTransferServer();
             else { m_phase.Value = FlameCouchRidePhase.Arrived; ClearAmbushServer(); }
         }
 

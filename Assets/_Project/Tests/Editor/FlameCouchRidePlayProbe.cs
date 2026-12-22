@@ -178,6 +178,8 @@ namespace CouchGuys.Tests.Editor
             Set(managerObject.GetComponent<DeliveryManager>(),"m_generator",fixture.Generator);Set(managerObject.GetComponent<DeliveryManager>(),"m_depot",fixture.Depot);
             s_server.ServerManager.Spawn(managerObject);
             var couchObject=SpawnCouch(fixture.Depot.VehicleArrival.position,fixture.Depot.VehicleArrival.rotation);var ride=couchObject.GetComponent<FlameCouchController>();
+            // This shared-scene test exercises voluntary exits and reboarding at the summit.
+            Set(ride, "m_travelToWater", false);
             var players=new NetworkObject[4];var owners=new PlayerTruckInteractor[4];
             var source=AssetDatabase.LoadAssetAtPath<NetworkObject>(PlayerPath);
             for(int i=0;i<4;i++)

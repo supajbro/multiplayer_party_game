@@ -35,8 +35,8 @@ MonoBehaviour:
   MaximumSmokeRate: 80
   SpeedFovBoost: 12
   ShakeDegrees: 0.45
-  FadeDistance: 48
-  BlackoutLead: 12
+  FadeDistance: 180
+  BlackoutLead: 1014
   CameraDistance: 8
   CameraHeight: 0.5
   LookSensitivity: 0.12

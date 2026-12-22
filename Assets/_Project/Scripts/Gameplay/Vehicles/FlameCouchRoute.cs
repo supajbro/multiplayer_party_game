@@ -121,8 +121,11 @@ namespace CouchGuys.Gameplay.Vehicles
             // The portal is the tunnel origin. Follow the same grade as its authored floor.
             var tunnel = NeighbourhoodBorderGenerator.TunnelPose(generator, generator.SummitExitPortal);
             if (generator.SummitTunnelForwardExtent > 0f)
-                result.Add(tunnel.position + tunnel.forward * generator.SummitTunnelForwardExtent +
-                    Vector3.up * settings.HoverClearance);
+            {
+                Vector3 tunnelOrigin = tunnel.position + Vector3.up * settings.HoverClearance;
+                result.Add(tunnelOrigin);
+                result.Add(tunnelOrigin + tunnel.forward * generator.SummitTunnelForwardExtent);
+            }
             if (result.Length <= result.JoinDistance + .1f) return false;
             route = result; return true;
         }

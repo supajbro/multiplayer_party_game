@@ -186,6 +186,7 @@ namespace CouchGuys.Networking
         public override void OnStartClient()
         {
             base.OnStartClient();
+            NetworkManager.SceneManager.OnLoadStart += MoveDetachedCamera;
             SetCameraRigDetached(IsOwner);
             SetLocalControl(IsOwner);
             ApplyIdentityColour();
@@ -248,6 +249,7 @@ namespace CouchGuys.Networking
 
         public override void OnStopClient()
         {
+            NetworkManager.SceneManager.OnLoadStart -= MoveDetachedCamera;
             s_clientPlayers.Remove(this);
             SetLocalControl(false);
             SetCameraRigDetached(false);
@@ -291,6 +293,16 @@ namespace CouchGuys.Networking
             m_cameraRigOriginalLocalPosition = m_cameraRig.localPosition;
             m_cameraRigOriginalLocalRotation = m_cameraRig.localRotation;
             m_cameraRigOriginalLocalScale = m_cameraRig.localScale;
+        }
+
+        private void MoveDetachedCamera(FishNet.Managing.Scened.SceneLoadStartEventArgs args)
+        {
+            if (!m_cameraRigDetached || m_cameraRig == null) return;
+            // FishNet has already moved travelling players into its temporary scene.
+            // Include the detached local camera in that same transfer before unload.
+            var transit = NetworkManager.SceneManager.GetSceneProcessor().GetMovedObjectsScene();
+            if (gameObject.scene == transit && m_cameraRig.gameObject.scene != transit)
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(m_cameraRig.gameObject, transit);
         }
 
         private void SetCameraRigDetached(bool shouldDetach)

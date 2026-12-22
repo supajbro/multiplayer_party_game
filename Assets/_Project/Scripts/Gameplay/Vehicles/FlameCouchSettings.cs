@@ -56,8 +56,8 @@ namespace CouchGuys.Gameplay.Vehicles
         [Header("High-speed passenger effects")]
         [Range(0f, 25f)] public float SpeedFovBoost = 12f;
         [Range(0f, 2f)] public float ShakeDegrees = .45f;
-        [Min(1f)] public float FadeDistance = 48f;
-        [Min(1f)] public float BlackoutLead = 12f;
+        [Min(1f)] public float FadeDistance = 180f;
+        [Min(1f)] public float BlackoutLead = 1014f;
 
         public float RideFade(float remaining) =>
             Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(BlackoutLead + FadeDistance, BlackoutLead, remaining));
