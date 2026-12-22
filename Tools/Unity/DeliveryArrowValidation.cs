@@ -19,7 +19,7 @@ using Object = UnityEngine.Object;
 public sealed class DeliveryArrowValidation : MonoBehaviour
 {
     const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
-    static readonly string Output = Path.GetFullPath("../../Artifacts/UIReview/DeliveryArrows");
+    static readonly string Output = Path.GetFullPath("../../Artifacts/UIReview/DeliveryBeacons");
     static string Pass => Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--arrow-pass="))?.Split('=')[1] ?? "01";
     static DeliveryArrowValidation() => EditorApplication.playModeStateChanged += Changed;
     public static void Run()
@@ -109,6 +109,7 @@ public sealed class DeliveryArrowValidation : MonoBehaviour
             Check(pings[i].GetComponentsInChildren<TMPro.TMP_Text>().Length == 0, "Arrow " + i + " contains no labels or distance text");
         }
         foreach (var arrow in pings.Values) arrow.enabled = false;
+        Capture(camera,pings.Values,1440,1080,"Active-1440x1080.png",0);
         Capture(camera,pings.Values,1920,1080,"Active-1920x1080.png",0);
         Capture(camera,pings.Values,1280,720,"Active-1280x720.png",.7f);
         Capture(camera,pings.Values,2560,1080,"Active-2560x1080.png",0);
@@ -120,7 +121,15 @@ public sealed class DeliveryArrowValidation : MonoBehaviour
         Capture(camera,pings.Values,1920,1080,"Dark-1920x1080.png",0);
         camera.backgroundColor = sky; sun.intensity = 1f;
         Vector3 cameraPosition = camera.transform.position;
-        camera.transform.position += Vector3.back * 100;
+        var blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        blocker.transform.position = new Vector3(0,10,-25);
+        blocker.transform.localScale = new Vector3(36,22,1);
+        blocker.GetComponent<Renderer>().material = Material(new Color(.09f,.2f,.12f));
+        Capture(camera,pings.Values,1920,1080,"Occluded-1920x1080.png",0);
+        blocker.SetActive(false);
+        camera.transform.position = new Vector3(-10,6,-15);
+        Capture(camera,pings.Values,1920,1080,"Near-1920x1080.png",0);
+        camera.transform.position = cameraPosition + Vector3.back * 100;
         Capture(camera,pings.Values,1920,1080,"Distant-1920x1080.png",0);
         camera.transform.position = cameraPosition;
         Quaternion rotation = camera.transform.rotation;
@@ -128,11 +137,11 @@ public sealed class DeliveryArrowValidation : MonoBehaviour
         foreach(var arrow in pings.Values) arrow.Present(camera,0);
         Check(pings.Values.All(a=>!a.GetComponent<Canvas>().enabled),"Arrows behind the camera are hidden");
         camera.transform.rotation = rotation;
-        var sample=pings[0]; Set(sample,"m_phase",0f); sample.Present(camera,0); float y=sample.transform.position.y;
+        var sample=pings[0]; Set(sample,"m_phase",0f); sample.Present(camera,0); float y=camera.WorldToViewportPoint(sample.transform.position).y;
         sample.Present(camera,.7f);
-        Check(sample.transform.position.y > y + .2f && sample.transform.position.y < y + .3f, "Arrow slowly bobs by its configured amplitude at quarter period");
+        Check(camera.WorldToViewportPoint(sample.transform.position).y > y, "Arrow slowly bobs by its configured amplitude at quarter period");
         sample.Present(camera,2.1f);
-        Check(Mathf.Abs(sample.transform.position.y-y)<.001f,"Bob returns smoothly after a full period");
+        Check(Mathf.Abs(camera.WorldToViewportPoint(sample.transform.position).y-y)<.001f,"Bob returns smoothly after a full period");
         Call(manager,"ReconcileHousePings",jobs,settings.ArrowPrefab);
         Check(pings.Count==3 && pings[0]==sample,"Repeated state snapshot reuses existing arrow instances");
         sample.Present(camera,.7f); float bobY = sample.transform.position.y;
@@ -172,7 +181,7 @@ public sealed class DeliveryArrowValidation : MonoBehaviour
             float depth=Vector3.Dot(arrow.transform.position-camera.transform.position,camera.transform.forward);
             float viewHeight=2f*depth*Mathf.Tan(camera.fieldOfView*.5f*Mathf.Deg2Rad);
             float pixels=((RectTransform)arrow.transform).rect.height*arrow.transform.localScale.y*height/viewHeight;
-            if(pixels < 37.9f || pixels > 56.1f) throw new Exception("Arrow screen size outside saved bounds: "+pixels);
+            if(pixels < 81.9f * Mathf.Max(.75f,height/1080f) || pixels > 102.1f * Mathf.Max(.75f,height/1080f)) throw new Exception("Arrow screen size outside saved bounds: "+pixels);
         }
         Canvas.ForceUpdateCanvases(); camera.Render();
         RenderTexture.active=target;

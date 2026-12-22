@@ -19,4 +19,4 @@ $arrowProcess=Start-Process -FilePath 'C:/Program Files/Unity/Hub/Editor/6000.3.
 Write-Output "Batch arrow validation started. Log: $arrowLog"
 $arrowProcess.WaitForExit()
 if($arrowProcess.ExitCode -ne 0){throw "Arrow checks failed with exit $($arrowProcess.ExitCode). Inspect $arrowLog"}
-Get-Content (Join-Path $arrowRoot ('Artifacts/UIReview/DeliveryArrows/Pass'+$Pass+'/checks.txt'))
+Get-Content (Join-Path $arrowRoot ('Artifacts/UIReview/DeliveryBeacons/Pass'+$Pass+'/checks.txt'))

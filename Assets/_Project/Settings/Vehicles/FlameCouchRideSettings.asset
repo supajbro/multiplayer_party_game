@@ -33,6 +33,10 @@ MonoBehaviour:
   ExitClearance: 1.2
   IdleSmokeRate: 4
   MaximumSmokeRate: 80
+  SpeedFovBoost: 12
+  ShakeDegrees: 0.45
+  FadeDistance: 48
+  BlackoutLead: 12
   CameraDistance: 8
   CameraHeight: 0.5
   LookSensitivity: 0.12

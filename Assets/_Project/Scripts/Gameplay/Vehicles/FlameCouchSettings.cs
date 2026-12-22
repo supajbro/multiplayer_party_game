@@ -53,6 +53,15 @@ namespace CouchGuys.Gameplay.Vehicles
         [Min(0f)] public float IdleSmokeRate = 4f;
         [Min(0f)] public float MaximumSmokeRate = 80f;
 
+        [Header("High-speed passenger effects")]
+        [Range(0f, 25f)] public float SpeedFovBoost = 12f;
+        [Range(0f, 2f)] public float ShakeDegrees = .45f;
+        [Min(1f)] public float FadeDistance = 48f;
+        [Min(1f)] public float BlackoutLead = 12f;
+
+        public float RideFade(float remaining) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(BlackoutLead + FadeDistance, BlackoutLead, remaining));
+
         [Header("Passenger Camera")]
         [Min(.1f)] public float CameraDistance = 8f;
         public float CameraHeight = .5f;

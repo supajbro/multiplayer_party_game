@@ -15,6 +15,9 @@ namespace CouchGuys.Feedback
         [SerializeField] private GameFeelSettings m_settings;
         [SerializeField] private Transform m_cameraMotion;
         [SerializeField] private Camera m_camera;
+        [SerializeField] private UnityEngine.Rendering.Volume m_rideVolume;
+        private FlameCouchSettings m_rideSettings;
+        private float m_rideFade, m_arrivalTime;
         private NetworkObject m_network;
         private ThirdPersonCameraController m_orbit;
         private ThirdPersonPlayerController m_motor;
@@ -34,6 +37,7 @@ namespace CouchGuys.Feedback
             get
             {
                 if (m_truck != null && m_truck.CurrentTruck != null) return m_truck.CurrentTruck.gameObject;
+                if (m_truck != null && m_truck.CurrentFlameCouch != null) return m_truck.CurrentFlameCouch.gameObject;
                 var board = m_board != null ? m_board.CurrentBoard ?? m_board.RidingBoard : null;
                 return board != null ? board.gameObject : null;
             }
@@ -155,10 +159,15 @@ namespace CouchGuys.Feedback
         private void UpdateDriving(float dt)
         {
             GameObject vehicle = CurrentVehicle;
+            var ride = m_truck != null ? m_truck.CurrentFlameCouch : null;
+            m_rideSettings = ride != null ? ride.Settings : null;
+            UpdateRideFade(ride, dt);
             float speed = 0f, maximum = 1f;
             if (vehicle != null && m_health != null && m_health.IsAlive)
             {
-                if (vehicle.TryGetComponent(out TruckController truck) && !truck.IsDestroyed && truck.Settings != null)
+                if (m_rideSettings != null)
+                { speed = ride.CameraSpeed; maximum = m_rideSettings.MaximumSpeed; }
+                else if (vehicle.TryGetComponent(out TruckController truck) && !truck.IsDestroyed && truck.Settings != null)
                 { speed = truck.SpeedKph / 3.6f; maximum = truck.Settings.MaxForwardSpeed / 3.6f; }
                 else if (vehicle.TryGetComponent(out MagneticHoverboardController board) && !board.IsDestroyed && board.Settings != null)
                 { speed = board.Speed; maximum = board.Settings.MaximumForwardSpeed; }
@@ -171,13 +180,45 @@ namespace CouchGuys.Feedback
             float cruising = Mathf.InverseLerp(m_settings.SpeedFeedbackStart, 1f, fraction);
             float accelerating = Mathf.Clamp01(acceleration / Mathf.Max(.1f, m_settings.FullAcceleration)) * .35f;
             float target = vehicle != null ? Mathf.Clamp01(cruising + accelerating) : 0f;
+            // Replicated speeds arrive in steps. Differentiating them makes the camera pulse.
+            if (m_rideSettings != null)
+                target = Mathf.InverseLerp(m_rideSettings.DepotSpeed, maximum, speed);
             float blend = 1f - Mathf.Exp(-m_settings.DrivingResponse * dt);
             m_driveIntensity = Mathf.Lerp(m_driveIntensity, target, blend);
             m_streakIntensity = Mathf.Lerp(m_streakIntensity,
                 Mathf.InverseLerp(m_settings.StreakStart, 1f, fraction), blend);
             bool focus = m_orbit != null && m_orbit.DispatcherCameraActive;
             if (focus) m_driveIntensity = m_streakIntensity = 0f;
+            if (m_rideVolume != null)
+                m_rideVolume.weight = m_rideSettings != null && !UI.GameSettings.ReducedMotion ? m_driveIntensity : 0f;
             View()?.SetDriving(m_driveIntensity, m_streakIntensity);
+        }
+
+        private void UpdateRideFade(FlameCouchController ride, float dt)
+        {
+            if (m_rideSettings != null && ride.Phase == FlameCouchRidePhase.Climbing)
+            {
+                m_rideFade = Mathf.Max(m_rideFade, m_rideSettings.RideFade(ride.DistanceToRideEnd));
+            }
+            else if (m_rideSettings != null && ride.Phase == FlameCouchRidePhase.Arrived && m_rideFade > 0f)
+            {
+                // Hold through the final stop, then reveal the dismount prompt.
+                m_arrivalTime += dt;
+                m_rideFade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.6f, 1.4f, m_arrivalTime));
+            }
+            else m_arrivalTime = m_rideFade = 0f;
+        }
+
+        private void OnGUI()
+        {
+            if (m_rideFade <= 0f || Event.current.type != EventType.Repaint) return;
+            int depth = GUI.depth;
+            Color color = GUI.color;
+            GUI.depth = -10000;
+            GUI.color = new Color(0f, 0f, 0f, m_rideFade);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = color;
+            GUI.depth = depth;
         }
 
         private void LateUpdate()
@@ -190,7 +231,8 @@ namespace CouchGuys.Feedback
             {
                 bool dynamicFov = !CouchGuys.UI.GameSettings.ReducedMotion &&
                     CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.DynamicFov) && CanReact;
-                m_fovOffset = dynamicFov ? Mathf.Max(m_driveIntensity * m_settings.MaximumFovIncrease,
+                float boost = m_rideSettings != null ? m_rideSettings.SpeedFovBoost : m_settings.MaximumFovIncrease;
+                m_fovOffset = dynamicFov ? Mathf.Max(m_driveIntensity * boost,
                     m_traversalIntensity * m_settings.TraversalFovIncrease) : 0f;
                 m_camera.fieldOfView += m_fovOffset;
                 m_lastFov = m_camera.fieldOfView;
@@ -231,6 +273,13 @@ namespace CouchGuys.Feedback
                 offset += new Vector3(Mathf.Sin(Time.time * 103f), Mathf.Sin(Time.time * 127f), 0f) * m_settings.RailgunVibration;
             m_cameraMotion.localPosition = m_motionBasePosition + Vector3.ClampMagnitude(offset * scale, m_settings.MaximumPositionOffset);
             Vector3 angles = Vector3.ClampMagnitude(m_angles * scale, m_settings.MaximumAngleOffset);
+            if (m_rideSettings != null)
+            {
+                float t = Time.time * 17f;
+                float shake = scale * m_rideSettings.ShakeDegrees * m_driveIntensity * m_driveIntensity;
+                angles.x += shake * (2f * Mathf.PerlinNoise(t, 7f) - 1f);
+                angles.y += shake * (2f * Mathf.PerlinNoise(13f, t) - 1f);
+            }
             angles.z = 0f; // Keep the horizon level.
             m_cameraMotion.localRotation = m_motionBaseRotation * Quaternion.Euler(angles);
         }
@@ -256,6 +305,9 @@ namespace CouchGuys.Feedback
 
         private void ResetMotion()
         {
+            if (m_rideVolume != null) m_rideVolume.weight = 0f;
+            m_rideSettings = null;
+            m_arrivalTime = m_rideFade = 0f;
             if (m_cameraMotion != null) m_cameraMotion.SetLocalPositionAndRotation(m_motionBasePosition, m_motionBaseRotation);
             m_bump = m_bumpVelocity = Vector3.zero;
             m_hasPosition = false;

@@ -51,7 +51,7 @@ namespace CouchGuys.Tests.Editor
 
         [TestCase(CardinalDirection.North)] [TestCase(CardinalDirection.East)]
         [TestCase(CardinalDirection.South)] [TestCase(CardinalDirection.West)]
-        public void RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtSummit(CardinalDirection direction)
+        public void RouteCrossesSavedGarageThenFollowsGeneratedSpineAndStopsAtTunnelEnd(CardinalDirection direction)
         {
             using (var fixture = FlameCouchRoadFixture.Create(direction, new Vector3(731, 8, -429)))
             {
@@ -60,7 +60,18 @@ namespace CouchGuys.Tests.Editor
                 Assert.That(FlameCouchRoute.TryBuild(fixture.Generator, fixture.Depot, start, settings, out var route), Is.True);
                 route.Sample(0, out var first, out _); Assert.That(Vector3.Distance(start, first), Is.LessThan(.001f));
                 route.Sample(route.Length, out var end, out _);
-                Assert.That(Vector3.Distance(end, fixture.Generator.SummitExitPortal.WorldPosition + Vector3.up * settings.HoverClearance), Is.LessThan(.001f));
+                var generator = fixture.Generator;
+                var pose = NeighbourhoodBorderGenerator.TunnelPose(generator, generator.SummitExitPortal);
+                float extent = generator.SummitTunnelForwardExtent;
+                Assert.That(extent, Is.GreaterThan(settings.BlackoutLead + settings.FadeDistance));
+                Vector3 origin = pose.position + Vector3.up * settings.HoverClearance;
+                Assert.That(Vector3.Distance(end, origin + pose.forward * extent), Is.LessThan(.001f));
+                route.Sample(route.Length - extent * .5f, out var middle, out _);
+                Assert.That(Vector3.Distance(middle, origin + pose.forward * (extent * .5f)), Is.LessThan(.01f));
+                Assert.That(settings.RideFade(extent), Is.Zero);
+                Assert.That(settings.RideFade(settings.BlackoutLead + settings.FadeDistance * .5f), Is.EqualTo(.5f).Within(.001f));
+                Assert.That(settings.RideFade(settings.BlackoutLead), Is.EqualTo(1f));
+                Assert.That(settings.RideFade(0f), Is.EqualTo(1f));
                 Assert.That(end.y, Is.GreaterThan(start.y + 70));
                 Assert.That(route.JoinDistance, Is.GreaterThan(1f));
                 for (float d = route.JoinDistance; d <= route.Length; d += 1.73f)

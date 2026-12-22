@@ -1,0 +1,7 @@
+# Delivery beacon review
+
+Reference direction was a highly visible battle royale waypoint. The original saved arrow is shown in ../DeliveryArrows/Pass03/Active-1280x720.png. Each pass uses the saved delivery prefab, production tier colours, delivery reconciliation and house models in a staged Unity batch scene.
+
+- Pass01/Active-1280x720.png and Pass01/Distant-1920x1080.png showed legible house silhouettes but hard bands along the shafts and too much air under the tips. Reduced clearance from 1.1 to 0.65 and increased opacity with a lateral fade.
+- Pass02/Active-1280x720.png improved brightness. Pass02/Occluded-1920x1080.png showed all pins through a solid blocker. The side fade was asymmetric and Pass02/Near-1920x1080.png clipped the top of the centre badge. Subdivided the gradient vertically and reserved a 2% top margin for visible roof anchors.
+- Pass03/Near-1920x1080.png confirms the badge fits. Active-1280x720.png, Active-1440x1080.png, Active-1920x1080.png and Active-2560x1080.png show consistent placement. Distant-1920x1080.png, Dark-1920x1080.png and Occluded-1920x1080.png show centred fades and distinct tier colours. Bob-High.png and Bob-Low.png show small vertical movement. Resolved-1920x1080.png retains only the hard destination. All checks in Pass03/checks.txt passed. This isolated capture uses simulated delivery snapshots, without a live network session or the full HUD. Unity logged a search indexing exception during startup but finished the captures and exited successfully.

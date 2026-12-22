@@ -147,8 +147,6 @@ namespace CouchGuys.Gameplay.Delivery
                 if (m_expandedRoot.gameObject.activeSelf) m_expandedRoot.gameObject.SetActive(false);
                 return;
             }
-            if (m_input.MapPressedThisFrame)
-                m_expandedRoot.gameObject.SetActive(!m_expandedRoot.gameObject.activeSelf);
             if (!m_expandedRoot.gameObject.activeInHierarchy) return;
 
             RectTransform mapRect = m_expandedImage.rectTransform;

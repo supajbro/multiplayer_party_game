@@ -77,7 +77,6 @@ namespace CouchGuys.Input
             (m_interactAction?.IsPressed() ?? false) || (m_reloadAction?.WasPressedThisFrame() ?? false) ||
             (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false) ||
             (Keyboard.current?.qKey.wasPressedThisFrame ?? false) ||
-            (Keyboard.current?.mKey.wasPressedThisFrame ?? false) ||
             (Keyboard.current?.digit1Key.wasPressedThisFrame ?? false) ||
             (Keyboard.current?.digit2Key.wasPressedThisFrame ?? false) ||
             (Keyboard.current?.digit3Key.wasPressedThisFrame ?? false) ||
@@ -152,7 +151,6 @@ namespace CouchGuys.Input
             (Keyboard.current?.lKey.wasPressedThisFrame ?? false);
         public bool CanNavigateDeliveries => isActiveAndEnabled && !MenuBlocked && !m_emoteWheelOpen;
         public bool CanShowMap => isActiveAndEnabled && !GameplaySuppressed;
-        public bool MapPressedThisFrame => CanShowMap && (Keyboard.current?.mKey.wasPressedThisFrame ?? false);
         public void SetGameplaySuppressed(bool suppressed)
         {
             m_gameplaySuppressed = suppressed;

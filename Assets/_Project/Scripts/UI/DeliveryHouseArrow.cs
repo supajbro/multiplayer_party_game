@@ -10,12 +10,12 @@ namespace CouchGuys.UI
     {
         [SerializeField] private DeliveryArrowGraphic m_graphic;
         [SerializeField] private Canvas m_canvas;
-        [SerializeField, Min(0f)] private float m_roofClearance = 1.1f;
+        [SerializeField, Min(0f)] private float m_roofClearance = .65f;
         [SerializeField, Min(0f)] private float m_bobAmplitude = .25f;
         [SerializeField, Min(.1f)] private float m_bobPeriod = 2.8f;
         [SerializeField, Min(.001f)] private float m_worldScale = .04f;
-        [SerializeField, Min(1f)] private float m_minimumHeightPixels = 38f;
-        [SerializeField, Min(1f)] private float m_maximumHeightPixels = 56f;
+        [SerializeField, Min(1f)] private float m_minimumHeightPixels = 82f;
+        [SerializeField, Min(1f)] private float m_maximumHeightPixels = 102f;
         private DeliveryDestination m_destination;
         private Vector3 m_anchor;
         private float m_phase;
@@ -27,7 +27,7 @@ namespace CouchGuys.UI
             if (m_graphic != null) m_graphic.color = colour;
             if (changed) m_phase = 0f;
             m_anchor = RoofPosition(destination);
-            transform.position = m_anchor + Vector3.up * m_roofClearance;
+            if (changed && m_canvas != null) m_canvas.enabled = false;
         }
 
         public static Vector3 RoofPosition(DeliveryDestination destination)
@@ -60,22 +60,39 @@ namespace CouchGuys.UI
         {
             bool visible = m_destination != null && m_destination.isActiveAndEnabled &&
                 camera != null && camera.isActiveAndEnabled;
-            if (m_canvas != null) m_canvas.enabled = visible;
-            if (!visible) return;
+            if (!visible)
+            {
+                if (m_canvas != null) m_canvas.enabled = false;
+                return;
+            }
             m_phase = Mathf.Repeat(m_phase + deltaTime, Mathf.Max(.1f, m_bobPeriod));
-            transform.position = m_anchor + Vector3.up * (m_roofClearance +
+            var roof = m_anchor + Vector3.up * (m_roofClearance +
                 Mathf.Sin(m_phase / Mathf.Max(.1f, m_bobPeriod) * Mathf.PI * 2f) * m_bobAmplitude);
-            transform.rotation = camera.transform.rotation;
-            float depth = Vector3.Dot(transform.position - camera.transform.position, camera.transform.forward);
-            if (depth <= camera.nearClipPlane) { if (m_canvas != null) m_canvas.enabled = false; return; }
+
+            var target = camera.WorldToViewportPoint(roof);
+            if (target.z <= camera.nearClipPlane)
+            {
+                if (m_canvas != null) m_canvas.enabled = false;
+                return;
+            }
+
+            if (m_canvas != null) m_canvas.enabled = true;
+            // Project onto a plane just inside the camera so foreground scenery cannot hide a waypoint.
+            float depth = target.z;
+            target.z = camera.nearClipPlane + .05f;
+
             float viewHeight = camera.orthographic ? camera.orthographicSize * 2f :
                 2f * depth * Mathf.Tan(camera.fieldOfView * .5f * Mathf.Deg2Rad);
-            float pixels = camera.pixelHeight / Mathf.Max(.001f, viewHeight);
             float height = ((RectTransform)transform).rect.height;
-            float scale = Mathf.Clamp(m_worldScale,
-                m_minimumHeightPixels / Mathf.Max(1f, height * pixels),
-                Mathf.Max(m_minimumHeightPixels, m_maximumHeightPixels) / Mathf.Max(1f, height * pixels));
-            transform.localScale = Vector3.one * scale;
+            float resolution = Mathf.Max(.75f, camera.pixelHeight / 1080f);
+            float pixels = Mathf.Clamp(height * m_worldScale * camera.pixelHeight / viewHeight,
+                m_minimumHeightPixels * resolution, Mathf.Max(m_minimumHeightPixels, m_maximumHeightPixels) * resolution);
+            // Keep the badge intact when approaching a roof near the top of the view.
+            if (target.y <= 1f)
+                target.y = Mathf.Min(target.y, .98f - pixels / Mathf.Max(1, camera.pixelHeight));
+            transform.SetPositionAndRotation(camera.ViewportToWorldPoint(target), camera.transform.rotation);
+            float planeHeight = camera.orthographic ? viewHeight : viewHeight * target.z / depth;
+            transform.localScale = Vector3.one * (pixels * planeHeight / Mathf.Max(1, camera.pixelHeight) / height);
         }
     }
 }

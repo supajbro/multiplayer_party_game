@@ -207,7 +207,7 @@ RectTransform:
   m_GameObject: {fileID: 6292566348227237082}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.0005927272, y: 0.0005896861, z: 0.0005927272}
+  m_LocalScale: {x: 0.000599, y: 0.000596, z: 0.0005927272}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6084739068630671168}
@@ -216,7 +216,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.0015, y: -0.0015}
+  m_AnchoredPosition: {x: -0.00195, y: 0.00197}
   m_SizeDelta: {x: 1100, y: 1100}
   m_Pivot: {x: 0, y: 1}
 --- !u!223 &5019077215346084808
@@ -319,8 +319,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 550, y: -360}
-  m_SizeDelta: {x: 1050, y: 180}
+  m_AnchoredPosition: {x: 550, y: -424}
+  m_SizeDelta: {x: 1050, y: 604}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4606178967558578227
 CanvasRenderer:
@@ -350,7 +350,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: FLAME COUCH
+  m_text: "FLAME\nCOUCH"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7d4a1d8eb8a4167498e73935a2742954, type: 2}
   m_sharedMaterial: {fileID: 4821805246873737267, guid: 7d4a1d8eb8a4167498e73935a2742954, type: 2}
@@ -377,12 +377,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 85
-  m_fontSizeBase: 85
+  m_fontSize: 246
+  m_fontSizeBase: 246
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 260
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -487,7 +487,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 550, y: -600}
+  m_AnchoredPosition: {x: 550, y: -841}
   m_SizeDelta: {x: 1050, y: 180}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3312893762753299394
@@ -518,7 +518,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SUBURBS EXIT
+  m_text: "<color=#FFBD46>SUBURBS EXIT</color>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7d4a1d8eb8a4167498e73935a2742954, type: 2}
   m_sharedMaterial: {fileID: 4821805246873737267, guid: 7d4a1d8eb8a4167498e73935a2742954, type: 2}
@@ -545,12 +545,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 46
-  m_fontSizeBase: 46
+  m_fontSize: 133
+  m_fontSizeBase: 133
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 260
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512

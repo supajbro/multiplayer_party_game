@@ -286,8 +286,20 @@ namespace CouchGuys.Tests.Editor
             var sawFastAudio = new bool[clients.Length]; bool sawSilentRoadPause = false;
             List<NetworkObject> ambush = null; bool sawAmbushBlowout = false;
             float closestRogue = float.PositiveInfinity;
+            var eye = camera.GetComponentInChildren<Camera>(true);
+            var volume = camera.GetComponent<UnityEngine.Rendering.Volume>();
+            var feel = owners[1].GetComponent<CouchGuys.Feedback.PlayerGameFeel>();
+            float initialFov = eye.fieldOfView;
+            bool sawBoost = false, sawFade = false, sawBlack = false;
             while(ride.Phase!=FlameCouchRidePhase.Arrived)
             {
+                if (ride.Phase == FlameCouchRidePhase.Climbing)
+                {
+                    sawBoost |= volume.weight > .5f && eye.fieldOfView > initialFov + 3f;
+                    float fade = (float)feel.GetType().GetField("m_rideFade", Hidden).GetValue(feel);
+                    sawFade |= fade > 0f && fade < 1f;
+                    sawBlack |= fade >= 1f && ride.DistanceToRideEnd > 1f;
+                }
                 if(ride.Phase==FlameCouchRidePhase.LeavingDepot)
                 {
                     slowMax=Mathf.Max(slowMax,ride.Speed);
@@ -356,7 +368,9 @@ namespace CouchGuys.Tests.Editor
             Log("PASS both requested engine loops play while moving, increase pitch and volume at speed on all clients, and fade out for the road pause.");
             Log("PASS four idle exhaust plumes and increased high-speed emission on all clients.");
             Check(slowMax<=ride.Settings.DepotSpeed+.05f&&fastMax>ride.Settings.DepotSpeed*5,"Incorrect slow departure / fast acceleration: "+slowMax+" / "+fastMax);
-            Vector3 summit=fixture.Generator.SummitExitPortal.WorldPosition+Vector3.up*ride.Settings.HoverClearance;
+            fixtureRoute.Sample(fixtureRoute.Length, out var summit, out _);
+            Check(sawBoost && sawFade && sawBlack, $"Remote camera boost={sawBoost}, fade={sawFade}, black before stop={sawBlack}");
+            Log("PASS remote camera speed effects and blackout before the tunnel exit.");
             // Rigidbody presentation intentionally trails physics by one fixed step.
             // Let that final interpolated pose settle before checking the visible stop.
             yield return Time.realtimeSinceStartup+.1f;

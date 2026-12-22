@@ -31,7 +31,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 52, y: 64}
+  m_SizeDelta: {x: 80, y: 100}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &102
 MonoBehaviour:
@@ -47,12 +47,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_graphic: {fileID: 203}
   m_canvas: {fileID: 103}
-  m_roofClearance: 1.1
+  m_roofClearance: 0.65
   m_bobAmplitude: 0.25
   m_bobPeriod: 2.8
   m_worldScale: 0.04
-  m_minimumHeightPixels: 38
-  m_maximumHeightPixels: 56
+  m_minimumHeightPixels: 82
+  m_maximumHeightPixels: 102
 --- !u!223 &103
 Canvas:
   m_ObjectHideFlags: 0
@@ -100,7 +100,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 52, y: 64}
+  m_SizeDelta: {x: 80, y: 100}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &202
 CanvasRenderer:
@@ -127,4 +127,7 @@ MonoBehaviour:
   m_RaycastTarget: 0
   m_Maskable: 1
   m_outline: {r: 0.025, g: 0.08, b: 0.13, a: 1}
-  m_outlineWidth: 0.07
+  m_outlineWidth: 0.045
+  m_shell: {r: 1, g: 0.99, b: 0.94, a: 1}
+  m_beamHeight: 2.6
+  m_beamOpacity: 0.95

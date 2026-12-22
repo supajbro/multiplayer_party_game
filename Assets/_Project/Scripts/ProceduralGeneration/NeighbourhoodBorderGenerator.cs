@@ -552,6 +552,18 @@ namespace CouchGuys.ProceduralGeneration
             }
         }
 
+        public static Pose TunnelPose(NeighbourhoodGenerator generator, TrafficRoadPortal portal)
+        {
+            Vector3 position = portal.WorldPosition;
+            position.y = generator.SampleTerrainHeight(position);
+            Vector3 previous = portal.WorldPosition - portal.WorldOutward * generator.TileSize;
+            previous.y = generator.SampleTerrainHeight(previous);
+            Vector3 roadDirection = position - previous;
+            if (roadDirection.sqrMagnitude < 0.01f) roadDirection = portal.WorldOutward;
+            Quaternion rotation = Quaternion.LookRotation(roadDirection.normalized, Vector3.up);
+            return new Pose(position, rotation);
+        }
+
         private void CreateTunnel(
             NeighbourhoodGenerator generator,
             Transform parent,
@@ -561,13 +573,9 @@ namespace CouchGuys.ProceduralGeneration
             bool summit,
             int index)
         {
-            Vector3 position = portal.WorldPosition;
-            position.y = generator.SampleTerrainHeight(position);
-            Vector3 previous = portal.WorldPosition - portal.WorldOutward * generator.TileSize;
-            previous.y = generator.SampleTerrainHeight(previous);
-            Vector3 roadDirection = position - previous;
-            if (roadDirection.sqrMagnitude < 0.01f) roadDirection = portal.WorldOutward;
-            Quaternion rotation = Quaternion.LookRotation(roadDirection.normalized, Vector3.up);
+            Pose pose = TunnelPose(generator, portal);
+            Vector3 position = pose.position;
+            Quaternion rotation = pose.rotation;
             if (prefab == null)
             {
                 Debug.LogError("Assign a saved tunnel prefab in the region's Road Tunnels settings.", generator);

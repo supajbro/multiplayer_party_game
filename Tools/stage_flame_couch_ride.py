@@ -16,6 +16,11 @@ for rel in ['Assets/_Project/Scripts','Assets/_Project/Tests','Assets/_Project/M
 for rel in ['Assets/_Project/Prefabs/Player.prefab','Assets/_Project/Prefabs/Players/Player.prefab','Assets/_Project/Resources/SoloNetworkBootstrap.prefab','Assets/_Project/Prefabs/Vehicles/FlameCouchRide.prefab','Assets/_Project/Prefabs/World/depot_02.prefab','Assets/_Project/Prefabs/World/UphillExitRestriction.prefab','Assets/_Project/Settings/Shop/flamecouch_purchase.asset','Assets/_Project/Settings/Shop/flamecouch.asset','Assets/_Project/Settings/NetworkSpawnablePrefabs.asset','Assets/DefaultPrefabObjects.asset']:
  for suffix in ['', '.meta']:
   src=ROOT/(rel+suffix);dst=STAGE/(rel+suffix);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
+for rel in ['Assets/_Project/Prefabs/Environment/Tunnel/CouchGuys_SummitTunnel.prefab',
+            'Assets/_Project/Resources/Feedback/GameFeel.asset',
+            'Assets/_Project/Prefabs/Feedback/GameFeelOverlay.prefab']:
+ for suffix in ['', '.meta']:
+  dst=STAGE/(rel+suffix);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/(rel+suffix),dst)
 print(STAGE)
 
 for clip in ['spaceEngine_003.ogg', 'freesound_community-thrusters_loopwav-14699.mp3']:

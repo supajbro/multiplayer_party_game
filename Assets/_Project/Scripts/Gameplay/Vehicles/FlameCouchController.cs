@@ -26,6 +26,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField] private ParticleSystem[] m_exhaustSmoke = new ParticleSystem[4];
         [SerializeField] private VehicleAudioEmitter[] m_engineAudio = new VehicleAudioEmitter[2];
         [SerializeField] private LayerMask m_vehicleCollisionLayers = ~0;
+        private readonly SyncVar<Vector3> m_rideEnd = new();
         private readonly SyncVar<float> m_smokeSpeed = new(new SyncTypeSettings(.1f));
         private readonly SyncVar<FlameCouchRidePhase> m_phase = new();
         private readonly SyncVar<NetworkObject> m_seat0 = new(), m_seat1 = new(), m_seat2 = new(), m_seat3 = new();
@@ -42,6 +43,8 @@ namespace CouchGuys.Gameplay.Vehicles
         public bool CanLeave => CanBoard;
         public Transform CameraTarget => m_cameraTarget != null ? m_cameraTarget : transform;
         public float Speed => m_speed;
+        public float CameraSpeed => Phase == FlameCouchRidePhase.Climbing ? m_smokeSpeed.Value : 0f;
+        public float DistanceToRideEnd => Vector3.Distance(transform.position, m_rideEnd.Value);
         public int OccupiedSeatCount { get { int count = 0; for (int i = 0; i < 4; i++) if (GetOccupant(i) != null) count++; return count; } }
         public Transform GetSeat(int index) => index >= 0 && m_seats != null && index < m_seats.Length ? m_seats[index] : null;
         public Transform GetEntry(int index) => index >= 0 && m_entries != null && index < m_entries.Length ? m_entries[index] : null;
@@ -167,6 +170,8 @@ namespace CouchGuys.Gameplay.Vehicles
                         { m_generator = candidate; break; }
                 if (m_generator != null && m_generator.GeneratedStartingArea != null) m_depot = m_generator.GeneratedStartingArea.Depot;
                 if (!FlameCouchRoute.TryBuild(m_generator, m_depot, transform.position, m_settings, out m_route)) return;
+                m_route.Sample(m_route.Length, out var rideEnd, out _);
+                m_rideEnd.Value = rideEnd;
                 m_distance = m_speed = 0f; m_phase.Value = FlameCouchRidePhase.OpeningGarage;
             }
             if (Phase == FlameCouchRidePhase.OpeningGarage || Phase == FlameCouchRidePhase.LeavingDepot)
