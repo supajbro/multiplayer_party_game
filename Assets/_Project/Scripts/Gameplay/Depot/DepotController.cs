@@ -157,6 +157,39 @@ namespace CouchGuys.Gameplay.Depot
         [SerializeField] private Transform m_couchHiddenSpawn;
         [SerializeField] private Transform[] m_conveyorPath = Array.Empty<Transform>();
 
+        [Header("Flame Couch Showcase")]
+        [SerializeField] private FlameCouchController m_flameCouchPrefab;
+        [SerializeField] private Transform m_flameCouchDisplay;
+        [SerializeField] private Transform m_flameCouchGlass;
+        [SerializeField] private BoxCollider m_flameCouchShowcaseBlocker;
+        [SerializeField] private Vector3 m_flameCouchGlassTravel = new(0f, -3.7f, 0f);
+        [SerializeField, Min(.1f)] private float m_flameCouchGlassDuration = 1.5f;
+        [SerializeField, Min(.1f)] private float m_flameCouchExitDistance = 3.5f;
+        [SerializeField, Min(.1f)] private float m_flameCouchDeliverySpeed = 2f;
+        private Vector3 m_flameCouchGlassClosed;
+        private float m_flameCouchGlassProgress;
+
+        public FlameCouchController FlameCouchPrefab => m_flameCouchPrefab;
+        public Transform FlameCouchDisplay => m_flameCouchDisplay;
+        public bool HasFlameCouchShowcase => m_flameCouchPrefab != null && m_flameCouchDisplay != null &&
+            m_flameCouchGlass != null && m_flameCouchShowcaseBlocker != null;
+        public float FlameCouchGlassProgress => m_flameCouchGlassProgress;
+        public bool IsFlameCouchGlassOpen => m_flameCouchGlassProgress >= 1f;
+        public float FlameCouchExitDistance => m_flameCouchExitDistance;
+        public float FlameCouchDeliverySpeed => m_flameCouchDeliverySpeed;
+
+        public void UpdateFlameCouchShowcase(bool networkCouchPresent, bool purchased, float deltaTime, float replicatedProgress)
+        {
+            if (!HasFlameCouchShowcase) return;
+            m_flameCouchDisplay.gameObject.SetActive(!networkCouchPresent);
+            m_flameCouchGlassProgress = Mathf.MoveTowards(m_flameCouchGlassProgress,
+                purchased ? 1f : 0f, deltaTime / Mathf.Max(.1f, m_flameCouchGlassDuration));
+            if (purchased) m_flameCouchGlassProgress = Mathf.Max(m_flameCouchGlassProgress, replicatedProgress);
+            float eased = Mathf.SmoothStep(0f, 1f, m_flameCouchGlassProgress);
+            m_flameCouchGlass.localPosition = m_flameCouchGlassClosed + m_flameCouchGlassTravel * eased;
+            m_flameCouchShowcaseBlocker.enabled = !IsFlameCouchGlassOpen;
+        }
+
         [Header("Conveyor")]
         [SerializeField, Min(0.1f)] private float m_conveyorSpeed = 2.25f;
         [SerializeField, Min(0f)] private float m_arrivalDelay = 0.75f;
@@ -198,6 +231,7 @@ namespace CouchGuys.Gameplay.Depot
 
         private void Awake()
         {
+            if (m_flameCouchGlass != null) m_flameCouchGlassClosed = m_flameCouchGlass.localPosition;
             if (m_musicSource == null) return;
             m_musicSource.playOnAwake = false;
             m_musicSource.loop = true;

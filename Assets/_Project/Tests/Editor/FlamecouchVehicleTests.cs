@@ -43,6 +43,10 @@ namespace CouchGuys.Tests.Editor
             Assert.That(purchase.VehiclePrefab.GetComponent<TruckController>(), Is.Null);
             Assert.That(purchase.VehiclePrefab.GetComponent<Rigidbody>().isKinematic, Is.True);
             Assert.That(purchase.VehiclePrefab.GetComponent<FlameCouchController>(), Is.Not.Null);
+            var showcase = depot.GetComponent<DepotController>();
+            Assert.That(showcase.HasFlameCouchShowcase, Is.True);
+            Assert.That(showcase.FlameCouchPrefab, Is.SameAs(purchase.VehiclePrefab.GetComponent<FlameCouchController>()));
+            Assert.That(showcase.FlameCouchDisplay.IsChildOf(depot.transform), Is.True);
             Assert.That(new SerializedObject(purchase).FindProperty("m_allowStationaryPrefab").boolValue, Is.False);
             StringAssert.DoesNotContain("CouchGuys.Gameplay.Vehicles.VanController", File.ReadAllText(PrefabPath));
             var registry = AssetDatabase.LoadAssetAtPath<SinglePrefabObjects>(
@@ -115,6 +119,53 @@ namespace CouchGuys.Tests.Editor
             }
         }
 
+        [Test]
+        public void ShowcaseDeliveryRetriesBlockedGarageSpaces()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/Prefabs/World/depot_03.prefab");
+            var depotObject = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            var managerObject = new GameObject("Showcase delivery retry test");
+            var obstacle = new GameObject("Garage obstruction");
+            var couch = new GameObject("Purchased Flame Couch");
+            try
+            {
+                var depot = depotObject.GetComponent<DepotController>();
+                var manager = managerObject.AddComponent<DeliveryManager>();
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(DeliveryManager).GetField("m_depot", flags).SetValue(manager, depot);
+                var find = typeof(DeliveryManager).GetMethod("TryFindShowcaseDeliveryPose", flags);
+                var purchase = AssetDatabase.LoadAssetAtPath<VehiclePurchaseBehaviour>(
+                    "Assets/_Project/Settings/Shop/flamecouch_purchase.asset");
+                var clearance = new SerializedObject(purchase).FindProperty("m_spawnClearanceSize").vector3Value;
+                object[] arguments = { couch.transform, clearance, Vector3.zero, Quaternion.identity };
+                Physics.SyncTransforms();
+                Assert.That((bool)find.Invoke(manager, arguments), Is.True);
+
+                // Cover both saved garage spaces with a temporary obstruction.
+                obstacle.transform.position = depot.VehicleArrival.position + Vector3.up;
+                obstacle.AddComponent<BoxCollider>().size = new Vector3(16f, 2f, 16f);
+                Physics.SyncTransforms();
+                Assert.That((bool)find.Invoke(manager, arguments), Is.False);
+
+                obstacle.transform.position += Vector3.up * 30f;
+                Physics.SyncTransforms();
+                Assert.That((bool)find.Invoke(manager, arguments), Is.True);
+
+                // Once the couch reaches the destination it must not block its own delivery.
+                couch.transform.position = (Vector3)arguments[2] + Vector3.up;
+                couch.AddComponent<BoxCollider>().size = Vector3.one;
+                Physics.SyncTransforms();
+                Assert.That((bool)find.Invoke(manager, arguments), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(couch);
+                Object.DestroyImmediate(obstacle);
+                Object.DestroyImmediate(managerObject);
+                Object.DestroyImmediate(depotObject);
+            }
+        }
         [Test]
         public void WiderVehicleClearanceRejectsAnObstacleOutsideTheDefaultFootprint()
         {

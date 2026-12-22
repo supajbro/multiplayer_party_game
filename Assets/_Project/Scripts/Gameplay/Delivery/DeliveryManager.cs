@@ -64,6 +64,10 @@ namespace CouchGuys.Gameplay.Delivery
         private readonly SyncVar<int> m_activeTierIndex = new(-1);
         private readonly SyncVar<bool> m_exitDoorOpen = new();
         private readonly SyncVar<bool> m_vehicleGarageDoorOpen = new();
+        private readonly SyncVar<bool> m_flameCouchDisplayed = new();
+        private readonly SyncVar<bool> m_flameCouchPurchased = new();
+        private readonly SyncVar<float> m_flameCouchGlassProgress = new();
+        private FlameCouchController m_showcaseCouch;
 
         private readonly List<PedestrianController> m_recipients = new();
 
@@ -164,6 +168,7 @@ namespace CouchGuys.Gameplay.Delivery
         public override void OnStartClient()
         {
             base.OnStartClient();
+            ResolveDepot();
             m_housePingsDirty = true;
             DeliveriesChanged?.Invoke();
 
@@ -188,6 +193,9 @@ namespace CouchGuys.Gameplay.Delivery
             m_usedDestinationIndices.Clear();
             m_exitDoorOpen.Value = false;
             m_vehicleGarageDoorOpen.Value = false;
+            m_flameCouchDisplayed.Value = false;
+            m_flameCouchPurchased.Value = false;
+            m_flameCouchGlassProgress.Value = 0f;
             m_state.Value = DeliveryState.Available;
             m_objectiveStep.Value = DeliveryObjectiveStep.AcceptDelivery;
             m_activeStageIndex.Value = -1;
@@ -195,6 +203,7 @@ namespace CouchGuys.Gameplay.Delivery
             m_lastReward.Value = 0;
             m_activeTierIndex.Value = -1;
 
+            ResolveDepot();
             RebuildCandidateCache();
         }
 
@@ -215,6 +224,7 @@ namespace CouchGuys.Gameplay.Delivery
         private void Update()
         {
             using var performanceScope = CouchGuys.Networking.PerformanceWorkload.Measure(CouchGuys.Networking.PerformanceWorkload.SystemId.DeliveryUpdate, Time.frameCount);
+            UpdateFlameCouchShowcase();
             RefreshHousePings();
             if (IsServerInitialized) UpdateDeliveriesServer();
             if (IsServerInitialized)
@@ -460,10 +470,37 @@ namespace CouchGuys.Gameplay.Delivery
             }
 
             // Fulfilment has succeeded on the authoritative server. Charging here
-            // ensures a blocked spawn can never consume the player's money.
+            // ensures a failed purchase can never consume the player's money.
             m_currency.Value -= item.Price;
             SendDialogueState(player, $"Purchased {item.DisplayName}", true, purchaseSucceeded: true);
             return true;
+        }
+
+        private void UpdateFlameCouchShowcase()
+        {
+            if (m_depot == null || !m_depot.HasFlameCouchShowcase) return;
+            if (IsServerInitialized && !m_flameCouchDisplayed.Value)
+            {
+                var display = m_depot.FlameCouchDisplay;
+                m_showcaseCouch = Instantiate(m_depot.FlameCouchPrefab, display.position, display.rotation);
+                m_showcaseCouch.PrepareShowcase(m_generator, m_depot);
+                Spawn(m_showcaseCouch.NetworkObject);
+                m_flameCouchDisplayed.Value = true;
+            }
+            m_depot.UpdateFlameCouchShowcase(m_flameCouchDisplayed.Value,
+                m_flameCouchPurchased.Value, Time.deltaTime, m_flameCouchGlassProgress.Value);
+            if (IsServerInitialized) m_flameCouchGlassProgress.Value = m_depot.FlameCouchGlassProgress;
+        }
+
+        private void ClearFlameCouchShowcaseServer()
+        {
+            if (!IsServerInitialized) return;
+            if (m_showcaseCouch != null && m_showcaseCouch.IsSpawned && !m_showcaseCouch.IsTransferring)
+                Despawn(m_showcaseCouch.NetworkObject);
+            m_showcaseCouch = null;
+            m_flameCouchDisplayed.Value = false;
+            m_flameCouchPurchased.Value = false;
+            m_flameCouchGlassProgress.Value = 0f;
         }
 
         [Server]
@@ -480,6 +517,31 @@ namespace CouchGuys.Gameplay.Delivery
                 return false;
             }
 
+            if (vehiclePrefab.GetComponent<FlameCouchController>() != null)
+            {
+                ResolveDepot();
+                if (m_depot != null && m_depot.HasFlameCouchShowcase)
+                {
+                    if (npc == null && FindVehicleShopTerminal(player) == null)
+                    {
+                        failureReason = "Vehicle shop is unavailable";
+                        return false;
+                    }
+                    if (m_flameCouchPurchased.Value || m_showcaseCouch == null ||
+                        m_depot.VehicleArrival == null || m_depot.VehicleSpawnSurface == null)
+                    {
+                        failureReason = m_flameCouchPurchased.Value ? "Flame Couch already purchased" : "Flame Couch is not ready";
+                        return false;
+                    }
+                    failureReason = string.Empty;
+                    return true;
+                }
+            }
+            if (m_showcaseCouch != null && m_showcaseCouch.Phase == FlameCouchRidePhase.Delivering)
+            {
+                failureReason = "Flame Couch is moving into the garage";
+                return false;
+            }
             bool found = TryFindVehicleSpawnPoseForPlayer(npc, player, out _, out _, spawnClearanceSize);
             failureReason = found ? string.Empty : "No clear vehicle spawn location nearby";
             return found;
@@ -493,6 +555,27 @@ namespace CouchGuys.Gameplay.Delivery
             PlayerCouchCarrier player = null,
             Vector3 spawnClearanceSize = default)
         {
+            if (m_showcaseCouch != null && m_showcaseCouch.Phase == FlameCouchRidePhase.Delivering)
+            {
+                failureReason = "Flame Couch is moving into the garage";
+                return false;
+            }
+            if (vehiclePrefab != null && vehiclePrefab.GetComponent<FlameCouchController>() != null)
+            {
+                ResolveDepot();
+                if (m_depot != null && m_depot.HasFlameCouchShowcase)
+                {
+                    if (!CanSpawnPurchasedVehicleServer(vehiclePrefab, npc, out failureReason, player, spawnClearanceSize))
+                        return false;
+
+                    Vector3 clearance = spawnClearanceSize == Vector3.zero ? m_vehicleClearanceSize : spawnClearanceSize;
+                    m_showcaseCouch.DeliverFromShowcase(this, clearance);
+                    m_flameCouchPurchased.Value = true;
+                    failureReason = string.Empty;
+                    return true;
+                }
+            }
+
             if (vehiclePrefab == null || !TryFindVehicleSpawnPoseForPlayer(npc, player, out Vector3 position, out Quaternion rotation, spawnClearanceSize))
             {
                 failureReason = "No clear vehicle spawn location nearby";
@@ -524,27 +607,15 @@ namespace CouchGuys.Gameplay.Delivery
         {
             position = default;
             rotation = default;
-            WeaponShopTerminal terminal = null;
-            if (npc == null && player != null && m_dialogues.TryGetValue(player, out var session) &&
-                session.Terminal != null && session.Terminal.Category is ShopItemCategory.Vehicle or ShopItemCategory.FlameCouch)
-                terminal = session.Terminal;
+            WeaponShopTerminal terminal = npc == null ? FindVehicleShopTerminal(player) : null;
             if (npc == null && terminal == null) return false;
             Transform source = npc != null ? npc.transform : terminal.transform;
 
             ResolveDepot();
             if (terminal != null) m_depot = terminal.GetComponentInParent<DepotController>() ?? m_depot;
             if (m_depot != null)
-            {
-                foreach (Transform marker in m_depot.EnumerateVehicleSpawnMarkers())
-                {
-                    Quaternion depotHeading = m_depot.VehicleArrival != null
-                        ? m_depot.VehicleArrival.rotation : marker.rotation;
-                    if (TryValidateVehicleSpawnPose(marker.position, depotHeading, source,
-                            out position, out rotation, spawnClearanceSize))
-                        return true;
-                }
-                return false;
-            }
+                return TryFindDepotVehicleSpawnPose(source, null, Vector3.Max(m_vehicleClearanceSize, spawnClearanceSize),
+                    out position, out rotation);
 
             Vector3 primary = npc != null ? npc.VehicleSpawnPosition : terminal.VehicleSpawnPosition;
             Vector3 right = Vector3.ProjectOnPlane(source.right, Vector3.up).normalized;
@@ -570,9 +641,52 @@ namespace CouchGuys.Gameplay.Delivery
             return false;
         }
 
+        private WeaponShopTerminal FindVehicleShopTerminal(PlayerCouchCarrier player)
+        {
+            if (player != null && m_dialogues.TryGetValue(player, out var session) &&
+                session.Terminal != null && session.Terminal.Category is ShopItemCategory.Vehicle or ShopItemCategory.FlameCouch)
+                return session.Terminal;
+            return null;
+        }
+
+        internal bool TryFindShowcaseDeliveryPose(Transform couch, Vector3 clearanceSize,
+            out Vector3 position, out Quaternion rotation)
+        {
+            if (m_depot != null)
+                return TryFindDepotVehicleSpawnPose(m_depot.transform, couch, clearanceSize, out position, out rotation);
+            position = default;
+            rotation = default;
+            return false;
+        }
+
+        private bool TryFindDepotVehicleSpawnPose(Transform shopSource, Transform ignoredVehicle,
+            Vector3 clearanceSize, out Vector3 position, out Quaternion rotation)
+        {
+            foreach (Transform marker in m_depot.EnumerateVehicleSpawnMarkers())
+            {
+                Quaternion heading = m_depot.VehicleArrival != null ? m_depot.VehicleArrival.rotation : marker.rotation;
+                if (TryGetGroundedVehiclePose(marker.position, heading, shopSource, out position, out rotation) &&
+                    IsVehicleSpawnPoseClear(position, rotation, clearanceSize, ignoredVehicle))
+                    return true;
+            }
+            position = default;
+            rotation = default;
+            return false;
+        }
         private bool TryValidateVehicleSpawnPose(Vector3 markerPosition,
             Quaternion markerRotation, Transform shopSource, out Vector3 position,
             out Quaternion rotation, Vector3 spawnClearanceSize = default)
+        {
+            if (TryGetGroundedVehiclePose(markerPosition, markerRotation, shopSource, out position, out rotation) &&
+                IsVehicleSpawnPoseClear(position, rotation, Vector3.Max(m_vehicleClearanceSize, spawnClearanceSize), null))
+                return true;
+            position = default;
+            rotation = default;
+            return false;
+        }
+
+        private bool TryGetGroundedVehiclePose(Vector3 markerPosition, Quaternion markerRotation,
+            Transform shopSource, out Vector3 position, out Quaternion rotation)
         {
             position = default;
             rotation = default;
@@ -582,26 +696,28 @@ namespace CouchGuys.Gameplay.Delivery
                 return false;
 
             Quaternion heading = Quaternion.Euler(0f, markerRotation.eulerAngles.y, 0f);
-            Quaternion candidateRotation = Quaternion.FromToRotation(Vector3.up, ground.normal) * heading;
-            Vector3 candidatePosition = ground.point + ground.normal * m_vehicleGroundOffset;
-            Vector3 clearanceSize = Vector3.Max(m_vehicleClearanceSize, spawnClearanceSize);
+            rotation = Quaternion.FromToRotation(Vector3.up, ground.normal) * heading;
+            position = ground.point + ground.normal * m_vehicleGroundOffset;
+            return true;
+        }
+
+        internal bool IsVehicleSpawnPoseClear(Vector3 position, Quaternion rotation,
+            Vector3 clearanceSize, Transform ignoredVehicle)
+        {
             Vector3 halfExtents = Vector3.Max(clearanceSize * 0.5f, Vector3.one * 0.1f);
-            Vector3 centre = candidatePosition + candidateRotation * (Vector3.up * halfExtents.y);
+            Vector3 centre = position + rotation * (Vector3.up * halfExtents.y);
             int hitCount = Physics.OverlapBoxNonAlloc(centre,
                 new Vector3(halfExtents.x, Mathf.Max(0.05f, halfExtents.y - 0.08f), halfExtents.z),
-                m_vehicleClearanceHits, candidateRotation, m_vehicleObstructionMask,
+                m_vehicleClearanceHits, rotation, m_vehicleObstructionMask,
                 QueryTriggerInteraction.Ignore);
-            bool blocked = hitCount >= m_vehicleClearanceHits.Length;
+            if (hitCount >= m_vehicleClearanceHits.Length) return false;
             for (int hitIndex = 0; hitIndex < hitCount; hitIndex++)
             {
                 Collider hit = m_vehicleClearanceHits[hitIndex];
-                if (hit == null || hit.isTrigger) continue;
-                blocked = true;
-                break;
+                if (hit == null || hit.isTrigger ||
+                    (ignoredVehicle != null && hit.transform.IsChildOf(ignoredVehicle))) continue;
+                return false;
             }
-            if (blocked) return false;
-            position = candidatePosition;
-            rotation = candidateRotation;
             return true;
         }
 
@@ -781,6 +897,7 @@ namespace CouchGuys.Gameplay.Delivery
         private void OnRegionClearing(NeighbourhoodGenerator generator)
         {
             ClearHousePings();
+            ClearFlameCouchShowcaseServer();
             if (IsServerInitialized) m_dispatcherAttack.Value = default;
             ClearDeliveriesServer();
             ClearGetawaysServer();

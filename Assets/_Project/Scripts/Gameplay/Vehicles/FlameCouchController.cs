@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CouchGuys.Gameplay.Depot;
+using CouchGuys.Gameplay.Delivery;
 using CouchGuys.Networking;
 using CouchGuys.Player;
 using CouchGuys.ProceduralGeneration;
@@ -9,7 +10,7 @@ using UnityEngine;
 
 namespace CouchGuys.Gameplay.Vehicles
 {
-    public enum FlameCouchRidePhase : byte { Boarding, OpeningGarage, LeavingDepot, MainRoadPause, Climbing, Arrived, LoadingWater, Launch }
+    public enum FlameCouchRidePhase : byte { Boarding, OpeningGarage, LeavingDepot, MainRoadPause, Climbing, Arrived, LoadingWater, Launch, Display, Delivering }
 
     /// <summary>Server-owned scripted escape. Passengers never supply steering or throttle.</summary>
     [DisallowMultipleComponent, RequireComponent(typeof(NetworkObject), typeof(Rigidbody))]
@@ -38,6 +39,12 @@ namespace CouchGuys.Gameplay.Vehicles
         private DepotController m_depot;
         private FlameCouchRoute m_route;
         private float m_distance, m_speed, m_pauseRemaining, m_nextRouteAttempt;
+        private bool m_startInShowcase;
+        private Vector3 m_showcaseExit, m_deliveryPosition, m_deliveryScale;
+        private Quaternion m_deliveryRotation;
+        private bool m_clearedShowcase, m_hasDeliveryPose;
+        private DeliveryManager m_showcaseDeliveryManager;
+        private Vector3 m_deliveryClearanceSize;
         public FlameCouchSettings Settings => m_settings;
         public FlameCouchRidePhase Phase => m_phase.Value;
         public bool CanBoard => Phase == FlameCouchRidePhase.Boarding || Phase == FlameCouchRidePhase.Arrived;
@@ -57,6 +64,92 @@ namespace CouchGuys.Gameplay.Vehicles
             m_generator = generator; m_depot = depot;
         }
 
+        internal void PrepareShowcase(NeighbourhoodGenerator generator, DepotController depot)
+        {
+            SetDepartureWorld(generator, depot);
+            m_startInShowcase = true;
+            m_deliveryScale = transform.localScale;
+            transform.localScale = depot.FlameCouchDisplay.lossyScale;
+        }
+
+        internal void DeliverFromShowcase(DeliveryManager manager, Vector3 clearanceSize)
+        {
+            m_showcaseDeliveryManager = manager;
+            m_deliveryClearanceSize = clearanceSize;
+            m_showcaseExit = transform.position + transform.forward * m_depot.FlameCouchExitDistance;
+            m_clearedShowcase = m_hasDeliveryPose = false;
+            m_phase.Value = FlameCouchRidePhase.Delivering;
+        }
+
+        private void UpdateShowcaseDelivery()
+        {
+            if (Phase != FlameCouchRidePhase.Delivering || m_depot == null ||
+                m_showcaseDeliveryManager == null || !m_depot.IsFlameCouchGlassOpen) return;
+
+            // A completed purchase reserves the couch; a blocked garage only delays delivery.
+            // Keep checking both saved spaces, including after the couch has begun moving.
+            if (!m_hasDeliveryPose || !m_showcaseDeliveryManager.IsVehicleSpawnPoseClear(
+                    m_deliveryPosition, m_deliveryRotation, m_deliveryClearanceSize, transform))
+            {
+                m_hasDeliveryPose = m_showcaseDeliveryManager.TryFindShowcaseDeliveryPose(transform,
+                    m_deliveryClearanceSize, out m_deliveryPosition, out m_deliveryRotation);
+                if (!m_hasDeliveryPose) return;
+            }
+
+            float step = m_depot.FlameCouchDeliverySpeed * Time.fixedDeltaTime;
+            if (!m_clearedShowcase)
+            {
+                Vector3 next = Vector3.MoveTowards(m_body.position, m_showcaseExit, step);
+                if (!IsShowcaseStepClear(next, m_body.rotation, transform.localScale)) return;
+                m_body.MovePosition(next);
+                m_clearedShowcase = Vector3.Distance(m_body.position, m_showcaseExit) < .01f;
+                return;
+            }
+
+            Vector3 position = Vector3.MoveTowards(m_body.position, m_deliveryPosition, step);
+            Quaternion rotation = Quaternion.RotateTowards(m_body.rotation, m_deliveryRotation,
+                m_settings.TurnDegreesPerSecond * Time.fixedDeltaTime);
+            Vector3 scale = Vector3.MoveTowards(transform.localScale, m_deliveryScale, step * .2f);
+            if (!IsShowcaseStepClear(position, rotation, scale)) return;
+
+            m_body.MovePosition(position);
+            m_body.MoveRotation(rotation);
+            transform.localScale = scale;
+            if (Vector3.Distance(m_body.position, m_deliveryPosition) < .01f &&
+                Quaternion.Angle(m_body.rotation, m_deliveryRotation) < .1f &&
+                Vector3.Distance(transform.localScale, m_deliveryScale) < .001f)
+                m_phase.Value = FlameCouchRidePhase.Boarding;
+        }
+
+        private bool IsShowcaseStepClear(Vector3 position, Quaternion rotation, Vector3 scale)
+        {
+            foreach (BoxCollider box in m_impactBoxes)
+            {
+                if (!box.enabled || box.isTrigger) continue;
+                Vector3 half = Vector3.Scale(box.size * .5f, scale);
+                Vector3 centre = position + rotation * Vector3.Scale(box.center, scale);
+                int count = Physics.OverlapBoxNonAlloc(centre, half, m_vehicleOverlaps, rotation,
+                    m_vehicleCollisionLayers, QueryTriggerInteraction.Ignore);
+                if (count >= m_vehicleOverlaps.Length) return false;
+                for (int i = 0; i < count; i++)
+                {
+                    Collider hit = m_vehicleOverlaps[i];
+                    if (hit == null || hit.transform.IsChildOf(transform)) continue;
+                    // The scripted exit passes over the display platform and authored depot floor.
+                    if (hit.transform.IsChildOf(m_depot.transform) && hit.attachedRigidbody == null &&
+                        hit.GetComponentInParent<PlayerCouchCarrier>() == null) continue;
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private void ApplyShowcaseCollision()
+        {
+            bool enabled = Phase != FlameCouchRidePhase.Display && Phase != FlameCouchRidePhase.Delivering;
+            if (m_body.detectCollisions != enabled) m_body.detectCollisions = enabled;
+        }
+
         private void Awake()
         {
             m_body ??= GetComponent<Rigidbody>(); m_body.isKinematic = true; m_body.useGravity = false;
@@ -68,7 +161,8 @@ namespace CouchGuys.Gameplay.Vehicles
         private void OnDisable() => ActiveCouches.Remove(this);
         public override void OnStartServer()
         {
-            base.OnStartServer(); m_body.isKinematic = true; m_body.useGravity = false; m_phase.Value = FlameCouchRidePhase.Boarding;
+            base.OnStartServer(); m_body.isKinematic = true; m_body.useGravity = false; m_phase.Value = m_startInShowcase ? FlameCouchRidePhase.Display : FlameCouchRidePhase.Boarding;
+            ApplyShowcaseCollision();
             m_body.interpolation = m_interpolateOnServer ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
             m_distance = m_speed = m_nextRouteAttempt = 0f; m_route = null;
             m_smokeSpeed.Value = 0f;
@@ -147,6 +241,12 @@ namespace CouchGuys.Gameplay.Vehicles
         private void FixedUpdate()
         {
             if (!IsServerInitialized || m_settings == null) return;
+            ApplyShowcaseCollision();
+            if (Phase == FlameCouchRidePhase.Display || Phase == FlameCouchRidePhase.Delivering)
+            {
+                if (!GameplaySessionController.IsServerGameOver) UpdateShowcaseDelivery();
+                return;
+            }
             UpdateAmbushServer();
             if (GameplaySessionController.IsServerGameOver) return;
             for (int i = 0; i < 4; i++)
@@ -227,12 +327,13 @@ namespace CouchGuys.Gameplay.Vehicles
         private void Update()
         {
             if (!IsClientInitialized || m_settings == null) return;
+            ApplyShowcaseCollision();
             float speedFraction = Mathf.Clamp01(m_smokeSpeed.Value / Mathf.Max(.1f, m_settings.MaximumSpeed));
             bool moving = m_smokeSpeed.Value > .05f &&
                 (Phase == FlameCouchRidePhase.LeavingDepot || Phase == FlameCouchRidePhase.Climbing);
             foreach (var audio in m_engineAudio)
                 if (audio != null) audio.UpdateEngineLoop(moving, speedFraction, Time.deltaTime);
-            float rate = Mathf.Lerp(m_settings.IdleSmokeRate, m_settings.MaximumSmokeRate,
+            float rate = Phase == FlameCouchRidePhase.Display ? 0f : Mathf.Lerp(m_settings.IdleSmokeRate, m_settings.MaximumSmokeRate,
                 speedFraction);
             foreach (var smoke in m_exhaustSmoke)
             {
