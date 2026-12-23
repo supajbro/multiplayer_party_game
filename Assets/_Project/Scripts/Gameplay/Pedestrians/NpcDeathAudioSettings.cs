@@ -25,8 +25,9 @@ namespace CouchGuys.Gameplay.Pedestrians
             if (settings == null || settings.m_voicePrefab == null || settings.m_clip == null) return;
 
             // Reuse the saved audio voice prefab, independently of the character's lifetime.
-            AudioSource source = Instantiate(settings.m_voicePrefab, worldPosition, Quaternion.identity);
-            source.name = "NpcDeathVoice";
+            float pitch = Random.Range(.9f, 1.1f);
+            AudioSource source = CouchGuys.Feedback.LocalEffectPool.RentAudio(settings.m_voicePrefab, worldPosition,
+                settings.m_clip.length / pitch + .1f);
             source.playOnAwake = false;
             source.loop = false;
             source.spatialBlend = 1f;
@@ -35,9 +36,8 @@ namespace CouchGuys.Gameplay.Pedestrians
             source.minDistance = Mathf.Clamp(settings.m_minimumDistance, .1f, source.maxDistance - .1f);
             source.rolloffMode = AudioRolloffMode.Custom;
             source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Rolloff);
-            source.pitch = Random.Range(.9f, 1.1f);
+            source.pitch = pitch;
             source.PlayOneShot(settings.m_clip, Mathf.Clamp01(settings.m_volume));
-            Destroy(source.gameObject, settings.m_clip.length / source.pitch + .1f);
         }
     }
 }

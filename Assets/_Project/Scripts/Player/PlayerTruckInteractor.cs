@@ -20,6 +20,7 @@ namespace CouchGuys.Player
         [SerializeField] private CharacterController m_characterController;
         [SerializeField] private Transform m_visualRoot;
         [SerializeField] private ThirdPersonCameraController m_cameraController;
+        private CouchGuys.Feedback.PlayerGameFeel m_gameFeel;
         [SerializeField] private Camera m_playerCamera;
 
         private readonly SyncVar<NetworkObject> m_currentTruckObject = new();
@@ -54,6 +55,7 @@ namespace CouchGuys.Player
             m_characterController ??= GetComponent<CharacterController>();
             m_visualRoot ??= transform.Find("Visual");
             m_cameraController ??= GetComponentInChildren<ThirdPersonCameraController>(true);
+            m_gameFeel = GetComponent<CouchGuys.Feedback.PlayerGameFeel>();
             m_playerCamera ??= GetComponentInChildren<Camera>(true);
             m_animationDriver = GetComponent<CouchGuyAnimationDriver>();
             m_hoverVfx = GetComponent<RobotHoverVFX>();
@@ -61,6 +63,7 @@ namespace CouchGuys.Player
             m_currentTruckObject.OnChange += OnCurrentTruckChanged;
             m_currentSeatIndex.OnChange += OnCurrentSeatIndexChanged;
             InitializeFlameCouch();
+            m_patrolId.OnChange += PatrolChanged;
         }
 
         private void OnDestroy()
@@ -68,17 +71,21 @@ namespace CouchGuys.Player
             m_currentTruckObject.OnChange -= OnCurrentTruckChanged;
             m_currentSeatIndex.OnChange -= OnCurrentSeatIndexChanged;
             DestroyFlameCouch();
+            m_patrolId.OnChange -= PatrolChanged;
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
+            if (FollowPatrol()) return;
             ApplyVehicleState(CurrentTruck);
             ApplyFlameCouchState(CurrentFlameCouch);
         }
 
         public override void OnStopServer()
         {
+            CurrentPatrol?.Release(this);
+            m_patrolId.Value = -1;
             if (CurrentFlameCouch != null) ReleaseFlameCouchServer(CurrentFlameCouch, true);
             TruckController truck = CurrentTruck;
             if (truck != null) truck.LeaveServer(this);
@@ -106,10 +113,14 @@ namespace CouchGuys.Player
                 settings?.RideMusicFadeIn ?? 0f, settings?.RideMusicFadeOut ?? 0f);
         }
 
+        private static string UnloadPrompt(TruckController truck, string fallback) =>
+            truck.SelectedDelivery > 0 ? $"Press E to Unload Couch {truck.SelectedDelivery:00}" : $"Press E to Unload {fallback}";
+
         private void Update()
         {
             UpdateRideMusic();
             if (!IsOwner || m_input == null) return;
+            if (CurrentPatrol != null && UpdatePatrol()) return;
             if (UpdateFlameCouchInteraction()) return;
             if (TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.HasPriorityWorldInteraction())
             { m_nearbyTruck = null; m_holdProgress = 0f; m_worldInteractionPrompt = string.Empty; return; }
@@ -122,6 +133,7 @@ namespace CouchGuys.Player
                 return;
             }
             TruckController current = CurrentTruck;
+            if (current == null && UpdatePatrol()) return;
             if (current != null)
             {
                 m_nearbyTruck = null;
@@ -137,7 +149,7 @@ namespace CouchGuys.Player
                 else if (current.HasTurretSeat(m_currentSeatIndex.Value) && m_playerCamera != null && Time.unscaledTime >= m_nextInputSendTime)
                 {
                     m_nextInputSendTime = Time.unscaledTime + .05f;
-                    Ray aim = m_playerCamera.ViewportPointToRay(new Vector3(.5f, .5f));
+                    Ray aim = CouchGuys.Feedback.PlayerGameFeel.AimRay(m_playerCamera, m_gameFeel);
                     SendTurretInputServerRpc(current.GetTurretAimDirection(m_currentSeatIndex.Value, aim), m_input.VehicleShootHeld);
                 }
                 UpdateHold(current.Settings.ExitHoldDuration, RequestExitServerRpc);
@@ -169,7 +181,7 @@ namespace CouchGuys.Player
 
         public bool HasPriorityWorldInteraction()
         {
-            if (IsOwner && (CurrentFlameCouch != null || HasFlameCouchInteraction)) return true;
+            if (IsOwner && (CurrentPatrol != null || NearbyPatrol() != null || CurrentFlameCouch != null || HasFlameCouchInteraction)) return true;
             if (!IsOwner || CurrentTruck != null) return false;
             FindRearInteractionTruck();
             return m_rearInteractionTruck != null;
@@ -194,14 +206,14 @@ namespace CouchGuys.Player
             {
                 var carried = GetComponent<PlayerCouchCarrier>();
                 return carried != null && carried.IsCarrying ? "Bring couch close to a free dock to load automatically" :
-                    truck.LoadedCouchCount > 0 ? "Press E to Unload Nearest Couch" : "Magnetic Docks Empty";
+                    truck.LoadedCouchCount > 0 ? UnloadPrompt(truck, "Nearest Couch") : "Magnetic Docks Empty";
             }
             if (!truck.RearDoorsOpen) return "Press E to Open Doors";
             PlayerCouchCarrier carrier = GetComponent<PlayerCouchCarrier>();
             CouchGuys.Gameplay.Couch.CouchCarryController couch = carrier != null ? carrier.CarriedCouch : null;
             if (couch != null && truck.IsCouchInLoadingRange(couch))
                 return "Hold couch near the truck to load automatically";
-            if (couch == null && truck.LoadedCouchCount > 0) return "Press E to Unload Couch";
+            if (couch == null && truck.LoadedCouchCount > 0) return UnloadPrompt(truck, "Couch");
             return "Press E to Close Doors";
         }
 
@@ -242,10 +254,19 @@ namespace CouchGuys.Player
         }
 
         [ServerRpc]
+        internal void CycleCargoServerRpc(NetworkObject vehicle)
+        {
+            var truck = CurrentTruck;
+            if (truck != null && truck.NetworkObject == vehicle && truck.Driver == NetworkObject &&
+                !truck.IsDestroyed && truck.LoadedCouchCount > 1)
+                truck.RefreshCargoSelection(true);
+        }
+
+        [ServerRpc]
         private void RequestRearInteractionServerRpc(NetworkObject truckObject)
         {
             if (TryGetComponent(out PlayerHealth health) && health.IsKnockedDown) return;
-            if (CurrentFlameCouch != null || CurrentTruck != null || truckObject == null || !truckObject.TryGetComponent(out TruckController truck)) return;
+            if (CurrentPatrol != null || CurrentFlameCouch != null || CurrentTruck != null || truckObject == null || !truckObject.TryGetComponent(out TruckController truck)) return;
             truck.InteractWithRearServer(this, GetComponent<PlayerCouchCarrier>());
         }
 
@@ -263,7 +284,7 @@ namespace CouchGuys.Player
         private void EnterTruckServer(NetworkObject truckObject)
         {
             if (TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) return;
-            if (CurrentFlameCouch != null || CurrentTruck != null || truckObject == null || !truckObject.TryGetComponent(out TruckController truck)) return;
+            if (CurrentPatrol != null || CurrentFlameCouch != null || CurrentTruck != null || truckObject == null || !truckObject.TryGetComponent(out TruckController truck)) return;
             if (TryGetComponent(out PlayerHealth health) && (!health.IsAlive || health.IsKnockedDown)) return;
             if (TryGetComponent(out PlayerCouchCarrier carrier) && carrier.IsCarrying) return;
             if (!truck.TryEnterServer(this, out int seatIndex)) return;
@@ -311,6 +332,7 @@ namespace CouchGuys.Player
         [Server]
         internal void DetachDownedServer()
         {
+            if (CurrentPatrol != null) { ExitPatrolServer(CurrentPatrol, true); return; }
             TruckController truck = CurrentTruck;
             if (truck == null) return;
             Vector3 position = transform.position;
@@ -379,7 +401,7 @@ namespace CouchGuys.Player
 
         private void LateUpdate()
         {
-            if (FollowFlameCouchSeat()) return;
+            if (FollowPatrol() || FollowFlameCouchSeat()) return;
             TruckController truck = CurrentTruck;
             if (m_exitPending)
             {
@@ -397,6 +419,7 @@ namespace CouchGuys.Player
 
         private void ApplyVehicleState(TruckController truck)
         {
+            if (CurrentPatrol != null) return;
             if (truck == null && CurrentFlameCouch != null)
             {
                 // Initial truck SyncVars must not undo a scripted seat on a late observer.

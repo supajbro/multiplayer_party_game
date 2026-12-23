@@ -15,11 +15,14 @@ namespace CouchGuys.Gameplay.Vehicles
     [RequireComponent(typeof(VehicleDestruction))]
     public sealed partial class MagneticHoverboardController : NetworkBehaviour
     {
+        private PhysicsQueryBuffer m_queries;
         public static readonly HashSet<MagneticHoverboardController> ActiveBoards = new();
         [SerializeField] private MagneticHoverboardSettings m_settings;
         [SerializeField] private Rigidbody m_body;
         [SerializeField] private VehicleAudioEmitter m_engineAudio;
         [SerializeField] private Transform m_visual;
+        [SerializeField, Range(0f, .08f)] private float m_crashSquash = .04f;
+        private readonly Feedback.VisualSquash m_crashShape = new();
         [SerializeField] private Transform m_driverAnchor;
         [SerializeField] private Transform m_couchAnchor;
         [SerializeField] private Transform m_cameraTarget;
@@ -125,14 +128,27 @@ namespace CouchGuys.Gameplay.Vehicles
             m_health.OnChange += OnHealthChanged;
             m_destroyed.OnChange += OnDestroyedChanged;
         }
-        private void OnEnable() => ActiveBoards.Add(this);
+        private readonly VehicleContactCache m_trafficContacts = new();
+        internal VehicleContactCache TrafficContacts => m_trafficContacts.Refresh(m_body, true);
+
+        private void OnTransformChildrenChanged() => m_trafficContacts.Invalidate();
+
+        private void OnEnable()
+        {
+            m_trafficContacts.Invalidate();
+            ActiveBoards.Add(this);
+        }
         public void ApplyDriverSettings()
         {
             if (m_driverAnchor == null || DriverSettings == null) return;
             m_driverAnchor.localPosition = DriverSettings.DriverPositionOffset;
             m_driverAnchor.localRotation = Quaternion.Euler(DriverSettings.DriverRotationOffset);
         }
-        private void OnDisable() => ActiveBoards.Remove(this);
+        private void OnDisable()
+        {
+            m_crashShape.Stop();
+            ActiveBoards.Remove(this);
+        }
         private void OnDestroy()
         {
             ClearBlastVisuals();
@@ -340,7 +356,7 @@ namespace CouchGuys.Gameplay.Vehicles
         internal bool TryGround(Vector3 origin, float distance, out RaycastHit ground)
         {
             ground = default; float closest = float.PositiveInfinity;
-            foreach (RaycastHit hit in Physics.RaycastAll(origin, Vector3.down, distance, m_settings.GroundMask, QueryTriggerInteraction.Ignore))
+            foreach (RaycastHit hit in m_queries.Raycast(origin, Vector3.down, distance, m_settings.GroundMask, QueryTriggerInteraction.Ignore))
             {
                 if (hit.distance >= closest || hit.collider.transform.IsChildOf(transform) ||
                     hit.collider.GetComponentInParent<CouchGuys.Gameplay.Traffic.TrafficVehicleController>() is { IsOrdinaryTraffic: true } ||
@@ -408,7 +424,7 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             if (!AllowsCouchMounting || IsDestroyed || Couch != null || Speed > m_settings.MagnetMaximumSpeed) return null;
             CouchCarryController closest = null; float distance = float.PositiveInfinity;
-            foreach (Collider c in Physics.OverlapSphere(MagnetPosition, m_settings.AttachmentRange + m_settings.LoadingPointRange, ~0, QueryTriggerInteraction.Ignore))
+            foreach (Collider c in m_queries.OverlapSphere(MagnetPosition, m_settings.AttachmentRange + m_settings.LoadingPointRange, ~0, QueryTriggerInteraction.Ignore))
             {
                 CouchCarryController couch = c.GetComponentInParent<CouchCarryController>();
                 if (couch == null || !couch.IsSpawned || couch.IsSled || couch.IsLoaded || !couch.IsPickupAvailable || couch.ActiveCarrierCount > 0 || !IsCouchInLoadingRange(couch)) continue;
@@ -468,7 +484,7 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             Bounds bounds=couch.CargoBounds;
             Vector3 start=couch.transform.TransformPoint(bounds.center), end=m_couchAnchor.TransformPoint(bounds.center);
-            foreach(RaycastHit hit in Physics.RaycastAll(start,(end-start).normalized,Vector3.Distance(start,end),~0,QueryTriggerInteraction.Ignore))
+            foreach(RaycastHit hit in m_queries.Raycast(start,(end-start).normalized,Vector3.Distance(start,end),~0,QueryTriggerInteraction.Ignore))
                 if(!hit.collider.transform.IsChildOf(transform) && !hit.collider.transform.IsChildOf(couch.transform) &&
                     !couch.IsCarrierColliderServer(hit.collider) &&
                     (loader == null || !hit.collider.transform.IsChildOf(loader.transform))) return false;
@@ -541,6 +557,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private void CrashFeedbackObserversRpc(Vector3 point, Vector3 normal, float strength)
         {
             if (m_gameFeel == null) return;
+            m_crashShape.Play(m_visual, normal, -m_crashSquash * Mathf.Lerp(.3f, 1f, strength), .26f);
             CouchGuys.Feedback.GameFeelWorldEffect.Play(m_gameFeel.CrashPrefab, point + normal * .03f, normal, strength);
             CouchGuys.Feedback.PlayerGameFeel.VehicleCrash(gameObject, normal, strength);
         }

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using CouchGuys.Gameplay.Couch;
+using CouchGuys.Gameplay.Enemies;
+using CouchGuys.Gameplay.Gnomes;
 using CouchGuys.Gameplay.Pedestrians;
 using CouchGuys.Gameplay.Traffic;
 using CouchGuys.Gameplay.Vehicles;
@@ -14,7 +16,7 @@ namespace CouchGuys.Gameplay.Weapons
     {
         public static void Sweep(Vector3 origin, Transform attacker, Vector3 forward, float time,
             BaseballBatAssets settings, LayerMask mask, HashSet<Component> victims,
-            Action<Component, Vector3, Vector3> hit, Component onlyTarget = null)
+            Action<Component, Vector3, Vector3> hit)
         {
             // Defence in depth: no caller may apply a hit during anticipation or recovery.
             if(time<BaseballBatAssets.ActiveStart || time>BaseballBatAssets.ActiveEnd)return;
@@ -38,9 +40,7 @@ namespace CouchGuys.Gameplay.Weapons
             Vector3 end = origin + direction * reach;
             foreach (var collider in Physics.OverlapCapsule(start, end, settings.SweepRadius, mask, QueryTriggerInteraction.Collide))
             {
-                Component target = FindBatTarget(collider);
-                if (onlyTarget == null || target == onlyTarget || target is CouchCarryController)
-                    TryHit(collider, target);
+                TryHit(collider, FindBatTarget(collider));
             }
 
             // The authored grip is 1.27 m high, while low couch backs are only 0.83 m tall.
@@ -72,6 +72,9 @@ namespace CouchGuys.Gameplay.Weapons
             return RocketProjectile.FindDamageTarget(collider);
         }
 
+        private static bool IsCharacter(Component target) =>
+            target is ThiefHealth or AngryGnome or PlayerHealth or PedestrianController;
+
         public static bool HasLineOfSight(Vector3 origin, Vector3 point, Component target, Transform attacker, LayerMask mask)
         {
             Vector3 offset = point - origin;
@@ -79,7 +82,11 @@ namespace CouchGuys.Gameplay.Weapons
             {
                 if (hit.collider.transform.IsChildOf(attacker) || !PedestrianController.IsBulletHit(hit.collider)) continue;
                 if (hit.collider.transform == target.transform) continue;
-                if (FindBatTarget(hit.collider) != target) return false;
+                var blocker = FindBatTarget(hit.collider);
+                if (blocker == target) continue;
+                // Characters cannot shield each other, but keep checking for walls behind them.
+                if (IsCharacter(target) && IsCharacter(blocker)) continue;
+                return false;
             }
             return true;
         }

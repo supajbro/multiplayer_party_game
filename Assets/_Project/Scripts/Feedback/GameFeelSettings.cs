@@ -25,14 +25,18 @@ namespace CouchGuys.Feedback
         [Header("Action camera reactions")]
         [Min(0f)] public float MaximumPositionOffset = .08f;
         [Min(0f)] public float MaximumAngleOffset = 3f;
-        [Min(0f)] public float WeaponKickDegrees = .65f;
-        [Min(0f)] public float WeaponBump = .015f;
-        [Min(0f)] public float RailgunVibration = .002f;
+        [Tooltip("Peak pitch for a pistol shot at full camera shake.")]
+        [Min(0f)] public float WeaponKickDegrees = .6f;
+        [Min(0f)] public float WeaponBump = .03f;
+        [Range(0f, 3f)] public float HeavyShotFov = 1.5f;
+        [Min(0f)] public float RailgunVibration = .006f;
         [Min(0f)] public float CouchImpactBump = .035f;
         [Min(.1f)] public float CouchImpactRange = 12f;
         [Min(.05f)] public float CouchImpactCooldown = .25f;
-        [Min(0f)] public float ExplosionKickDegrees = 2f;
-        [Min(0f)] public float ExplosionBump = .06f;
+        [Min(0f)] public float ExplosionKickDegrees = 3.6f;
+        [Min(0f)] public float ExplosionBump = .12f;
+        [Range(0f, 1f)] public float ExplosionRumbleDegrees = .48f;
+        [Range(.1f, 1f)] public float ExplosionRumbleSeconds = .45f;
         [Min(1f)] public float ExplosionRangeMultiplier = 3f;
         [Min(0f)] public float TraversalFovIncrease = 4f;
         [Min(.1f)] public float TraversalStartSpeed = 7f;

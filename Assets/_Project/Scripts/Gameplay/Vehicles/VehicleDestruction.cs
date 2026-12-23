@@ -79,10 +79,11 @@ namespace CouchGuys.Gameplay.Vehicles
             if (m_explosionAudioPrefab == null || m_explosionAudioPrefab.clip == null) return;
 
             // A detached saved voice keeps the blast at its origin and outlives the wreck.
-            AudioSource source = Instantiate(m_explosionAudioPrefab, position, Quaternion.identity);
-            source.pitch = Mathf.Clamp(pitch, .1f, 3f);
+            pitch = Mathf.Clamp(pitch, .1f, 3f);
+            AudioSource source = CouchGuys.Feedback.LocalEffectPool.RentAudio(m_explosionAudioPrefab, position,
+                m_explosionAudioPrefab.clip.length / pitch + .1f);
+            source.pitch = pitch;
             source.Play();
-            Destroy(source.gameObject, source.clip.length / source.pitch + .1f);
         }
 
         private void Update()

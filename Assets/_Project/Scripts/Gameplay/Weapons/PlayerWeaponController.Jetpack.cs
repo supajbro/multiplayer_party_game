@@ -69,14 +69,13 @@ namespace CouchGuys.Gameplay.Weapons
             return true;
         }
 
-        // Called by the owner motor before its ordinary grounded jump, so a ground
-        // jump cannot also activate the pack on its takeoff frame. A second press
-        // during flight stops thrust without triggering the overheat cooldown.
-        public void TryToggleJetpackInAir()
+        // True means this press requested a toggle. Do not also queue a landing jump.
+        public bool TryToggleJetpackInAir()
         {
-            if (!IsOwner || !IsClientInitialized || !CanFlyWithJetpack || m_jetpackMotor.IsGrounded) return;
-            if (!m_jetpackActive.Value && (m_jetpackFuel.Value <= 0f || m_jetpackCooldown.Value > 0f)) return;
+            if (!IsOwner || !IsClientInitialized || !CanFlyWithJetpack || m_jetpackMotor.IsGrounded) return false;
+            if (!m_jetpackActive.Value && (m_jetpackFuel.Value <= 0f || m_jetpackCooldown.Value > 0f)) return false;
             ToggleJetpackServerRpc();
+            return true;
         }
 
         [ServerRpc]

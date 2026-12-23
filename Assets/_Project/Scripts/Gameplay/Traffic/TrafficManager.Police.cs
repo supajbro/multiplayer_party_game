@@ -35,6 +35,8 @@ namespace CouchGuys.Gameplay.Traffic
             {
                 if (phase == Phase && !levelChanged) return;
                 Phase = phase;
+                foreach (var car in Cars)
+                    if (car != null) car.SetPursuitAudio(phase);
                 if (Target is PlayerHealth player && player != null)
                     player.NotifyWantedServer(phase, phase == PolicePhase.Clear ? 0 : Level);
             }

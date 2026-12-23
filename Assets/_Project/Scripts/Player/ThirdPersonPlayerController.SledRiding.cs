@@ -57,7 +57,11 @@ namespace CouchGuys.Player
             }
         }
 
-        private void OnDisable() => ClearSledPlatform();
+        private void OnDisable()
+        {
+            ClearJumpWindows();
+            ClearSledPlatform();
+        }
 
         private void RecordSledPlatformContact(Collider surface, Vector3 normal)
         {

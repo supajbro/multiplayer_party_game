@@ -14,6 +14,7 @@ namespace CouchGuys.Gameplay.Enemies
     [RequireComponent(typeof(MagneticHoverboardController))]
     public sealed class HoverboardRaider : NetworkBehaviour
     {
+        private PhysicsQueryBuffer m_queries;
         [Header("Saved crew prefabs (combat-only navigators)")]
         [SerializeField] private NetworkObject m_driverPrefab;
         [SerializeField] private NetworkObject m_pistolPrefab;
@@ -39,6 +40,8 @@ namespace CouchGuys.Gameplay.Enemies
         private readonly List<ThiefNavigator> m_crew = new(4);
         private readonly List<DamageRecord> m_damage = new();
         private NavMeshPath m_path;
+        private Vector3[] m_corners = new Vector3[16];
+        private int m_cornerCount;
         private readonly Dictionary<PlayerHealth, float> m_scores = new();
         private float m_nextTarget, m_switchAt, m_reactionUntil, m_nextPath, m_stuckSince, m_reverseUntil;
         private Vector3 m_progressPosition;
@@ -209,7 +212,7 @@ namespace CouchGuys.Gameplay.Enemies
             Vector3 origin = Board.WeaponOrigin;
             Vector3 delta = player.AimPoint - origin;
             if (DepotSafeZone.Intersects(origin, player.AimPoint)) return false;
-            foreach (var hit in Physics.RaycastAll(origin, delta.normalized, delta.magnitude, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var hit in m_queries.Raycast(origin, delta.normalized, delta.magnitude, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (Owns(hit.collider) || hit.collider.GetComponentInParent<PlayerHealth>() == player) continue;
                 // Occupied player vehicles are valid combat targets too.
@@ -235,10 +238,15 @@ namespace CouchGuys.Gameplay.Enemies
                 if (NavMesh.SamplePosition(transform.position, out var start, 6f, DepotSafeZone.ThiefAreaMask) &&
                     NavMesh.SamplePosition(destination, out var end, 6f, DepotSafeZone.ThiefAreaMask))
                     NavMesh.CalculatePath(start.position, end.position, DepotSafeZone.ThiefAreaMask, m_path);
+                while ((m_cornerCount = m_path.GetCornersNonAlloc(m_corners)) == m_corners.Length)
+                    m_corners = new Vector3[m_corners.Length * 2];
             }
             Vector3 waypoint = destination;
-            foreach (Vector3 corner in m_path.corners)
+            for (int i = 0; i < m_cornerCount; i++)
+            {
+                Vector3 corner = m_corners[i];
                 if (Vector3.ProjectOnPlane(corner - transform.position, Vector3.up).sqrMagnitude > 4f) { waypoint = corner; break; }
+            }
             Vector3 direction = Vector3.ProjectOnPlane(waypoint - transform.position, Vector3.up);
             float angle = Vector3.SignedAngle(transform.forward, direction, Vector3.up);
             if ((transform.position - m_progressPosition).sqrMagnitude > 1f)
@@ -249,7 +257,7 @@ namespace CouchGuys.Gameplay.Enemies
             float steering = Mathf.Clamp(angle / 40f, -1, 1) * (reverse ? -1 : 1);
             Vector3 heading = reverse ? -transform.forward : transform.forward;
             bool blocked = false;
-            foreach (var hit in Physics.SphereCastAll(transform.position + Vector3.up, .65f, heading, 3f, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var hit in m_queries.SphereCast(transform.position + Vector3.up, .65f, heading, 3f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (Owns(hit.collider) || hit.normal.y > .65f || hit.collider.GetComponentInParent<PlayerHealth>() != null) continue;
                 blocked = true; steering = Vector3.Dot(hit.normal, transform.right) > 0 ? 1 : -1; break;

@@ -94,6 +94,7 @@ namespace CouchGuys.Player
             couch != null && couch.IsSled ? SledGrabOrigin : transform.position;
         internal bool IsAvailableForServerCarry => IsSpawned && !HandsBusy &&
             !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.IsPushing) &&
+            !(TryGetComponent(out PlayerTruckInteractor patrol) && patrol.CurrentPatrol != null) &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             (!TryGetComponent(out PlayerHealth health) || health.IsAlive);
         internal bool IsValidServerCarrier => IsSpawned &&
@@ -102,6 +103,7 @@ namespace CouchGuys.Player
         NetworkObject ICouchCarrierServer.CarrierNetworkObject => NetworkObject;
         bool ICouchCarrierServer.IsCarrierAvailable => IsSpawned &&
             !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.IsPushing) &&
+            !(TryGetComponent(out PlayerTruckInteractor patrol) && patrol.CurrentPatrol != null) &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             (!TryGetComponent(out PlayerHealth health) || health.IsAlive);
 

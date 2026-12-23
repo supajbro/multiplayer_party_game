@@ -43,7 +43,6 @@ namespace CouchGuys.Player
         private Camera m_viewCamera;
         private CouchGuyAnimationDriver m_animationDriver;
         private Vector3 m_robotBaseLocalPosition;
-        private Vector3 m_robotBaseLocalScale;
         private Vector3 m_ringPivotBaseLocalPosition;
         private Quaternion m_ringBaseLocalRotation;
         private Vector3 m_ringFollowLocalPosition;
@@ -92,7 +91,6 @@ namespace CouchGuys.Player
             if (m_robotVisual != null)
             {
                 m_robotBaseLocalPosition = m_robotVisual.localPosition;
-                m_robotBaseLocalScale = m_robotVisual.localScale;
             }
             if (m_ringPivot != null) m_ringPivotBaseLocalPosition = m_ringPivot.localPosition;
 
@@ -137,7 +135,6 @@ namespace CouchGuys.Player
             if (m_robotVisual != null)
             {
                 m_robotVisual.localPosition = m_robotBaseLocalPosition;
-                m_robotVisual.localScale = m_robotBaseLocalScale;
             }
             if (m_ringPivot != null) m_ringPivot.localPosition = m_ringPivotBaseLocalPosition;
             if (m_hoverRing != null)
@@ -153,7 +150,8 @@ namespace CouchGuys.Player
         private void AnimateHover()
         {
             m_landingAge += Time.deltaTime;
-            float landing = m_landingAge < m_landingRecovery && (m_health == null || !m_health.IsKnockedDown)
+            float landing = m_landingAge < m_landingRecovery && !UI.GameSettings.ReducedMotion &&
+                (m_health == null || !m_health.IsKnockedDown)
                 ? -Mathf.Sin(Mathf.Clamp01(m_landingAge / m_landingRecovery) * Mathf.PI) *
                     m_landingCompression * m_landingStrength : 0f;
             float bob = m_health != null && m_health.IsKnockedDown ? 0f : Mathf.Sin(Time.time * m_settings.HoverBobFrequency + m_phase) *
@@ -161,9 +159,6 @@ namespace CouchGuys.Player
             if (m_robotVisual != null)
             {
                 m_robotVisual.localPosition = m_robotBaseLocalPosition + Vector3.up * (bob+landing+m_trolleyVisualOffset);
-                float squash = m_landingCompression > 0f ? -landing / m_landingCompression : 0f;
-                m_robotVisual.localScale = Vector3.Scale(m_robotBaseLocalScale,
-                    new Vector3(1f + squash * .035f, 1f - squash * .07f, 1f + squash * .035f));
                 VisualWorldOffset = m_robotVisual.parent.TransformVector(Vector3.up * (bob+landing));
             }
 

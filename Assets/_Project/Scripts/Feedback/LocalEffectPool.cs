@@ -13,6 +13,9 @@ namespace CouchGuys.Feedback
         [SerializeField, Min(1)] private int m_tracerLimit = 64;
         [SerializeField, Min(1)] private int m_weaponLimit = 32;
         [SerializeField, Min(1)] private int m_explosionLimit = 4;
+        [SerializeField, Min(1)] private int m_debrisLimit = 12;
+        [SerializeField, Min(1)] private int m_worldEffectLimit = 16;
+        [SerializeField, Min(1)] private int m_oneShotLimit = 24;
         [SerializeField, Min(0)] private int m_voiceWarmCount = 12;
         [SerializeField, Min(0)] private int m_projectileWarmCount = 4;
         [SerializeField, Min(0)] private int m_effectWarmCount = 2;
@@ -67,6 +70,15 @@ namespace CouchGuys.Feedback
             internal readonly InteractionAudioVoice Voice;
             internal readonly int Limit;
             internal float Expires;
+            internal LocalEffectPool Owner;
+            internal Renderer[] BlastRenderers;
+            internal MaterialPropertyBlock BlastProperties;
+
+            internal void ReturnAfter(float lifetime)
+            {
+                if (Owner == null) Destroy(Object, lifetime);
+                else Owner.Schedule(this, lifetime);
+            }
 
             internal Item(GameObject instance, Stack<Item> free, int limit)
             {
@@ -87,7 +99,7 @@ namespace CouchGuys.Feedback
                 foreach (var ps in Particles)
                     ps.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
                 Object.SetActive(false);
-                if (Free.Count < Limit) Free.Push(this);
+                if (Free != null && Free.Count < Limit) Free.Push(this);
                 else Destroy(Object);
             }
         }
@@ -105,7 +117,7 @@ namespace CouchGuys.Feedback
             var instance = Instantiate(prefab, m_inactive, false);
             instance.SetActive(false);
             instance.transform.SetParent(transform, false);
-            return new Item(instance, free, limit);
+            return new Item(instance, free, limit) { Owner = this };
         }
 
         private Item Take(GameObject prefab, int limit)
@@ -117,6 +129,52 @@ namespace CouchGuys.Feedback
                 if (item.Object != null) return item;
             }
             return Create(prefab, free, limit);
+        }
+
+        // Only retain idle copies. Concurrent effects can exceed the limit without
+        // cutting off a visible effect or a playing sound.
+        internal static Item RentWorld(GameObject prefab, Vector3 position, Quaternion rotation,
+            Vector3 scale, UnityEngine.SceneManagement.Scene debrisScene = default)
+        {
+            var pool = Current;
+            bool debris = debrisScene.IsValid();
+            if (pool == null || (debris && pool.gameObject.scene != debrisScene))
+            {
+                var copy = Instantiate(prefab, position, rotation);
+                if (debris) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(copy, debrisScene);
+                copy.transform.localScale = scale;
+                return new Item(copy, null, 0);
+            }
+            var item = pool.Take(prefab, debris ? pool.m_debrisLimit : pool.m_worldEffectLimit);
+            item.Object.transform.SetPositionAndRotation(position, rotation);
+            item.Object.transform.localScale = scale;
+            item.Object.SetActive(true);
+            return item;
+        }
+
+        internal static AudioSource RentAudio(AudioSource prefab, Vector3 position, float lifetime)
+        {
+            var pool = Current;
+            if (pool == null)
+            {
+                var copy = Instantiate(prefab, position, Quaternion.identity);
+                Destroy(copy.gameObject, lifetime);
+                return copy;
+            }
+            var item = pool.Take(prefab.gameObject, pool.m_oneShotLimit);
+            var source = item.Object.GetComponent<AudioSource>();
+            source.transform.SetPositionAndRotation(position, Quaternion.identity);
+            source.playOnAwake = prefab.playOnAwake;
+            source.loop = prefab.loop;
+            source.pitch = prefab.pitch;
+            source.volume = prefab.volume;
+            source.dopplerLevel = prefab.dopplerLevel;
+            source.spatialBlend = prefab.spatialBlend;
+            source.maxDistance = prefab.maxDistance;
+            source.minDistance = prefab.minDistance;
+            source.rolloffMode = prefab.rolloffMode;
+            pool.Activate(item, lifetime);
+            return source;
         }
 
         private void Warm(GameObject prefab, int count, int limit)
@@ -181,8 +239,13 @@ namespace CouchGuys.Feedback
 
         private void Activate(Item item, float lifetime)
         {
-            item.Expires = Time.time + Mathf.Max(.01f, lifetime);
             item.Object.SetActive(true);
+            Schedule(item, lifetime);
+        }
+
+        private void Schedule(Item item, float lifetime)
+        {
+            item.Expires = Time.time + Mathf.Max(.01f, lifetime);
             m_timed.Add(item);
         }
 

@@ -8,6 +8,7 @@ namespace CouchGuys.Feedback
     public sealed class PersistentAudioListener : MonoBehaviour
     {
         private static PersistentAudioListener s_instance;
+        internal static Transform Viewpoint => s_instance != null ? s_instance.m_target : null;
         private static bool s_quitting;
 
         [SerializeField] private AudioListener m_listener;

@@ -19,7 +19,7 @@ namespace CouchGuys.Gameplay.Enemies
         private static void ResetInstances() => Instances.Clear();
 
         internal bool IsLocalMusicThreat => isActiveAndEnabled && m_vehicle != null &&
-            m_vehicle.IsClientInitialized && m_vehicle.IsSpawned && !m_vehicle.IsDestroyed;
+            (m_patrol == null || m_patrol.OnDuty) && m_vehicle.IsClientInitialized && m_vehicle.IsSpawned && !m_vehicle.IsDestroyed;
 
         private void OnEnable() => Instances.Add(this);
 

@@ -97,13 +97,21 @@ namespace CouchGuys.Gameplay.Traffic
             CaptureSimulationDefaults();
             ApplyVisualVariant(0);
             m_health.OnChange += OnHealthChanged;
+            m_cabin.OnChange += CabinChanged;
             m_destroyed.OnChange += OnDestroyedChanged;
         }
 
-        private void OnEnable() => CouchGuys.ProceduralGeneration.TunnelPlayerBarrier.AllowTraffic(this);
+        private void OnEnable()
+        {
+            m_contacts.Invalidate();
+            CouchGuys.ProceduralGeneration.TunnelPlayerBarrier.AllowTraffic(this);
+        }
+
+        private void OnTransformChildrenChanged() => m_contacts.Invalidate();
 
         private void OnDestroy()
         {
+            m_cabin.OnChange -= CabinChanged;
             m_health.OnChange -= OnHealthChanged;
             m_destroyed.OnChange -= OnDestroyedChanged;
             if (m_runtimeTyreMaterial != null) Destroy(m_runtimeTyreMaterial);
@@ -123,6 +131,7 @@ namespace CouchGuys.Gameplay.Traffic
         public override void OnStartClient()
         {
             base.OnStartClient();
+            m_patrol?.ApplyCabin(IsDestroyed ? 15 : m_cabin.Value, OfficerDown || IsDestroyed);
             if (!IsServerInitialized) m_rigidbody.isKinematic = true;
             OnHealthChanged(0f, m_health.Value, false);
             ApplyDestroyedVisual(m_destroyed.Value);
@@ -138,6 +147,7 @@ namespace CouchGuys.Gameplay.Traffic
         public override void OnStopServer()
         {
             m_serverDriving = false;
+            m_patrol?.ReleaseDriver();
             base.OnStopServer();
         }
 
@@ -169,6 +179,7 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void ApplyVisualVariant(int visualVariant)
         {
+            m_contacts.Invalidate();
             if (m_visualVariants != null && m_visualVariants.Length > 0)
             {
                 int selectedIndex = Mathf.Abs(visualVariant) % m_visualVariants.Length;
@@ -493,7 +504,11 @@ namespace CouchGuys.Gameplay.Traffic
             m_health.Value = 0f;
             m_destroyed.Value = true;
             if (IsOrdinaryTraffic) TrafficManager.ReportCasualty(offender, true);
-            else if (m_patrol != null) m_patrol.ReportDestroyed();
+            else if (m_patrol != null)
+            {
+                m_patrol.ReleaseDriver();
+                m_patrol.ReportDestroyed();
+            }
             m_serverDriving = false;
             m_wheelSteering.Value = 0f;
             if (damageCharacters) ApplyExplosionDamage();
@@ -529,8 +544,8 @@ namespace CouchGuys.Gameplay.Traffic
                 if (player != null && m_explosionVictims.Add(player.GetInstanceID()))
                 {
                     Vector3 direction = player.transform.position - transform.position;
-                    player.ApplyDamageServer(m_settings.ExplosionDamage, direction,
-                        m_settings.ExplosionKnockback);
+                    player.ApplyExplosionDamageServer(m_settings.ExplosionDamage, direction,
+                        m_settings.ExplosionKnockback, m_settings.ExplosionLift);
                     continue;
                 }
                 ThiefHealth thief = hit.GetComponentInParent<ThiefHealth>();
@@ -674,6 +689,13 @@ namespace CouchGuys.Gameplay.Traffic
         [Server]
         internal void PlaySplatServer(Vector3 position) => PlaySplatObserversRpc(position);
 
+        [ObserversRpc]
+        internal void PatrolShotObserversRpc(bool right, Vector3 end,
+            FishNet.Transporting.Channel channel = FishNet.Transporting.Channel.Unreliable)
+        {
+            if (m_patrol != null) m_patrol.ShowShot(right, end);
+        }
+
         // Client-only execution: the host hears the observer event exactly once.
         [ObserversRpc]
         private void PlaySplatObserversRpc(Vector3 position) => m_audio.PlaySplat(position);
@@ -687,7 +709,7 @@ namespace CouchGuys.Gameplay.Traffic
 
         private void OnDestroyedChanged(bool previous, bool next, bool asServer)
         {
-            if (next) ApplyDestroyedVisual(true);
+            if (next) { ApplyDestroyedVisual(true); m_patrol?.ApplyCabin(15, true); }
             if (IsClientInitialized) m_audio.SetEngineRunning(!next);
         }
 

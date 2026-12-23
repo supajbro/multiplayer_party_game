@@ -33,6 +33,7 @@ namespace CouchGuys.Gameplay.Weapons
         private PlayerStamina m_stamina;
         private PlayerSpeedBoost m_speedBoost;
         private DeliveryManager m_delivery;
+        private NeighbourhoodMap m_navigation;
         private GameObject m_canvasRoot;
         private bool m_hudBuilt;
         private bool m_hiddenForDispatcher, m_activeBeforeDispatcher;
@@ -62,6 +63,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_stamina = GetComponent<PlayerStamina>();
             m_speedBoost = GetComponent<PlayerSpeedBoost>();
             m_carrier = GetComponent<PlayerCouchCarrier>();
+            m_navigation = GetComponent<NeighbourhoodMap>();
         }
 
         private void Update()
@@ -220,10 +222,15 @@ namespace CouchGuys.Gameplay.Weapons
         {
             if (m_view.m_deliveryTimerTemplate == null) return;
             int carriedId = m_carrier != null && m_carrier.CarriedCouch != null ? m_carrier.CarriedCouch.DeliveryId : 0;
+            int primary = m_navigation != null && m_navigation.PrimaryDeliveryId > 0
+                ? m_navigation.PrimaryDeliveryId : carriedId;
+            string cycle = m_navigation != null && m_navigation.CanCycleCargo
+                ? m_navigation.CycleControl : null;
             if (m_delivery != null)
-                foreach (var job in m_delivery.Deliveries)
+                foreach (var job in m_sortedDeliveries)
                     if (m_deliveryTimers.TryGetValue(job.Id, out var timer))
-                        timer.Present(m_view, m_delivery.GetRemainingTime(job), job.Duration, job.Id == carriedId);
+                        timer.Present(m_view, m_delivery.GetRemainingTime(job), job.Duration, job.Id == primary,
+                            m_navigation != null && m_navigation.IsOnboard(job.Id), primary > 0, cycle);
 
             if (m_delivery != null && m_seenFailureSequence != m_delivery.DeliveryFailureSequence)
             {
@@ -247,11 +254,10 @@ namespace CouchGuys.Gameplay.Weapons
                 if (m_deliveryTimers.ContainsKey(job.Id)) continue;
                 var timer = Instantiate(template, template.transform.parent, false);
                 timer.Bind(job.Id, $"{job.Id:00}");
+                timer.ShowIdentifier(true);
                 timer.gameObject.SetActive(true);
                 m_deliveryTimers.Add(job.Id, timer);
             }
-            foreach (var job in m_sortedDeliveries)
-                m_deliveryTimers[job.Id].ShowIdentifier(m_sortedDeliveries.Count > 1);
             m_removedTimers.Clear();
             foreach (var entry in m_deliveryTimers)
                 if (!m_delivery.TryGetDelivery(entry.Key, out _))
@@ -275,13 +281,16 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_delivery == null || m_sortedDeliveries.Count == 0) return;
             var camera = CouchGuys.Networking.NetworkPlayerOwnership.LocalPlayer?.PlayerCamera;
             m_pingBounds.Clear();
+            // Reserve the true destination first when several pings share an edge.
+            for (int priority = 0; priority <= 2; priority++)
             foreach (var job in m_sortedDeliveries)
             {
+                var timer = m_deliveryTimers[job.Id];
+                if (timer.Priority != priority) continue;
                 var ping = m_delivery.GetHousePing(job.DestinationIndex);
                 Vector3 viewport = camera != null && ping != null
                     ? camera.WorldToViewportPoint(ping.ClaimAnchor())
                     : new Vector3(.5f, .93f, 1f);
-                var timer = m_deliveryTimers[job.Id];
                 timer.Place(viewport, m_pingBounds, m_view.m_deliveryTimerSpacing);
             }
         }

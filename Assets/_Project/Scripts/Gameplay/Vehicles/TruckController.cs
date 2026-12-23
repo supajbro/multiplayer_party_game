@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CouchGuys.Player;
+using CouchGuys.Gameplay.Delivery;
 using CouchGuys.Gameplay.Couch;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Traffic;
@@ -25,6 +26,8 @@ namespace CouchGuys.Gameplay.Vehicles
         [Header("References")]
         [SerializeField] private Rigidbody m_rigidbody;
         [SerializeField] private Transform m_visualModel;
+        [SerializeField, Range(0f, .08f)] private float m_crashSquash = .045f;
+        private readonly Feedback.VisualSquash m_crashShape = new();
         [SerializeField] private Transform m_cameraTarget;
         [SerializeField] private Transform[] m_seatAnchors;
         [SerializeField] private Vector3 m_seatedRootOffset = new(0f, -.8f, 0f);
@@ -187,8 +190,21 @@ namespace CouchGuys.Gameplay.Vehicles
             }
         }
 
-        private void OnEnable() => ActiveTrucks.Add(this);
-        private void OnDisable() => ActiveTrucks.Remove(this);
+        private readonly VehicleContactCache m_trafficContacts = new();
+        internal VehicleContactCache TrafficContacts => m_trafficContacts.Refresh(m_rigidbody, true);
+
+        private void OnTransformChildrenChanged() => m_trafficContacts.Invalidate();
+
+        private void OnEnable()
+        {
+            m_trafficContacts.Invalidate();
+            ActiveTrucks.Add(this);
+        }
+        private void OnDisable()
+        {
+            m_crashShape.Stop();
+            ActiveTrucks.Remove(this);
+        }
         private void OnDestroy()
         {
             m_health.OnChange -= OnHealthChanged;
@@ -234,6 +250,8 @@ namespace CouchGuys.Gameplay.Vehicles
                 TurretAim(index).Value = Vector2.zero;
             }
             for (int index = 0; index < MaximumSeats; index++) SetOccupant(index, null);
+            m_driverChoseDelivery = false;
+            m_selectedDelivery.Value = 0;
             m_loadedCouches.Clear();
             int capacity = Mathf.Min(m_settings.CargoCapacity, m_cargoPoints != null ? m_cargoPoints.Length : 0);
             for (int index = 0; index < capacity; index++) m_loadedCouches.Add(null);
@@ -425,7 +443,10 @@ namespace CouchGuys.Gameplay.Vehicles
                 m_turretFire[seatIndex - 1] = false;
             switch (seatIndex)
             {
-                case 0: m_driver.Value = occupant; break;
+                case 0:
+                    m_driver.Value = occupant;
+                    if (occupant != null) RefreshCargoSelection();
+                    break;
                 case 1: m_frontPassenger.Value = occupant; break;
                 case 2: m_rearPassengerLeft.Value = occupant; break;
                 case 3: m_rearPassengerRight.Value = occupant; break;
@@ -543,6 +564,7 @@ namespace CouchGuys.Gameplay.Vehicles
             if (slot < 0 || GetCargoPoint(slot) == null ||
                 !couch.LoadIntoTruckServer(this, slot, m_settings.CouchLoadingDuration)) return false;
             m_loadedCouches[slot] = couch.NetworkObject;
+            RefreshCargoSelection();
             return true;
         }
 
@@ -574,6 +596,7 @@ namespace CouchGuys.Gameplay.Vehicles
             if (!mount) return true;
             if (!couch.LoadIntoTruckServer(this, slot, m_settings.CouchLoadingDuration)) return false;
             m_loadedCouches[slot] = couch.NetworkObject;
+            RefreshCargoSelection();
             return true;
         }
 
@@ -581,46 +604,111 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             if (!IsServerInitialized) return;
             for (int slot = 0; slot < m_loadedCouches.Count; slot++)
-                if (m_loadedCouches[slot] == couch.NetworkObject) m_loadedCouches[slot] = null;
+                if (m_loadedCouches[slot] == couch.NetworkObject)
+                {
+                    m_loadedCouches[slot] = null;
+                    RefreshCargoSelection();
+                    break;
+                }
+        }
+
+        private readonly SyncVar<int> m_selectedDelivery = new();
+        public int SelectedDelivery => m_selectedDelivery.Value;
+        private DeliveryManager m_cargoManager;
+        private bool m_driverChoseDelivery;
+
+        // Only the server can choose a load. Keep the choice through driver exit and unloading.
+        internal void RefreshCargoSelection(bool cycle = false)
+        {
+            if (!IsServerInitialized || IsGetawayTruck) return;
+            if (LoadedCouchCount == 0)
+            {
+                m_selectedDelivery.Value = 0;
+                m_driverChoseDelivery = false;
+                return;
+            }
+            if (m_cargoManager == null) m_cargoManager = FindFirstObjectByType<DeliveryManager>();
+            int current = SelectedDelivery, first = 0, next = 0, urgent = 0;
+            uint deadline = uint.MaxValue;
+            float distance = float.PositiveInfinity;
+            bool found = false;
+            for (int i = 0; m_cargoManager != null && i < m_loadedCouches.Count; i++)
+            {
+                var obj = m_loadedCouches[i];
+                if (obj == null || !obj.TryGetComponent(out CouchCarryController couch) ||
+                    !m_cargoManager.TryGetDelivery(couch.DeliveryId, out var job) || job.Couch != obj ||
+                    job.Status != DeliveryState.Transport) continue;
+                var destination = m_cargoManager.GetDestination(job.DestinationIndex);
+                if (destination == null || !destination.CanReceiveDelivery) continue;
+                int id = job.Id;
+                found |= current == id;
+                if (first == 0 || id < first) first = id;
+                if (id > current && (next == 0 || id < next)) next = id;
+                float range = (destination.DropPosition.position - transform.position).sqrMagnitude;
+                if (job.DeadlineTick < deadline || (job.DeadlineTick == deadline && range < distance))
+                {
+                    urgent = id;
+                    deadline = job.DeadlineTick;
+                    distance = range;
+                }
+            }
+            if (!found) m_driverChoseDelivery = false;
+            if (cycle && found)
+            {
+                m_selectedDelivery.Value = next != 0 ? next : first;
+                m_driverChoseDelivery = true;
+            }
+            else if (!found || (!m_driverChoseDelivery && Driver == null))
+                m_selectedDelivery.Value = urgent;
         }
 
         [Server]
         private bool TryUnloadFirstCouchServer(PlayerTruckInteractor player)
         {
-            if (IsHoverTruck)
+            int slot = FindUnloadSlot(player);
+            if (slot < 0) return false;
+            var couch = m_loadedCouches[slot].GetComponent<CouchCarryController>();
+            if (couch.IsCargoTransitioning) return false;
+            GetCouchUnloadPose(couch, slot, out Vector3 position, out Quaternion rotation);
+            m_loadedCouches[slot] = null;
+            RefreshCargoSelection();
+            couch.UnloadFromTruckServer(position, rotation, m_settings.CouchUnloadingDuration);
+            return true;
+        }
+
+        private int FindUnloadSlot(PlayerTruckInteractor player)
+        {
+            int slot = -1;
+            float nearest = float.PositiveInfinity;
+            for (int i = 0; i < m_loadedCouches.Count; i++)
             {
-                int nearestSlot = -1;
-                float nearestDistance = float.PositiveInfinity;
-                for (int index = 0; index < m_loadedCouches.Count; index++)
+                var obj = m_loadedCouches[i];
+                if (obj == null || !obj.TryGetComponent(out CouchCarryController candidate)) continue;
+                if (SelectedDelivery > 0 && candidate.DeliveryId == SelectedDelivery)
                 {
-                    if (m_loadedCouches[index] == null || GetCargoPoint(index) == null) continue;
-                    float distance = (player.transform.position - GetCargoPoint(index).position).sqrMagnitude;
-                    if (distance >= nearestDistance) continue;
-                    nearestDistance = distance;
-                    nearestSlot = index;
+                    slot = i;
+                    break;
                 }
-                if (nearestSlot < 0 || !m_loadedCouches[nearestSlot].TryGetComponent(out CouchCarryController selected) || selected.IsCargoTransitioning) return false;
-                GetCouchUnloadPose(selected, nearestSlot, out Vector3 selectedPosition, out Quaternion selectedRotation);
-                m_loadedCouches[nearestSlot] = null;
-                selected.UnloadFromTruckServer(selectedPosition, selectedRotation, m_settings.CouchUnloadingDuration);
-                return true;
+                if (!IsHoverTruck)
+                {
+                    if (slot < 0) slot = i;
+                    continue;
+                }
+                var point = GetCargoPoint(i);
+                if (point == null) continue;
+                float range = (player.transform.position - point.position).sqrMagnitude;
+                if (range >= nearest) continue;
+                slot = i;
+                nearest = range;
             }
-            for (int slot = 0; slot < m_loadedCouches.Count; slot++)
-            {
-                NetworkObject couchObject = m_loadedCouches[slot];
-                if (couchObject == null || !couchObject.TryGetComponent(out CouchCarryController couch)) continue;
-                if (couch.IsCargoTransitioning) return false;
-                GetCouchUnloadPose(couch, slot, out Vector3 position, out Quaternion rotation);
-                m_loadedCouches[slot] = null;
-                couch.UnloadFromTruckServer(position, rotation, m_settings.CouchUnloadingDuration);
-                return true;
-            }
-            return false;
+            return slot;
         }
 
         [Server]
         private void RecoverLoadedCouchesServer()
         {
+            m_selectedDelivery.Value = 0;
+            m_driverChoseDelivery = false;
             for (int slot = 0; slot < m_loadedCouches.Count; slot++)
             {
                 NetworkObject couchObject = m_loadedCouches[slot];
@@ -803,6 +891,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private void CrashFeedbackObserversRpc(Vector3 point, Vector3 normal, float strength)
         {
             if (m_gameFeel == null) return;
+            m_crashShape.Play(m_visualModel, normal, -m_crashSquash * Mathf.Lerp(.3f, 1f, strength), .32f);
             CouchGuys.Feedback.GameFeelWorldEffect.Play(m_gameFeel.CrashPrefab, point + normal * .03f, normal, strength);
             CouchGuys.Feedback.PlayerGameFeel.VehicleCrash(gameObject, normal, strength);
         }

@@ -15,7 +15,7 @@ namespace CouchGuys.Player
         private readonly SyncVar<uint> m_flameHopTick = new(uint.MaxValue);
         private FlameCouchController m_appliedFlameCouch;
         private bool m_flameApplied, m_flameExitPending, m_revealAligned, m_inFlight;
-        private NetworkTransform m_flameNetworkTransform;
+        private NetworkTransform m_seatNetworkTransform;
         private float m_nextFlameHop;
         private float m_nextFlameViewReport;
         private readonly Collider[] m_flameExitHits = new Collider[32];
@@ -34,8 +34,9 @@ namespace CouchGuys.Player
         }
         public int FlameCouchSeatIndex => m_flameSeat.Value;
         public bool HasFlameCouchInteraction { get; private set; }
-        public bool CanSitOnFlameCouch => IsSpawned && Owner != null && Owner.IsValid && Owner.IsActive &&
-            CurrentFlameCouch == null && CurrentTruck == null &&
+        public bool CanSitOnFlameCouch => CanTakeVehicleSeat;
+        private bool CanTakeVehicleSeat => IsSpawned && Owner != null && Owner.IsValid && Owner.IsActive &&
+            CurrentPatrol == null && CurrentFlameCouch == null && CurrentTruck == null &&
             TryGetComponent(out PlayerHealth health) && health.IsAlive && !health.IsKnockedDown && !health.IsReturningToRing &&
             !(TryGetComponent(out PlayerCouchCarrier carrier) && carrier.IsCarrying) &&
             !(TryGetComponent(out PlayerHoverboardInteractor board) && board.IsMounted) &&
@@ -43,7 +44,7 @@ namespace CouchGuys.Player
 
         private void InitializeFlameCouch()
         {
-            m_flameNetworkTransform = GetComponent<NetworkTransform>();
+            m_seatNetworkTransform = GetComponent<NetworkTransform>();
             m_flameCouch.OnChange += FlameCouchChanged;
             m_flameCouchId.OnChange += FlameCouchIdChanged;
             m_flameSeat.OnChange += FlameSeatChanged;
@@ -58,6 +59,7 @@ namespace CouchGuys.Player
         public override void OnStopClient()
         {
             m_rideMusic.Stop();
+            ApplyPatrolState(null);
             if (m_flameApplied) ApplyFlameCouchState(null);
             base.OnStopClient();
         }
@@ -275,10 +277,10 @@ namespace CouchGuys.Player
             m_inFlight = m_revealAligned = false;
             // Seat state supplies the pose on every peer. Independent world-space
             // packets describe an older couch pose and must not also move the rider.
-            if (m_flameNetworkTransform != null)
+            if (m_seatNetworkTransform != null)
             {
-                m_flameNetworkTransform.SetSynchronizePosition(!seated);
-                m_flameNetworkTransform.SetSynchronizeRotation(!seated);
+                m_seatNetworkTransform.SetSynchronizePosition(!seated);
+                m_seatNetworkTransform.SetSynchronizeRotation(!seated);
             }
             m_controller?.SetExternalControlPaused(seated);
             if (m_characterController != null) m_characterController.enabled = !seated;

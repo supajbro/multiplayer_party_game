@@ -16,6 +16,7 @@ namespace CouchGuys.Gameplay.Weapons
     {
         private const int HitBufferSize = 16;
 
+        private CouchGuys.Feedback.PlayerGameFeel m_gameFeel;
         [SerializeField] private Camera m_aimCamera;
         [SerializeField] private PlayerHealth m_ownerHealth;
         [SerializeField] private LayerMask m_hitMask = ~0;
@@ -25,6 +26,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void Awake()
         {
+            m_gameFeel = GetComponent<CouchGuys.Feedback.PlayerGameFeel>();
             m_aimCamera ??= GetComponentInChildren<Camera>(true);
             m_ownerHealth ??= GetComponent<PlayerHealth>();
         }
@@ -32,7 +34,7 @@ namespace CouchGuys.Gameplay.Weapons
         public ReticleTargetType Detect(float weaponRange)
         {
             if (m_aimCamera == null) return ReticleTargetType.Neutral;
-            Ray ray = CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera);
+            Ray ray = CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera, m_gameFeel);
             int count = Physics.RaycastNonAlloc(ray, m_hits,
                 weaponRange > 0f ? weaponRange : m_fallbackRange, m_hitMask,
                 QueryTriggerInteraction.Ignore);

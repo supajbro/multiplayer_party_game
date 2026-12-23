@@ -265,6 +265,33 @@ namespace CouchGuys.Tests.Editor
             }
         }
 
+        [Test]
+        public void DeliveryPingTransfersFocusWithoutLosingTheNumberOrCriticalTimer()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<PlayerWeaponHudView>("Assets/_Project/Prefabs/UI/PlayerWeaponHud.prefab");
+            var view = Object.Instantiate(prefab);
+            try
+            {
+                var timer = view.m_deliveryTimerTemplate;
+                timer.Bind(23, "23");
+                timer.ShowIdentifier(true);
+                timer.Present(view, 7.2f, 180f, true);
+                Assert.That(timer.transform.localScale.x, Is.GreaterThan(1f));
+                Assert.That(Get<TMPro.TMP_Text>(timer, "m_routeLabel").text, Is.EqualTo("DELIVER HERE"));
+                Assert.That(Get<TMPro.TMP_Text>(timer, "m_countdown").text, Is.EqualTo("00:08"));
+                timer.Present(view, 7f, 180f, false, true, true);
+                Assert.That(Get<TMPro.TMP_Text>(timer, "m_routeLabel").text, Is.EqualTo("ON BOARD"));
+                Assert.That(timer.transform.localScale.x, Is.EqualTo(1f));
+                timer.Present(view, 6f, 180f, false, false, true);
+                Assert.That(timer.GetComponent<CanvasGroup>().alpha, Is.LessThan(1f));
+                Assert.That(Get<TMPro.TMP_Text>(timer, "m_identifier").text, Is.EqualTo("23"));
+                timer.Present(view, 5f, 180f, false);
+                Assert.That(timer.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
+                Assert.That(timer.transform.localScale.x, Is.EqualTo(1f));
+            }
+            finally { Object.DestroyImmediate(view.gameObject); }
+        }
+
         [TestCase(1920, 1080)]
         [TestCase(1280, 720)]
         public void SnapshotReconstructsFiveDistinctPingTimersWithoutDuplicates(int width, int height)

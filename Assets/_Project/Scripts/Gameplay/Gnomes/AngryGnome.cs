@@ -12,6 +12,7 @@ namespace CouchGuys.Gameplay.Gnomes
     [DisallowMultipleComponent, RequireComponent(typeof(NetworkObject), typeof(NavMeshAgent))]
     public sealed class AngryGnome : NetworkBehaviour
     {
+        private PhysicsQueryBuffer m_queries;
         public const float MeleeDamage = 2f;
         [SerializeField] private AngryGnomeSettings m_settings;
         [SerializeField] private NavMeshAgent m_agent;
@@ -138,7 +139,7 @@ namespace CouchGuys.Gameplay.Gnomes
             {
                 // Keep the responsible thief locked even when another thief is closer.
                 float nearest = m_settings.ThiefSearchRadius * m_settings.ThiefSearchRadius;
-                foreach (Collider collider in Physics.OverlapSphere(transform.position,m_settings.ThiefSearchRadius,~0,QueryTriggerInteraction.Collide))
+                foreach (Collider collider in m_queries.OverlapSphere(transform.position,m_settings.ThiefSearchRadius,~0,QueryTriggerInteraction.Collide))
                 {
                     var thief = collider.GetComponentInParent<ThiefHealth>();
                     if (!Valid(thief)) continue;
@@ -230,7 +231,7 @@ namespace CouchGuys.Gameplay.Gnomes
         {
             Vector3 from=transform.position+Vector3.up*.45f;
             Vector3 aim=victim is PlayerHealth player?player.AimPoint:victim.transform.position+Vector3.up*.65f;
-            foreach(var hit in Physics.RaycastAll(from,(aim-from).normalized,(aim-from).magnitude,~0,QueryTriggerInteraction.Ignore))
+            foreach(var hit in m_queries.Raycast(from,(aim-from).normalized,(aim-from).magnitude,~0,QueryTriggerInteraction.Ignore))
             {
                 if(hit.collider.GetComponentInParent<AngryGnome>()!=null || GardenGnome.ResolveInstigator(hit.collider)==victim)continue;
                 return false;
@@ -285,10 +286,7 @@ namespace CouchGuys.Gameplay.Gnomes
             var settings=m_settings!=null?m_settings.ShatterSettings:null;
             settings??=Resources.Load<GardenGnomeSettings>(GardenGnomeSettings.ResourcesPath);
             if(settings==null || settings.FracturedPrefab==null)return;
-            var debris=Instantiate(settings.FracturedPrefab,position,rotation);
-            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(debris.gameObject,gameObject.scene);
-            debris.transform.localScale=scale;
-            debris.Play(settings,direction,seed);
+            GardenGnomeDebris.Spawn(settings, gameObject.scene, position, rotation, scale, direction, seed);
         }
         [ObserversRpc]
         private void GruntObserversRpc()

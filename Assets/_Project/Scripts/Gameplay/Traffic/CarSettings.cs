@@ -29,6 +29,7 @@ namespace CouchGuys.Gameplay.Traffic
         [Header("Explosion")]
         [SerializeField, Min(0f)] private float m_explosionDamage = 38f;
         [SerializeField, Min(0f)] private float m_explosionKnockback = 18f;
+        [SerializeField, Min(0f)] private float m_explosionLift = 10f;
         [SerializeField, Min(0f)] private float m_explosionRadius = 6f;
 
         public float MaximumHealth => m_maximumHealth;
@@ -45,6 +46,7 @@ namespace CouchGuys.Gameplay.Traffic
         public float CollisionDamageCooldown => m_collisionDamageCooldown;
         public float ExplosionDamage => m_explosionDamage;
         public float ExplosionKnockback => m_explosionKnockback;
+        public float ExplosionLift => m_explosionLift;
         public float ExplosionRadius => m_explosionRadius;
 
 #if UNITY_EDITOR

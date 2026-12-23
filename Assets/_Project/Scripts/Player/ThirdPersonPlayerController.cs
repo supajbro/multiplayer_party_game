@@ -40,7 +40,13 @@ namespace CouchGuys.Player
 
         [Header("Jumping And Gravity")]
         [SerializeField, Min(0f)] private float m_jumpHeight = 1.2f;
+        [SerializeField, Range(0f, .25f)] private float m_coyoteSeconds = .10f;
+        [SerializeField, Range(0f, .25f)] private float m_jumpBufferSeconds = .12f;
+        private double m_ledgeUntil = double.NegativeInfinity;
+        private double m_bufferUntil = double.NegativeInfinity;
         [SerializeField] private float m_gravity = -25f;
+        [SerializeField, Min(1f)] private float m_deathFallGravityMultiplier = 2.5f;
+        private PlayerHealth m_playerHealth;
         [SerializeField, Min(0f)] private float m_groundedForce = 2f;
         [SerializeField, Min(0f)] private float m_terminalVelocity = 50f;
 
@@ -54,6 +60,7 @@ namespace CouchGuys.Player
         [SerializeField, Min(0f)] private float m_knockbackDamping = 8f;
 
         private Gameplay.Weapons.PlayerWeaponController m_jetpackInventory;
+        private bool m_touchingWall;
         private bool m_jetpackWasFlying;
         private CharacterController m_characterController;
         private PlayerSpeedBoost m_speedBoost;
@@ -111,12 +118,15 @@ namespace CouchGuys.Player
 
         private void ApplyVerticalBounce(float height)
         {
+            ClearJumpWindows();
+            m_playerHealth?.StretchOnTakeoff();
             m_verticalVelocity = Mathf.Sqrt(2f * -m_gravity * height);
             m_externalVelocity.y = 0f;
         }
 
         public void SetMovementLocked(bool locked)
         {
+            if (locked) ClearJumpWindows();
             m_movementLocked = locked;
             m_currentSpeed = 0f;
             MovementIntent = Vector3.zero;
@@ -124,6 +134,7 @@ namespace CouchGuys.Player
 
         public void SetExternalControlPaused(bool paused)
         {
+            ClearJumpWindows();
             if (paused) ClearSledPlatform();
             m_externalControlPaused = paused;
             m_groundNormal = Vector3.zero;
@@ -134,6 +145,7 @@ namespace CouchGuys.Player
 
         public void ApplyExternalImpulse(Vector3 impulse, bool vehicleImpact = false)
         {
+            if (vehicleImpact || impulse.y > 0f) ClearJumpWindows();
             if (vehicleImpact)
             {
                 // A vehicle establishes a new travel direction; old impulses and
@@ -242,6 +254,7 @@ namespace CouchGuys.Player
 
         internal void ApplyGrappleFlick(Vector3 impulse, float maximumSpeed, float duration, float drag, float gravity)
         {
+            ClearJumpWindows();
             // Put upward momentum in the motor's gravity-integrated velocity,
             // rather than letting impact damping erase it during takeoff.
             Vector3 velocity = m_externalVelocity + MovementIntent.normalized * m_currentSpeed +
@@ -325,6 +338,7 @@ namespace CouchGuys.Player
 
         public void Teleport(Vector3 position, Quaternion rotation)
         {
+            ClearJumpWindows();
             ClearSledPlatform();
             GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.ResetTraversal();
             if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
@@ -359,6 +373,7 @@ namespace CouchGuys.Player
             m_trolleyInteractor=GetComponent<PlayerShoppingTrolleyInteractor>();
             m_hoverboardInteractor=GetComponent<PlayerHoverboardInteractor>();
             m_characterController = GetComponent<CharacterController>();
+            m_playerHealth = GetComponent<PlayerHealth>();
             m_speedBoost = GetComponent<PlayerSpeedBoost>();
             m_jetpackInventory = GetComponent<Gameplay.Weapons.PlayerWeaponController>();
 
@@ -380,6 +395,7 @@ namespace CouchGuys.Player
             }
             if (m_teammateCarrier != null && m_teammateCarrier.HeldByTeammate)
             {
+                ClearJumpWindows();
                 if (!m_wasHeld)
                 {
                     ClearSledPlatform();
@@ -394,9 +410,10 @@ namespace CouchGuys.Player
                 return;
             }
             m_wasHeld = false;
-            if (WaitForCatapultTakeoff()) return;
+            if (WaitForCatapultTakeoff()) { ClearJumpWindows(); return; }
             if (m_input.AimingCouch && !CatapultInFlight)
             {
+                ClearJumpWindows();
                 MovementIntent = Vector3.zero;
                 m_currentSpeed = 0f;
                 m_verticalVelocity = 0f;
@@ -424,10 +441,47 @@ namespace CouchGuys.Player
                 (CatapultInFlight || m_worldGrappleActive ? 0f : Time.time < m_grappleFlightUntil ? m_grappleFlightDrag : m_knockbackDamping) * Time.deltaTime);
         }
 
+        private void ClearJumpWindows() => m_ledgeUntil = m_bufferUntil = double.NegativeInfinity;
+
+        private bool ConsumeJump(bool pressed, double now)
+        {
+            if (m_movementLocked || !m_input.CanRequestJump || m_fountainTakeoffPending ||
+                CatapultInFlight || Time.time < m_vehicleImpactUntil)
+            {
+                ClearJumpWindows();
+                return false;
+            }
+
+            bool grounded = IsGrounded;
+            bool thrusting = m_jetpackInventory != null && m_jetpackInventory.JetpackActive;
+            if (thrusting || m_worldGrappleActive || m_verticalVelocity > 0f || m_externalVelocity.y > 0f)
+                ClearJumpWindows();
+            else if (grounded)
+                m_ledgeUntil = now + m_coyoteSeconds;
+
+            // Only walking off an edge earns grace. A deliberate jump spends it immediately.
+            if (!thrusting && (grounded && (pressed || now <= m_bufferUntil) ||
+                pressed && m_coyoteSeconds > 0f && now <= m_ledgeUntil))
+            {
+                ClearJumpWindows();
+                return true;
+            }
+            if (!grounded && pressed)
+            {
+                ClearJumpWindows();
+                // A pack toggle owns this press even while waiting for the server.
+                if (m_jetpackInventory != null && m_jetpackInventory.TryToggleJetpackInAir()) return false;
+                if (!thrusting && !m_worldGrappleActive && m_verticalVelocity <= 0f && m_jumpBufferSeconds > 0f)
+                    m_bufferUntil = now + m_jumpBufferSeconds;
+            }
+            return false;
+        }
+
         private void UpdateVerticalMovement()
         {
             if (!CatapultInFlight && Gameplay.Weapons.BalloonLiftEffect.TryGetRiseSpeed(this, out float balloonRiseSpeed))
             {
+                ClearJumpWindows();
                 if (m_worldGrappleActive) SetWorldGrapple(false, default, null);
                 m_verticalVelocity = balloonRiseSpeed;
                 m_externalVelocity.y = 0f;
@@ -435,8 +489,7 @@ namespace CouchGuys.Player
                 m_fountainTakeoffPending = false;
                 return;
             }
-            if (!m_movementLocked && !IsGrounded && m_input.JumpPressedThisFrame)
-                m_jetpackInventory?.TryToggleJetpackInAir();
+            bool jump = ConsumeJump(m_input.JumpPressedThisFrame, Time.timeAsDouble);
             bool flying = !CatapultInFlight && m_jetpackInventory != null && m_jetpackInventory.JetpackActive &&
                 m_jetpackInventory.CanFlyWithJetpack;
             if (flying)
@@ -460,9 +513,10 @@ namespace CouchGuys.Player
                 m_grappleFlightUntil = 0f;
             }
 
-            if (!m_fountainTakeoffPending && !m_movementLocked && IsGrounded && m_input.JumpPressedThisFrame)
+            if (jump)
             {
                 m_verticalVelocity = Mathf.Sqrt(m_jumpHeight * BoostJump * -2f * m_gravity);
+                m_playerHealth?.StretchOnTakeoff();
                 GetComponent<CouchGuys.Feedback.PlayerGameFeel>()?.Takeoff();
                 if (m_jumpAudioSource != null && m_jumpClip != null)
                 {
@@ -473,10 +527,17 @@ namespace CouchGuys.Player
             }
 
             m_fountainTakeoffPending = false;
-            if (m_verticalVelocity > -m_terminalVelocity)
-            {
-                m_verticalVelocity += m_gravity * (Time.time < m_grappleFlightUntil ? m_grappleFlightGravity : 1f) * Time.deltaTime;
-            }
+            ApplyGravity(m_playerHealth != null && m_playerHealth.IsDowned, Time.deltaTime);
+        }
+
+        private void ApplyGravity(bool dead, float dt)
+        {
+            if (m_verticalVelocity <= -m_terminalVelocity) return;
+            float gravityScale = Time.time < m_grappleFlightUntil ? m_grappleFlightGravity : 1f;
+            // Keep the launch arc until the apex, including lift from ordinary impacts.
+            if (dead && !IsGrounded && m_verticalVelocity + m_externalVelocity.y <= 0f)
+                gravityScale = m_deathFallGravityMultiplier;
+            m_verticalVelocity = Mathf.Max(-m_terminalVelocity, m_verticalVelocity + m_gravity * gravityScale * dt);
         }
 
         private void UpdateHorizontalMovement()
@@ -611,9 +672,13 @@ namespace CouchGuys.Player
             // Walking off, jumping and collisions with ordinary ground release the platform.
             ClearSledPlatform();
             // Only supporting contacts from this Move may ground the next frame.
+            bool wasGrounded = IsGrounded;
             m_groundNormal = Vector3.zero;
             m_attemptedVelocity = displacement / Mathf.Max(.0001f, Time.deltaTime);
+            m_wallContact = false;
             m_characterController.Move(displacement);
+            m_touchingWall = m_wallContact;
+            if (!wasGrounded && IsGrounded) m_playerHealth?.SquashOnLanding(-m_verticalVelocity);
         }
 
         private float CalculateUphillSpeedMultiplier(Vector3 movementDirection)
@@ -661,8 +726,14 @@ namespace CouchGuys.Player
                 face.normal.y > 0.001f && Vector3.Dot(face.normal, normal) > 0.98f;
         }
 
+        private bool m_wallContact;
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
+            if (Mathf.Abs(hit.normal.y) < .3f)
+            {
+                m_wallContact = true;
+                if (!m_touchingWall) m_playerHealth?.SquashAtWall(hit.normal, -Vector3.Dot(m_attemptedVelocity, hit.normal));
+            }
             if (Mathf.Abs(hit.normal.y) < .55f && hit.collider.TryGetComponent(out PicketFencePanel panel))
             {
                 Vector3 outward = Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized;

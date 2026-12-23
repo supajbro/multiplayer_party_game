@@ -32,6 +32,7 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private PlayerHealth m_health;
         [SerializeField] private PlayerCouchCarrier m_couchCarrier;
         [SerializeField] private CouchGuyAnimationDriver m_animationDriver;
+        private CouchGuys.Feedback.PlayerGameFeel m_gameFeel;
         [SerializeField] private Camera m_aimCamera;
         [SerializeField] private Transform[] m_weaponModels = new Transform[WeaponCount];
         [SerializeField] private Transform[] m_muzzles = new Transform[WeaponCount];
@@ -129,7 +130,7 @@ namespace CouchGuys.Gameplay.Weapons
         public bool CanHandleWeaponServer => m_wheelieSettings == null && IsServerInitialized && m_health != null && m_health.IsAlive &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             !m_health.IsKnockedDown && !(m_couchCarrier != null && m_couchCarrier.HandsBusy) &&
-            !(TryGetComponent(out PlayerTruckInteractor truck) && (truck.CurrentTruck != null || truck.CurrentFlameCouch != null));
+            !(TryGetComponent(out PlayerTruckInteractor truck) && (truck.CurrentPatrol != null || truck.CurrentTruck != null || truck.CurrentFlameCouch != null));
         public int SelectedHotbarSlot => Mathf.Clamp(m_selectedHotbarSlot.Value, 0, InventorySlotCount - 1);
         public int GetInventoryWeaponIndex(int slot) => slot >= 0 && slot < m_inventory.Count ? m_inventory[slot] : -1;
         public ReticleSettings CurrentReticleSettings => GetWeaponReticle(m_equippedIndex.Value);
@@ -144,6 +145,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_health ??= GetComponent<PlayerHealth>();
             m_couchCarrier ??= GetComponent<PlayerCouchCarrier>();
             m_animationDriver ??= GetComponent<CouchGuyAnimationDriver>();
+            m_gameFeel = GetComponent<CouchGuys.Feedback.PlayerGameFeel>();
             m_aimCamera ??= GetComponentInChildren<Camera>(true);
             m_effects ??= GetComponent<PlayerWeaponEffects>();
             m_audio ??= GetComponent<WeaponAudioEmitter>();
@@ -328,7 +330,7 @@ namespace CouchGuys.Gameplay.Weapons
             }
 
             Ray ray = m_aimCamera != null
-                ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera)
+                ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera, m_gameFeel)
                 : new Ray(transform.position + Vector3.up * 1.2f, transform.forward);
             int weaponIndex = m_equippedIndex.Value;
             int predictedMagazine = ValidIndex(weaponIndex)
@@ -339,6 +341,7 @@ namespace CouchGuys.Gameplay.Weapons
             {
                 Vector3 muzzle = GetMuzzlePosition(weaponIndex, m_health.AimPoint);
                 m_audio?.PlayShot(weapon.Type == PlayerWeaponType.BalloonGun ? m_balloonSettings.ShotAudioProfile : weapon.Type, muzzle, m_muzzles[weaponIndex]);
+                m_gameFeel?.WeaponShot(weapon);
                 m_pendingLocalShots[weaponIndex]++;
                 if (weapon.Type == PlayerWeaponType.AssaultRifle)
                 {
@@ -953,6 +956,7 @@ namespace CouchGuys.Gameplay.Weapons
                     nearest.collider.GetComponentInParent<TrafficVehicleController>();
                 if (trafficVehicle != null)
                 {
+                    if (trafficVehicle.HitPatrolWindow(new Ray(origin, direction), damage, m_health)) continue;
                     RecordImpact(trafficVehicle, nearest.point);
                     m_trafficVehicleDamage.TryGetValue(trafficVehicle, out float total);
                     m_trafficVehicleDamage[trafficVehicle] = total + damage;
@@ -1201,7 +1205,8 @@ namespace CouchGuys.Gameplay.Weapons
                 : muzzle;
             if (weapon?.Type != PlayerWeaponType.GnomeRailgun && !IsOwner && weapon != null)
                 m_audio?.PlayShot(weapon.Type == PlayerWeaponType.BalloonGun ? m_balloonSettings.ShotAudioProfile : weapon.Type, visualMuzzle, m_muzzles[weaponIndex]);
-            if (IsClientInitialized) m_effects?.PlayShot(weapon, visualMuzzle, ends, normals, surfaces, IsOwner);
+            // The owner already received recoil alongside predicted shot audio.
+            if (IsClientInitialized) m_effects?.PlayShot(weapon, visualMuzzle, ends, normals, surfaces, false);
             m_animationDriver?.PlayWeaponShot(weaponIndex == (int)PlayerWeaponType.GnomeRailgun ? PlayerWeaponType.Shotgun : weaponIndex == (int)PlayerWeaponType.BalloonGun ? PlayerWeaponType.Pistol : (PlayerWeaponType)weaponIndex);
             m_faceExpression ??= GetComponent<RobotFaceExpressionController>();
             m_faceExpression?.NotifyShot((PlayerWeaponType)weaponIndex);

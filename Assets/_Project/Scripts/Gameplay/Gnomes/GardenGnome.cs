@@ -105,10 +105,8 @@ namespace CouchGuys.Gameplay.Gnomes
         private void PlayBreak(Vector3 direction, uint seed)
         {
             if (m_settings == null || m_settings.FracturedPrefab == null) return;
-            GardenGnomeDebris debris = Instantiate(m_settings.FracturedPrefab, transform.position, transform.rotation);
-            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(debris.gameObject, gameObject.scene);
-            debris.transform.localScale = transform.lossyScale;
-            debris.Play(m_settings, direction, seed);
+            GardenGnomeDebris.Spawn(m_settings, gameObject.scene, transform.position, transform.rotation,
+                transform.lossyScale, direction, seed);
         }
 
         private void OnCollisionEnter(Collision collision) => HandleCollision(collision);

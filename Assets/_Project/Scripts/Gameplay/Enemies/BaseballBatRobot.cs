@@ -99,9 +99,11 @@ namespace CouchGuys.Gameplay.Enemies
                 RecoverOutsideDepot(exterior);
                 return;
             }
-            if (!target.IsEnemyTargetable || !m_agent.enabled || !m_agent.isOnNavMesh)
+            if (!m_agent.enabled || !m_agent.isOnNavMesh)
             { m_swinging = false; StopMoving(); return; }
+            // A hit can knock down the aimed player before the rest of the arc connects.
             if (m_swinging) { StopMoving(); AdvanceSwingServer(); return; }
+            if (!target.IsEnemyTargetable) { StopMoving(); return; }
             Component body = TargetBody;
             if (!TryContactPoint(body, StrikeOrigin, out var contact)) { StopMoving(); return; }
             Vector3 forward = Vector3.ProjectOnPlane(contact - transform.position,Vector3.up);
@@ -197,15 +199,20 @@ namespace CouchGuys.Gameplay.Enemies
                 int steps = Mathf.Max(1,Mathf.CeilToInt((until-m_sampleAt)/.008f));
                 for (int i=0;i<=steps;i++)
                     BaseballBatCombat.Sweep(StrikeOrigin,transform,m_swingForward,Mathf.Lerp(m_sampleAt,until,i/(float)steps),
-                        m_settings.Bat,m_hitMask,m_victims,ApplyHitServer,m_swingBody);
+                        m_settings.Bat,m_hitMask,m_victims,ApplyHitServer);
                 m_sampleAt = until >= BaseballBatAssets.ActiveEnd ? float.PositiveInfinity : until;
             }
             if (age >= BaseballBatAssets.SwingDuration) m_swinging = false;
         }
         private void ApplyHitServer(Component target, Vector3 away, Vector3 point)
         {
-            if (!IsServerInitialized || Target == null || !Target.IsEnemyTargetable) return;
-            if (target != TargetBody && !(target is CouchGuys.Gameplay.Couch.CouchCarryController)) return;
+            if (!IsServerInitialized) return;
+            if (target is PlayerHealth player)
+            {
+                if (!player.IsEnemyTargetable || ResolveTargetBody(player) != player) return;
+            }
+            else if (target is not CouchGuys.Gameplay.Couch.CouchCarryController &&
+                     (target != TargetBody || Target == null || !Target.IsEnemyTargetable)) return;
             if (BaseballBatCombat.ApplyPlayerOrVehicleHitServer(target,away,m_settings.Bat)) PlayImpactObserversRpc();
         }
         internal void PlayDeathServer(Vector3 position)

@@ -9,6 +9,7 @@ namespace CouchGuys.Gameplay.Vehicles
 {
     public sealed partial class TruckController
     {
+        private PhysicsQueryBuffer m_queries;
         [Header("Hover Truck")]
         [SerializeField] private HoverTruckSettings m_hoverSettings;
         [SerializeField] private BoxCollider m_chassisCollider;
@@ -58,7 +59,7 @@ namespace CouchGuys.Gameplay.Vehicles
             float range = GetOccupant(seatIndex)?.GetComponent<PlayerWeaponController>()?.AssaultRifleDefinition?.Range ?? 55f;
             Vector3 target = cameraRay.GetPoint(range);
             float closest = range;
-            foreach (RaycastHit hit in Physics.RaycastAll(cameraRay, range, m_turretSettings.HitMask, QueryTriggerInteraction.Collide))
+            foreach (RaycastHit hit in m_queries.Raycast(cameraRay, range, m_turretSettings.HitMask, QueryTriggerInteraction.Collide))
             {
                 if (IgnoreHoverCollider(hit.collider) || hit.distance >= closest) continue;
                 if (hit.collider.isTrigger && RocketProjectile.FindDamageTarget(hit.collider) == null) continue;
@@ -99,7 +100,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 if (probe == null) continue;
                 float nearest = float.PositiveInfinity;
                 RaycastHit ground = default;
-                foreach (RaycastHit hit in Physics.RaycastAll(probe.position, Vector3.down,
+                foreach (RaycastHit hit in m_queries.Raycast(probe.position, Vector3.down,
                     m_hoverSettings.ProbeRange, m_hoverSettings.GroundMask, QueryTriggerInteraction.Ignore))
                 {
                     if (IgnoreHoverCollider(hit.collider) || hit.normal.y < .45f || hit.distance >= nearest) continue;

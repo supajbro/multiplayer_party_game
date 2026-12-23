@@ -13,7 +13,7 @@ using UnityEngine.AI;
 namespace CouchGuys.Testing
 {
     // Scene-only startup. All gameplay remains in the production authority and delivery systems.
-    public sealed class AITestController : MonoBehaviour
+    public sealed partial class AITestController : MonoBehaviour
     {
         [SerializeField] private GameObject m_localBootstrap;
         [SerializeField] private NetworkObject[] m_teammatePrefabs;
@@ -99,6 +99,13 @@ namespace CouchGuys.Testing
 
         private void Update()
         {
+#if UNITY_EDITOR
+            if (m_playtest != null)
+            {
+                m_playtest.Tick();
+                return;
+            }
+#endif
             if (m_network == null || !m_network.ServerManager.Started || m_team.Count != 4 ||
                 !m_deliveryManager.IsServerInitialized || Time.time < m_nextDispatch) return;
             m_nextDispatch = Time.time + m_dispatchRetryInterval;
@@ -124,9 +131,21 @@ namespace CouchGuys.Testing
             foreach (var bot in m_team) if (bot != null) { focus += bot.transform.position; count++; }
             if (count == 0) return;
             focus /= count;
-            if (m_deliveryManager.ActiveCouch != null) focus = m_deliveryManager.ActiveCouch.transform.position;
+            var couch = m_deliveryManager.ActiveCouch;
+            Vector3 offset = m_cameraOffset;
+#if UNITY_EDITOR
+            if (m_playtest != null)
+            {
+                int follow = SuburbsPlaytest.Follow;
+                if (follow != 0) couch = null;
+                if (follow >= 2 && follow - 2 < m_team.Count && m_team[follow - 2] != null)
+                    focus = m_team[follow - 2].transform.position;
+                offset *= SuburbsPlaytest.Zoom;
+            }
+#endif
+            if (couch != null) focus = couch.transform.position;
             var cameraTransform = m_spectatorCamera.transform;
-            cameraTransform.position = Vector3.Lerp(cameraTransform.position, focus + m_cameraOffset,
+            cameraTransform.position = Vector3.Lerp(cameraTransform.position, focus + offset,
                 1f - Mathf.Exp(-m_cameraSmoothing * Time.deltaTime));
             cameraTransform.LookAt(focus);
         }
@@ -139,6 +158,9 @@ namespace CouchGuys.Testing
 
         private void OnDestroy()
         {
+#if UNITY_EDITOR
+            m_playtest?.Shutdown();
+#endif
             if (m_network != null) m_network.SceneManager.OnClientLoadedStartScenes -= AddTestObserver;
             if (m_bootstrap != null) Destroy(m_bootstrap);
         }

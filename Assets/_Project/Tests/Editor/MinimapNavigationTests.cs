@@ -253,6 +253,69 @@ namespace CouchGuys.Tests.Editor
         }
 
         [Test]
+        public void SelectedDeliveryWinsOverSlotOrderForBothTrucks()
+        {
+            var truck = Create<TruckController>();
+            var slots = Get<SyncList<NetworkObject>>(truck, "m_loadedCouches");
+            foreach (int id in new[] { 11, 25, 3, 42 })
+            {
+                var couch = Create<CouchCarryController>();
+                SpawnForQuery(couch, id);
+                Get<SyncVar<int>>(couch, "m_deliveryId").Value = id;
+                slots.Add(couch.GetComponent<NetworkObject>());
+            }
+            var selected = Get<SyncVar<int>>(truck, "m_selectedDelivery");
+            selected.Value = 42;
+            var player = Create<PlayerTruckInteractor>();
+            Assert.That(Call(truck, "FindUnloadSlot", player), Is.EqualTo(3));
+            var hover = ScriptableObject.CreateInstance<HoverTruckSettings>();
+            try
+            {
+                Set(truck, "m_hoverSettings", hover);
+                Set(truck, "m_cargoPoints", new[] { player.transform, player.transform, player.transform, player.transform });
+                Assert.That(Call(truck, "FindUnloadSlot", player), Is.EqualTo(3));
+                selected.Value = 0;
+                Assert.That(Call(truck, "FindUnloadSlot", player), Is.EqualTo(0));
+            }
+            finally { Object.DestroyImmediate(hover); }
+        }
+
+        [Test]
+        public void DriverSeesOnlyCouchesCarriedOnTheirBoard()
+        {
+            var map = Map();
+            var rider = Map();
+            var board = Create<MagneticHoverboardController>();
+            SpawnForQuery(board, 2);
+            var couch = Create<CouchCarryController>();
+            SpawnForQuery(couch, 1);
+            var settings = ScriptableObject.CreateInstance<MagneticHoverboardSettings>();
+            var actors = (List<PlayerHealth>)PlayerHealth.Instances;
+            var health = rider.GetComponent<PlayerHealth>();
+            actors.Add(health);
+            try
+            {
+                settings.AllowDeckRiders = true;
+                Set(board, "m_settings", settings);
+                Set(board, "m_deckCollider", board.gameObject.AddComponent<BoxCollider>());
+                board.gameObject.SetActive(true);
+                Get<SyncVar<NetworkObject>>(Get<PlayerHoverboardInteractor>(map, "m_hoverboardInteractor"), "m_board").Value = board.NetworkObject;
+                Get<SyncVar<NetworkObject>>(Get<PlayerCouchCarrier>(rider, "m_carrier"), "m_carriedCouch").Value = couch.NetworkObject;
+                var pose = Get<SyncVar<HoverboardRiderPose>>(Get<PlayerHoverboardInteractor>(rider, "m_hoverboardInteractor"), "m_deckPose");
+                Assert.That(Call(map, "IsTransportedByLocalPlayer", couch), Is.False);
+                pose.Value = new HoverboardRiderPose { Board = board.NetworkObject };
+                Assert.That(Call(map, "IsTransportedByLocalPlayer", couch), Is.True);
+                pose.Value = default;
+                Assert.That(Call(map, "IsTransportedByLocalPlayer", couch), Is.False);
+            }
+            finally
+            {
+                actors.Remove(health);
+                Object.DestroyImmediate(settings);
+            }
+        }
+
+        [Test]
         public void PrimaryDefaultsToEarliestRetainsChoiceCyclesAndRecoversAfterRemoval()
         {
             var first = Map();
@@ -289,7 +352,7 @@ namespace CouchGuys.Tests.Editor
             Get<List<int>>(map, "m_navigationIds").AddRange(new[] { 10, 20 });
             var label = marker.GetComponentInChildren<Text>(true);
             Call(map, "StyleDeliveryMarker", marker, label, 20, true, false);
-            Assert.That(label.text, Is.EqualTo("2"));
+            Assert.That(label.text, Is.EqualTo("20"));
             Assert.That(marker.GetComponent<Image>().enabled, Is.True);
             float secondarySize = marker.sizeDelta.x;
             Call(map, "StyleDeliveryMarker", marker, label, 20, true, true);

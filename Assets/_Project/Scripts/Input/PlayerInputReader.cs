@@ -100,7 +100,8 @@ namespace CouchGuys.Input
         public bool VehicleShootHeld => !MenuBlocked && (m_shootAction?.IsPressed() ?? false);
         public Vector2 Look => !GameplaySuppressed ? AdjustedLook() : Vector2.zero;
         private Vector2 AdjustedLook() => CouchGuys.UI.GameSettings.AdjustLook(m_lookAction?.ReadValue<Vector2>() ?? Vector2.zero, m_lookAction?.activeControl?.device is Gamepad);
-        public bool JumpPressedThisFrame => !GameplaySuppressed && (m_jumpAction?.WasPressedThisFrame() ?? false);
+        internal bool CanRequestJump => isActiveAndEnabled && !GameplaySuppressed && Time.timeScale > 0f;
+        public bool JumpPressedThisFrame => CanRequestJump && (m_jumpAction?.WasPressedThisFrame() ?? false);
         // Downed movement is suppressed, but the give-up hold must remain available.
         public bool GiveUpHeld => isActiveAndEnabled && !MenuBlocked && !m_emoteWheelOpen &&
             Application.isFocused && Time.timeScale > 0f && (Keyboard.current?.spaceKey.isPressed ?? false);

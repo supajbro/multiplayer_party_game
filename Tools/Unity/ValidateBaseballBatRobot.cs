@@ -162,9 +162,9 @@ public static class ValidateBaseballBatRobot
         target.transform.position=new Vector3(30,0,41.5f);Physics.SyncTransforms();
         var arcVictims=new HashSet<Component>();int arcHits=0;
         foreach(float t in new[]{0f,.32f,.58f,BaseballBatAssets.ActiveStart-.001f,BaseballBatAssets.ActiveEnd+.001f,BaseballBatAssets.SwingDuration})
-            BaseballBatCombat.Sweep(arcAttacker.transform.position+Vector3.up*1.05f,arcAttacker.transform,Vector3.forward,t,settings.Bat,~0,arcVictims,(victim,direction,point)=>arcHits++,target);
+            BaseballBatCombat.Sweep(arcAttacker.transform.position+Vector3.up*1.05f,arcAttacker.transform,Vector3.forward,t,settings.Bat,~0,arcVictims,(victim,direction,point)=>arcHits++);
         Check(arcHits==0,"Shared player/enemy bat physics cannot hit during warning, wind-up, follow-through or recovery");
-        for(int i=0;i<3;i++)BaseballBatCombat.Sweep(arcAttacker.transform.position+Vector3.up*1.05f,arcAttacker.transform,Vector3.forward,BaseballBatAssets.ImpactTime,settings.Bat,~0,arcVictims,(victim,direction,point)=>arcHits++,target);
+        for(int i=0;i<3;i++)BaseballBatCombat.Sweep(arcAttacker.transform.position+Vector3.up*1.05f,arcAttacker.transform,Vector3.forward,BaseballBatAssets.ImpactTime,settings.Bat,~0,arcVictims,(victim,direction,point)=>arcHits++);
         Check(arcHits==1,"Authored strike arc hits at contact and deduplicates repeated samples/compound colliders");
         Object.Destroy(arcAttacker);target.transform.position=new Vector3(0,0,55);Physics.SyncTransforms();
         var robot=Object.Instantiate(settings.Prefab,new Vector3(0,0,40),Quaternion.identity);robot.ConfigureServer(settings,target);host.ServerManager.Spawn(robot.NetworkObject);
@@ -176,7 +176,7 @@ public static class ValidateBaseballBatRobot
         Check(target.CurrentHealth==target.MaximumHealth,"Network enemy's visible anticipation is a damage-free escape warning");
         until=Time.realtimeSinceStartup+8;while(target.CurrentHealth==target.MaximumHealth&&Time.realtimeSinceStartup<until)yield return null;
         Check(Mathf.Approximately(target.CurrentHealth,target.MaximumHealth-settings.Bat.Damage),"Existing active sweep hits the locked player once for the bat's configured damage");
-        Check(innocent.CurrentHealth==innocent.MaximumHealth,"Nearby unselected player takes no bat damage");
+        Check(innocent.CurrentHealth==innocent.MaximumHealth,"Player outside the swing takes no bat damage");
         Check(robot.SwingSequence==1,"Only one swing before the shared two-second cooldown");
         yield return new WaitForSeconds(.15f);
         var peer=Robots(remote).FirstOrDefault(r=>r.NetworkObject.ObjectId==robot.NetworkObject.ObjectId);

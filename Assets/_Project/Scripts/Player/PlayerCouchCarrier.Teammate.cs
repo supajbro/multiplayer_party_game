@@ -69,7 +69,7 @@ namespace CouchGuys.Player
             m_allowTeammateGrabs && IsSpawned && !IsCarrying && m_catapultAim.Value.w == 0 &&
             TryGetComponent(out PlayerHealth hp) && hp.IsAlive && !hp.IsKnockedDown && !hp.IsReturningToRing &&
             (hp.IsAiTeammate || Owner.IsValid) &&
-            !(TryGetComponent(out PlayerTruckInteractor truck) && (truck.CurrentTruck != null || truck.CurrentFlameCouch != null)) &&
+            !(TryGetComponent(out PlayerTruckInteractor truck) && (truck.CurrentPatrol != null || truck.CurrentTruck != null || truck.CurrentFlameCouch != null)) &&
             !(TryGetComponent(out PlayerHoverboardInteractor board) && board.IsMounted) &&
             !(TryGetComponent(out PlayerShoppingTrolleyInteractor cart) && (cart.IsPushing || cart.RidingTrolley != null)) &&
             !TryGetComponent<WheelieController>(out _);

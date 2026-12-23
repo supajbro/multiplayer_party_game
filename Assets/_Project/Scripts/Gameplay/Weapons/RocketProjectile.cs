@@ -14,6 +14,7 @@ namespace CouchGuys.Gameplay.Weapons
     /// <summary>Server-only swept projectile simulation; clients receive transforms and one VFX event.</summary>
     public sealed class RocketProjectile : NetworkBehaviour
     {
+        private PhysicsQueryBuffer m_queries;
         [SerializeField] private ExplosionVfxSet m_explosionPrefab;
         [SerializeField] private AudioSource m_flightAudio;
         private PlayerHealth m_shooter;
@@ -83,7 +84,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (distance < .00001f) return false;
             float closest = float.PositiveInfinity;
             // All hits avoids dropping a wall behind the owner's many colliders in a fixed buffer.
-            foreach (RaycastHit hit in Physics.SphereCastAll(origin, m_weapon.ProjectileCollisionRadius,
+            foreach (RaycastHit hit in m_queries.SphereCast(origin, m_weapon.ProjectileCollisionRadius,
                          delta / distance, distance, m_mask, QueryTriggerInteraction.Collide))
             {
                 if (!IsCollisionTarget(hit.collider) || hit.distance >= closest) continue;
@@ -115,7 +116,7 @@ namespace CouchGuys.Gameplay.Weapons
                 }
             }
             // Sphere casts do not report starting overlaps.
-            foreach (Collider collider in Physics.OverlapSphere(transform.position,
+            foreach (Collider collider in m_queries.OverlapSphere(transform.position,
                          m_weapon.ProjectileCollisionRadius, m_mask, QueryTriggerInteraction.Collide))
             {
                 if (!IsCollisionTarget(collider)) continue;
@@ -164,7 +165,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_exploded = true; // Set before any damage callback can trigger death/drop/despawn behaviour.
             Component direct = FindDamageTarget(directCollider);
             m_impacts.Clear();
-            foreach (Collider collider in Physics.OverlapSphere(position, m_weapon.ExplosionRadius,
+            foreach (Collider collider in m_queries.OverlapSphere(position, m_weapon.ExplosionRadius,
                          m_mask, QueryTriggerInteraction.Collide))
             {
                 Component target = FindDamageTarget(collider);

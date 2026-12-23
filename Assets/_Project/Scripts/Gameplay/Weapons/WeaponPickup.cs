@@ -32,6 +32,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         [SerializeField] private PlayerWeaponType m_weaponType;
         [SerializeField] private HealingItemSettings m_healingItem;
+        [SerializeField, Range(0f, .35f)] private float m_pickupPopSeconds = .16f;
         [Tooltip("Optional downed flyer. Its jetpack is collectible only after landing; the body remains for cleanup.")]
         [SerializeField] private CouchGuys.Gameplay.Enemies.JetpackFlyerController m_jetpackRecoverySource;
         [Header("Sled Cargo")]
@@ -344,9 +345,54 @@ namespace CouchGuys.Gameplay.Weapons
                 return true;
             }
             UnmountFromSledServer();
+            PickupPopObserversRpc(player.NetworkObject);
             Despawn(NetworkObject);
             player.PlayPickupAudioServer();
             return true;
+        }
+
+        // Keep the server claim and despawn immediate. Only the last visible mesh
+        // poses travel to the collector, with no copied colliders or network objects.
+        [ObserversRpc]
+        private void PickupPopObserversRpc(NetworkObject collector)
+        {
+            if (collector == null || !collector.isActiveAndEnabled || m_pickupPopSeconds <= 0f ||
+                UI.GameSettings.ReducedMotion) return;
+            var parts = new List<(Mesh mesh, Material material, int submesh, Matrix4x4 pose, int layer)>();
+            foreach (var renderer in GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!renderer.enabled || !renderer.isVisible || !renderer.TryGetComponent(out MeshFilter filter) ||
+                    filter.sharedMesh == null) continue;
+                var materials = renderer.sharedMaterials;
+                for (int i = 0; i < Mathf.Min(materials.Length, filter.sharedMesh.subMeshCount); i++)
+                    if (materials[i] != null)
+                        parts.Add((filter.sharedMesh, materials[i], i, renderer.localToWorldMatrix, renderer.gameObject.layer));
+            }
+            if (parts.Count > 0)
+                collector.StartCoroutine(DrawPickup(collector.transform, transform.position, parts, m_pickupPopSeconds));
+        }
+
+        private static System.Collections.IEnumerator DrawPickup(Transform collector, Vector3 start,
+            List<(Mesh mesh, Material material, int submesh, Matrix4x4 pose, int layer)> parts, float duration)
+        {
+            float began = Time.time;
+            yield return null;
+            while (collector != null && Time.time - began < duration && !UI.GameSettings.ReducedMotion)
+            {
+                float t = (Time.time - began) / duration;
+                float pop = Mathf.Sin(t * Mathf.PI);
+                Vector3 position = Vector3.Lerp(start, collector.position + Vector3.up, t * t) + Vector3.up * (.24f * pop);
+                float size = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.28f, 1f, t));
+                Vector3 scale = size * new Vector3(1f - .05f * pop, 1f + .1f * pop, 1f - .05f * pop);
+                Matrix4x4 motion = Matrix4x4.TRS(position, Quaternion.identity, scale) * Matrix4x4.Translate(-start);
+                foreach (var part in parts)
+                {
+                    if (part.mesh == null || part.material == null) continue;
+                    var draw = new RenderParams(part.material) { layer = part.layer };
+                    Graphics.RenderMesh(draw, part.mesh, part.submesh, motion * part.pose);
+                }
+                yield return null;
+            }
         }
     }
 }

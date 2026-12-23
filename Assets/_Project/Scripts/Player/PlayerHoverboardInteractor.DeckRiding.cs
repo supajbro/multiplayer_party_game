@@ -32,7 +32,7 @@ namespace CouchGuys.Player
             obj.TryGetComponent(out MagneticHoverboardController board) && board.AllowsDeckRiders ? board : null;
         private bool CanRideDeck => !IsMounted && !GameplaySessionController.IsServerGameOver &&
             (!TryGetComponent(out PlayerHealth health) || health.IsAlive && !health.IsKnockedDown) &&
-            (!TryGetComponent(out PlayerTruckInteractor truck) || truck.CurrentTruck == null) &&
+            (!TryGetComponent(out PlayerTruckInteractor truck) || truck.CurrentPatrol == null && truck.CurrentTruck == null) &&
             (!TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) || !trolley.IsPushing && trolley.RidingTrolley == null);
         private static bool FiniteDeck(Vector3 p) => float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z);
         private void InitializeDeckRiding() => m_deckPose.OnChange += OnDeckPoseChanged;

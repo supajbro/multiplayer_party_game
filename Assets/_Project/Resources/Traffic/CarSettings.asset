@@ -31,4 +31,5 @@ MonoBehaviour:
   m_collisionDamageCooldown: 0.65
   m_explosionDamage: 60
   m_explosionKnockback: 25
+  m_explosionLift: 10
   m_explosionRadius: 12

@@ -1,3 +1,4 @@
+using CouchGuys.Feedback;
 using System.Collections;
 using System.Collections.Generic;
 using CouchGuys.Gameplay.Weapons;
@@ -30,7 +31,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private bool m_weaponRestCaptured;
         private float m_nextBlastTime;
         private int m_blastSequence;
-        private readonly Dictionary<int, GameObject> m_blastVisuals = new();
+        private readonly Dictionary<int, LocalEffectPool.Item> m_blastVisuals = new();
         public MagneticHoverboardSettings WeaponSettings => DriverSettings;
         internal void ResetCaptureWeaponCooldown() => m_nextBlastTime = 0f;
         public bool CanShoot => !IsDestroyed && WeaponSettings != null && WeaponSettings.WeaponEnabled && m_weaponMuzzle != null;
@@ -84,7 +85,7 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             nearest = default;
             float closest = float.PositiveInfinity;
-            foreach (var hit in Physics.SphereCastAll(origin, Mathf.Max(.01f, WeaponSettings.BlastProjectileRadius),
+            foreach (var hit in m_queries.SphereCast(origin, Mathf.Max(.01f, WeaponSettings.BlastProjectileRadius),
                 direction, distance, WeaponSettings.BlastHitMask, QueryTriggerInteraction.Collide))
             {
                 if (IgnoreWeaponCollider(hit.collider, shooter) || hit.distance >= closest) continue;
@@ -155,7 +156,7 @@ namespace CouchGuys.Gameplay.Vehicles
             var wait = new WaitForFixedUpdate();
             while (IsServerInitialized && remaining > 0f)
             {
-                foreach (Collider collider in Physics.OverlapSphere(position, Mathf.Max(.01f, WeaponSettings.BlastProjectileRadius),
+                foreach (Collider collider in m_queries.OverlapSphere(position, Mathf.Max(.01f, WeaponSettings.BlastProjectileRadius),
                     WeaponSettings.BlastHitMask, QueryTriggerInteraction.Collide))
                     if (!IgnoreWeaponCollider(collider, shooter))
                     { DetonateBlastServer(id, position, shooter); yield break; }
@@ -189,21 +190,23 @@ namespace CouchGuys.Gameplay.Vehicles
         {
             // Deduplicate across colliders AND across the entire lifetime of this explosion.
             var damaged = new HashSet<Component>();
+            var targets = new Dictionary<Component, Vector3>();
             float started = Time.time;
             var wait = new WaitForFixedUpdate();
             while (IsServerInitialized)
             {
                 float elapsed = Time.time - started;
-                DamageBlastTargets(position, BlastRadiusAtTime(Mathf.Min(elapsed, BlastLifetime)), shooter, damaged);
+                DamageBlastTargets(position, BlastRadiusAtTime(Mathf.Min(elapsed, BlastLifetime)), shooter, damaged, targets);
                 if (elapsed >= BlastLifetime) yield break;
                 yield return wait;
             }
         }
 
-        private void DamageBlastTargets(Vector3 position, float radius, NetworkObject shooter, HashSet<Component> damaged)
+        private void DamageBlastTargets(Vector3 position, float radius, NetworkObject shooter, HashSet<Component> damaged,
+            Dictionary<Component, Vector3> targets)
         {
-            var targets = new Dictionary<Component, Vector3>();
-            foreach (Collider collider in Physics.OverlapSphere(position, radius,
+            targets.Clear();
+            foreach (Collider collider in m_queries.OverlapSphere(position, radius,
                 WeaponSettings.BlastHitMask, QueryTriggerInteraction.Collide))
             {
                 if (IgnoreWeaponCollider(collider, shooter)) continue;
@@ -212,7 +215,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 Vector3 point = collider.ClosestPoint(position);
                 bool blocked = false;
                 Vector3 delta = point - position;
-                foreach (var obstruction in Physics.RaycastAll(position, delta.normalized, delta.magnitude,
+                foreach (var obstruction in m_queries.Raycast(position, delta.normalized, delta.magnitude,
                     WeaponSettings.BlastHitMask, QueryTriggerInteraction.Ignore))
                 {
                     if (IgnoreWeaponCollider(obstruction.collider, shooter) ||
@@ -256,63 +259,87 @@ namespace CouchGuys.Gameplay.Vehicles
                 clipIndex < 0 || clipIndex >= WeaponSettings.ShotClips.Length) return;
             AudioClip clip = WeaponSettings.ShotClips[clipIndex];
             if (clip == null) return;
-            AudioSource voice = Instantiate(WeaponSettings.ShotVoicePrefab, origin, Quaternion.identity);
+            AudioSource voice = LocalEffectPool.RentAudio(WeaponSettings.ShotVoicePrefab, origin,
+                clip.length / Mathf.Max(.01f, Mathf.Abs(WeaponSettings.ShotVoicePrefab.pitch)) + .1f);
             voice.PlayOneShot(clip, WeaponSettings.ShotVolume);
-            Destroy(voice.gameObject, clip.length / Mathf.Max(.01f, Mathf.Abs(voice.pitch)) + .1f);
         }
 
         [ObserversRpc]
         private void LaunchBlastObserversRpc(int id, Vector3 origin, Vector3 direction)
         {
             if (WeaponSettings.BlastSpherePrefab == null) return;
-            GameObject visual = Instantiate(WeaponSettings.BlastSpherePrefab, origin, Quaternion.identity);
-            visual.transform.localScale = Vector3.one * (Mathf.Max(.01f, WeaponSettings.BlastProjectileRadius) * 2f);
+            var visual = RentSphere(origin, Mathf.Max(.01f, WeaponSettings.BlastProjectileRadius));
+            ReleaseProjectile(id);
             m_blastVisuals[id] = visual;
             StartCoroutine(MoveBlastVisual(id, visual, direction));
         }
 
-        private IEnumerator MoveBlastVisual(int id, GameObject visual, Vector3 direction)
+        private LocalEffectPool.Item RentSphere(Vector3 position, float radius)
+        {
+            var item = LocalEffectPool.RentWorld(WeaponSettings.BlastSpherePrefab, position,
+                Quaternion.identity, Vector3.one * (radius * 2f));
+            item.BlastRenderers ??= item.Object.GetComponentsInChildren<Renderer>();
+            item.BlastProperties ??= new MaterialPropertyBlock();
+            foreach (var renderer in item.BlastRenderers) renderer.SetPropertyBlock(null);
+            return item;
+        }
+
+        private void ReleaseProjectile(int id)
+        {
+            if (m_blastVisuals.Remove(id, out var item)) item.Release();
+        }
+
+        private IEnumerator MoveBlastVisual(int id, LocalEffectPool.Item visual, Vector3 direction)
         {
             float expires = Time.time + Mathf.Max(1f, WeaponSettings.BlastRange) / Mathf.Max(1f, WeaponSettings.BlastSpeed) + 2f;
-            while (visual != null && Time.time < expires)
+            // Impact may immediately reuse this sphere. Never move a returned projectile.
+            while (m_blastVisuals.TryGetValue(id, out var current) && current == visual)
             {
-                visual.transform.position += direction * (Mathf.Max(1f, WeaponSettings.BlastSpeed) * Time.deltaTime);
+                if (Time.time >= expires || visual.Object == null)
+                {
+                    ReleaseProjectile(id);
+                    yield break;
+                }
+                visual.Object.transform.position += direction * (Mathf.Max(1f, WeaponSettings.BlastSpeed) * Time.deltaTime);
                 yield return null;
             }
-            if (visual != null) Destroy(visual);
-            m_blastVisuals.Remove(id);
         }
 
         [ObserversRpc]
         private void BlastImpactObserversRpc(int id, Vector3 position)
         {
-            if (m_blastVisuals.TryGetValue(id, out GameObject projectile) && projectile != null) Destroy(projectile);
-            m_blastVisuals.Remove(id);
-            if (WeaponSettings.BlastSmokePrefab != null)
+            ReleaseProjectile(id);
+            var smoke = WeaponSettings.BlastSmokePrefab;
+            if (smoke != null)
             {
-                GameObject smoke = Instantiate(WeaponSettings.BlastSmokePrefab, position, Quaternion.identity);
-                Destroy(smoke, Mathf.Max(.1f, WeaponSettings.BlastSmokeLifetime));
+                LocalEffectPool.RentWorld(smoke, position, Quaternion.identity, smoke.transform.localScale)
+                    .ReturnAfter(Mathf.Max(.1f, WeaponSettings.BlastSmokeLifetime));
             }
             if (WeaponSettings.BlastSpherePrefab == null) return;
-            GameObject blast = Instantiate(WeaponSettings.BlastSpherePrefab, position, Quaternion.identity);
-            blast.transform.localScale = Vector3.one * (BlastRadiusAtTime(0f) * 2f);
-            // Scheduled destruction also covers controller disable/despawn interrupting the coroutine.
-            Destroy(blast, BlastLifetime + .1f);
-            StartCoroutine(ExpandBlastVisual(blast));
+            var item = RentSphere(position, BlastRadiusAtTime(0f));
+            // The scene pool owns the fade so despawning the board cannot strand the effect.
+            var fade = ExpandBlastVisual(item, BlastLifetime, BlastRadiusAtTime(0f),
+                Mathf.Max(.1f, WeaponSettings.BlastRadius), Mathf.Clamp(WeaponSettings.BlastGrowthDuration, .05f, BlastLifetime));
+            if (item.Owner != null) item.Owner.StartCoroutine(fade);
+            else
+            {
+                item.ReturnAfter(BlastLifetime + .1f);
+                StartCoroutine(fade);
+            }
         }
 
-        private IEnumerator ExpandBlastVisual(GameObject blast)
+        private static IEnumerator ExpandBlastVisual(LocalEffectPool.Item item, float duration,
+            float startRadius, float radius, float growth)
         {
             float started = Time.time;
-            float duration = BlastLifetime;
-            var renderers = blast.GetComponentsInChildren<Renderer>();
-            var properties = new MaterialPropertyBlock();
+            var blast = item.Object;
+            var properties = item.BlastProperties;
             while (blast != null)
             {
                 float elapsed = Time.time - started;
-                blast.transform.localScale = Vector3.one * (BlastRadiusAtTime(elapsed) * 2f);
+                blast.transform.localScale = Vector3.one * (Mathf.Lerp(startRadius, radius, Mathf.SmoothStep(0f, 1f, elapsed / growth)) * 2f);
                 float opacity = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(duration * .75f, duration, elapsed));
-                foreach (Renderer renderer in renderers)
+                foreach (Renderer renderer in item.BlastRenderers)
                 {
                     renderer.GetPropertyBlock(properties);
                     properties.SetFloat("_Opacity", opacity);
@@ -321,12 +348,12 @@ namespace CouchGuys.Gameplay.Vehicles
                 if (elapsed >= duration) break;
                 yield return null;
             }
-            if (blast != null) Destroy(blast);
+            item.Release();
         }
 
         private void ClearBlastVisuals()
         {
-            foreach (GameObject visual in m_blastVisuals.Values) if (visual != null) Destroy(visual);
+            foreach (var visual in m_blastVisuals.Values) visual.Release();
             m_blastVisuals.Clear();
         }
     }

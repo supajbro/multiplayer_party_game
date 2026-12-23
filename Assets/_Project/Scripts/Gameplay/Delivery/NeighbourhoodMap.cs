@@ -49,6 +49,12 @@ namespace CouchGuys.Gameplay.Delivery
         private readonly List<int> m_navigationIds = new();
         private readonly List<Vector2> m_destinationMarkerPositions = new();
         private int m_primaryDeliveryId = -1;
+        public int PrimaryDeliveryId => m_primaryDeliveryId;
+        public bool IsOnboard(int id) => m_navigationIds.Contains(id);
+        public bool CanCycleCargo => m_navigationIds.Count > 1 &&
+            (m_truckInteractor == null || m_truckInteractor.CurrentTruck == null || m_truckInteractor.IsDriver);
+        public string CycleControl => Gamepad.current != null && (Keyboard.current == null ||
+            Gamepad.current.lastUpdateTime > Keyboard.current.lastUpdateTime) ? "D-PAD > NEXT" : "[N]  NEXT";
         private PlayerTruckInteractor m_truckInteractor;
         private PlayerHoverboardInteractor m_hoverboardInteractor;
 
@@ -692,9 +698,19 @@ namespace CouchGuys.Gameplay.Delivery
                 couch.LoadedTruckObject == m_truckInteractor.CurrentTruck.NetworkObject) return true;
             if (couch.MountedSled != null && m_carrier != null &&
                 couch.MountedSled == m_carrier.CarriedSled) return true;
-            return couch.MountedHoverboardObject != null && m_hoverboardInteractor != null &&
-                m_hoverboardInteractor.CurrentBoard != null &&
-                couch.MountedHoverboardObject == m_hoverboardInteractor.CurrentBoard.NetworkObject;
+            if (m_hoverboardInteractor == null) return false;
+            var board = m_hoverboardInteractor.CurrentBoard ?? m_hoverboardInteractor.RidingBoard;
+            if (board == null) return false;
+            if (couch.MountedHoverboardObject == board.NetworkObject) return true;
+            var players = PlayerHealth.Instances;
+            for (int i = 0; i < players.Count; i++)
+            {
+                var rider = players[i];
+                if (rider != null && rider.TryGetComponent(out PlayerHoverboardInteractor ride) &&
+                    ride.RidingBoard == board && rider.TryGetComponent(out PlayerCouchCarrier carrier) &&
+                    carrier.CarriedCouch == couch) return true;
+            }
+            return false;
         }
 
         private DeliveryDestination PrimaryDestination => m_deliveryManager != null &&
@@ -730,8 +746,16 @@ namespace CouchGuys.Gameplay.Delivery
                 }
             // Stable numbering; retain the local choice until it leaves the valid set.
             m_navigationIds.Sort();
-            SelectPrimaryDestination(earliestId, m_input != null && m_input.CanNavigateDeliveries &&
-                m_cycleDestination != null && m_cycleDestination.WasPressedThisFrame());
+            bool cycle = CanCycleCargo && m_input != null && m_input.CanNavigateDeliveries &&
+                m_cycleDestination != null && m_cycleDestination.WasPressedThisFrame();
+            var truck = m_truckInteractor != null ? m_truckInteractor.CurrentTruck : null;
+            if (truck != null)
+            {
+                if (cycle) m_truckInteractor.CycleCargoServerRpc(truck.NetworkObject);
+                m_primaryDeliveryId = m_navigationIds.Contains(truck.SelectedDelivery) ? truck.SelectedDelivery : earliestId;
+                return;
+            }
+            SelectPrimaryDestination(earliestId, cycle);
         }
 
         private void SelectPrimaryDestination(int earliestId, bool cycle)
@@ -811,7 +835,7 @@ namespace CouchGuys.Gameplay.Delivery
             // Existing waypoint supplies the primary highlight/edge arrow; this marker adds its number.
             image.enabled = !primary;
             image.sprite = destination ? m_waypointSprite : m_pickupIcon != null ? m_pickupIcon : m_hud.View.m_deliveryCouchSprite;
-            image.color = destination ? new Color(1f, 0.85f, 0.25f, 0.75f) : Color.white;
+            image.color = destination && !primary ? new Color(.35f, .88f, 1f, .95f) : Color.white;
             image.preserveAspect = true;
             rect.localRotation = Quaternion.identity;
             rect.sizeDelta = destination ? Vector2.one * (primary ? 34f : 34f * m_secondaryDestinationScale) :
@@ -820,7 +844,10 @@ namespace CouchGuys.Gameplay.Delivery
             label.gameObject.SetActive(destination);
             if (destination)
             {
-                label.text = (m_navigationIds.IndexOf(id) + 1).ToString();
+                label.text = id.ToString("00");
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 9;
+                label.resizeTextMaxSize = primary ? 18 : 14;
                 label.color = primary ? Color.white : new Color(1f, 1f, 1f, 0.85f);
                 label.fontSize = primary ? 18 : 14;
             }

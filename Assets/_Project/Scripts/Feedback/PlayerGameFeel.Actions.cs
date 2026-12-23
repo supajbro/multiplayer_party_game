@@ -15,6 +15,9 @@ namespace CouchGuys.Feedback
         private float m_traversalIntensity, m_deliveryAge = 100f, m_nextCouchImpact;
         private Vector3 m_motionBasePosition;
         private Quaternion m_motionBaseRotation = Quaternion.identity;
+        private float m_shotAge, m_shotStart, m_shotPeak, m_shotWeight, m_shotDuration;
+        private bool m_heavyShot;
+        private float m_rumble;
 
         private bool CanReact => IsLocal && isActiveAndEnabled && m_camera != null &&
             m_camera.isActiveAndEnabled && Time.timeScale > 0f &&
@@ -39,12 +42,31 @@ namespace CouchGuys.Feedback
             if (!CanReact || weapon == null || weapon.CameraShake <= 0f) return;
             // Sustained railgun feedback is sampled continuously, never kicked per damage tick.
             if (weapon.Type == PlayerWeaponType.GnomeRailgun) return;
-            float weight = weapon.Type == PlayerWeaponType.Shotgun ? 1.4f :
-                weapon.Type == PlayerWeaponType.RocketLauncher ? 1.8f :
-                weapon.Type == PlayerWeaponType.AssaultRifle ? .35f : .65f;
-            weight *= Mathf.Clamp(weapon.CameraShake / .04f, 0f, 1.5f);
-            Kick(Vector3.left * (m_settings.WeaponKickDegrees * weight));
-            m_bumpVelocity += Vector3.back * (m_settings.WeaponBump * weight * 32f);
+            bool rocket = weapon.Type == PlayerWeaponType.RocketLauncher;
+            m_heavyShot = rocket || weapon.Type == PlayerWeaponType.Shotgun;
+            m_shotDuration = rocket ? .28f : m_heavyShot ? .22f : weapon.Automatic ? .115f : .16f;
+            // Restart from the current displacement. Bursts never add successive peaks.
+            m_shotAge = 0f;
+            m_shotStart = m_shotWeight;
+            m_shotPeak = Mathf.Min(weapon.CameraShake / .045f * (rocket ? 1.15f : 1f),
+                weapon.Automatic ? .65f : 3f);
+        }
+
+        private void StepCombatMotion(float dt)
+        {
+            m_rumble = Mathf.Max(0f, m_rumble - dt / Mathf.Max(.1f, m_settings.ExplosionRumbleSeconds));
+            if (m_shotPeak <= 0f) return;
+            m_shotAge += dt;
+            float attack = m_heavyShot ? .04f : .025f;
+            m_shotWeight = m_shotAge < attack
+                ? Mathf.SmoothStep(m_shotStart, m_shotPeak, m_shotAge / attack)
+                : Mathf.SmoothStep(m_shotPeak, 0f, (m_shotAge - attack) / (m_shotDuration - attack));
+            if (m_shotAge >= m_shotDuration) m_shotPeak = m_shotWeight = 0f;
+        }
+
+        private void ResetCombatMotion()
+        {
+            m_shotPeak = m_shotWeight = m_rumble = 0f;
         }
 
         private static PlayerGameFeel LocalFeel()
@@ -70,6 +92,8 @@ namespace CouchGuys.Feedback
             if (feel == null || !feel.CanReact) return;
             float strength = feel.Falloff(position, Mathf.Max(1f, radius) * feel.m_settings.ExplosionRangeMultiplier);
             if (strength <= 0f) return;
+            // Squared decay retains the distance falloff and caps overlapping blasts.
+            feel.m_rumble = Mathf.Max(feel.m_rumble, Mathf.Sqrt(strength));
             Vector3 away = feel.m_camera.transform.InverseTransformDirection(feel.transform.position - position);
             if (away.sqrMagnitude < .001f) away = Vector3.back;
             feel.m_bumpVelocity += away.normalized * (strength * feel.m_settings.ExplosionBump * 32f);
@@ -109,10 +133,11 @@ namespace CouchGuys.Feedback
         }
 
         // Central aim ray excludes cosmetic motion but retains the saved camera offset.
-        public static Ray AimRay(Camera camera)
+        public static Ray AimRay(Camera camera, PlayerGameFeel feel)
         {
-            var feel = camera.GetComponentInParent<PlayerGameFeel>();
-            if (feel == null || feel.m_cameraMotion == null || camera.transform.parent != feel.m_cameraMotion)
+            // NetworkPlayerOwnership detaches CameraRig, so its ancestors no longer include the player.
+            if (feel == null || feel.m_camera != camera || feel.m_cameraMotion == null ||
+                camera.transform.parent != feel.m_cameraMotion || feel.m_cameraMotion.parent == null)
                 return camera.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
             Transform rig = feel.m_cameraMotion.parent;
             Vector3 origin = rig.TransformPoint(feel.m_motionBasePosition +

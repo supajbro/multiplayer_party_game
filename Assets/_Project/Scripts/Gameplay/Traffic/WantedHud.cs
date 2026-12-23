@@ -27,6 +27,7 @@ namespace CouchGuys.Gameplay.Traffic
         public void Present(PolicePhase phase, int level)
         {
             bool evaded = phase == PolicePhase.Clear && m_phase != PolicePhase.Clear;
+            bool newDispatch = phase == PolicePhase.Dispatched && m_phase != phase;
             m_phase = phase;
             m_level = level;
             gameObject.SetActive(evaded || level > 0);
@@ -44,7 +45,7 @@ namespace CouchGuys.Gameplay.Traffic
             m_status.color = evaded ? m_clear : Color.white;
             if (phase == PolicePhase.Dispatched && Application.isPlaying && isActiveAndEnabled)
             {
-                if (!m_distantSiren.isPlaying) m_distantSiren.Play();
+                if (newDispatch) m_distantSiren.Play();
             }
             else m_distantSiren.Stop();
             Paint(false);

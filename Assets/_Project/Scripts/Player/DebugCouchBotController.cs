@@ -83,6 +83,9 @@ namespace CouchGuys.Player
         public bool IsAiTeammate => m_isInitialised;
         public int BotIndex => m_botIndex;
         public AiState State { get; private set; } = AiState.FollowPlayer;
+#if UNITY_EDITOR
+        public Vector3? PlaytestDestination { get; set; }
+#endif
 
         private void Awake()
         {
@@ -266,6 +269,18 @@ namespace CouchGuys.Player
                 return;
             }
 
+#if UNITY_EDITOR
+            if (PlaytestDestination is Vector3 waypoint)
+            {
+                if (m_supportAttached) LeaveSupportVehicle();
+                if (m_roleSettings != null && m_roleSettings.Role == AITeammateRole.Trolley)
+                    ReleaseTrolleyHelper();
+                ApproachVehicle(waypoint);
+                ApplyKnockback();
+                UpdateFacing();
+                return;
+            }
+#endif
             if (m_vehicleDrivingSettings != null && m_roleSettings != null &&
                 m_roleSettings.Role == AITeammateRole.HumanSupport)
             {

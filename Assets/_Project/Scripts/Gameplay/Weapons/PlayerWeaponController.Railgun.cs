@@ -68,7 +68,7 @@ namespace CouchGuys.Gameplay.Weapons
                 !CouchGuys.Networking.PlayerDebugMenu.IsOpen && !CouchGuys.Networking.GameplaySessionController.BlocksLocalInput &&
                 !CouchGuys.UI.DispatcherMenuController.IsLocalInteractionActive;
             if (!held && !m_sentRailgunHeld || held && m_sentRailgunHeld && Time.unscaledTime < m_nextRailgunInput) return;
-            Ray ray = m_aimCamera != null ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera) :
+            Ray ray = m_aimCamera != null ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera, m_gameFeel) :
                 new Ray(m_health.AimPoint, transform.forward);
             RequestRailgunInputServerRpc(held, ray.origin, ray.direction);
             m_sentRailgunHeld = held; m_nextRailgunInput = Time.unscaledTime + .1f;

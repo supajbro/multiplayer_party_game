@@ -54,6 +54,9 @@ MonoBehaviour:
   m_tracerLimit: 64
   m_weaponLimit: 32
   m_explosionLimit: 4
+  m_debrisLimit: 12
+  m_worldEffectLimit: 16
+  m_oneShotLimit: 24
   m_voiceWarmCount: 12
   m_projectileWarmCount: 4
   m_effectWarmCount: 2

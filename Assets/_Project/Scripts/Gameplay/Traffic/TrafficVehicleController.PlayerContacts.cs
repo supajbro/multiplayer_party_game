@@ -8,8 +8,9 @@ namespace CouchGuys.Gameplay.Traffic
 {
     public sealed partial class TrafficVehicleController
     {
-        private readonly List<Collider> m_trafficContactColliders = new();
-        private readonly List<Collider> m_playerVehicleColliders = new();
+        private readonly VehicleContactCache m_contacts = new();
+        private readonly List<(Rigidbody body, int carRevision, int vehicleRevision)> m_registered = new();
+
         private sealed class PlayerRecovery
         {
             public PlayerHealth Player;
@@ -86,25 +87,43 @@ namespace CouchGuys.Gameplay.Traffic
         private void TickPlayerVehicleContacts()
         {
             if (!IsOrdinaryTraffic) return;
-            GetComponentsInChildren(false, m_trafficContactColliders);
+            m_contacts.Refresh(m_rigidbody, false);
+            int index = 0;
             foreach (TruckController truck in TruckController.ActiveTrucks)
             {
                 if (truck == null || truck.IsGetawayTruck) continue;
-                CheckPlayerVehicleContact(truck.GetComponent<Rigidbody>());
+                CheckPlayerVehicleContact(truck.TrafficContacts, index++);
             }
             foreach (MagneticHoverboardController board in MagneticHoverboardController.ActiveBoards)
             {
-                if (board != null) CheckPlayerVehicleContact(board.GetComponent<Rigidbody>());
+                if (board != null) CheckPlayerVehicleContact(board.TrafficContacts, index++);
             }
+            if (index < m_registered.Count) m_registered.RemoveRange(index, m_registered.Count - index);
         }
 
-        private void CheckPlayerVehicleContact(Rigidbody vehicle)
+        private void CheckPlayerVehicleContact(VehicleContactCache other, int index)
         {
-            if (vehicle == null) return;
-            vehicle.GetComponentsInChildren(false, m_playerVehicleColliders);
-            bool touching = IgnoreAndCheckContact(m_rigidbody, vehicle, m_trafficContactColliders,
-                m_playerVehicleColliders, Time.fixedDeltaTime,
-                m_isDistantSimulation ? m_distantVelocity : m_rigidbody.linearVelocity);
+            Rigidbody vehicle = other.Body;
+            if (index == m_registered.Count) m_registered.Add(default);
+            var previous = m_registered[index];
+            bool registered = previous.body == vehicle && previous.carRevision == m_contacts.Revision &&
+                previous.vehicleRevision == other.Revision;
+            m_registered[index] = (vehicle, m_contacts.Revision, other.Revision);
+            if (m_contacts.Active.Count == 0 || other.Active.Count == 0) return;
+
+            Vector3 velocity = m_isDistantSimulation ? m_distantVelocity : m_rigidbody.linearVelocity;
+            // A new pairing must ignore solver collisions before its first simulation,
+            // even at a distance. Recheck nearby pairs including reactivated shapes.
+            if (registered)
+            {
+                Vector3 relative = velocity - (vehicle.isKinematic ? Vector3.zero : vehicle.linearVelocity);
+                Bounds sweep = m_contacts.Bounds;
+                sweep.Encapsulate(new Bounds(sweep.center + relative * Time.fixedDeltaTime, sweep.size));
+                sweep.Expand(.1f);
+                if (!sweep.Intersects(other.Bounds)) return;
+            }
+            bool touching = IgnoreAndCheckContact(m_rigidbody, vehicle, m_contacts.Active,
+                other.Active, Time.fixedDeltaTime, velocity);
             if (!touching || !IsServerInitialized || IsDestroyed || m_settings == null) return;
             // The wreck/VFX still launch normally. This contact must not damage or
             // knock down seated players through the explosion's character damage.
@@ -112,6 +131,9 @@ namespace CouchGuys.Gameplay.Traffic
                 vehicle.TryGetComponent(out MagneticHoverboardController board) ? board.Driver : null;
             DestroyVehicleServer(false, driver);
         }
+
+        // Synchronous, main-thread only. No callbacks or yields while enumerating the sweep.
+        private static PhysicsQueryBuffer s_contactQueries;
 
         internal static bool IgnoreAndCheckContact(Rigidbody traffic, Rigidbody vehicle,
             List<Collider> trafficColliders, List<Collider> vehicleColliders, float dt, Vector3 trafficVelocity)
@@ -147,15 +169,15 @@ namespace CouchGuys.Gameplay.Traffic
                 if (!nearby) continue;
                 // Queries still see ignored collider pairs. Relative motion also
                 // catches a moving player vehicle hitting a stationary traffic car.
-                RaycastHit[] hits;
+                System.ArraySegment<RaycastHit> hits;
                 Vector3 scale = carCollider.transform.lossyScale;
                 scale = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
                 if (carCollider is BoxCollider box)
-                    hits = Physics.BoxCastAll(box.transform.TransformPoint(box.center),
+                    hits = s_contactQueries.BoxCast(box.transform.TransformPoint(box.center),
                         Vector3.Scale(box.size * .5f, scale), travel.normalized,
                         box.transform.rotation, travel.magnitude, ~0, QueryTriggerInteraction.Ignore);
                 else if (carCollider is SphereCollider sphere)
-                    hits = Physics.SphereCastAll(sphere.transform.TransformPoint(sphere.center),
+                    hits = s_contactQueries.SphereCast(sphere.transform.TransformPoint(sphere.center),
                         sphere.radius * Mathf.Max(scale.x, Mathf.Max(scale.y, scale.z)),
                         travel.normalized, travel.magnitude, ~0, QueryTriggerInteraction.Ignore);
                 else continue;

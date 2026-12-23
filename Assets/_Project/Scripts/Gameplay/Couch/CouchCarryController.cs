@@ -43,6 +43,9 @@ namespace CouchGuys.Gameplay.Couch
         [SerializeField] private Rigidbody m_rigidbody;
         [SerializeField] private CouchCarryPoint[] m_carryPoints = new CouchCarryPoint[MaximumCarryPoints];
         [SerializeField] private Transform m_modelRoot;
+        [SerializeField, Range(0f, .12f)] private float m_impactSquash = .09f;
+        private readonly Feedback.VisualSquash m_impactShape = new();
+        private float m_nextSquash;
         [SerializeField] private GameObject[] m_modelPrefabs;
         [Tooltip("Shared Easy delivery visual list. Legacy indices remain reserved for the original models.")]
         [SerializeField] private CouchGuys.Gameplay.Delivery.DeliveryTierConfig m_easyDeliveryVisuals;
@@ -319,6 +322,7 @@ namespace CouchGuys.Gameplay.Couch
 
         public override void OnStopClient()
         {
+            m_impactShape.Stop();
             if (m_dragDust != null) m_dragDust.ResetEffect();
             base.OnStopClient();
         }
@@ -361,6 +365,7 @@ namespace CouchGuys.Gameplay.Couch
 
         private void OnDestroy()
         {
+            m_impactShape.Stop();
             ClearSledCharacterContacts();
             m_modelVariantIndex.OnChange -= OnModelVariantChanged;
             m_loadedTruck.OnChange -= OnLoadedTruckChanged;
@@ -1362,6 +1367,7 @@ namespace CouchGuys.Gameplay.Couch
             }
             if (loaded && m_modelRoot != null)
             {
+                m_impactShape.Stop();
                 m_visualEuler = Vector3.zero;
                 m_visualEulerVelocity = Vector3.zero;
                 m_visualScale = m_modelBaseScale;
@@ -2030,6 +2036,11 @@ namespace CouchGuys.Gameplay.Couch
         private void PlayImpactReactionObserversRpc(float speed, Vector3 normal)
         {
             float amount = Mathf.InverseLerp(2.25f, MaximumImpactReactionSpeed, speed);
+            if (!IsLoaded && !IsSled && Time.time >= m_nextSquash)
+            {
+                m_impactShape.Play(m_modelRoot, normal, -m_impactSquash * Mathf.Lerp(.32f, 1f, amount), .32f);
+                m_nextSquash = Time.time + .18f;
+            }
             CouchGuys.Feedback.PlayerGameFeel.CouchImpact(transform.position, amount);
             GetComponent<CouchGuys.Feedback.InteractionAudioPresenter>()?.CouchImpact(amount);
             Vector3 localNormal = transform.InverseTransformDirection(normal);

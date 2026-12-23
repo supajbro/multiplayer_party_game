@@ -58,7 +58,37 @@ namespace CouchGuys.Player
         [SerializeField, Min(1f)] private float m_fallDegreesPerSecond = 360f;
         [SerializeField, Min(1f)] private float m_getUpDegreesPerSecond = 180f;
         [SerializeField] private Transform m_visualRoot;
+        [SerializeField, Range(0f, 1.5f)] private float m_squashStrength = 1f;
+        private readonly Feedback.VisualSquash m_shape = new();
+        private float m_nextWallSquash;
+
+        internal void StretchOnTakeoff() => m_shape.Play(m_visualRoot, Vector3.up, .06f * m_squashStrength, .24f);
+
+        internal void SquashOnLanding(float speed)
+        {
+            if (!IsKnockedDown && speed > 2.5f)
+                m_shape.Play(m_visualRoot, Vector3.up, -Mathf.Lerp(.03f, .09f,
+                    Mathf.InverseLerp(2.5f, 15f, speed)) * m_squashStrength, .28f);
+        }
+
+        internal void SquashAtWall(Vector3 normal, float speed)
+        {
+            if (speed < 4f || Time.time < m_nextWallSquash) return;
+            m_nextWallSquash = Time.time + .28f;
+            m_shape.Play(m_visualRoot, normal, -Mathf.Lerp(.035f, .085f,
+                Mathf.InverseLerp(4f, 14f, speed)) * m_squashStrength, .22f);
+        }
         [SerializeField] private ThirdPersonPlayerController m_playerController;
+
+        [Header("Explosion Tumble")]
+        [SerializeField, Min(0f)] private float m_tumbleDegreesPerSecond = 820f;
+        [SerializeField, Min(0f)] private float m_tumblePivotHeight = 1.1f;
+        [SerializeField, Min(.01f)] private float m_tumbleSettleSeconds = .14f;
+        private Vector3 m_visualBasePosition;
+        private Vector3 m_tumbleAxis;
+        private float m_tumbleSpeed, m_tumbleTwist, m_tumbleTime, m_tumbleWeight;
+        private float m_lastTumbleHeight, m_stillTime;
+        private bool m_tumbling, m_leftGround;
 
         [Header("Downed Smoke")]
         [SerializeField] private ParticleSystem m_downedSmoke;
@@ -131,11 +161,11 @@ namespace CouchGuys.Player
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             ((IsAiTeammate && IsServerInitialized && !Owner.IsValid) ||
              (!IsAiTeammate && Owner.IsValid && Owner.IsActive)) &&
-            (m_carrier == null || !m_carrier.HandsBusy) && (m_truck == null || m_truck.CurrentTruck == null);
+            (m_carrier == null || !m_carrier.HandsBusy) && (m_truck == null || m_truck.CurrentPatrol == null && m_truck.CurrentTruck == null);
         public bool HasReviveInteraction => FindReviveTarget() != null;
         public bool IsKnockedDown => m_knockedDown.Value;
         // Use replicated mount state for every damage/launch entry point, not local control pause.
-        private bool IsProtectedByVehicle => (m_truck != null && (m_truck.CurrentTruck != null || m_truck.CurrentFlameCouch != null)) ||
+        private bool IsProtectedByVehicle => (m_truck != null && (m_truck.CurrentPatrol != null || m_truck.CurrentTruck != null || m_truck.CurrentFlameCouch != null)) ||
             (m_hoverboard != null && m_hoverboard.IsMounted);
         public bool IsEnemyTargetable => isActiveAndEnabled && IsAlive && !IsKnockedDown &&
             !IsReturningToRing && !DepotSafeZone.Contains(transform.position) && NetworkObject != null && NetworkObject.IsSpawned;
@@ -167,6 +197,7 @@ namespace CouchGuys.Player
             if (m_visualRoot != null)
             {
                 m_visualBaseRotation = m_visualRoot.localRotation;
+                m_visualBasePosition = m_visualRoot.localPosition;
             }
 
             m_currentHealth.OnChange += OnHealthChanged;
@@ -223,7 +254,12 @@ namespace CouchGuys.Player
             base.OnStopClient();
         }
 
-        private void OnDisable() => StopDownedSmoke();
+        private void OnDisable()
+        {
+            m_shape.Stop();
+            if (m_tumbling || m_tumbleWeight > 0f) ResetTumble();
+            StopDownedSmoke();
+        }
 
         private void StopDownedSmoke()
         {
@@ -533,7 +569,7 @@ namespace CouchGuys.Player
         public void ApplyExplosionDamageServer(float damage, Vector3 direction, float force, float lift)
         {
             if (DepotSafeZone.Contains(transform.position)) return;
-            ApplyDamageInternal(damage, direction, force, true, lift, false, true, true);
+            ApplyDamageInternal(damage, direction, force, true, lift, false, true, true, tumble: true);
         }
 
         [Server]
@@ -577,7 +613,8 @@ namespace CouchGuys.Player
             bool directionalKnockback = false,
             bool explosionLaunch = false,
             bool batLaunch = false,
-            bool forceKnockdown = false)
+            bool forceKnockdown = false,
+            bool tumble = false)
         {
             if ((!allowPushWithoutDamage && damage <= 0f) ||
                 (damage <= 0f && knockbackForce <= 0f && explicitUpwardForce <= 0f) ||
@@ -635,6 +672,16 @@ namespace CouchGuys.Player
             if (severeHit || directionalKnockback)
                 GetComponent<PlayerCouchCarrier>()?.ReleaseForDamageServer();
 
+            if (tumble && impulse.y > 0f)
+            {
+                // Pick one off-axis flip and twist for everyone watching this blast.
+                Vector3 axis = Vector3.Cross(Vector3.up, horizontalDirection);
+                axis = Quaternion.AngleAxis(UnityEngine.Random.Range(-55f, 55f), Vector3.up) * axis;
+                float spin = UnityEngine.Random.Range(.85f, 1.2f);
+                float twist = UnityEngine.Random.Range(.35f, .8f);
+                StartTumbleObserversRpc(axis, spin, UnityEngine.Random.value < .5f ? -twist : twist);
+            }
+
             if (Owner.IsValid)
             {
                 ApplyImpactTargetRpc(Owner, impulse, directionalKnockback, explosionLaunch, batLaunch);
@@ -646,6 +693,8 @@ namespace CouchGuys.Player
                 GetComponent<WheelieController>()?.ApplyImpulseServer(impulse);
             }
 
+            if ((explosionLaunch || batLaunch) && impulse.sqrMagnitude > .01f)
+                StretchLaunchObserversRpc(impulse.normalized);
             if (appliedDamage > 0f)
             {
                 PlayHitObserversRpc();
@@ -745,7 +794,7 @@ namespace CouchGuys.Player
         }
         private bool CanUseFountain => isActiveAndEnabled && IsAlive && !IsKnockedDown &&
             !IsReturningToRing && m_playerController != null && !m_playerController.ExternalControlPaused &&
-            (m_truck == null || m_truck.CurrentTruck == null && m_truck.CurrentFlameCouch == null) && (m_hoverboard == null || !m_hoverboard.IsMounted);
+            (m_truck == null || m_truck.CurrentPatrol == null && m_truck.CurrentTruck == null && m_truck.CurrentFlameCouch == null) && (m_hoverboard == null || !m_hoverboard.IsMounted);
 
         [TargetRpc]
         private void LaunchFromFountainTargetRpc(NetworkConnection connection, float height, float cooldown)
@@ -767,6 +816,10 @@ namespace CouchGuys.Player
             m_faceExpression ??= GetComponent<RobotFaceExpressionController>();
             m_faceExpression?.NotifyDamage();
         }
+
+        [ObserversRpc]
+        private void StretchLaunchObserversRpc(Vector3 launch) =>
+            m_shape.Play(m_visualRoot, launch, .1f * m_squashStrength, .34f);
 
         [TargetRpc]
         private void ApplyImpactTargetRpc(NetworkConnection connection, Vector3 impulse, bool vehicleImpact, bool explosionLaunch, bool batLaunch)
@@ -834,6 +887,7 @@ namespace CouchGuys.Player
         [ObserversRpc(RunLocally = true)]
         private void NotifyRespawnedObserversRpc()
         {
+            ResetTumble();
             Respawned?.Invoke();
         }
 
@@ -847,6 +901,8 @@ namespace CouchGuys.Player
         {
             if (next && !previous) CouchGuys.Integrations.CaptureAndPromoteEvents.Report("Player knocked down", "Player");
             ApplyKnockdownState(next);
+            if (previous && !next && IsAlive)
+                m_shape.Play(m_visualRoot, transform.up, .08f * m_squashStrength, .38f);
         }
 
         private void ApplyKnockdownState(bool knockedDown)
@@ -879,9 +935,69 @@ namespace CouchGuys.Player
                 axis = Vector3.right;
             }
 
-            m_visualRoot.localRotation = Quaternion.AngleAxis(
+            Quaternion pose = Quaternion.AngleAxis(
                 m_fallAngle * m_visualFallProgress,
                 axis.normalized) * m_visualBaseRotation;
+            m_visualRoot.localRotation = pose;
+            if (m_tumbling || m_tumbleWeight > 0f) UpdateTumble(pose, Time.deltaTime);
+        }
+
+        [ObserversRpc]
+        private void StartTumbleObserversRpc(Vector3 axis, float spin, float twist)
+        {
+            if (m_visualRoot == null || m_tumbleDegreesPerSecond <= 0f || UI.GameSettings.ReducedMotion) return;
+            m_tumbleAxis = transform.InverseTransformDirection(axis);
+            m_tumbleSpeed = spin * m_tumbleDegreesPerSecond;
+            m_tumbleTwist = twist;
+            m_stillTime = m_tumbleTime = 0f;
+            m_lastTumbleHeight = transform.position.y;
+            m_leftGround = false;
+            m_tumbling = true;
+        }
+
+        private void UpdateTumble(Quaternion pose, float dt)
+        {
+            if (m_tumbling)
+            {
+                if (m_leftGround) m_tumbleTime += dt;
+                // Remote players have no active motor. Follow their replicated height.
+                float height = transform.position.y;
+                if (Mathf.Abs(height - m_lastTumbleHeight) > .002f)
+                {
+                    m_leftGround = true;
+                    m_lastTumbleHeight = height;
+                    m_stillTime = 0f;
+                }
+                else m_stillTime += dt;
+
+                bool landed = m_playerController != null && m_playerController.isActiveAndEnabled
+                    ? m_playerController.IsGrounded : m_stillTime > .08f;
+                if (m_returningToRing.Value || (m_leftGround ? landed : m_stillTime > .4f))
+                    m_tumbling = false;
+            }
+
+            m_tumbleWeight = Mathf.MoveTowards(m_tumbleWeight, m_tumbling && m_leftGround ? 1f : 0f,
+                dt / (m_tumbling ? .06f : m_tumbleSettleSeconds));
+            if (m_tumbleWeight <= 0f)
+            {
+                if (!m_tumbling) ResetTumble();
+                return;
+            }
+
+            float angle = m_tumbleSpeed * m_tumbleTime;
+            Quaternion flip = Quaternion.AngleAxis(angle, m_tumbleAxis) *
+                Quaternion.AngleAxis(angle * m_tumbleTwist, Vector3.up);
+            // Rotate about the body centre while leaving the network root and capsule upright.
+            Vector3 pivot = Vector3.up * m_tumblePivotHeight;
+            m_visualRoot.localRotation = Quaternion.Slerp(pose, flip * m_visualBaseRotation, m_tumbleWeight);
+            m_visualRoot.localPosition = m_visualBasePosition + (pivot - flip * pivot) * m_tumbleWeight;
+        }
+
+        private void ResetTumble()
+        {
+            m_tumbling = false;
+            m_tumbleWeight = 0f;
+            if (m_visualRoot != null) m_visualRoot.localPosition = m_visualBasePosition;
         }
 
 #if UNITY_EDITOR

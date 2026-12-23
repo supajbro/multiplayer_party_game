@@ -135,6 +135,42 @@ namespace CouchGuys.Gameplay.Vehicles
             if (!reversing && stoppingDistance > 0f)
                 desiredSpeed = Mathf.Min(desiredSpeed, Mathf.Sqrt(2f * settings.Acceleration *
                     Mathf.Max(0f, toTarget.magnitude - stoppingDistance)));
+            return ApplyDrive(settings, steering, desiredSpeed, dt, maximumYawSpeed, grounded, normal, forward, speed);
+        }
+
+        private float m_manualYaw;
+
+        internal void BrakeManual(RogueCarSettings settings)
+        {
+            m_manualYaw = 0f;
+            if (m_body.constraints == RigidbodyConstraints.FreezeAll || m_body.isKinematic || m_body.IsSleeping()) return;
+            Vector3 velocity = m_body.linearVelocity;
+            m_body.linearVelocity = Vector3.MoveTowards(velocity, Vector3.up * velocity.y,
+                settings.Acceleration * Time.fixedDeltaTime);
+        }
+
+        internal void DriveManual(RogueCarSettings settings, Vector2 input)
+        {
+            float dt = Time.fixedDeltaTime;
+            Vector3 forward = m_body.rotation * Vector3.forward;
+            Vector3 velocity = m_body.linearVelocity;
+            float speed = Vector3.Dot(velocity, forward);
+            float desired = input.y * (input.y < 0f ? settings.ReverseSpeed : settings.MaxSpeed);
+            Vector3 lateral = Vector3.ProjectOnPlane(velocity, Vector3.up) - forward * speed;
+            m_body.linearVelocity = Vector3.up * velocity.y + lateral * Mathf.Clamp01(1f - 7f * dt) +
+                forward * Mathf.MoveTowards(speed, desired, settings.Acceleration * dt);
+
+            // The player chassis locks all physics rotation. Steer explicitly around world up.
+            float limit = Mathf.Min(settings.TurnSpeed * Mathf.Deg2Rad,
+                Mathf.Abs(speed) / Mathf.Max(.1f, settings.MinTurningRadius));
+            m_manualYaw = Mathf.MoveTowards(m_manualYaw, input.x * Mathf.Sign(speed) * limit,
+                settings.AngularAcceleration * dt);
+            m_body.MoveRotation(Quaternion.AngleAxis(m_manualYaw * dt * Mathf.Rad2Deg, Vector3.up) * m_body.rotation);
+        }
+
+        private float ApplyDrive(RogueCarSettings settings, float steering, float desiredSpeed, float dt,
+            float maximumYawSpeed, bool grounded, Vector3 normal, Vector3 forward, float speed)
+        {
             float acceleration = Mathf.Max(0f, settings.Acceleration);
             m_body.AddForce(forward * Mathf.Clamp((desiredSpeed - speed) / dt,
                 -acceleration, acceleration), ForceMode.Acceleration);

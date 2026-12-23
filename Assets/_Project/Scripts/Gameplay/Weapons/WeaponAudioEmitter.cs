@@ -73,11 +73,11 @@ namespace CouchGuys.Gameplay.Weapons
             var settings = Resources.Load<WeaponAudioSettings>(WeaponAudioSettings.ResourcesPath);
             var profile = settings != null ? settings.GetProfile(PlayerWeaponType.RocketLauncher) : null;
             if (settings == null || settings.VoicePrefab == null || profile?.ExplosionClip == null) return;
-            AudioSource source = Instantiate(settings.VoicePrefab, worldPosition, Quaternion.identity);
+            AudioSource source = CouchGuys.Feedback.LocalEffectPool.RentAudio(settings.VoicePrefab, worldPosition,
+                profile.ExplosionClip.length + .1f);
             Configure(source, profile, worldPosition);
             source.pitch = 1f;
             source.PlayOneShot(profile.ExplosionClip, profile.ExplosionVolume);
-            Destroy(source.gameObject, profile.ExplosionClip.length + .1f);
         }
 
         // Dedicated magnetic attachment cue, separate from grapple-gun firing.
@@ -93,8 +93,9 @@ namespace CouchGuys.Gameplay.Weapons
 
             // Like carry grabs/explosions, use an independent saved voice so tails overlap
             // and survive the attacker's movement, disable or despawn.
-            AudioSource source = CreateSource("PunchVoice");
-            source.transform.position = worldPosition;
+            AudioSource source = CouchGuys.Feedback.LocalEffectPool.RentAudio(m_settings.VoicePrefab, worldPosition,
+                clip.length + .1f);
+            source.dopplerLevel = 0f;
             source.spatialBlend = 1f;
             source.minDistance = m_settings.PunchMinimumDistance;
             source.maxDistance = m_settings.PunchMaximumDistance;
@@ -102,7 +103,6 @@ namespace CouchGuys.Gameplay.Weapons
             source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, SmoothRolloff);
             source.pitch = 1f;
             source.PlayOneShot(clip, m_settings.PunchVolume);
-            Destroy(source.gameObject, clip.length + .1f);
         }
 
         public void PlayShot(PlayerWeaponType weaponType, Vector3 worldPosition, Transform spatialOrigin = null,

@@ -147,7 +147,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (usable && m_input.ReloadPressedThisFrame && m_grappleAttached.Value &&
                 !m_grappleWorld.Value && !m_worldGrappleLocallyEnded)
             {
-                Vector3 aim = m_aimCamera != null ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera).direction : transform.forward;
+                Vector3 aim = m_aimCamera != null ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera, m_gameFeel).direction : transform.forward;
                 ThrowGrappleServerRpc(m_observedGrappleShotId, aim);
                 return;
             }
@@ -175,7 +175,7 @@ namespace CouchGuys.Gameplay.Weapons
             // Trigger edges only: releasing fire does not cancel, holding does not repeat.
             if (!usable || !m_input.ShootPressedThisFrame || Time.time < m_nextLocalRequestTime) return;
             Ray ray = m_aimCamera != null
-                ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera)
+                ? CouchGuys.Feedback.PlayerGameFeel.AimRay(m_aimCamera, m_gameFeel)
                 : new Ray(m_health.AimPoint, transform.forward);
             StartGrappleServerRpc(ray.origin, ray.direction);
             m_nextLocalRequestTime = Time.time + (m_grappleSettings != null ? m_grappleSettings.Cooldown :
@@ -357,7 +357,7 @@ namespace CouchGuys.Gameplay.Weapons
         {
             if (target == null || !target.IsSpawned || !target.gameObject.activeInHierarchy) return false;
             if (target.TryGetComponent(out PlayerHealth player))
-                return player.IsAlive && !(target.TryGetComponent(out PlayerTruckInteractor truck) && truck.CurrentTruck != null);
+                return player.IsAlive && !(target.TryGetComponent(out PlayerTruckInteractor truck) && (truck.CurrentTruck != null || truck.CurrentPatrol != null));
             if (target.TryGetComponent(out ThiefHealth thief)) return thief.IsAlive;
             if (target.TryGetComponent(out CouchCarryController couch))
                 return couch.IsPickupAvailable && !couch.IsLoaded && couch.CouchRigidbody != null && !couch.CouchRigidbody.isKinematic;

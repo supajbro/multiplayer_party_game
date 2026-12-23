@@ -43,14 +43,17 @@ MonoBehaviour:
   DeliveryStampDuration: 2.4
   MaximumPositionOffset: 0.08
   MaximumAngleOffset: 3
-  WeaponKickDegrees: 0.65
-  WeaponBump: 0.015
-  RailgunVibration: 0.002
+  WeaponKickDegrees: 0.6
+  WeaponBump: 0.03
+  HeavyShotFov: 1.5
+  RailgunVibration: 0.006
   CouchImpactBump: 0.035
   CouchImpactRange: 12
   CouchImpactCooldown: 0.25
-  ExplosionKickDegrees: 2
-  ExplosionBump: 0.06
+  ExplosionKickDegrees: 3.6
+  ExplosionBump: 0.12
+  ExplosionRumbleDegrees: 0.48
+  ExplosionRumbleSeconds: 0.45
   ExplosionRangeMultiplier: 3
   TraversalFovIncrease: 4
   TraversalStartSpeed: 7

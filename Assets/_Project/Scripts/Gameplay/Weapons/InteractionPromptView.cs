@@ -19,6 +19,8 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private GameObject m_holdTrack;
         [SerializeField] private Image m_teammateBacking;
         [SerializeField] private RectTransform m_pickupKey;
+        [SerializeField] private TMPro.TMP_Text m_pickupNumber;
+        private int m_lastPickupId = -1;
         private bool m_teammate, m_displayingTeammate;
         private int m_lastPercent = -1;
         private static readonly string[] PercentLabels = new string[101];
@@ -63,6 +65,22 @@ namespace CouchGuys.Gameplay.Weapons
                     Rect bounds = ((RectTransform)m_pickupKey.parent).rect;
                     Vector2 local = bounds.min + Vector2.Scale(point, bounds.size);
                     Vector2 inset = m_pickupKey.rect.size * .5f;
+                    if (m_pickupNumber != null)
+                    {
+                        var carryPoint = pickupTarget != null ? pickupTarget.GetComponent<Couch.CouchCarryPoint>() : null;
+                        int id = carryPoint != null && carryPoint.Couch != null ? carryPoint.Couch.DeliveryId : 0;
+                        if (id != m_lastPickupId)
+                        {
+                            m_lastPickupId = id;
+                            m_pickupNumber.transform.parent.gameObject.SetActive(id > 0);
+                            if (id > 0)
+                            {
+                                m_pickupNumber.text = $"{id:00}";
+                                m_pickupNumber.color = new Color(1f, .75f, .23f);
+                            }
+                        }
+                        if (id > 0) bounds.xMax -= ((RectTransform)m_pickupNumber.transform.parent).rect.width;
+                    }
                     bounds.min += inset;
                     bounds.max -= inset;
                     m_pickupKey.localPosition = point.z > 0 && bounds.Contains(local)

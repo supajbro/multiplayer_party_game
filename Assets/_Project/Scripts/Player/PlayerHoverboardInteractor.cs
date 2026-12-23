@@ -33,7 +33,7 @@ namespace CouchGuys.Player
         public bool IsMounted => m_board.Value != null;
         public bool CanUseMagnet => !(TryGetComponent(out PlayerShoppingTrolleyInteractor trolley) && trolley.IsPushing) && IsSpawned && !GameplaySessionController.IsServerGameOver &&
             TryGetComponent(out PlayerHealth h) && h.IsAlive && !h.IsKnockedDown && !h.HasReviveInteraction &&
-            !(TryGetComponent(out PlayerTruckInteractor t) && (t.CurrentTruck != null || t.CurrentFlameCouch != null)) && !IsMounted;
+            !(TryGetComponent(out PlayerTruckInteractor t) && (t.CurrentPatrol != null || t.CurrentTruck != null || t.CurrentFlameCouch != null)) && !IsMounted;
         public bool CanInteract => CanUseMagnet && !(TryGetComponent(out PlayerCouchCarrier c) && c.IsCarrying);
         public bool CanMount => CanInteract;
         public Vector3 LoadingOrigin => m_capsule != null ? transform.TransformPoint(m_capsule.center) : transform.position + Vector3.up;

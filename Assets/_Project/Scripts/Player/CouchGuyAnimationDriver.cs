@@ -337,12 +337,15 @@ namespace CouchGuys.Player
             m_recoilRoll = m_recoilDirection * (weapon == PlayerWeaponType.Shotgun ? 1f : 0.45f);
         }
 
+        private float m_observedFallSpeed, m_observedTakeoffUntil;
+
         private void UpdateMovementParameters()
         {
             Vector3 currentPosition = transform.position;
             float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
             if (IsInVehicle)
             {
+                m_observedFallSpeed = 0f;
                 m_motionVelocity = Vector3.zero;
                 m_previousPosition = currentPosition;
                 m_hasPositionSample = true;
@@ -376,6 +379,20 @@ namespace CouchGuys.Player
                 isGrounded = false;
                 worldVelocity = Vector3.zero;
             }
+            // Remote motors are disabled. Infer the two visual beats from the same
+            // replicated movement as the animator without sending jump RPCs.
+            if (m_playerController != null && !m_playerController.enabled && m_batHealth != null &&
+                m_batHealth.IsAlive && !m_batHealth.IsKnockedDown)
+            {
+                if (worldVelocity.y > 5f && Time.time >= m_observedTakeoffUntil)
+                    m_batHealth.StretchOnTakeoff();
+                if (worldVelocity.y > 1f) m_observedTakeoffUntil = Time.time + .25f;
+                if (isGrounded && m_observedFallSpeed > 3f)
+                    m_batHealth.SquashOnLanding(m_observedFallSpeed);
+                m_observedFallSpeed = isGrounded || worldVelocity.y > 0f ? 0f :
+                    Mathf.Max(m_observedFallSpeed, -worldVelocity.y);
+            }
+            else m_observedFallSpeed = 0f;
             worldVelocity = Vector3.ProjectOnPlane(worldVelocity, Vector3.up);
 
             Vector3 localVelocity = transform.InverseTransformDirection(worldVelocity);
@@ -420,6 +437,7 @@ namespace CouchGuys.Player
         private void CacheReferences()
         {
             m_playerController ??= GetComponent<ThirdPersonPlayerController>();
+            m_batHealth ??= GetComponent<PlayerHealth>();
             m_couchCarrier ??= GetComponent<PlayerCouchCarrier>();
             m_animator ??= GetComponentInChildren<Animator>(true);
             m_weaponController ??= GetComponent<PlayerWeaponController>();

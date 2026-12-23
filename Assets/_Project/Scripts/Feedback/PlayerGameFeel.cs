@@ -224,8 +224,10 @@ namespace CouchGuys.Feedback
         {
             if (!IsLocal || m_camera == null || m_cameraMotion == null) return;
             StepMotion(Time.deltaTime);
+            StepCombatMotion(Time.deltaTime);
             bool focus = m_orbit != null && m_orbit.DispatcherCameraActive;
-            ApplyMotion(focus || !CanReact ? 0f : MotionGain);
+            float gain = focus || !CanReact ? 0f : MotionGain;
+            ApplyMotion(gain);
             if (!focus)
             {
                 bool dynamicFov = !CouchGuys.UI.GameSettings.ReducedMotion &&
@@ -233,6 +235,8 @@ namespace CouchGuys.Feedback
                 float boost = m_rideSettings != null ? m_rideSettings.SpeedFovBoost : m_settings.MaximumFovIncrease;
                 m_fovOffset = dynamicFov ? Mathf.Max(m_driveIntensity * boost,
                     m_traversalIntensity * m_settings.TraversalFovIncrease) : 0f;
+                if (dynamicFov && m_heavyShot && m_shotPeak > 0f)
+                    m_fovOffset += m_settings.HeavyShotFov * gain * (m_shotWeight / m_shotPeak);
                 m_camera.fieldOfView += m_fovOffset;
                 m_lastFov = m_camera.fieldOfView;
                 m_fovApplied = true;
@@ -261,6 +265,7 @@ namespace CouchGuys.Feedback
         {
             if (scale <= 0f)
             {
+                ResetCombatMotion();
                 m_angles = m_angleVelocity = m_bump = m_bumpVelocity = Vector3.zero;
                 m_lift = m_liftVelocity = 0f;
                 m_deliveryAge = 100f;
@@ -268,10 +273,19 @@ namespace CouchGuys.Feedback
             float delivery = Mathf.Clamp01(m_deliveryAge / Mathf.Max(.1f, m_settings.DeliveryCameraDuration));
             float pullback = Mathf.Sin(delivery * Mathf.PI);
             Vector3 offset = m_bump + Vector3.up * m_lift + Vector3.back * (pullback * pullback * m_settings.DeliveryPullback);
+            offset += Vector3.back * (m_settings.WeaponBump * m_shotWeight);
             if (m_weapons != null && m_weapons.RailgunFiring)
                 offset += new Vector3(Mathf.Sin(Time.time * 103f), Mathf.Sin(Time.time * 127f), 0f) * m_settings.RailgunVibration;
             m_cameraMotion.localPosition = m_motionBasePosition + Vector3.ClampMagnitude(offset * scale, m_settings.MaximumPositionOffset);
-            Vector3 angles = Vector3.ClampMagnitude(m_angles * scale, m_settings.MaximumAngleOffset);
+            Vector3 angles = m_angles + Vector3.left * (m_settings.WeaponKickDegrees * m_shotWeight);
+            if (m_rumble > 0f)
+            {
+                float t = Time.time * 55f;
+                float amplitude = m_settings.ExplosionRumbleDegrees * m_rumble * m_rumble;
+                angles.x += amplitude * (.7f * Mathf.Sin(t) + .3f * Mathf.Sin(1.73f * t));
+                angles.y += amplitude * .25f * Mathf.Sin(1.31f * t);
+            }
+            angles = Vector3.ClampMagnitude(angles * scale, m_settings.MaximumAngleOffset);
             if (m_rideSettings != null)
             {
                 float t = Time.time * 17f;
@@ -304,6 +318,7 @@ namespace CouchGuys.Feedback
 
         private void ResetMotion()
         {
+            ResetCombatMotion();
             if (m_rideVolume != null) m_rideVolume.weight = 0f;
             m_rideSettings = null;
             m_rideFade = 0f;

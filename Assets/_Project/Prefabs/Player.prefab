@@ -2077,6 +2077,14 @@ MonoBehaviour:
       m_Groups: 
       m_Action: Cycle Delivery Destination
       m_Flags: 0
+    - m_Name:
+      m_Id: 4c311197-d7e3-4924-92f1-ca395f639059
+      m_Path: <Gamepad>/dpad/right
+      m_Interactions:
+      m_Processors:
+      m_Groups:
+      m_Action: Cycle Delivery Destination
+      m_Flags: 0
     m_Flags: 0
   m_secondaryDestinationScale: 0.65
 --- !u!114 &2227969494105059325

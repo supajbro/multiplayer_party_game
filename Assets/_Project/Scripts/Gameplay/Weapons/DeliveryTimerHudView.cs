@@ -16,6 +16,18 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private float m_bottomClearance = 240f;
         [SerializeField] private float m_topClearance = 120f;
         [SerializeField] private float m_rearRowHeight = 176f;
+        [Header("Route emphasis")]
+        [SerializeField] private Image m_routeFrame;
+        [SerializeField] private DeliveryPingTip m_pointerTip;
+        [SerializeField] private TMP_Text m_routeLabel;
+        [SerializeField] private CanvasGroup m_visibility;
+        [SerializeField] private Color m_primary = new(1f, .75f, .23f);
+        [SerializeField] private Color m_cargo = new(.35f, .88f, 1f);
+        [SerializeField, Range(1f, 1.5f)] private float m_primaryScale = 1.2f;
+        [SerializeField, Range(.5f, 1f)] private float m_backgroundAlpha = .86f;
+        [SerializeField, Range(.8f, 1f)] private float m_backgroundScale = .9f;
+        public int Priority { get; private set; } = 2;
+        private bool m_framed;
         private int m_lastSecond = -1;
         public int DeliveryId { get; private set; }
 
@@ -35,7 +47,9 @@ namespace CouchGuys.Gameplay.Weapons
         public void Place(Vector3 viewport, List<Rect> occupied, float gap)
         {
             var rect = (RectTransform)transform;
-            Vector2 size = rect.rect.size;
+            float scale = rect.localScale.x;
+            Vector2 offset = m_framed ? m_routeFrame.rectTransform.anchoredPosition * scale : Vector2.zero;
+            Vector2 size = (m_framed ? m_routeFrame.rectTransform.rect.size : rect.rect.size) * scale;
             Vector2 canvas = ((RectTransform)rect.parent).rect.size;
             if (canvas.x <= size.x + 2 * m_edgePadding.x || canvas.y <= size.y + 2 * m_edgePadding.y) return;
             Vector2 half = size * .5f;
@@ -50,8 +64,8 @@ namespace CouchGuys.Gameplay.Weapons
             bool outside = viewport.z <= 0f || Mathf.Abs(desired.x) > limit.x || Mathf.Abs(desired.y) > limit.y;
             if (outside)
             {
-                float scale = Mathf.Max(Mathf.Abs(desired.x) / limit.x, Mathf.Abs(desired.y) / limit.y);
-                desired /= scale;
+                float edgeScale = Mathf.Max(Mathf.Abs(desired.x) / limit.x, Mathf.Abs(desired.y) / limit.y);
+                desired /= edgeScale;
             }
             else desired.y += half.y + m_pointer.rect.height;
 
@@ -81,8 +95,8 @@ namespace CouchGuys.Gameplay.Weapons
             bool placed = false;
             for (int step = 0; step <= occupied.Count * 2; step++)
             {
-                int offset = (step + 1) / 2 * (step % 2 == 0 ? 1 : -1);
-                Vector2 candidate = desired + (horizontalEdge ? Vector2.right : Vector2.up) * (offset * stride);
+                int row = (step + 1) / 2 * (step % 2 == 0 ? 1 : -1);
+                Vector2 candidate = desired + (horizontalEdge ? Vector2.right : Vector2.up) * (row * stride);
                 if (horizontalEdge ? Mathf.Abs(candidate.x) > limit.x - m_bottomClearance :
                     candidate.y < bottom || candidate.y > top) continue;
                 if (Overlaps(candidate, size, occupied, gap)) continue;
@@ -105,9 +119,9 @@ namespace CouchGuys.Gameplay.Weapons
                     }
                 }
             }
-            rect.anchoredPosition = position;
+            rect.anchoredPosition = position - offset;
             occupied.Add(new Rect(position - half, size));
-            m_pointer.anchoredPosition = Vector2.Scale(side, half - Vector2.one);
+            m_pointer.anchoredPosition = (offset + Vector2.Scale(side, half)) / scale;
             m_pointer.localRotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.down, side));
         }
 
@@ -121,7 +135,7 @@ namespace CouchGuys.Gameplay.Weapons
             return false;
         }
 
-        public void Present(PlayerWeaponHudView style, float remaining, float duration, bool carrying)
+        public void Present(PlayerWeaponHudView style, float remaining, float duration, bool carrying, bool cargo = false, bool fade = false, string cycle = null)
         {
             int second = Mathf.Max(0, Mathf.CeilToInt(remaining));
             bool reset = m_lastSecond < 0;
@@ -132,7 +146,17 @@ namespace CouchGuys.Gameplay.Weapons
             }
             style.PresentDeliveryTimer(duration > 0f ? remaining / duration : 0f, reset,
                 m_fill != null && m_fill.isActiveAndEnabled ? m_fill : null, m_countdown);
-            m_identifier.color = carrying ? new Color(1f, 0.7f, 0.08f) : new Color(0.4f, 0.95f, 1f);
+            Priority = carrying ? 0 : cargo ? 1 : 2;
+            m_framed = carrying || cargo;
+            m_routeFrame.gameObject.SetActive(m_framed);
+            transform.localScale = Vector3.one * (carrying ? m_primaryScale : fade && !cargo ? m_backgroundScale : 1f);
+            m_visibility.alpha = fade && !m_framed ? m_backgroundAlpha : 1f;
+            Color accent = carrying ? m_primary : m_cargo;
+            m_identifier.color = m_framed ? accent : new Color(.78f, .85f, .91f);
+            m_routeFrame.color = accent;
+            m_pointerTip.color = m_framed ? accent : new Color(.045f, .102f, .16f, .96f);
+            if (m_framed)
+                m_routeLabel.text = !carrying ? "ON BOARD" : cycle ?? "DELIVER HERE";
         }
     }
 }

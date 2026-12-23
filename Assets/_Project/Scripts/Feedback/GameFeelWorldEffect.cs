@@ -13,12 +13,21 @@ namespace CouchGuys.Feedback
         public static void Play(GameFeelWorldEffect prefab, Vector3 position, Vector3 normal, float strength)
         {
             if (prefab == null) return;
-            var effect = Instantiate(prefab, position, Quaternion.LookRotation(
-                normal.sqrMagnitude > .001f ? normal.normalized : Vector3.up));
-            effect.Play(strength);
+            var item = LocalEffectPool.RentWorld(prefab.gameObject, position, Quaternion.LookRotation(
+                normal.sqrMagnitude > .001f ? normal.normalized : Vector3.up), prefab.transform.localScale);
+            var effect = item.Object.GetComponent<GameFeelWorldEffect>();
+            if (effect.m_audio != null) effect.m_audio.volume = prefab.m_audio.volume;
+            effect.Emit(strength);
+            item.ReturnAfter(effect.m_lifetime);
         }
 
         public void Play(float strength)
+        {
+            Emit(strength);
+            Destroy(gameObject, m_lifetime);
+        }
+
+        private void Emit(float strength)
         {
             strength = Mathf.Clamp01(strength);
             for (int i = 0; i < m_particles.Length; i++)
@@ -31,7 +40,6 @@ namespace CouchGuys.Feedback
                 m_audio.pitch = Random.Range(.94f, 1.06f);
                 m_audio.Play();
             }
-            Destroy(gameObject, m_lifetime);
         }
     }
 }
