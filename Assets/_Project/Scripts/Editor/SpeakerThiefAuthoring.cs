@@ -72,7 +72,6 @@ namespace CouchGuys.Editor
                 var so = new SerializedObject(tier);
                 if (so.FindProperty("m_speakerThiefPrefab").objectReferenceValue != null) continue;
                 so.FindProperty("m_speakerThiefPrefab").objectReferenceValue = no;
-                so.FindProperty("m_speakerThiefChance").floatValue = .15f;
                 so.ApplyModifiedPropertiesWithoutUndo();EditorUtility.SetDirty(tier);
             }
             AssetDatabase.SaveAssets();Validate();Preview();
