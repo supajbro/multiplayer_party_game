@@ -148,6 +148,7 @@ namespace CouchGuys.Gameplay.Traffic
         {
             m_serverDriving = false;
             m_patrol?.ReleaseDriver();
+            m_patrol?.ReportDestroyed();
             base.OnStopServer();
         }
 
@@ -503,7 +504,7 @@ namespace CouchGuys.Gameplay.Traffic
             KeepFullPhysicsForInteraction();
             m_health.Value = 0f;
             m_destroyed.Value = true;
-            if (IsOrdinaryTraffic) TrafficManager.ReportCasualty(offender, true);
+            if (IsOrdinaryTraffic) TrafficManager.ReportCasualty(offender, true, transform.position);
             else if (m_patrol != null)
             {
                 m_patrol.ReleaseDriver();

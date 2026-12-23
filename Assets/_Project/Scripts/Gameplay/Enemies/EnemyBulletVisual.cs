@@ -15,7 +15,7 @@ namespace CouchGuys.Gameplay.Enemies
         private MaterialPropertyBlock m_properties;
 
         internal void Initialise(Vector3 start, Vector3 end, float duration, float width,
-            Color colour)
+            Color colour, float length = 0f)
         {
             m_start = start;
             m_end = end;
@@ -26,7 +26,16 @@ namespace CouchGuys.Gameplay.Enemies
             transform.SetPositionAndRotation(start, direction.sqrMagnitude > .0001f
                 ? Quaternion.LookRotation(direction, Vector3.up) : Quaternion.identity);
             float visualWidth = Mathf.Max(0.025f, width * 2f);
-            transform.localScale = new Vector3(visualWidth, visualWidth, visualWidth * 4f);
+            float visualLength = visualWidth * 4f;
+            if (length > 0f)
+            {
+                visualLength = Mathf.Min(length, direction.magnitude);
+                Vector3 inset = direction.normalized * (visualLength * .5f);
+                m_start += inset;
+                m_end -= inset;
+                transform.position = m_start;
+            }
+            transform.localScale = new Vector3(visualWidth, visualWidth, visualLength);
 
             m_renderer ??= GetComponent<MeshRenderer>();
             m_properties ??= new MaterialPropertyBlock();

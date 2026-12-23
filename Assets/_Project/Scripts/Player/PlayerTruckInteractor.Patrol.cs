@@ -67,7 +67,8 @@ namespace CouchGuys.Player
                 float throttle = Mathf.Abs(move) >= .001f ? Mathf.Sign(move) : 0f;
                 Transform view = m_cameraController != null ? m_cameraController.transform :
                     m_playerCamera != null ? m_playerCamera.transform : car.transform;
-                PatrolInputServerRpc(car.Vehicle.NetworkObject, throttle, view.eulerAngles.y);
+                PatrolInputServerRpc(car.Vehicle.NetworkObject, throttle, view.eulerAngles.y,
+                    m_input.isActiveAndEnabled && m_input.VehicleShootHeld && Time.timeScale > 0f);
             }
             return true;
         }
@@ -92,10 +93,10 @@ namespace CouchGuys.Player
         }
 
         [ServerRpc]
-        private void PatrolInputServerRpc(NetworkObject target, float throttle, float cameraYaw)
+        private void PatrolInputServerRpc(NetworkObject target, float throttle, float cameraYaw, bool shooting)
         {
             if (target != null && target.ObjectId == m_patrolId.Value)
-                CurrentPatrol?.SetInput(this, throttle, cameraYaw);
+                CurrentPatrol?.SetInput(this, throttle, cameraYaw, shooting);
         }
 
         internal void ExitPatrolServer(PoliceCar car, bool forced)

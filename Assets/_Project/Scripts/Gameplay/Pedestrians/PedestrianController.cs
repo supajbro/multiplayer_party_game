@@ -430,7 +430,7 @@ namespace CouchGuys.Gameplay.Pedestrians
         private void DieServer(Component offender)
         {
             m_state.Value = MovementState.Dead;
-            Traffic.TrafficManager.ReportCasualty(offender, false);
+            Traffic.TrafficManager.ReportCasualty(offender, false, transform.position);
             PedestrianManager.ReportInjuryServer(transform.position, this);
             PlayDeathAudioObserversRpc(transform.position);
             m_despawnAt = Time.time + Mathf.Max(0.1f, m_settings.CorpseDuration);

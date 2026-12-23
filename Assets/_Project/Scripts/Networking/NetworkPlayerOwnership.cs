@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CouchGuys.Gameplay.Delivery;
+using CouchGuys.Gameplay.Traffic;
 using CouchGuys.UI;
 using CouchGuys.CameraSystem;
 using CouchGuys.Feedback;
@@ -121,14 +122,22 @@ namespace CouchGuys.Networking
                 return;
             }
             bool hoverboard = spawnIndex == 7;
-            bool vehicle = spawnIndex == 3 || hoverboard;
-            if (spawnIndex < 0 || spawnIndex > 11) return;
+            bool policeCar = spawnIndex == 12;
+            bool vehicle = spawnIndex == 3 || hoverboard || policeCar;
+            if (spawnIndex < 0 || spawnIndex > 12) return;
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             Vector3 position = transform.position + forward * (vehicle ? 8f : 2f);
             // Ground the spawn rather than inheriting the player's altitude while jumping.
             if (Physics.Raycast(position + Vector3.up * 10f, Vector3.down, out RaycastHit hit,
                     50f, ~0, QueryTriggerInteraction.Ignore)) position = hit.point;
             Quaternion rotation = Quaternion.LookRotation(forward);
+            if (policeCar)
+            {
+                var policy = Resources.Load<PoliceSettings>("Traffic/PoliceSettings");
+                if (policy == null || policy.Car == null || policy.Driving == null) return;
+                TrafficVehicleController.SpawnPlayerPatrolServer(ServerManager, policy, position, rotation);
+                return;
+            }
             if (!vehicle)
             {
                 CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(

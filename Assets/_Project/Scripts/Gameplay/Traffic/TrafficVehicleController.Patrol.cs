@@ -44,7 +44,12 @@ namespace CouchGuys.Gameplay.Traffic
             // Retire the pursuit without triggering wreck damage or leaving two colliders at the seat.
             m_rigidbody.detectCollisions = false;
             Despawn(DespawnType.Destroy);
+            SpawnPlayerPatrolServer(server, policy, position, heading, manager);
+        }
 
+        internal static void SpawnPlayerPatrolServer(FishNet.Managing.Server.ServerManager server,
+            PoliceSettings policy, Vector3 position, Quaternion heading, TrafficManager manager = null)
+        {
             var car = Instantiate(policy.Car, position, heading);
             var vehicle = car.GetComponent<TrafficVehicleController>();
             vehicle.m_cabin.Value = Down;
@@ -62,8 +67,12 @@ namespace CouchGuys.Gameplay.Traffic
             if (occupied)
             {
                 m_rigidbody.constraints = RigidbodyConstraints.FreezeRotation;
+                m_rigidbody.maxDepenetrationVelocity = 2f;
+                m_rigidbody.linearVelocity = Vector3.zero;
                 m_rigidbody.WakeUp();
             }
+            else if (m_rigidbody.constraints != RigidbodyConstraints.FreezeAll)
+                m_rigidbody.constraints = RigidbodyConstraints.FreezeRotation;
             m_cabin.Value = (byte)(occupied ? m_cabin.Value | Occupied : m_cabin.Value & ~Occupied);
         }
     }

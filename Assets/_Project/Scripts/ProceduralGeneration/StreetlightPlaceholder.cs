@@ -30,9 +30,11 @@ namespace CouchGuys.ProceduralGeneration
             TruckController truck = collision.rigidbody.GetComponent<TruckController>();
             SledController sled = collision.rigidbody.GetComponent<SledController>();
             // Vehicles simulate on the server. Clients only receive the resulting light poses.
-            bool serverImpact = truck != null ? truck.IsServerInitialized :
-                sled != null && sled.IsServerInitialized;
-            float minimumSpeed = truck != null ? m_minimumTruckSpeed : m_minimumSledSpeed;
+            bool patrolImpact = collision.rigidbody.TryGetComponent<Gameplay.Traffic.PoliceCar>(out var patrol) &&
+                patrol.Vehicle.IsServerInitialized;
+            bool serverImpact = patrolImpact || (truck != null ? truck.IsServerInitialized :
+                sled != null && sled.IsServerInitialized);
+            float minimumSpeed = patrolImpact || truck != null ? m_minimumTruckSpeed : m_minimumSledSpeed;
             if (!serverImpact || collision.relativeVelocity.sqrMagnitude < minimumSpeed * minimumSpeed) return;
 
             IsKnockedDown = true;

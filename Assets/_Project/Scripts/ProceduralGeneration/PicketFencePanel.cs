@@ -52,7 +52,9 @@ namespace CouchGuys.ProceduralGeneration
         private void OnCollisionEnter(Collision collision)
         {
             if (collision.contactCount == 0 || collision.rigidbody == null) return;
-            bool truck = collision.rigidbody.TryGetComponent<TruckController>(out _);
+            bool truck = collision.rigidbody.TryGetComponent<TruckController>(out _) ||
+                collision.rigidbody.TryGetComponent<Gameplay.Traffic.PoliceCar>(out var patrol) &&
+                patrol.Vehicle.IsServerInitialized;
             if (!truck && !collision.rigidbody.TryGetComponent<CouchCarryController>(out _)) return;
             Vector3 direction = Vector3.ProjectOnPlane(collision.GetContact(0).normal, Vector3.up);
             if (direction.sqrMagnitude < .25f) return;

@@ -1173,6 +1173,20 @@ namespace CouchGuys.Gameplay.Weapons
 
         // Called only by the server-owned turret loop; mounted guns do not consume inventory ammo.
         [Server]
+        internal bool FirePatrolRifleServer(PoliceCar patrol, Vector3 origin, Vector3 direction,
+            RaycastHit hit, float damage)
+        {
+            if (!IsServerInitialized || !m_health.IsAlive || m_health.IsKnockedDown ||
+                !TryGetComponent(out PlayerTruckInteractor rider) || rider.CurrentPatrol != patrol) return false;
+            var rifle = AssaultRifleDefinition;
+            if (rifle == null) return false;
+            if (hit.collider != null)
+                ResolveWeaponHitsServer(origin, direction, rifle, out _, out _, null, hit,
+                    damage / Mathf.Max(.001f, rifle.DamageAtDistance(hit.distance)));
+            return true;
+        }
+
+        [Server]
         internal void FireTruckRifleServer(TruckController truck, Vector3 muzzle, Vector3 direction)
         {
             if (truck == null || !TryGetComponent(out PlayerTruckInteractor rider) ||

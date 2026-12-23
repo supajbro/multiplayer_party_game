@@ -149,6 +149,24 @@ namespace CouchGuys.Gameplay.Vehicles
         internal float DriveManual(RogueCarSettings settings, float throttle, float cameraYaw)
         {
             float dt = Time.fixedDeltaTime;
+            // Lock height only on level pavement. Leave gravity and wheel contacts free on
+            // inclines, curbs and drops. Never use the driver or another vehicle as ground.
+            Vector3 origin = m_body.position + Vector3.up * .5f;
+            int count = m_body.gameObject.scene.GetPhysicsScene().Raycast(origin, Vector3.down,
+                m_groundHits, .56f, ~0, QueryTriggerInteraction.Ignore);
+            bool level = false;
+            for (int i = 0; i < count; ++i)
+            {
+                var hit = m_groundHits[i];
+                if (hit.collider.attachedRigidbody != null || hit.collider is CharacterController ||
+                    !TruckController.IsGroundSurface(hit.collider) || hit.normal.y < .9999f ||
+                    Mathf.Abs(hit.distance - .5f) > .04f) continue;
+                level = true;
+                break;
+            }
+            var constraints = level ? RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionY
+                : RigidbodyConstraints.FreezeRotation;
+            if (m_body.constraints != constraints) m_body.constraints = constraints;
             // Match the hoverboard's camera steering, including at rest and in reverse.
             float yaw = m_body.rotation.eulerAngles.y;
             float error = Mathf.DeltaAngle(yaw, cameraYaw);
@@ -160,7 +178,8 @@ namespace CouchGuys.Gameplay.Vehicles
             float speed = Vector3.Dot(velocity, forward);
             float desired = throttle * (throttle < 0f ? settings.ReverseSpeed : settings.MaxSpeed);
             Vector3 lateral = Vector3.ProjectOnPlane(velocity, Vector3.up) - forward * speed;
-            m_body.linearVelocity = Vector3.up * velocity.y + lateral * Mathf.Clamp01(1f - 7f * dt) +
+            float verticalSpeed = level ? 0f : Mathf.Min(velocity.y, 0f);
+            m_body.linearVelocity = Vector3.up * verticalSpeed + lateral * Mathf.Clamp01(1f - 7f * dt) +
                 forward * Mathf.MoveTowards(speed, desired, settings.Acceleration * dt);
 
             return Mathf.Clamp(error / 45f, -1f, 1f);

@@ -3519,7 +3519,7 @@ CapsuleCollider:
   m_Radius: 0.3221764
   m_Height: 1.1720018
   m_Direction: 1
-  m_Center: {x: 0.049255013, y: 1.4135008, z: 0.10788807}
+  m_Center: {x: 0.049255013, y: 0.8135008, z: 0.10788807}
 --- !u!114 &3598490240409569183
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3700,7 +3700,7 @@ MonoBehaviour:
   m_hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_strikeHeight: 1.05
+  m_strikeHeight: 0.45
 --- !u!1 &4168768003471383327
 GameObject:
   m_ObjectHideFlags: 0
@@ -4947,7 +4947,7 @@ Transform:
   m_GameObject: {fileID: 5801442801896998868}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.8, z: 0}
+  m_LocalPosition: {x: 0, y: 0.2, z: 0}
   m_LocalScale: {x: 50, y: 50.000015, z: 50.000015}
   m_ConstrainProportionsScale: 0
   m_Children:

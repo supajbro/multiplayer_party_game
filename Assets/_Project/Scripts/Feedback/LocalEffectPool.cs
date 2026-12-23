@@ -211,11 +211,11 @@ namespace CouchGuys.Feedback
             return item.Projectile;
         }
 
-        internal void Trace(Vector3 origin, Vector3 end, float duration, float width, Color colour)
+        internal void Trace(Vector3 origin, Vector3 end, float duration, float width, Color colour, float length = 0f)
         {
             if (m_tracer == null) return;
             var item = Take(m_tracer.gameObject, m_tracerLimit);
-            item.Tracer.Initialise(origin, end, duration, width, colour);
+            item.Tracer.Initialise(origin, end, duration, width, colour, length);
             Activate(item, duration);
         }
 

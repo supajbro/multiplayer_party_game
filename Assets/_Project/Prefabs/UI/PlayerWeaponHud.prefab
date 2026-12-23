@@ -11295,8 +11295,6 @@ MonoBehaviour:
   - {fileID: 5255847236780229803}
   - {fileID: 1353696514873228619}
   - {fileID: 2778137526665061347}
-  m_balance: {fileID: 5934858306039651122}
-  m_balanceDuration: 3
   m_currencyAnimationDuration: 0.5
   m_currencyPulseScale: 1.1
   m_currencyIncreaseColour: {r: 0.2, g: 1, b: 0.3, a: 1}
@@ -13485,7 +13483,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &4897714762740381189
 RectTransform:
   m_ObjectHideFlags: 0

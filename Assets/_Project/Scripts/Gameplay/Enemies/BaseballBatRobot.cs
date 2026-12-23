@@ -24,7 +24,7 @@ namespace CouchGuys.Gameplay.Enemies
         [SerializeField, Min(1f)] private float m_launchSpeed = 10f;
         private NavMeshPath m_path;
         [SerializeField] private LayerMask m_hitMask = ~0;
-        [SerializeField, Min(0)] private float m_strikeHeight = 1.05f;
+        [SerializeField, Min(0)] private float m_strikeHeight = .45f;
         private readonly SyncVar<NetworkObject> m_target = new();
         private readonly SyncVar<uint> m_swingSequence = new();
         private readonly HashSet<Component> m_victims = new();
@@ -108,7 +108,9 @@ namespace CouchGuys.Gameplay.Enemies
             if (!TryContactPoint(body, StrikeOrigin, out var contact)) { StopMoving(); return; }
             Vector3 forward = Vector3.ProjectOnPlane(contact - transform.position,Vector3.up);
             if (forward.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(forward);
-            if (Vector3.Distance(StrikeOrigin,contact) <= m_settings.Bat.Range &&
+            // Leave room for the grip's lateral offset and upward arc against a rounded player capsule.
+            float attackRange = body is PlayerHealth ? m_settings.Bat.Range - m_settings.Bat.SweepRadius : m_settings.Bat.Range;
+            if (Vector3.Distance(StrikeOrigin,contact) <= attackRange &&
                 BaseballBatCombat.HasLineOfSight(StrikeOrigin,contact,body,transform,m_hitMask))
             {
                 StopMoving();

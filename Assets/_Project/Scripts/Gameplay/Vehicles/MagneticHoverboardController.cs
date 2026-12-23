@@ -18,6 +18,7 @@ namespace CouchGuys.Gameplay.Vehicles
         private PhysicsQueryBuffer m_queries;
         public static readonly HashSet<MagneticHoverboardController> ActiveBoards = new();
         [SerializeField] private MagneticHoverboardSettings m_settings;
+        [SerializeField] private VehicleSkidMarks m_skidMarks = new();
         [SerializeField] private Rigidbody m_body;
         [SerializeField] private VehicleAudioEmitter m_engineAudio;
         [SerializeField] private Transform m_visual;
@@ -146,6 +147,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         private void OnDisable()
         {
+            m_skidMarks.Clear();
             m_crashShape.Stop();
             ActiveBoards.Remove(this);
         }
@@ -212,6 +214,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         public override void OnStopClient()
         {
+            m_skidMarks.Clear();
             ClearBlastVisuals();
             StopSpinSound();
             if (m_engineAudio != null) m_engineAudio.StopLocal();
@@ -368,6 +371,8 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         private void LateUpdate()
         {
+            if (IsClientInitialized && IsSpawned)
+                m_skidMarks.Update(transform, !IsDestroyed && !m_batLaunch.Active, Time.deltaTime);
             if (IsClientInitialized && m_engineAudio != null && m_settings != null)
                 UpdateEngineAudio(Time.deltaTime);
             if (m_settings == null || IsDestroyed) return;

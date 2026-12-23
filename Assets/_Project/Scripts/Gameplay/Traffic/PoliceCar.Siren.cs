@@ -22,7 +22,7 @@ namespace CouchGuys.Gameplay.Traffic
             m_vehicle.IsSpawned && !m_vehicle.IsDestroyed;
 
         internal void SetPursuitAudio(PolicePhase phase) =>
-            m_vehicle.SetPursuing(phase == PolicePhase.Pursuit);
+            m_vehicle.SetPursuing(phase == PolicePhase.Pursuit || phase == PolicePhase.Dispatched);
 
         private void OnEnable()
         {

@@ -22,6 +22,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         [Header("Configuration")]
         [SerializeField] private TruckSettings m_settings;
+        [SerializeField] private VehicleSkidMarks m_skidMarks = new();
         [SerializeField, Min(0.1f)] private float m_hornCooldown = 0.5f;
         [Header("References")]
         [SerializeField] private Rigidbody m_rigidbody;
@@ -202,6 +203,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
         private void OnDisable()
         {
+            m_skidMarks.Clear();
             m_crashShape.Stop();
             ActiveTrucks.Remove(this);
         }
@@ -274,6 +276,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         public override void OnStopClient()
         {
+            m_skidMarks.Clear();
             m_audio.StopLocal();
             base.OnStopClient();
         }
@@ -319,6 +322,8 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void LateUpdate()
         {
+            if (IsClientInitialized && IsSpawned)
+                m_skidMarks.Update(transform, !IsDestroyed && !m_batLaunch.Active, Time.deltaTime);
             UpdateVisuals(Time.deltaTime);
             UpdateHoverVisuals(Time.deltaTime);
             if (IsClientInitialized && m_audio.HasEngineLoop && m_settings != null)

@@ -20,8 +20,10 @@ namespace CouchGuys.Gameplay.Traffic
         [SerializeField, Min(.05f)] private float m_hitRadius = .205f;
 
         private float m_officerDamage, m_expireAt, m_lastInput;
+        private bool m_shooting;
         private float m_throttle, m_cameraYaw;
         private PlayerTruckInteractor m_driver;
+        private readonly System.Collections.Generic.List<(Collider rider, Collider car)> m_seatIgnores = new();
         private Vector3[][] m_vertices;
         private int[][] m_indices;
         internal Transform DriverSeat => m_driverSeat;
@@ -46,6 +48,19 @@ namespace CouchGuys.Gameplay.Traffic
             if (!m_vehicle.IsServerInitialized || driver == null || m_driver != null || !CanEnter(driver.transform.position)) return false;
             m_driver = driver;
             m_lastInput = float.NegativeInfinity;
+            // A collider carried by the seated player follows the car every frame. Resolving
+            // that overlap repeatedly can propel the whole chassis, even with no throttle.
+            var chassis = GetComponentsInChildren<Collider>();
+            foreach (var rider in driver.GetComponentsInChildren<Collider>())
+            {
+                if (!rider.enabled || rider.isTrigger) continue;
+                foreach (var part in chassis)
+                {
+                    if (!part.enabled || part.isTrigger || Physics.GetIgnoreCollision(rider, part)) continue;
+                    Physics.IgnoreCollision(rider, part);
+                    m_seatIgnores.Add((rider, part));
+                }
+            }
             m_vehicle.SetPatrolOccupied(true);
             return true;
         }
@@ -53,7 +68,12 @@ namespace CouchGuys.Gameplay.Traffic
         internal void Release(PlayerTruckInteractor driver)
         {
             if (m_driver != driver) return;
+            foreach (var pair in m_seatIgnores)
+                if (pair.rider != null && pair.car != null)
+                    Physics.IgnoreCollision(pair.rider, pair.car, false);
+            m_seatIgnores.Clear();
             m_driver = null;
+            m_shooting = false;
             m_throttle = 0f;
             m_expireAt = Time.time + m_abandonedLifetime;
             m_vehicle.SetPatrolOccupied(false);
@@ -64,12 +84,13 @@ namespace CouchGuys.Gameplay.Traffic
             if (m_driver != null) m_driver.ExitPatrolServer(this, true);
         }
 
-        internal void SetInput(PlayerTruckInteractor driver, float throttle, float cameraYaw)
+        internal void SetInput(PlayerTruckInteractor driver, float throttle, float cameraYaw, bool shooting)
         {
             if (driver == null || driver != m_driver || !float.IsFinite(throttle) ||
                 !float.IsFinite(cameraYaw) || cameraYaw < 0f || cameraYaw > 360f) return;
             m_throttle = Mathf.Clamp(throttle, -1f, 1f);
             m_cameraYaw = cameraYaw;
+            m_shooting = shooting;
             m_lastInput = Time.time;
         }
 
@@ -82,6 +103,9 @@ namespace CouchGuys.Gameplay.Traffic
                 return;
             }
             bool fresh = Time.time - m_lastInput <= .35f;
+            if (fresh && m_shooting && Time.time >= m_nextShot &&
+                m_driver.TryGetComponent(out Weapons.PlayerWeaponController weapons))
+                TryFire(weapons, null);
             float steering = motor.DriveManual(settings, fresh ? m_throttle : 0f,
                 fresh ? m_cameraYaw : transform.eulerAngles.y);
             m_vehicle.UpdateRogueImpactsServer(steering * 32f);

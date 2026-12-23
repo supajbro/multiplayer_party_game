@@ -85,7 +85,7 @@ namespace CouchGuys.Gameplay.Weapons
             }
             else
             {
-                // Leave space for the temporary balance and pursuit messages on the right.
+                // Leave space for the balance and pursuit messages on the right.
                 if (desired.x > limit.x - 240f) top = Mathf.Min(top, canvas.y * .5f - 244f);
                 desired.y = Mathf.Clamp(desired.y, bottom, top);
             }

@@ -20,10 +20,14 @@ namespace CouchGuys.Gameplay.Traffic
         [SerializeField] private GameObject m_flash;
         [SerializeField] private WeaponAudioEmitter m_gunAudio;
         [SerializeField, Min(1f)] private float m_fireRange = 60f;
-        [SerializeField, Range(1f, 80f)] private float m_fireHalfAngle = 48f;
         [SerializeField, Min(.04f)] private float m_shotInterval = .08f;
         [SerializeField, Range(0f, 20f)] private float m_spread = 5f;
         [SerializeField, Min(0f)] private float m_damage = 3f;
+        [Header("Rifle tracers")]
+        [SerializeField, Min(.01f)] private float m_tracerDuration = .16f;
+        [SerializeField, Min(.01f)] private float m_tracerWidth = .18f;
+        [SerializeField, Min(.01f)] private float m_tracerLength = 3.5f;
+        [SerializeField, ColorUsage(false, true)] private Color m_tracerColour = new(4f, 2.2f, .24f);
         private float m_nextShot;
         private bool m_fireRight;
         private Vector3 m_searchGoal;
@@ -57,7 +61,7 @@ namespace CouchGuys.Gameplay.Traffic
             m_policy = policy;
             m_roads = roads;
             m_slot = slot;
-            m_lastPosition = pursuit.LastKnown;
+            m_lastPosition = pursuit.CrimeScene;
             m_readyAt = Time.time + policy.AttackSpacing;
         }
 
@@ -115,15 +119,17 @@ namespace CouchGuys.Gameplay.Traffic
             {
                 m_cue.CancelServer();
                 m_velocity = Vector3.zero;
-                m_lastPosition = m_case.LastKnown;
-                if (!m_investigating)
+                if (!m_investigating || m_lastPosition != m_case.CrimeScene ||
+                    m_case.Phase != PolicePhase.Searching && m_searchGoal != m_case.CrimeScene)
                 {
                     m_replanAt = 0;
-                    m_searchGoal = m_lastPosition;
+                    m_route = null;
+                    m_searchGoal = m_lastPosition = m_case.CrimeScene;
                 }
                 m_investigating = true;
                 Vector3 delta = Vector3.ProjectOnPlane(m_searchGoal - transform.position, Vector3.up);
-                if (delta.sqrMagnitude < 25f || DepotSafeZone.Contains(m_searchGoal))
+                if (m_case.Phase == PolicePhase.Searching &&
+                    (delta.sqrMagnitude < 25f || DepotSafeZone.Contains(m_searchGoal)))
                 {
                     Vector3 radial = Vector3.ProjectOnPlane(m_searchGoal - m_lastPosition, Vector3.up);
                     if (radial.sqrMagnitude < 1f) radial = transform.forward;
@@ -161,7 +167,11 @@ namespace CouchGuys.Gameplay.Traffic
             m_velocity = Vector3.Lerp(m_velocity, Vector3.ClampMagnitude(movement / Time.fixedDeltaTime, 24f),
                 Time.fixedDeltaTime * 5f);
             m_lastPosition = target;
-            TryFire(actor, mounted, target + Vector3.up);
+            Vector3 rifleTarget = target + Vector3.up;
+            if (Time.time >= m_nextShot && offset.sqrMagnitude <= m_fireRange * m_fireRange &&
+                Vector3.Angle(transform.forward, offset) <= m_spread && CanSeeTarget() &&
+                !DepotSafeZone.Intersects(transform.position, rifleTarget))
+                TryFire(actor, mounted);
             if (!m_cue.IsPreparing && !m_cue.IsRecovering && m_cue.Phase != ThreatAttackPhase.Committed &&
                 offset.magnitude > settings.ChargeRange && FollowRoad(motor, settings, target)) return;
             if (DepotSafeZone.Intersects(transform.position, target))
@@ -214,30 +224,27 @@ namespace CouchGuys.Gameplay.Traffic
             m_vehicle.UpdateRogueImpactsServer(steering * 32f);
         }
 
-        // Drive runs on the server. A squad sighting alone never authorises a shot through cover.
-        private void TryFire(Component actor, Component mount, Vector3 aim)
+        // Fixed mounts. The driver controls the trigger, never the direction of the barrels.
+        private void TryFire(Component actor, Component mount)
         {
             if (Time.time < m_nextShot) return;
             Transform muzzle = m_fireRight ? m_rightMuzzle : m_leftMuzzle;
             if (muzzle == null) return;
             Vector3 origin = muzzle.position;
-            Vector3 line = aim - origin;
-            if (line.sqrMagnitude > m_fireRange * m_fireRange ||
-                Vector3.Angle(transform.forward, line) > m_fireHalfAngle) return;
             // Keep the cadence stable across fixed steps without banking shots during turns.
             m_nextShot = Mathf.Max(m_nextShot, Time.time - Time.fixedDeltaTime) + m_shotInterval;
             bool right = m_fireRight;
             m_fireRight = !right;
-            if (!CanSeeTarget() || DepotSafeZone.Intersects(origin, aim)) return;
 
             Vector2 jitter = Random.insideUnitCircle * Mathf.Tan(m_spread * Mathf.Deg2Rad);
-            Vector3 direction = Quaternion.LookRotation(line) * new Vector3(jitter.x, jitter.y, 1f).normalized;
-            bool struck = Physics.Raycast(origin, direction, out var hit, m_fireRange,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            Vector3 direction = transform.rotation * new Vector3(jitter.x, jitter.y, 1f).normalized;
+            bool struck = TryGetRifleHit(origin, direction, out var hit);
             Vector3 end = struck ? hit.point : origin + direction * m_fireRange;
             if (DepotSafeZone.Intersects(origin, end)) return;
+            if (actor is PlayerWeaponController weapons &&
+                !weapons.FirePatrolRifleServer(this, origin, direction, hit, m_damage)) return;
             m_vehicle.PatrolShotObserversRpc(right, end);
-            if (!struck) return;
+            if (!struck || actor is PlayerWeaponController) return;
             Transform victim = hit.collider.transform;
             if (mount != null && victim.IsChildOf(mount.transform))
             {
@@ -253,6 +260,29 @@ namespace CouchGuys.Gameplay.Traffic
             }
         }
 
+        private bool TryGetRifleHit(Vector3 origin, Vector3 direction, out RaycastHit nearest)
+        {
+            nearest = default;
+            int count = Physics.RaycastNonAlloc(origin, direction, m_sightHits, m_fireRange,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+            // NonAlloc does not guarantee the closest hit when its buffer fills.
+            var hits = count == m_sightHits.Length
+                ? Physics.RaycastAll(origin, direction, m_fireRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide)
+                : m_sightHits;
+            if (hits != m_sightHits) count = hits.Length;
+            float distance = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = hits[i];
+                if (hit.distance >= distance || hit.collider.transform.IsChildOf(transform) ||
+                    m_driver != null && hit.collider.transform.IsChildOf(m_driver.transform) ||
+                    !Pedestrians.PedestrianController.IsBulletHit(hit.collider)) continue;
+                nearest = hit;
+                distance = hit.distance;
+            }
+            return nearest.collider != null;
+        }
+
         internal void ShowShot(bool right, Vector3 end)
         {
             Transform muzzle = right ? m_rightMuzzle : m_leftMuzzle;
@@ -260,7 +290,7 @@ namespace CouchGuys.Gameplay.Traffic
             Vector3 origin = muzzle.position;
             m_gunAudio?.PlayShot(PlayerWeaponType.AssaultRifle, origin, muzzle);
             var pool = Feedback.LocalEffectPool.Current;
-            pool?.Trace(origin, end, .075f, .045f, new Color(1f, .74f, .18f));
+            pool?.Trace(origin, end, m_tracerDuration, m_tracerWidth * .5f, m_tracerColour, m_tracerLength);
             if (m_flash != null && (end - origin).sqrMagnitude > .001f)
                 pool?.Play(m_flash, origin, Quaternion.LookRotation(end - origin), Vector3.one, .08f);
         }
