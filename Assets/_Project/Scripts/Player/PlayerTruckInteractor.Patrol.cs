@@ -63,7 +63,11 @@ namespace CouchGuys.Player
             else if (seated && Time.unscaledTime >= m_nextInputSendTime)
             {
                 m_nextInputSendTime = Time.unscaledTime + .05f;
-                PatrolInputServerRpc(car.Vehicle.NetworkObject, m_input.VehicleMove);
+                float move = m_input.isActiveAndEnabled ? m_input.VehicleMove.y : 0f;
+                float throttle = Mathf.Abs(move) >= .001f ? Mathf.Sign(move) : 0f;
+                Transform view = m_cameraController != null ? m_cameraController.transform :
+                    m_playerCamera != null ? m_playerCamera.transform : car.transform;
+                PatrolInputServerRpc(car.Vehicle.NetworkObject, throttle, view.eulerAngles.y);
             }
             return true;
         }
@@ -88,9 +92,10 @@ namespace CouchGuys.Player
         }
 
         [ServerRpc]
-        private void PatrolInputServerRpc(NetworkObject target, Vector2 input)
+        private void PatrolInputServerRpc(NetworkObject target, float throttle, float cameraYaw)
         {
-            if (target != null && target.ObjectId == m_patrolId.Value) CurrentPatrol?.SetInput(this, input);
+            if (target != null && target.ObjectId == m_patrolId.Value)
+                CurrentPatrol?.SetInput(this, throttle, cameraYaw);
         }
 
         internal void ExitPatrolServer(PoliceCar car, bool forced)

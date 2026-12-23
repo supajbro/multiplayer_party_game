@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08742fac8fff4eeaa87ccf1c3efca51a, type: 3}
   m_Name: PlayerSpeedBoostSettings
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Player.PlayerSpeedBoostSettings
-  m_duration: 180
-  m_speedMultiplier: 4
+  m_duration: 120
+  m_speedMultiplier: 2
   m_jumpHeightMultiplier: 4

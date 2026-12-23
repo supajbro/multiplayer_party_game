@@ -20,7 +20,7 @@ namespace CouchGuys.Gameplay.Traffic
         [SerializeField, Min(.05f)] private float m_hitRadius = .205f;
 
         private float m_officerDamage, m_expireAt, m_lastInput;
-        private Vector2 m_input;
+        private float m_throttle, m_cameraYaw;
         private PlayerTruckInteractor m_driver;
         private Vector3[][] m_vertices;
         private int[][] m_indices;
@@ -45,7 +45,7 @@ namespace CouchGuys.Gameplay.Traffic
         {
             if (!m_vehicle.IsServerInitialized || driver == null || m_driver != null || !CanEnter(driver.transform.position)) return false;
             m_driver = driver;
-            m_input = Vector2.zero;
+            m_lastInput = float.NegativeInfinity;
             m_vehicle.SetPatrolOccupied(true);
             return true;
         }
@@ -54,7 +54,7 @@ namespace CouchGuys.Gameplay.Traffic
         {
             if (m_driver != driver) return;
             m_driver = null;
-            m_input = Vector2.zero;
+            m_throttle = 0f;
             m_expireAt = Time.time + m_abandonedLifetime;
             m_vehicle.SetPatrolOccupied(false);
         }
@@ -64,10 +64,12 @@ namespace CouchGuys.Gameplay.Traffic
             if (m_driver != null) m_driver.ExitPatrolServer(this, true);
         }
 
-        internal void SetInput(PlayerTruckInteractor driver, Vector2 input)
+        internal void SetInput(PlayerTruckInteractor driver, float throttle, float cameraYaw)
         {
-            if (driver != m_driver || !float.IsFinite(input.x) || !float.IsFinite(input.y)) return;
-            m_input = Vector2.ClampMagnitude(input, 1f);
+            if (driver == null || driver != m_driver || !float.IsFinite(throttle) ||
+                !float.IsFinite(cameraYaw) || cameraYaw < 0f || cameraYaw > 360f) return;
+            m_throttle = Mathf.Clamp(throttle, -1f, 1f);
+            m_cameraYaw = cameraYaw;
             m_lastInput = Time.time;
         }
 
@@ -79,9 +81,10 @@ namespace CouchGuys.Gameplay.Traffic
                 if (Time.time >= m_expireAt) m_vehicle.Despawn(FishNet.Object.DespawnType.Destroy);
                 return;
             }
-            var input = Time.time - m_lastInput <= .35f ? m_input : Vector2.zero;
-            motor.DriveManual(settings, input);
-            m_vehicle.UpdateRogueImpactsServer(input.x * 32f);
+            bool fresh = Time.time - m_lastInput <= .35f;
+            float steering = motor.DriveManual(settings, fresh ? m_throttle : 0f,
+                fresh ? m_cameraYaw : transform.eulerAngles.y);
+            m_vehicle.UpdateRogueImpactsServer(steering * 32f);
         }
 
         // Test the saved glass triangles beyond the coarse chassis collider.

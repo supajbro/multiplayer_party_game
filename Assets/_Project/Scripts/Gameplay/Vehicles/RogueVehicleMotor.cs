@@ -138,34 +138,32 @@ namespace CouchGuys.Gameplay.Vehicles
             return ApplyDrive(settings, steering, desiredSpeed, dt, maximumYawSpeed, grounded, normal, forward, speed);
         }
 
-        private float m_manualYaw;
-
         internal void BrakeManual(RogueCarSettings settings)
         {
-            m_manualYaw = 0f;
             if (m_body.constraints == RigidbodyConstraints.FreezeAll || m_body.isKinematic || m_body.IsSleeping()) return;
             Vector3 velocity = m_body.linearVelocity;
             m_body.linearVelocity = Vector3.MoveTowards(velocity, Vector3.up * velocity.y,
                 settings.Acceleration * Time.fixedDeltaTime);
         }
 
-        internal void DriveManual(RogueCarSettings settings, Vector2 input)
+        internal float DriveManual(RogueCarSettings settings, float throttle, float cameraYaw)
         {
             float dt = Time.fixedDeltaTime;
-            Vector3 forward = m_body.rotation * Vector3.forward;
+            // Match the hoverboard's camera steering, including at rest and in reverse.
+            float yaw = m_body.rotation.eulerAngles.y;
+            float error = Mathf.DeltaAngle(yaw, cameraYaw);
+            float nextYaw = Mathf.MoveTowardsAngle(yaw, cameraYaw, settings.TurnSpeed * dt);
+            Quaternion rotation = Quaternion.Euler(0f, nextYaw, 0f);
+            m_body.MoveRotation(rotation);
+            Vector3 forward = rotation * Vector3.forward;
             Vector3 velocity = m_body.linearVelocity;
             float speed = Vector3.Dot(velocity, forward);
-            float desired = input.y * (input.y < 0f ? settings.ReverseSpeed : settings.MaxSpeed);
+            float desired = throttle * (throttle < 0f ? settings.ReverseSpeed : settings.MaxSpeed);
             Vector3 lateral = Vector3.ProjectOnPlane(velocity, Vector3.up) - forward * speed;
             m_body.linearVelocity = Vector3.up * velocity.y + lateral * Mathf.Clamp01(1f - 7f * dt) +
                 forward * Mathf.MoveTowards(speed, desired, settings.Acceleration * dt);
 
-            // The player chassis locks all physics rotation. Steer explicitly around world up.
-            float limit = Mathf.Min(settings.TurnSpeed * Mathf.Deg2Rad,
-                Mathf.Abs(speed) / Mathf.Max(.1f, settings.MinTurningRadius));
-            m_manualYaw = Mathf.MoveTowards(m_manualYaw, input.x * Mathf.Sign(speed) * limit,
-                settings.AngularAcceleration * dt);
-            m_body.MoveRotation(Quaternion.AngleAxis(m_manualYaw * dt * Mathf.Rad2Deg, Vector3.up) * m_body.rotation);
+            return Mathf.Clamp(error / 45f, -1f, 1f);
         }
 
         private float ApplyDrive(RogueCarSettings settings, float steering, float desiredSpeed, float dt,
