@@ -31,6 +31,9 @@ namespace CouchGuys.Feedback
         private bool m_fovApplied, m_airborne;
         private float m_airTime, m_fallSpeed, m_driveIntensity, m_streakIntensity, m_previousSpeed;
         private GameObject m_previousVehicle;
+        private float m_driverZoom;
+        private bool DynamicFovEnabled => !UI.GameSettings.ReducedMotion &&
+            UI.GameSettings.Enabled(UI.SettingKey.DynamicFov) && CanReact;
 
         public GameObject CurrentVehicle
         {
@@ -191,6 +194,10 @@ namespace CouchGuys.Feedback
             if (focus) m_driveIntensity = m_streakIntensity = 0f;
             if (m_rideVolume != null)
                 m_rideVolume.weight = m_rideSettings != null && !UI.GameSettings.ReducedMotion ? m_driveIntensity : 0f;
+            // Keep the boom and extra FOV independent of replicated acceleration spikes.
+            bool driving = (m_truck != null && m_truck.IsDriver) || (m_board != null && m_board.CurrentBoard != null);
+            m_driverZoom = driving && DynamicFovEnabled ? Mathf.Lerp(m_driverZoom, cruising, blend) : 0f;
+            if (m_orbit != null) m_orbit.VehiclePullbackFraction = m_driverZoom * m_settings.DriverPullbackFraction;
             View()?.SetDriving(m_driveIntensity, m_streakIntensity);
         }
 
@@ -230,10 +237,9 @@ namespace CouchGuys.Feedback
             ApplyMotion(gain);
             if (!focus)
             {
-                bool dynamicFov = !CouchGuys.UI.GameSettings.ReducedMotion &&
-                    CouchGuys.UI.GameSettings.Enabled(CouchGuys.UI.SettingKey.DynamicFov) && CanReact;
+                bool dynamicFov = DynamicFovEnabled;
                 float boost = m_rideSettings != null ? m_rideSettings.SpeedFovBoost : m_settings.MaximumFovIncrease;
-                m_fovOffset = dynamicFov ? Mathf.Max(m_driveIntensity * boost,
+                m_fovOffset = dynamicFov ? Mathf.Max(m_driveIntensity * boost + m_driverZoom * m_settings.DriverExtraFov,
                     m_traversalIntensity * m_settings.TraversalFovIncrease) : 0f;
                 if (dynamicFov && m_heavyShot && m_shotPeak > 0f)
                     m_fovOffset += m_settings.HeavyShotFov * gain * (m_shotWeight / m_shotPeak);
@@ -319,6 +325,8 @@ namespace CouchGuys.Feedback
         private void ResetMotion()
         {
             ResetCombatMotion();
+            m_driverZoom = 0f;
+            if (m_orbit != null) m_orbit.VehiclePullbackFraction = 0f;
             if (m_rideVolume != null) m_rideVolume.weight = 0f;
             m_rideSettings = null;
             m_rideFade = 0f;

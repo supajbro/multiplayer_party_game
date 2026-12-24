@@ -88,6 +88,7 @@ namespace CouchGuys.CameraSystem
         private Transform m_vehicleTarget;
         private bool m_compensateVehicleTranslation;
         private float m_vehicleDistance;
+        internal float VehiclePullbackFraction { get; set; }
         private float m_vehicleHeight;
         private float m_vehicleLookSensitivity;
         private float m_vehicleMinimumPitch;
@@ -227,6 +228,7 @@ namespace CouchGuys.CameraSystem
         public void FollowPlayer()
         {
             m_vehicleTarget = null;
+            VehiclePullbackFraction = 0f;
             m_hasBoomDistance = false;
             m_collisionReleaseDelay = 0f;
             m_previousPivotPosition = GetPivotPosition();
@@ -450,9 +452,9 @@ namespace CouchGuys.CameraSystem
             // Carry the detached rig with the presented couch before smoothing orbit
             // changes. Otherwise a fast vehicle repeatedly catches up to its camera.
             if (m_compensateVehicleTranslation) CompensateForTargetMovement(pivot);
-            float clearDistance = m_vehicleDistance;
+            float clearDistance = m_vehicleDistance * (1f + VehiclePullbackFraction);
             int hitCount = Physics.SphereCastNonAlloc(
-                pivot, m_vehicleCollisionRadius, direction, m_collisionHits, m_vehicleDistance,
+                pivot, m_vehicleCollisionRadius, direction, m_collisionHits, clearDistance,
                 m_collisionLayers, QueryTriggerInteraction.Ignore);
             for (int index = 0; index < hitCount; index++)
             {

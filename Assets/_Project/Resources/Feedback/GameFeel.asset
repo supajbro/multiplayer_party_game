@@ -33,10 +33,12 @@ MonoBehaviour:
   FullCrashSpeed: 18
   CrashCooldown: 0.3
   MaximumFovIncrease: 4
+  DriverExtraFov: 6
+  DriverPullbackFraction: 0.18
   SpeedFeedbackStart: 0.4
-  StreakStart: 0.82
+  StreakStart: 0.48
   FullAcceleration: 9
-  MaximumStreakOpacity: 0.12
+  MaximumStreakOpacity: 0.58
   WindVolume: 0.3
   DrivingResponse: 3
   RewardCountDuration: 0.7

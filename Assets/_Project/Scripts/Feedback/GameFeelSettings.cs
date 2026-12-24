@@ -52,10 +52,12 @@ namespace CouchGuys.Feedback
 
         [Header("Driving")]
         [Min(0f)] public float MaximumFovIncrease = 4f;
+        [Min(0f)] public float DriverExtraFov = 6f;
+        [Range(0f, .5f)] public float DriverPullbackFraction = .18f;
         [Range(0f, .95f)] public float SpeedFeedbackStart = .4f;
-        [Range(0f, .99f)] public float StreakStart = .82f;
+        [Range(0f, .99f)] public float StreakStart = .48f;
         [Min(.1f)] public float FullAcceleration = 9f;
-        [Range(0f, .3f)] public float MaximumStreakOpacity = .12f;
+        [Range(0f, 1f)] public float MaximumStreakOpacity = .58f;
         [Range(0f, 1f)] public float WindVolume = .3f;
         [Min(.1f)] public float DrivingResponse = 3f;
 

@@ -19,7 +19,7 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap:
-    RenderType: Opaque
+    RenderType: Transparent
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -57,8 +57,10 @@ Material:
     - _DstBlendAlpha: 0
     - _FlipbookBlending: 0
     - _FlipbookMode: 0
+    - _Gloss: 0.17
     - _Mode: 0
     - _QueueOffset: 0
+    - _Shape: 0
     - _SoftParticlesEnabled: 0
     - _SoftParticlesFarFadeDistance: 1
     - _SoftParticlesNearFadeDistance: 0
