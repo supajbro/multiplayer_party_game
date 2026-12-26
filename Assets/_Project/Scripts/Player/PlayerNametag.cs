@@ -30,6 +30,7 @@ namespace CouchGuys.Player
         private readonly RaycastHit[] m_hits = new RaycastHit[32];
         private RectTransform m_view;
         private TMP_Text m_text;
+        private CouchGuys.UI.VoiceBubbleGraphic m_bubble;
         private Camera m_lastCamera;
         private float m_nextOcclusionCheck;
         private bool m_unobstructed;
@@ -67,8 +68,9 @@ namespace CouchGuys.Player
         {
             NetworkPlayerOwnership viewer = NetworkPlayerOwnership.LocalPlayer;
             Camera camera = viewer != null ? viewer.PlayerCamera : null;
-            if (m_identity == null || !m_identity.IsClientInitialized || m_identity.IsOwner ||
-                string.IsNullOrEmpty(m_identity.DisplayName) || m_head == null ||
+            if (m_identity == null || !m_identity.IsClientInitialized ||
+                (m_identity.IsOwner && !m_identity.IsSpeaking) ||
+                (!m_identity.IsSpeaking && string.IsNullOrEmpty(m_identity.DisplayName)) || m_head == null ||
                 camera == null || !camera.isActiveAndEnabled)
             {
                 SetVisible(false);
@@ -108,11 +110,15 @@ namespace CouchGuys.Player
                 if (m_nametagPrefab == null) return;
                 m_view = Instantiate(m_nametagPrefab, transform);
                 m_text = m_view.GetComponentInChildren<TMP_Text>(true);
+                m_bubble = m_view.GetComponentInChildren<CouchGuys.UI.VoiceBubbleGraphic>(true);
                 m_text.richText = false;
                 m_text.parseCtrlCharacters = false;
                 m_text.textWrappingMode = TextWrappingModes.NoWrap;
             }
-            if (m_text.text != m_identity.DisplayName) m_text.text = m_identity.DisplayName;
+            string label = m_identity.IsOwner ? string.Empty : m_identity.DisplayName;
+            if (m_text.text != label) m_text.text = label;
+            if (m_bubble != null && m_bubble.gameObject.activeSelf != m_identity.IsSpeaking)
+                m_bubble.gameObject.SetActive(m_identity.IsSpeaking);
             m_text.fontSize = m_fontSize;
             m_view.SetPositionAndRotation(position, camera.transform.rotation);
             // Match apparent size across distance and FOV. Canvas units are TMP points.

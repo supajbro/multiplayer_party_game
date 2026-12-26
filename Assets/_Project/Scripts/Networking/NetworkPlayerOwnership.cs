@@ -219,6 +219,8 @@ namespace CouchGuys.Networking
         public override void OnOwnershipClient(NetworkConnection previousOwner)
         {
             base.OnOwnershipClient(previousOwner);
+            ResetVoice();
+            m_received = false;
             SetCameraRigDetached(IsOwner);
             SetLocalControl(IsOwner);
             ApplyIdentityColour();
@@ -258,6 +260,8 @@ namespace CouchGuys.Networking
 
         public override void OnStopClient()
         {
+            ResetVoice();
+            m_received = false;
             NetworkManager.SceneManager.OnLoadStart -= MoveDetachedCamera;
             s_clientPlayers.Remove(this);
             SetLocalControl(false);
@@ -380,7 +384,11 @@ namespace CouchGuys.Networking
                 PersistentAudioListener.Release(this);
         }
 
-        private void OnDisable() => PersistentAudioListener.Release(this);
+        private void OnDisable()
+        {
+            ResetVoice();
+            PersistentAudioListener.Release(this);
+        }
 
         private void OnEnable()
         {

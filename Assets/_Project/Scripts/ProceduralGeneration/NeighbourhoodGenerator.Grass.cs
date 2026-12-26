@@ -59,7 +59,11 @@ namespace CouchGuys.ProceduralGeneration
                 woodland = new WoodlandVergeMask(mapToWorld.inverse, CalculatePlayableLocalBounds(),
                     m_borderSettings, vergeSettings, m_terrainSettings.MapBorder, HasSummitExit,
                     HasSummitExit ? WorldToMapLocal(SummitExitPortal.WorldPosition).z : 0f, CurrentSeed);
-            BakeLawnMask(contacts, woodland);
+            bool rough = CurrentRegionId == "suburbs" && m_grassSettings.RoughGrass &&
+                m_grassSettings.EnableGrassTufts && m_grassSettings.MaximumClusters > 0 &&
+                m_sidewalkTerrainHeights != null && SystemInfo.supportsInstancing;
+            var exterior = rough ? new Dictionary<Vector2Int, List<Matrix4x4>>() : null;
+            BakeLawnMask(contacts, woodland, exterior);
             if (woodland != null)
             {
                 if (vergeSettings.FieldPrefab == null)
@@ -116,7 +120,7 @@ namespace CouchGuys.ProceduralGeneration
                         0, z + (float)random.NextDouble() * openSpacing)));
             var field = Instantiate(m_grassSettings.GrassFieldPrefab, m_residentialGroundRoot);
             field.name = "GeneratedGrassTufts";
-            field.Initialise(chunks, rejected, m_grassSettings);
+            field.Initialise(chunks, rejected, m_grassSettings, exterior);
 
             void Place(Vector3 world)
             {
@@ -144,7 +148,8 @@ namespace CouchGuys.ProceduralGeneration
             }
         }
 
-        private void BakeLawnMask(List<OrientedFootprint> contacts, WoodlandVergeMask woodland)
+        private void BakeLawnMask(List<OrientedFootprint> contacts, WoodlandVergeMask woodland,
+            Dictionary<Vector2Int, List<Matrix4x4>> exterior)
         {
             var renderer = GeneratedTerrain.GetComponent<MeshRenderer>();
             Bounds bounds = renderer.bounds;
@@ -196,12 +201,92 @@ namespace CouchGuys.ProceduralGeneration
                         pixels[index].g = axis;
                     }
             }
+            if (exterior != null) ScatterExterior(exterior, pixels, bounds, resolution);
             var mask = new Texture2D(resolution, resolution, TextureFormat.RGBA32, true, true)
                 { name = "Generated lawn contacts", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             mask.SetPixels32(pixels); mask.Apply(true, true);
             renderer.sharedMaterial.SetTexture("_LawnMask", mask);
             renderer.sharedMaterial.SetVector("_LawnMaskBounds", new Vector4(bounds.min.x, bounds.min.z, 1 / bounds.size.x, 1 / bounds.size.z));
             GeneratedTerrain.OwnSurfaceMask(mask);
+        }
+
+        // Rasterise exclusions once instead of querying every fence panel for every blade.
+        private void ScatterExterior(Dictionary<Vector2Int, List<Matrix4x4>> chunks,
+            Color32[] pixels, Bounds bounds, int size)
+        {
+            Vector3 min = bounds.min;
+            float dx = bounds.size.x / size, dz = bounds.size.z / size;
+            float padding = .5f + .5f * Mathf.Sqrt(dx * dx + dz * dz);
+            var blocked = new bool[pixels.Length];
+            for (int i = 0; i < pixels.Length; i++) pixels[i].a = 0;
+            if (m_generatedProperties.Count > 0)
+                foreach (var yard in m_mownYards) Stamp(yard, true);
+            foreach (var road in m_roadCells)
+                Stamp(CreateCellFootprint(road, Mathf.Min(m_terrainSettings.RoadHalfWidth,
+                    m_roadTileSize * .5f) + m_sidewalkWidth - m_roadTileSize * .5f), false);
+            if (GeneratedStartingArea != null)
+            {
+                var depot = GeneratedStartingArea.transform;
+                Stamp(new OrientedFootprint(XZ(depot.position), XZ(depot.right), XZ(depot.forward),
+                    (Vector2)GeneratedStartingArea.GridFootprint * (m_roadTileSize * .5f)), false);
+            }
+            foreach (var property in m_generatedProperties)
+            {
+                Vector2 delta = XZ(property.DrivewayEnd - property.DrivewayStart);
+                if (delta.sqrMagnitude < .01f) continue;
+                Vector2 along = delta.normalized;
+                Stamp(new OrientedFootprint(XZ(property.DrivewayStart) + delta * .5f,
+                    new Vector2(-along.y, along.x), along,
+                    new Vector2(property.ReservedDrivewayWidth * .5f, delta.magnitude * .5f)), false);
+            }
+
+            var rng = new System.Random(DeriveSeed(CurrentSeed, 0x215A573));
+            float spacing = m_grassSettings.RoughSpacing;
+            Rect area = CalculatePlayableLocalBounds();
+            for (float z = area.yMin; z < area.yMax; z += spacing)
+            for (float x = area.xMin; x < area.xMax; x += spacing)
+            {
+                Vector3 p = MapLocalToWorld(new Vector3(x + (.22f + .56f * Next()) * spacing, 0,
+                    z + (.22f + .56f * Next()) * spacing));
+                int ix = Mathf.FloorToInt((p.x - min.x) / dx), iz = Mathf.FloorToInt((p.z - min.z) / dz);
+                if ((uint)ix >= size || (uint)iz >= size) continue;
+                int index = iz * size + ix;
+                if (blocked[index] || pixels[index].r > 58 || pixels[index].b > 85 ||
+                    IsInCatapultBlock(p) || IsInsideFountainBlock(XZ(p), .5f)) continue;
+                float patch = Mathf.PerlinNoise(p.x * .21f + 51f, p.z * .21f + 73f);
+                SampleDetailedSidewalkHeight(ref p);
+                Vector3 px = p + Vector3.right * .24f, pz = p + Vector3.forward * .24f;
+                SampleDetailedSidewalkHeight(ref px);
+                SampleDetailedSidewalkHeight(ref pz);
+                Vector3 up = Vector3.Cross(pz - p, px - p).normalized;
+                if (up.y < .83f) continue;
+                p.y += TuftBaseLift - m_sidewalkSurfaceOffset;
+                var key = new Vector2Int(Mathf.FloorToInt(x / 8), Mathf.FloorToInt(z / 8));
+                if (!chunks.TryGetValue(key, out var list)) chunks.Add(key, list = new List<Matrix4x4>());
+                float width = 1.08f + Next() * .20f;
+                var scale = new Vector3(width, .67f + patch * .63f + Next() * .24f, width);
+                list.Add(Matrix4x4.TRS(p, Quaternion.FromToRotation(Vector3.up, up) *
+                    Quaternion.Euler(0, Next() * 360, 0), scale));
+            }
+
+            float Next() => (float)rng.NextDouble();
+            Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
+            void Stamp(OrientedFootprint rect, bool yard)
+            {
+                float reach = rect.HalfSize.magnitude + padding;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt((rect.Centre.x - reach - min.x) / dx));
+                int x1 = Mathf.Min(size - 1, Mathf.CeilToInt((rect.Centre.x + reach - min.x) / dx));
+                int z0 = Mathf.Max(0, Mathf.FloorToInt((rect.Centre.y - reach - min.z) / dz));
+                int z1 = Mathf.Min(size - 1, Mathf.CeilToInt((rect.Centre.y + reach - min.z) / dz));
+                for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    Vector2 p = new Vector2(min.x + (x + .5f) * dx, min.z + (z + .5f) * dz);
+                    if (!IsPointInsideFootprint(p, rect, yard ? .53f : padding)) continue;
+                    blocked[z * size + x] = true;
+                    if (yard && IsPointInsideFootprint(p, rect, 0)) pixels[z * size + x].a = 255;
+                }
+            }
         }
 
         private bool IsValidGrassTuftPosition(Vector3 worldPosition, float clearance)

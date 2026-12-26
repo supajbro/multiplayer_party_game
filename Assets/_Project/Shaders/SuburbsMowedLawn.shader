@@ -68,12 +68,14 @@ Shader "Couch Guys/Suburbs Mowed Lawn"
                 float stripeCoordinate=lerp(world.x,world.y,mask.g)/max(0.5,_StripeWidth);
                 half stripeWave=sin(stripeCoordinate*3.14159265)*0.5h+0.5h;
                 half woodland=mask.b;
-                half3 albedo=lerp(_BaseColor.rgb,lerp(_DarkStripeColor.rgb,_LightStripeColor.rgb,stripeWave),_StripeContrast*(1-woodland));
+                half3 albedo=lerp(_BaseColor.rgb,lerp(_DarkStripeColor.rgb,_LightStripeColor.rgb,stripeWave),_StripeContrast*mask.a*(1-woodland));
                 half dry=smoothstep(.3h,.72h,Noise(world*.17+61));
                 half3 rough=lerp(_VergeGreen.rgb,_VergeDry.rgb,dry*.7h);
                 albedo=lerp(albedo,rough,woodland*.88h);
                 half broad=Noise(world*0.065)-0.5h;
                 half patches=Noise(world*0.63)-0.5h;
+                half unmanaged=(1-mask.a)*(1-woodland);
+                albedo*=lerp(half3(1,1,1),lerp(half3(.77,.86,.8),half3(1.14,1.04,.84),dry),unmanaged);
                 albedo*=1+broad*0.38h+patches*0.12h;
                 // Broad sage variations break up open lawns without adding geometry.
                 albedo=lerp(albedo,albedo*half3(.84h,.94h,1.10h),saturate(Noise(world*.11+37)-.42h)*.38h);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using CouchGuys.Gameplay.Vehicles;
 using UnityEngine.Rendering;
 
 namespace CouchGuys.ProceduralGeneration
@@ -17,18 +18,25 @@ namespace CouchGuys.ProceduralGeneration
         public int TuftCount => m_tuftCount;
         public int RejectedCandidateCount => m_rejectedCandidateCount;
         public GameObject ClusterPrefab => m_clusterPrefab;
-        private sealed class Batch { public Matrix4x4[] Matrices; public Bounds Bounds; }
+        private sealed class Batch { public Matrix4x4[] Matrices; public Bounds Bounds; public bool Exterior; }
         private readonly List<Batch> m_batches = new List<Batch>();
         private readonly Plane[] m_planes = new Plane[6];
-        private Mesh m_mesh;
+        private Mesh m_mesh, m_meadow, m_distance, m_horizon;
         private Material m_material;
         private float m_drawDistance;
+        private Material m_exterior, m_midMaterial, m_farMaterial;
+        private readonly Matrix4x4[] m_visible = new Matrix4x4[1023];
+        private Vector4 m_nearBand, m_midBand, m_farBand;
+        private float m_roughDistance, m_recovery;
+        // The base layer retains its original cluster budget. The near layer is culled separately.
+        public int ExteriorTriangleCount => m_meadow == null ? 0 : (int)m_meadow.GetIndexCount(0) / 3 * ExteriorCount;
+        public int ExteriorCount { get; private set; }
         public int BatchCount => m_batches.Count;
         public int LastSubmittedBatchCount { get; private set; }
         public int TriangleCount => m_mesh != null ? m_mesh.triangles.Length / 3 * m_tuftCount : 0;
 
         public void Initialise(Dictionary<Vector2Int, List<Matrix4x4>> chunks, int rejected,
-            SuburbsGrassSettings settings)
+            SuburbsGrassSettings settings, Dictionary<Vector2Int, List<Matrix4x4>> exterior = null)
         {
             m_rejectedCandidateCount = rejected;
             m_drawDistance = settings.GrassTuftDrawDistance;
@@ -46,6 +54,35 @@ namespace CouchGuys.ProceduralGeneration
             m_material.SetFloat("_DrawDistance", m_drawDistance);
             Matrix4x4 art = m_clusterPrefab.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
             art = Matrix4x4.Scale(m_clusterPrefab.transform.localScale) * art;
+            AddBatches(chunks, art, false);
+            if (exterior == null) return;
+            m_roughDistance = settings.RoughDistance;
+            m_recovery = settings.RecoverySeconds;
+            m_meadow = settings.MeadowBlades;
+            m_distance = settings.MeadowDistance;
+            m_horizon = settings.MeadowHorizon != null ? settings.MeadowHorizon : m_distance;
+            m_exterior = new Material(m_material);
+            m_exterior.SetFloat("_Meadow", 1);
+            m_exterior.SetColor("_BaseColor", settings.RootTint);
+            m_exterior.SetColor("_TipColor", settings.TipTint);
+            m_exterior.SetFloat("_DrawDistance", m_roughDistance);
+            m_exterior.SetFloat("_FadeHeight", 0f);
+            m_exterior.SetFloat("_WindStrength", settings.WindStrength * 1.8f);
+            // Each band fades in over xy and out over zw. Keep shorter custom ranges valid.
+            float scale = Mathf.Min(1f, m_roughDistance / 65f);
+            m_nearBand = new Vector4(-2, -1, 12 * scale, 18 * scale);
+            m_midBand = new Vector4(m_nearBand.z, m_nearBand.w, 29 * scale, 41 * scale);
+            m_farBand = new Vector4(m_midBand.z, m_midBand.w, m_roughDistance - 20 * scale, m_roughDistance);
+            m_exterior.SetVector("_GrassBand", m_nearBand);
+            m_midMaterial = new Material(m_exterior);
+            m_midMaterial.SetVector("_GrassBand", m_midBand);
+            m_farMaterial = new Material(m_exterior);
+            m_farMaterial.SetVector("_GrassBand", m_farBand);
+            AddBatches(exterior, Matrix4x4.identity, true);
+        }
+
+        private void AddBatches(Dictionary<Vector2Int, List<Matrix4x4>> chunks, Matrix4x4 art, bool exterior)
+        {
             foreach (var chunk in chunks.Values)
                 for (int start = 0; start < chunk.Count; start += 1023)
                 {
@@ -56,11 +93,85 @@ namespace CouchGuys.ProceduralGeneration
                         matrices[i] = chunk[start + i] * art;
                         bounds.Encapsulate((Vector3)matrices[i].GetColumn(3));
                     }
-                    bounds.Expand(2f);
-                    m_batches.Add(new Batch { Matrices = matrices, Bounds = bounds });
-                    m_tuftCount += matrices.Length;
+                    bounds.Expand(exterior ? 3f : 2f);
+                    m_batches.Add(new Batch { Matrices = matrices, Bounds = bounds, Exterior = exterior });
+                    if (exterior) ExteriorCount += matrices.Length;
+                    else m_tuftCount += matrices.Length;
                 }
         }
+        // Eight swept segments per vehicle. History is local cosmetic state only.
+        private sealed class Track
+        {
+            public readonly Vector3[] Points = new Vector3[8];
+            public int Count;
+            public float LastSample;
+            public float Radius;
+        }
+        private readonly Dictionary<Transform, Track> m_tracks = new();
+        private readonly List<Transform> m_removed = new();
+        private readonly Vector4[] m_starts = new Vector4[32], m_ends = new Vector4[32];
+        private MaterialPropertyBlock m_wake;
+        private static readonly int Starts = Shader.PropertyToID("_WakeStarts");
+        private static readonly int Ends = Shader.PropertyToID("_WakeEnds");
+        private static readonly int Count = Shader.PropertyToID("_WakeCount");
+
+        private void LateUpdate()
+        {
+            if (!Application.isPlaying || m_exterior == null) return;
+            foreach (var board in MagneticHoverboardController.ActiveBoards)
+                if (board != null && !board.IsDestroyed) Record(board.transform, 1.45f);
+            foreach (var truck in TruckController.ActiveTrucks)
+                if (truck != null && !truck.IsDestroyed) Record(truck.transform, 1.85f);
+            foreach (var entry in m_tracks)
+                if (entry.Key == null || !entry.Key.gameObject.activeInHierarchy ||
+                    Time.time - entry.Value.LastSample > m_recovery) m_removed.Add(entry.Key);
+            foreach (var key in m_removed) m_tracks.Remove(key);
+            m_removed.Clear();
+        }
+
+        private void Record(Transform source, float radius)
+        {
+            if (!m_tracks.TryGetValue(source, out var track))
+                m_tracks.Add(source, track = new Track { Radius = radius });
+            if (track.Count > 0 && Time.time - track.LastSample < m_recovery / 8f) return;
+            if (track.Count > 0 && (source.position - track.Points[0]).sqrMagnitude > 144f)
+                track.Count = 0;
+            track.Count = Mathf.Min(8, track.Count + 1);
+            for (int i = track.Count - 1; i > 0; i--) track.Points[i] = track.Points[i - 1];
+            track.Points[0] = source.position;
+            track.LastSample = Time.time;
+        }
+
+        private MaterialPropertyBlock WakeFor(Bounds bounds)
+        {
+            int n = 0;
+            foreach (var entry in m_tracks)
+            {
+                if (entry.Key == null || Time.time - entry.Value.LastSample > m_recovery) continue;
+                var track = entry.Value;
+                Vector3 end = entry.Key.position;
+                for (int i = 0; i < track.Count && n < m_starts.Length; i++)
+                {
+                    Vector3 start = track.Points[i];
+                    float length = (end - start).magnitude;
+                    float radius = track.Radius + length * .5f;
+                    if (length < 12f && bounds.SqrDistance((start + end) * .5f) < radius * radius)
+                    {
+                        float age = (Time.time - track.LastSample) / m_recovery + i / 8f;
+                        m_starts[n] = new Vector4(start.x, start.y, start.z, track.Radius);
+                        m_ends[n++] = new Vector4(end.x, end.y, end.z, age);
+                    }
+                    end = start;
+                }
+            }
+            if (n == 0) return null;
+            m_wake ??= new MaterialPropertyBlock();
+            m_wake.SetFloat(Count, n);
+            m_wake.SetVectorArray(Starts, m_starts);
+            m_wake.SetVectorArray(Ends, m_ends);
+            return m_wake;
+        }
+
         private void OnEnable() => RenderPipelineManager.beginCameraRendering += Render;
         private void OnDisable() => RenderPipelineManager.beginCameraRendering -= Render;
         private void Render(ScriptableRenderContext context, Camera camera)
@@ -72,12 +183,49 @@ namespace CouchGuys.ProceduralGeneration
             LastSubmittedBatchCount = 0;
             if (m_mesh == null || m_material == null || camera.cameraType == CameraType.Preview) return;
             GeometryUtility.CalculateFrustumPlanes(camera, m_planes);
+            Vector3 eye = camera.transform.position;
             foreach (var batch in m_batches)
             {
-                if (batch.Bounds.SqrDistance(camera.transform.position) > m_drawDistance * m_drawDistance ||
+                float range = batch.Exterior ? m_roughDistance : m_drawDistance;
+                float distanceSq = batch.Bounds.SqrDistance(eye);
+                if (distanceSq > range * range ||
                     !GeometryUtility.TestPlanesAABB(m_planes, batch.Bounds)) continue;
                 LastSubmittedBatchCount++;
-                if (SystemInfo.supportsInstancing)
+                if (batch.Exterior)
+                {
+                    Vector3 delta = batch.Bounds.center - eye;
+                    float farthestSq = (new Vector3(Mathf.Abs(delta.x), Mathf.Abs(delta.y),
+                        Mathf.Abs(delta.z)) + batch.Bounds.extents).sqrMagnitude;
+                    var wake = WakeFor(batch.Bounds);
+                    DrawBand(m_meadow, m_exterior, m_nearBand);
+                    DrawBand(m_distance, m_midMaterial, m_midBand);
+                    DrawBand(m_horizon, m_farMaterial, m_farBand);
+
+                    void DrawBand(Mesh mesh, Material material, Vector4 band)
+                    {
+                        float start = Mathf.Max(0, band.x);
+                        float minSq = start * start, maxSq = band.w * band.w;
+                        if (distanceSq >= maxSq || farthestSq < minSq) return;
+                        var matrices = batch.Matrices;
+                        int count = matrices.Length;
+                        // Only split boundary batches. Never submit the entire high-detail mesh
+                        // for a remote patch just because one corner lies inside the blend.
+                        if (distanceSq < minSq || farthestSq > maxSq)
+                        {
+                            count = 0;
+                            foreach (var matrix in matrices)
+                            {
+                                float d = ((Vector3)matrix.GetColumn(3) - eye).sqrMagnitude;
+                                if (d >= minSq && d < maxSq) m_visible[count++] = matrix;
+                            }
+                            matrices = m_visible;
+                        }
+                        if (count > 0)
+                            Graphics.DrawMeshInstanced(mesh, 0, material, matrices, count, wake,
+                                ShadowCastingMode.Off, true, gameObject.layer, camera, LightProbeUsage.Off);
+                    }
+                }
+                else if (SystemInfo.supportsInstancing)
                     Graphics.DrawMeshInstanced(m_mesh, 0, m_material, batch.Matrices, batch.Matrices.Length,
                         null, ShadowCastingMode.Off, true, gameObject.layer, camera, LightProbeUsage.Off);
                 else
@@ -88,8 +236,17 @@ namespace CouchGuys.ProceduralGeneration
         }
         private void OnDestroy()
         {
-            if (Application.isPlaying) Destroy(m_material);
-            else DestroyImmediate(m_material);
+            Release(m_farMaterial);
+            Release(m_midMaterial);
+            Release(m_exterior);
+            Release(m_material);
+
+            void Release(Material material)
+            {
+                if (material == null) return;
+                if (Application.isPlaying) Destroy(material);
+                else DestroyImmediate(material);
+            }
         }
     }
 }

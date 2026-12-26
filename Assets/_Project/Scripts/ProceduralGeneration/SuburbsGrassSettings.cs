@@ -37,6 +37,26 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField] private Vector2 m_clusterScale = new Vector2(0.75f, 1.3f);
         [Header("Woodland Border")]
         [SerializeField] private WoodlandVergeSettings m_woodlandVerge;
+        [Header("Suburbs outside fenced yards")]
+        [SerializeField] private bool m_roughGrass;
+        [SerializeField, Range(.55f, 1.5f)] private float m_roughSpacing = .72f;
+        [SerializeField, Range(15f, 120f)] private float m_roughDistance = 85f;
+        [SerializeField, Range(.4f, 2f)] private float m_recoverySeconds = 1.25f;
+        [SerializeField] private Mesh m_meadowBlades;
+        [SerializeField] private Mesh m_meadowDistance;
+        [SerializeField] private Mesh m_meadowHorizon;
+        [SerializeField] private Color m_rootTint = new Color(.105f, .246f, .099f);
+        [SerializeField] private Color m_tipTint = new Color(.63f, .79f, .25f);
+        public Mesh MeadowBlades => m_meadowBlades;
+        public Mesh MeadowDistance => m_meadowDistance;
+        public Mesh MeadowHorizon => m_meadowHorizon;
+        public Color RootTint => m_rootTint;
+        public Color TipTint => m_tipTint;
+        public bool RoughGrass => m_roughGrass && m_meadowBlades != null && m_meadowDistance != null;
+        public float RoughSpacing => Mathf.Clamp(m_roughSpacing, .55f, 1.5f);
+        public float RoughDistance => m_roughDistance;
+        public float RecoverySeconds => m_recoverySeconds;
+
         public WoodlandVergeSettings WoodlandVerge => m_woodlandVerge;
 
         public Color BaseGrassColour => m_baseGrassColour;

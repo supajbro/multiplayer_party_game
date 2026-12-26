@@ -7,8 +7,11 @@ namespace CouchGuys.ProceduralGeneration
     {
         internal readonly List<PicketFencePanel> FencePanels = new();
 
+        private readonly List<OrientedFootprint> m_mownYards = new();
+
         private void CreateYardFences()
         {
+            m_mownYards.Clear();
             if (m_selectedRegion == null || m_selectedRegion.FencePanel == null) return;
             var prefab = m_selectedRegion.FencePanel;
             float width = Mathf.Max(1f, prefab.Width);
@@ -28,6 +31,12 @@ namespace CouchGuys.ProceduralGeneration
                     - Mathf.Min(m_terrainSettings.RoadHalfWidth, m_roadTileSize * .5f) - m_sidewalkWidth - .55f;
                 edge = Mathf.Min(edge, bounds.HalfSize.y + m_selectedRegion.FrontYardDepth);
                 if (edge < bounds.HalfSize.y + .25f) continue;
+
+                // Keep the entire plot maintained, including gate openings and broken panels.
+                Vector3 yard = centre + front * ((edge + back) * .5f);
+                m_mownYards.Add(new OrientedFootprint(new Vector2(yard.x, yard.z),
+                    new Vector2(right.x, right.z), new Vector2(front.x, front.z),
+                    new Vector2(half, (edge - back) * .5f)));
 
                 Vector3 origin = centre + front * edge;
                 float path = Vector3.Dot(modules.FootpathAnchor.position - origin, right);
