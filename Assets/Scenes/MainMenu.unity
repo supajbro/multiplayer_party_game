@@ -1427,7 +1427,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c819270627d841b7abd917cd596d7056, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.UI.MainMenuMusic
-  m_clip: {fileID: 8300000, guid: 0332dc568768e5c40b160843280ca566, type: 3}
+  m_clip: {fileID: 8300000, guid: 3dc97a3d99df461598b66b82369fa186, type: 3}
   m_volume: 0.5
   m_fadeInDuration: 2
   m_fadeDuration: 2

@@ -100,6 +100,21 @@ def retarget(action, frame):
         pole = upper.head + mirror @ (src_lower.head-src_upper.head)*ratio
         solve_arm(side,target,pole)
 
+def mirror_player_grip():
+    # Hand.L is on the player's right in Unity. Reflect the finished gesture
+    # in the symmetric rig's local X plane, leaving wheel travel unchanged.
+    poses = {b.name: b.rotation_quaternion.copy() for b in rig.pose.bones}
+    for bone in rig.pose.bones:
+        name = bone.name
+        if name.endswith(('.L', '.R')):
+            source_name = name[:-1] + ('L' if name.endswith('.R') else 'R')
+        elif name in ('Waist', 'Torso', 'Neck', 'Head'):
+            source_name = name
+        else:
+            continue
+        q = poses[source_name]
+        bone.rotation_quaternion = Quaternion((q.w, q.x, -q.y, -q.z))
+
 def weapon_pose(name, phase):
     weapon = next((w for w in ('Pistol','AssaultRifle','Shotgun') if name.startswith(w+'_')), None)
     if not weapon:
@@ -148,6 +163,8 @@ for action in source_actions:
             sign = -1 if 'Backward' in name else 1
             rig.pose.bones['Wheel'].rotation_quaternion = Quaternion(Vector((0,1,0)), sign*turns*2*math.pi*phase)
             rig.pose.bones['Waist'].rotation_quaternion = Quaternion(Vector((0,1,0)), (.04 if 'Sprint' in name else .025)*math.sin(phase*2*math.pi))
+        if name.startswith(('Pistol_', 'AssaultRifle_', 'Shotgun_', 'Bat_')) or name in ('Pickup', 'Drop', 'Hold_Item'):
+            mirror_player_grip()
         # Animation never moves the collision root or places the wheel below the floor.
         for bone in rig.pose.bones:
             q=bone.rotation_quaternion
@@ -195,6 +212,8 @@ for name,(duration,loop) in extras.items():
             for side,sign in [('R',1),('L',-1)]:
                 solve_arm(side,Vector((sign*(.24+.08*math.cos(phase)),-.08,.68+sign*.12*math.sin(phase))),Vector((sign*.34,.01,.6)))
             if name=='MoonwalkShuffle':rig.pose.bones['Wheel'].rotation_quaternion=Quaternion(Vector((0,1,0)),-4*math.pi*t)
+        if name.startswith('Bat_'):
+            mirror_player_grip()
         for bone in rig.pose.bones:bone.keyframe_insert(data_path='rotation_quaternion',frame=frame+1,group=bone.name)
     new_actions.append((name,action))
     manifest.append({'name':name,'frames':count,'duration':(count-1)/30,'loop':loop,'source':'Wheelie mechanical pose authored in Blender'})

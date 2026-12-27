@@ -11,13 +11,17 @@ namespace CouchGuys.Tests.Editor
     public sealed class SharedSettingsTests
     {
         const string Path="Assets/_Project/Prefabs/UI/Settings/SharedSettingsMenu.prefab";
-        [Test] public void SharedPrefabHasEverySettingExactlyOnce()
+        [Test] public void SharedPrefabHasEachVisibleSettingExactlyOnce()
         {
             var view=AssetDatabase.LoadAssetAtPath<SharedSettingsMenuView>(Path);
-            Assert.That(view,Is.Not.Null);Assert.That(view.Tabs.Length,Is.EqualTo(5));
+            Assert.That(view,Is.Not.Null);
+            Assert.That(view.Tabs.Select(tab => tab.Title), Is.EqualTo(new[] { "Gameplay", "Video", "Audio", "Controls" }));
+            Assert.That(view.Tabs.Last().Button.navigation.selectOnDown, Is.EqualTo(view.BackButton));
             var rows=view.Tabs.SelectMany(t=>t.Rows).ToArray();
-            // Gameplay currently has mouse look bindings only; do not expose an inert controller sensitivity.
-            Assert.That(rows.Length,Is.EqualTo((int)SettingKey.Count-1));Assert.That(rows.Any(r=>r.Key==SettingKey.ControllerSensitivity),Is.False);Assert.That(rows.Select(r=>r.Key).Distinct().Count(),Is.EqualTo(rows.Length));
+            var hidden = new[] { SettingKey.ControllerSensitivity, SettingKey.ReducedMotion, SettingKey.ReticleScale, SettingKey.SettingsTextScale };
+            var visible = System.Enum.GetValues(typeof(SettingKey)).Cast<SettingKey>().Except(hidden).Where(key => key != SettingKey.Count);
+            Assert.That(rows.Select(row => row.Key), Is.EquivalentTo(visible));
+            Assert.That(view.GetComponentsInChildren<SettingsRow>(true), Is.EquivalentTo(rows));
             foreach(var row in rows){Assert.That(row.Label,Is.Not.Null);Assert.That(row.ValueLabel,Is.Not.Null);Assert.That(row.FocusControl,Is.Not.Null);}
             Assert.That(view.GetComponentsInChildren<MonoBehaviour>(true).All(c=>c!=null),Is.True);
             var rect=(RectTransform)view.transform;Assert.That(rect.anchorMin,Is.EqualTo(Vector2.zero));Assert.That(rect.anchorMax,Is.EqualTo(Vector2.one));

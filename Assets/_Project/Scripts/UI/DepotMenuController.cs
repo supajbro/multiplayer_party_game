@@ -19,6 +19,8 @@ namespace CouchGuys.UI
     public sealed class DepotMenuController : MonoBehaviour
     {
         [Header("Saved pages")]
+        [SerializeField] private DepotLogoIntro m_introPrefab;
+        private DepotLogoIntro m_intro;
         public DepotMenuPage EnterPage;
         public DepotMenuPage HomePage;
         public DepotMenuPage HostPage;
@@ -169,9 +171,18 @@ namespace CouchGuys.UI
         private Vector2 m_lastBrowserViewportSize;
         private DepotLobbyRow m_lastBrowserSelection;
 
+        // With domain reload disabled, static fields survive exiting Play mode.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetEntry() => s_entered = false;
+
         private void Awake()
         {
             GameLaunchContext.EnterMainMenu();
+            if (!s_entered && m_introPrefab != null)
+            {
+                Logo.gameObject.SetActive(false);
+                m_intro = Instantiate(m_introPrefab, transform, false);
+            }
             SteamLobbyDebugInterface.IsVisible = false;
             foreach (var page in Pages()) page.gameObject.SetActive(false);
             if (MenuCamera != null) { m_cameraRotation = MenuCamera.transform.rotation; m_cameraFov = MenuCamera.fieldOfView; }
@@ -215,8 +226,10 @@ namespace CouchGuys.UI
             }
             VolumeSlider.onValueChanged.AddListener(SetVolume);
             ReducedMotionToggle.onValueChanged.AddListener(SetReducedMotion);
+            // Start waits a frame to drain input. Hide the stage and home controls before that first render.
+            if (!s_entered) SetChrome(EnterPage);
             SetVisibility(m_public); SetLimit(m_limit); ShowCharacter();
-            if (CharacterAnchor != null) CharacterAnchor.gameObject.SetActive(true);
+            if (s_entered && CharacterAnchor != null) CharacterAnchor.gameObject.SetActive(true);
             if (CharacterAnchor != null && CharacterEnd != null)
                 CharacterAnchor.SetPositionAndRotation(CharacterEnd.position, CharacterEnd.rotation);
         }
@@ -240,6 +253,11 @@ namespace CouchGuys.UI
             }
             UpdatePrompts();
             StartCoroutine(BindLobby());
+            if (m_intro != null)
+            {
+                EnterPage.Group.alpha = 0f;
+                yield return m_intro.Play(ReducedMotion);
+            }
         }
 
         private IEnumerable<DepotMenuPage> Pages()
@@ -271,7 +289,7 @@ namespace CouchGuys.UI
 
         public void Begin()
         {
-            if (!m_waiting || m_transitioning) return;
+            if (!m_waiting || m_transitioning || (m_intro != null && !m_intro.Ready)) return;
             m_waiting = false; s_entered = true; PlayConfirm();
             StartCoroutine(Enter());
         }
@@ -285,11 +303,22 @@ namespace CouchGuys.UI
             if (CharacterAnchor != null) CharacterAnchor.gameObject.SetActive(true);
             var animator = CharacterAnchor != null ? CharacterAnchor.GetComponentInChildren<Animator>() : null;
             if (animator != null && !ReducedMotion && animator.HasState(0, Animator.StringToHash("Walk"))) animator.Play("Walk");
+            var homeLogo = Logo.GetComponent<CanvasRenderer>();
+            if (m_intro != null)
+            {
+                homeLogo.SetAlpha(0f);
+                Logo.gameObject.SetActive(true);
+            }
             float duration = ReducedMotion ? .12f : EntranceDuration;
             for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
             {
                 float p = Mathf.SmoothStep(0, 1, t / duration);
-                SetLogo(p); EnterPage.Group.alpha = 1 - p; HomePage.Group.alpha = p;
+                if (m_intro != null)
+                {
+                    m_intro.FadeOut(Mathf.Clamp01(p * 2f));
+                    homeLogo.SetAlpha(Mathf.Clamp01(p * 2f - 1f));
+                }
+                SetLogo(p); EnterPage.Group.alpha = m_intro != null ? 0f : 1 - p; HomePage.Group.alpha = p;
                 if (CharacterAnchor != null && CharacterStart != null && CharacterEnd != null)
                 {
                     CharacterAnchor.position = Vector3.Lerp(ReducedMotion ? CharacterPosition(HomePage) : CharacterStart.position, CharacterPosition(HomePage), p);
@@ -300,6 +329,11 @@ namespace CouchGuys.UI
             }
             if (CharacterAnchor != null && CharacterEnd != null) CharacterAnchor.SetPositionAndRotation(CharacterPosition(HomePage), CharacterRotation(HomePage));
             if (animator != null && animator.HasState(0, Animator.StringToHash("Idle"))) animator.CrossFadeInFixedTime("Idle", .15f);
+            if (m_intro != null)
+            {
+                homeLogo.SetAlpha(1f);
+                Destroy(m_intro.gameObject);
+            }
             SetLogo(1); EnterPage.gameObject.SetActive(false);
             yield return null; // The enter press cannot also activate Host.
             m_transitioning = false; ShowImmediate(HomePage);
@@ -349,7 +383,17 @@ namespace CouchGuys.UI
         {
             if (m_page != HomePage) return;
             if (SharedSettingsPrefab == null) { Debug.LogError("Shared settings prefab is not assigned.", this); return; }
-            if (m_sharedSettings == null) m_sharedSettings = Instantiate(SharedSettingsPrefab, transform);
+            if (m_sharedSettings == null)
+            {
+                m_sharedSettings = Instantiate(SharedSettingsPrefab, transform);
+                // Keep the depot input module processing the same pointer and navigation actions across the modal.
+                var menuEvents = GetComponentInChildren<EventSystem>();
+                if (menuEvents != null)
+                {
+                    m_sharedSettings.MenuEvents.gameObject.SetActive(false);
+                    m_sharedSettings.MenuEvents = menuEvents;
+                }
+            }
             m_sharedSettings.Open(SettingsButton.gameObject);
         }
         public void CloseSettings() { PlayerPrefs.Save(); Navigate(m_settingsReturn != null ? m_settingsReturn : HomePage, m_returnSelection); }
@@ -476,7 +520,7 @@ namespace CouchGuys.UI
             SettingsButton.gameObject.SetActive(page == HomePage);
             InputPrompts.gameObject.SetActive(false);
             HintLabel.gameObject.SetActive(page != EnterPage && !crew && !(page == JoinPage && JoinTitle != null));
-            ConnectionLabel.gameObject.SetActive(!crew);
+            ConnectionLabel.gameObject.SetActive(!crew && (page != EnterPage || m_intro == null));
             if(page == CustomisePage && SelectionView != null) { HintLabel.gameObject.SetActive(false); ConnectionLabel.gameObject.SetActive(false); }
             InputPrompts.rectTransform.anchoredPosition = crew && CrewView != null && CrewView.Title != null ? CrewView.PromptPosition : m_defaultPromptPosition;
             if(page == CustomisePage && SelectionView != null) InputPrompts.rectTransform.anchoredPosition = SelectionView.PromptPosition;
@@ -518,6 +562,7 @@ namespace CouchGuys.UI
         private void UpdatePrompts()
         {
             EnterPrompt.text = m_gamepad ? "Press any button" : "Press any key or click to start";
+            if (m_intro != null) m_intro.SetPrompt(EnterPrompt.text);
             string confirm = Gamepad.current?.buttonSouth.shortDisplayName ?? "A";
             string back = Gamepad.current?.buttonEast.shortDisplayName ?? "B";
             // Generic gamepads expose long control names rather than compact button legends.

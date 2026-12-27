@@ -42,7 +42,7 @@ public static class AuthorBatSwing
             var bat = Bat(animator);
             var rig = Find(animator.transform, wheelie ? "Wheelie" : "CouchGuy_Rig");
             string[] names = wheelie
-                ? new[] { "Torso", "Head", "UpperArm.R", "Forearm.R", "Hand.R", "UpperArm.L", "Forearm.L", "Hand.L" }
+                ? new[] { "Torso", "Head", "UpperArm.L", "Forearm.L", "Hand.L", "UpperArm.R", "Forearm.R", "Hand.R" }
                 : new[] { "Torso", "Head", "UpperArm_L", "LowerArm_L", "Hand_L", "UpperArm_R", "LowerArm_R", "Hand_R" };
             var bones = names.Select(n => Find(rig, n)).ToArray();
             // Preserve the imported idle, including mechanical wrists/fingers. Only eight upper-body rotations are baked.
@@ -182,7 +182,7 @@ public static class AuthorBatSwing
             var animator=Animator(root);var bat=Bat(animator);
             animator.runtimeAnimatorController.animationClips.First(c=>c.name=="Idle"||c.name.EndsWith("|Idle")).SampleAnimation(animator.gameObject,0);
             var rig=Find(animator.transform,wheelie?"Wheelie":"CouchGuy_Rig");
-            var support=Find(rig,wheelie?"Hand.L":"Hand_R");
+            var support=Find(rig,wheelie?"Hand.R":"Hand_R");
             var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipFolder(wheelie)+"Bat_Swing.anim");
             Require(Mathf.Abs(clip.length-.2f)<.001f,"Duration "+name);
             var lower=rig.GetComponentsInChildren<Transform>(true).Where(t=>t.name.Contains("Leg")||t.name.Contains("Foot")||t.name=="Wheel"||t.name=="Root").ToArray();

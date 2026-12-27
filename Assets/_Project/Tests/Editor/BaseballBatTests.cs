@@ -65,9 +65,10 @@ namespace CouchGuys.Tests.Editor
             {
                 var animator=player.GetComponent<CouchGuyAnimationDriver>().Animator;
                 var rig=animator.GetComponentsInChildren<Transform>(true).First(t=>t.name==(wheelie?"Wheelie":"CouchGuy_Rig"));
-                var support=rig.GetComponentsInChildren<Transform>(true).First(t=>t.name==(wheelie?"Hand.L":"Hand_R"));
+                var support=rig.GetComponentsInChildren<Transform>(true).First(t=>t.name==(wheelie?"Hand.R":"Hand_R"));
                 var bat=(Transform)new SerializedObject(player.GetComponent<PlayerWeaponController>())
                     .FindProperty("m_weaponModels").GetArrayElementAtIndex(5).objectReferenceValue;
+                if (wheelie) Assert.That(bat.parent.parent.name, Is.EqualTo("Hand.L"));
                 string folder=wheelie?"Assets/_Project/Animations/Wheelie/Clips":BaseballBatAuthoring.AnimationFolder;
                 var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(folder+"/Bat_Swing.anim");
                 animator.runtimeAnimatorController.animationClips.First(c=>c.name=="Idle"||c.name.EndsWith("|Idle")).SampleAnimation(animator.gameObject,0);

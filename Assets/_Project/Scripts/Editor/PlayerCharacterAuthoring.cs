@@ -113,8 +113,8 @@ namespace CouchGuys.Editor
                 foreach (var mount in wheelieVisual.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Weapon Mount").ToArray())
                     Object.DestroyImmediate(mount.gameObject);
                 var weapon = root.GetComponent<PlayerWeaponController>();var weapons = new SerializedObject(weapon);
-                var mountRoot = new GameObject("Player Item Mount").transform;mountRoot.SetParent(Bone("Hand.R"), false);
-                mountRoot.position = Bone("WeaponSocket.R").position;
+                var mountRoot = new GameObject("Player Item Mount").transform;mountRoot.SetParent(Bone("Hand.L"), false);
+                mountRoot.position = Bone("WeaponSocket.L").position;
                 mountRoot.rotation = Quaternion.LookRotation(Vector3.down, Vector3.forward);
                 foreach (string field in new[] { "m_weaponModels", "m_healingModels" })
                 {
@@ -181,10 +181,10 @@ namespace CouchGuys.Editor
             Set(root.GetComponent<WheeliePlayerPresentation>(),
                 "m_weapon", root.GetComponent<PlayerWeaponController>(), "m_health", root.GetComponent<PlayerHealth>(),
                 "m_carrier", root.GetComponent<PlayerCouchCarrier>(), "m_camera", root.GetComponentInChildren<Camera>(true),
-                "m_rightUpperArm", Bone("UpperArm.R"), "m_rightElbow", Bone("Forearm.R"),
-                "m_rightForearm", Bone("Forearm.R"), "m_rightWrist", Bone("Wrist.R"),
-                "m_leftUpperArm", Bone("UpperArm.L"), "m_leftElbow", Bone("Forearm.L"),
-                "m_leftForearm", Bone("Forearm.L"), "m_leftWrist", Bone("Wrist.L"));
+                "m_rightUpperArm", Bone("UpperArm.L"), "m_rightElbow", Bone("Forearm.L"),
+                "m_rightForearm", Bone("Forearm.L"), "m_rightWrist", Bone("Wrist.L"),
+                "m_leftUpperArm", Bone("UpperArm.R"), "m_leftElbow", Bone("Forearm.R"),
+                "m_leftForearm", Bone("Forearm.R"), "m_leftWrist", Bone("Wrist.R"));
             var playback = new SerializedObject(root.GetComponent<PlayerEmotePlayback>());
             playback.FindProperty("m_bones").arraySize = 0;playback.ApplyModifiedPropertiesWithoutUndo();
             foreach (string name in new[] { "GroundGlow", "HoverVFX" })

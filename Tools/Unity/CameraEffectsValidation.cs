@@ -60,7 +60,7 @@ public static partial class CameraEffectsValidation
             var tab = view.Tabs[0]; var rows = tab.Rows.ToList();
             if (!rows.Any(r => r.Key == SettingKey.CameraShake))
             {
-                var row = Object.Instantiate(view.Tabs[4].Rows.First(r=>r.Slider!=null), tab.Page.transform);
+                var row = Object.Instantiate(view.Tabs[2].Rows.First(r=>r.Key==SettingKey.MasterVolume), tab.Page.transform);
                 row.name = "Camera shake"; row.Key = SettingKey.CameraShake; row.Label.text = "Camera shake";
                 row.Description = "Adjust camera kicks, landing dips and nearby impacts. Zero disables camera movement effects.";
                 row.Slider.minValue = 0; row.Slider.maxValue = 1; row.ValueLabel.text = "100%";
@@ -70,13 +70,11 @@ public static partial class CameraEffectsValidation
             {
                 var row = Object.Instantiate(tab.Rows[0], tab.Page.transform);
                 row.name = "Dynamic FOV"; row.Key = SettingKey.DynamicFov; row.Label.text = "Dynamic FOV";
-                row.Description = "Widen the view gently during driving, speed boosts and fast grapples. Reduced motion disables this.";
+                row.Description = "Widen the view gently during driving, speed boosts and fast grapples.";
                 rows.Add(row);
             }
             tab.Rows = rows.ToArray();
             for(int i=0;i<tab.Rows.Length;i++) ((RectTransform)tab.Rows[i].transform).anchoredPosition = new Vector2(0,-90*i);
-            var reduced = view.Tabs[4].Rows.First(r=>r.Key==SettingKey.ReducedMotion);
-            reduced.Description = "Disable camera reactions, dynamic FOV and speed streaks, and reduce menu animation.";
             PrefabUtility.SaveAsPrefabAsset(root,SettingsPath);
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
@@ -123,7 +121,7 @@ public static partial class CameraEffectsValidation
             Check(GameSettings.Clamp(SettingKey.CameraShake,-1)==0 && GameSettings.Clamp(SettingKey.CameraShake,2)==1,"Shake intensity is bounded");
             var view=AssetDatabase.LoadAssetAtPath<SharedSettingsMenuView>(SettingsPath);
             var rows=view.Tabs.SelectMany(t=>t.Rows).ToArray();
-            Check(rows.Select(r=>r.Key).Distinct().Count()==rows.Length && rows.Length==(int)SettingKey.Count-1,"Settings prefab exposes each supported preference exactly once");
+            Check(rows.Select(r=>r.Key).Distinct().Count()==rows.Length && rows.Length==(int)SettingKey.Count-4,"Settings prefab has 18 unique visible preferences");
         }
         finally { Object.DestroyImmediate(root); }
     }

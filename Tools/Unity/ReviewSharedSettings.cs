@@ -67,9 +67,9 @@ public static class ReviewSharedSettings
                 case 0:
                     Check(!Outside.enabled,"Settings contains input by suspending the invoking EventSystem");
                     Check(View.PanelOpacity.alpha>.99f,"Settings entrance completes at timeScale zero");
-                    Check(View.Tabs.Length==5,"Five saved tabs");
+                    Check(View.Tabs.Length==4,"Four saved tabs");
                     Check(View.GetComponentsInChildren<MonoBehaviour>(true).All(c=>c!=null),"No missing saved components");
-                    for(int i=0;i<5;i++)
+                    for(int i=0;i<View.Tabs.Length;i++)
                     {
                         View.ShowTab(i);View.MenuEvents.SetSelectedGameObject(View.Tabs[i].Button.gameObject);Capture(View.Tabs[i].Title+"-1920x1080",1920,1080);
                         Check(View.Tabs.Count(t=>t.Page.activeSelf)==1,"Only selected "+View.Tabs[i].Title+" page active");
@@ -77,9 +77,7 @@ public static class ReviewSharedSettings
                         ExecuteEvents.Execute(View.Tabs[i].Button.gameObject,new AxisEventData(View.MenuEvents){moveDir=MoveDirection.Right},ExecuteEvents.moveHandler);
                         Check(View.MenuEvents.currentSelectedGameObject.transform.IsChildOf(View.Tabs[i].Page.transform),"Right navigation enters "+View.Tabs[i].Title+" settings");
                     }
-                    View.Set(SettingKey.SettingsTextScale,1.2f);Capture("Accessibility-large-text",1920,1080);
-                    View.ShowTab(2);View.MenuEvents.SetSelectedGameObject(View.Tabs[2].Button.gameObject);Capture("Audio-1280x720",1280,720);Capture("Audio-1440x1080",1440,1080);Capture("Audio-2560x1080",2560,1080);
-                    View.Set(SettingKey.SettingsTextScale,1);break;
+                    View.ShowTab(2);View.MenuEvents.SetSelectedGameObject(View.Tabs[2].Button.gameObject);Capture("Audio-1280x720",1280,720);Capture("Audio-1440x1080",1440,1080);Capture("Audio-2560x1080",2560,1080);break;
                 case 1:
                     View.Set(SettingKey.MasterVolume,.42f);View.Set(SettingKey.MusicVolume,.6f);View.Set(SettingKey.UiVolume,.7f);
                     View.Set(SettingKey.MouseSensitivity,2);View.Set(SettingKey.InvertY,1);
@@ -110,9 +108,9 @@ public static class ReviewSharedSettings
                     var paused=SharedSettingsMenuView.Active;
                     Check(paused.GetComponent<Canvas>().overrideSorting||paused.GetComponent<Canvas>().isRootCanvas,"Pause settings uses its saved sorting order");
                     Check(Mathf.Abs(paused.Draft[SettingKey.MasterVolume]-.42f)<.01f,"Pause and menu use identical saved preferences");
-                    paused.ShowTab(4);break;
+                    paused.ShowTab(3);break;
                 case 4:
-                    var shared=SharedSettingsMenuView.Active;Capture("Pause-entry-accessibility",1920,1080,shared);
+                    var shared=SharedSettingsMenuView.Active;Capture("Pause-entry-controls",1920,1080,shared);
                     var settingsButton=Pause.GetComponent<PauseMenuPresentation>().SettingsButton;
                     shared.RequestBack();Check(Pause.activeSelf&&!SharedSettingsMenuView.IsOpen,"Back returns to pause without resuming game");
                     Check(EventSystem.current.currentSelectedGameObject==settingsButton.gameObject,"Pause Settings button focus restored");
@@ -161,13 +159,20 @@ public static class ReviewSharedSettings
             switch(Step++)
             {
                 case 0:Main.Begin();Next+=1;break;
-                case 1:Main.OpenSettings();break;
+                case 1:Outside=EventSystem.current;Main.SettingsButton.onClick.Invoke();break;
                 case 2:
                     View=SharedSettingsMenuView.Active;Check(View!=null,"Actual main-menu Settings opens shared prefab");
                     Check(View.GetComponent<Canvas>().overrideSorting||View.GetComponent<Canvas>().isRootCanvas,"Main-menu settings uses its saved sorting order");
                     View.ShowTab(2);View.MenuEvents.SetSelectedGameObject(View.Tabs[2].Button.gameObject);Capture("Main-menu-Audio",1920,1080);View.ShowTab(1);View.MenuEvents.SetSelectedGameObject(View.Tabs[1].Button.gameObject);Capture("Main-menu-Video",1920,1080);
                     View.RequestBack();Check(Main.HomePage.gameObject.activeInHierarchy,"Closing settings keeps original Home page");
                     Check(EventSystem.current.currentSelectedGameObject==Main.SettingsButton.gameObject,"Main-menu Settings button focus restored");
+                    Check(EventSystem.current==Outside && Outside.currentInputModule!=null,"Home input module survives closing Settings");
+                    ExecuteEvents.Execute(Main.SettingsButton.gameObject,new BaseEventData(Outside),ExecuteEvents.submitHandler);
+                    Check(SharedSettingsMenuView.IsOpen,"Settings reopens from Home");
+                    SharedSettingsMenuView.Active.RequestBack();
+                    ExecuteEvents.Execute(Main.HostButton.gameObject,new BaseEventData(Outside),ExecuteEvents.submitHandler);break;
+                case 3:
+                    Check(Main.HostPage.gameObject.activeInHierarchy,"Host opens after repeated Settings visits");
                     File.WriteAllText(Path.Combine(Output,"MainMenuValidation.txt"),Results.ToString());EditorApplication.update-=MainTick;EditorApplication.Exit(0);break;
             }
         }

@@ -39,7 +39,26 @@ namespace CouchGuys.UI
             m_videoPlayer.Prepare();
         }
 
-        private void OnPrepared(VideoPlayer player) => player.Play();
+        private void OnPrepared(VideoPlayer player)
+        {
+            UpdateSplashVolume(Application.isFocused);
+            player.Play();
+        }
+
+        private void OnApplicationFocus(bool focused) => UpdateSplashVolume(focused);
+
+        private void UpdateSplashVolume(bool focused)
+        {
+            if (m_videoPlayer == null || !m_videoPlayer.isPrepared ||
+                m_videoPlayer.audioOutputMode != VideoAudioOutputMode.Direct ||
+                m_videoPlayer.audioTrackCount == 0 || m_videoPlayer.controlledAudioTrackCount == 0)
+                return;
+
+            // Direct video audio bypasses the AudioListener.
+            bool muted = !focused && GameSettings.Enabled(SettingKey.MuteUnfocused);
+            float gain = GameSettings.Get(SettingKey.MasterVolume) * GameSettings.UiGain;
+            m_videoPlayer.SetDirectAudioVolume(0, muted ? 0f : gain);
+        }
 
         private void OnFinished(VideoPlayer player)
         {

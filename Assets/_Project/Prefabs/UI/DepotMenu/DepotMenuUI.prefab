@@ -2042,6 +2042,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19ff4ad60bfa83c4ca4b62e8bdd3a147, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.UI.DepotMenuController
+  m_introPrefab: {fileID: 5837494577934972476, guid: b9bf9976c51d3504a8bfe70a0d920008, type: 3}
   EnterPage: {fileID: 516760629885228851}
   HomePage: {fileID: 7670090600728235933}
   HostPage: {fileID: 485587501725695680}

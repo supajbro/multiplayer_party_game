@@ -18,9 +18,9 @@ public static class AuthorSharedSettings
     static TMP_FontAsset Heading,Body;
     static GameObject ButtonPrefab;
     static SharedSettingsMenuView View;
-    static string[][] Names={new[]{"Reticle","Hit markers","Interaction prompts"},new[]{"Display mode","Resolution","Graphics quality","VSync","Frame limit"},new[]{"Master volume","Music volume","UI volume","Mute when unfocused"},new[]{"Mouse sensitivity","Invert Y axis","Reverse hotbar scroll"},new[]{"Reduced motion","Reticle size","Settings text size"}};
-    static SettingKey[][] Keys={new[]{SettingKey.Reticle,SettingKey.HitMarkers,SettingKey.InteractionPrompts},new[]{SettingKey.DisplayMode,SettingKey.Resolution,SettingKey.Quality,SettingKey.VSync,SettingKey.FrameLimit},new[]{SettingKey.MasterVolume,SettingKey.MusicVolume,SettingKey.UiVolume,SettingKey.MuteUnfocused},new[]{SettingKey.MouseSensitivity,SettingKey.InvertY,SettingKey.ReverseScroll},new[]{SettingKey.ReducedMotion,SettingKey.ReticleScale,SettingKey.SettingsTextScale}};
-    static string[][] Hints={new[]{"Show the weapon aiming reticle.","Show hit and elimination feedback on the reticle.","Show nearby interaction prompts. Interactions still work when hidden."},new[]{"Windowed, borderless or exclusive fullscreen. Apply to preview with a timed revert.","Choose from resolutions supported by this display. Apply to preview.","Use the project's saved graphics quality presets.","Synchronize rendering with the display refresh rate. Overrides the frame cap.","Limit rendered frames per second when VSync is off."},new[]{"Overall volume, including music, UI and gameplay effects.","Main-menu, neighbourhood and Rogue Car music volume.","Menu clicks, interaction sounds and delivery-result feedback.","Silence audio while the application is not focused."},new[]{"Scale mouse look in both on-foot and vehicle cameras.","Reverse vertical camera look for mouse and controller.","Reverse the mouse-wheel direction for cycling hotbar slots."},new[]{"Reduce menu movement and interaction/reticle animation.","Adjust reticle geometry without moving the aiming point.","Enlarge text in settings rows and values. Other screens keep their authored sizes."}};
+    static string[][] Names={new[]{"Reticle","Hit markers","Interaction prompts"},new[]{"Display mode","Resolution","Graphics quality","VSync","Frame limit"},new[]{"Master volume","Music volume","UI volume","Mute when unfocused"},new[]{"Mouse sensitivity","Invert Y axis","Reverse hotbar scroll"}};
+    static SettingKey[][] Keys={new[]{SettingKey.Reticle,SettingKey.HitMarkers,SettingKey.InteractionPrompts},new[]{SettingKey.DisplayMode,SettingKey.Resolution,SettingKey.Quality,SettingKey.VSync,SettingKey.FrameLimit},new[]{SettingKey.MasterVolume,SettingKey.MusicVolume,SettingKey.UiVolume,SettingKey.MuteUnfocused},new[]{SettingKey.MouseSensitivity,SettingKey.InvertY,SettingKey.ReverseScroll}};
+    static string[][] Hints={new[]{"Show the weapon aiming reticle.","Show hit and elimination feedback on the reticle.","Show nearby interaction prompts. Interactions still work when hidden."},new[]{"Windowed, borderless or exclusive fullscreen. Apply to preview with a timed revert.","Choose from resolutions supported by this display. Apply to preview.","Use the project's saved graphics quality presets.","Synchronize rendering with the display refresh rate. Overrides the frame cap.","Limit rendered frames per second when VSync is off."},new[]{"Overall volume, including music, UI and gameplay effects.","Main-menu, neighbourhood and Rogue Car music volume.","Menu clicks, interaction sounds and delivery-result feedback.","Silence audio while the application is not focused."},new[]{"Scale mouse look in both on-foot and vehicle cameras.","Reverse vertical camera look for mouse and controller.","Reverse the mouse-wheel direction for cycling hotbar slots."}};
         public static void Run()
     {
         Guard();Directory.CreateDirectory("Assets/_Project/Prefabs/UI/Settings");AssetDatabase.Refresh();
@@ -41,9 +41,9 @@ public static class AuthorSharedSettings
         View.SectionTitle=Text(main,"Section heading","GAMEPLAY",536,152,760,72,52,true);
         View.DescriptionLabel=Text(main,"Setting description","",536,714,1136,60,26,false);
         View.DescriptionLabel.color=new Color32(180,202,211,255);View.DescriptionLabel.enableWordWrapping=true;
-        View.Tabs=new SharedSettingsMenuView.Tab[5];
-        string[] tabs={"Gameplay","Video","Audio","Controls","Accessibility"};
-        for(int i=0;i<5;i++)
+        string[] tabs={"Gameplay","Video","Audio","Controls"};
+        View.Tabs=new SharedSettingsMenuView.Tab[tabs.Length];
+        for(int i=0;i<tabs.Length;i++)
         {
             var tab=View.Tabs[i]=new SharedSettingsMenuView.Tab{Title=tabs[i]};
             tab.Button=Button(main,tabs[i],56,176+i*112,408,88,false,40);
@@ -63,10 +63,10 @@ public static class AuthorSharedSettings
         View.ApplyButton=Button(main,"Apply Changes",1360,824,312,80,true,38);
         View.TestAudioButton=Button(main,"Test Audio",1408,156,264,64,false,32);View.TestAudioButton.gameObject.SetActive(false);
         View.StatusLabel=Text(main,"Save status","",368,834,640,64,28,false);
-        for(int i=0;i<5;i++)View.Tabs[i].Button.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=i>0?View.Tabs[i-1].Button:View.BackButton,selectOnDown=i<4?View.Tabs[i+1].Button:View.BackButton};
-        View.BackButton.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=View.Tabs[4].Button,selectOnRight=View.ResetButton,selectOnLeft=View.ApplyButton};
-        View.ResetButton.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=View.Tabs[4].Button,selectOnLeft=View.BackButton,selectOnRight=View.ApplyButton};
-        View.ApplyButton.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=View.Tabs[4].Button,selectOnLeft=View.ResetButton,selectOnRight=View.BackButton};
+        for(int i=0;i<tabs.Length;i++)View.Tabs[i].Button.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=i>0?View.Tabs[i-1].Button:View.BackButton,selectOnDown=i+1<tabs.Length?View.Tabs[i+1].Button:View.BackButton};
+        View.BackButton.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=View.Tabs[tabs.Length-1].Button,selectOnRight=View.ResetButton,selectOnLeft=View.ApplyButton};
+        View.ResetButton.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=View.Tabs[tabs.Length-1].Button,selectOnLeft=View.BackButton,selectOnRight=View.ApplyButton};
+        View.ApplyButton.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=View.Tabs[tabs.Length-1].Button,selectOnLeft=View.ResetButton,selectOnRight=View.BackButton};
         Confirmation(panel);
         var events=new GameObject("Settings Event System",typeof(EventSystem),typeof(InputSystemUIInputModule));events.transform.SetParent(root.transform,false);
         View.MenuEvents=events.GetComponent<EventSystem>();View.MenuEvents.firstSelectedGameObject=View.Tabs[0].Button.gameObject;
@@ -80,14 +80,12 @@ public static class AuthorSharedSettings
         var focus=Rect("Focus border",rect,-8,-4,1152,88);row.FocusBorder=Surface(focus,Cyan,12);row.FocusBorder.raycastTarget=false;row.FocusBorder.enabled=false;
         var backing=Rect("Row backing",rect,-6,-2,1148,84);Surface(backing,Navy,10).raycastTarget=false;
         row.Label=Text(rect,"Setting label",name,0,0,520,80,36,false);
-        bool slider=key==SettingKey.MasterVolume||key==SettingKey.MusicVolume||key==SettingKey.UiVolume||key==SettingKey.MouseSensitivity||key==SettingKey.ControllerSensitivity||key==SettingKey.ReticleScale||key==SettingKey.SettingsTextScale;
+        bool slider=key==SettingKey.MasterVolume||key==SettingKey.MusicVolume||key==SettingKey.UiVolume||key==SettingKey.MouseSensitivity||key==SettingKey.ControllerSensitivity;
         bool selector=key==SettingKey.DisplayMode||key==SettingKey.Resolution||key==SettingKey.Quality||key==SettingKey.FrameLimit;
         if(slider)
         {
             var s=Rect("Slider",rect,560,8,432,64);row.Slider=s.gameObject.AddComponent<Slider>();row.Slider.minValue=0;row.Slider.maxValue=1;
             if(key==SettingKey.MouseSensitivity||key==SettingKey.ControllerSensitivity){row.Slider.minValue=.25f;row.Slider.maxValue=3;}
-            if(key==SettingKey.ReticleScale){row.Slider.minValue=.75f;row.Slider.maxValue=1.5f;}
-            if(key==SettingKey.SettingsTextScale){row.Slider.minValue=1;row.Slider.maxValue=1.2f;}
             var track=Rect("Track",s,0,20,432,24);Surface(track,Slate,12).raycastTarget=true;
             var fillArea=Rect("Fill area",s,16,20,400,24);var fill=Rect("Fill",fillArea,0,0,0,0);Stretch(fill);Surface(fill,Cyan,12).raycastTarget=false;
             var handleArea=Rect("Handle area",s,16,13,400,38);var handle=Rect("Handle",handleArea,0,0,38,0);handle.anchorMin=handle.anchorMax=new Vector2(.5f,.5f);handle.pivot=new Vector2(.5f,.5f);
