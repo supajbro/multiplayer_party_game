@@ -1,4 +1,5 @@
 using CouchGuys.Gameplay.Sled;
+using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Gameplay.Couch;
 using UnityEngine;
 
@@ -72,6 +73,9 @@ namespace CouchGuys.Player
             if (m_verticalVelocity > 0f || m_externalControlPaused || surface == null) return;
             var sled = surface.GetComponentInParent<SledController>();
             if (sled != null && sled.isActiveAndEnabled) m_platform = sled;
+            else if (surface.attachedRigidbody != null &&
+                     surface.attachedRigidbody.TryGetComponent(out WaterBoatMotor boat))
+                m_platform = boat;
             else
             {
                 var couch = surface.GetComponentInParent<CouchCarryController>();

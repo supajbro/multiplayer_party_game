@@ -556,6 +556,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1943210987
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 343898967961993646, guid: 9634bd45d2074a6b8457a06d06aee062, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.66
+      objectReference: {fileID: 0}
+    - target: {fileID: 343898967961993646, guid: 9634bd45d2074a6b8457a06d06aee062, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 19.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5873252375396000528, guid: 9634bd45d2074a6b8457a06d06aee062, type: 3}
+      propertyPath: SceneId
+      value: 3045293813
+      objectReference: {fileID: 0}
+    - target: {fileID: 101, guid: 9634bd45d2074a6b8457a06d06aee062, type: 3}
+      propertyPath: m_oceanSurface
+      value:
+      objectReference: {fileID: 935978124}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9634bd45d2074a6b8457a06d06aee062, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -566,3 +595,4 @@ SceneRoots:
   - {fileID: 1609988915}
   - {fileID: 1716956370}
   - {fileID: 1928839094}
+  - {fileID: 1943210987}

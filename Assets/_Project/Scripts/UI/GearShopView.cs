@@ -26,6 +26,10 @@ namespace CouchGuys.UI
         [SerializeField] private string m_weaponNote = "Equips immediately. Previous weapon drops nearby.";
         [SerializeField] private string m_itemNote = "Use from an item slot.";
         [SerializeField] private string m_emptyMessage = "NO ITEMS AVAILABLE";
+        [Header("Selected gear")]
+        [SerializeField] private Image m_preview;
+        [SerializeField] private TMP_Text m_previewTitle, m_effect, m_unavailable;
+        public bool HasPreview => m_preview != null;
         [Header("Optional single-category shop")]
         [SerializeField] private bool m_singleCategory;
         [SerializeField] private string m_categoryGroup = "Vehicles", m_categoryAction = "BUY VEHICLE";
@@ -54,7 +58,7 @@ namespace CouchGuys.UI
         {
             m_weaponsTab.onClick.AddListener(() => SelectTab(0));
             m_itemsTab.onClick.AddListener(() => SelectTab(1));
-            m_buy.onClick.AddListener(Buy);
+            if (m_buy != null) m_buy.onClick.AddListener(Buy);
             m_scroll.onValueChanged.AddListener(Scrolled);
         }
         private void OnDestroy()
@@ -85,6 +89,7 @@ namespace CouchGuys.UI
         }
         public void SetInputDevice(bool gamepad)
         {
+            if (m_buy == null) return;
             m_gamepad = gamepad;m_keyLabel.text = gamepad ? "A" : "ENTER";
             UpdateKeycaps();
         }
@@ -126,7 +131,7 @@ namespace CouchGuys.UI
             }
             m_weaponsUnderline.SetActive(!m_singleCategory && m_tab == 0);m_itemsUnderline.SetActive(!m_singleCategory && m_tab == 1);
             m_note.text = m_singleCategory ? m_categoryNote : m_tab == 0 ? m_weaponNote : m_itemNote;
-            if (m_catalogueCount != null) m_catalogueCount.text = $"{m_filtered.Count} VEHICLES";
+            if (m_singleCategory && m_catalogueCount != null) m_catalogueCount.text = $"{m_filtered.Count} VEHICLES";
             m_empty.SetActive(m_filtered.Count == 0);
             LayoutRebuilder.ForceRebuildLayoutImmediate(m_content);
             if (resetScroll) {m_scroll.StopMovement();m_scroll.verticalNormalizedPosition = 1;}
@@ -150,17 +155,18 @@ namespace CouchGuys.UI
                     selectOnUp=m_selected!=null?m_selected.Button:null,selectOnLeft=m_selected!=null?m_selected.Button:null};
                 return;
             }
+            var action = m_buy != null && m_buy.interactable ? m_buy : null;
             for (int i=0;i<m_filtered.Count;i++)
             {
                 var nav = new Navigation{mode=Navigation.Mode.Explicit,
                     selectOnUp=i==0?CurrentTab:m_rows[i-1].Button,
-                    selectOnDown=i+1<m_filtered.Count?m_rows[i+1].Button:m_buy.interactable?m_buy:CurrentTab,
-                    selectOnLeft=CurrentTab,selectOnRight=m_buy.interactable?m_buy:null};
+                    selectOnDown=i+1<m_filtered.Count?m_rows[i+1].Button:action != null ? action : CurrentTab,
+                    selectOnLeft=CurrentTab,selectOnRight=action};
                 m_rows[i].Button.navigation=nav;
             }
             m_weaponsTab.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnRight=m_itemsTab,selectOnDown=m_selected!=null?m_selected.Button:null};
             m_itemsTab.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnLeft=m_weaponsTab,selectOnDown=m_selected!=null?m_selected.Button:null};
-            m_buy.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=m_selected!=null?m_selected.Button:CurrentTab,selectOnLeft=m_selected!=null?m_selected.Button:CurrentTab};
+            if (m_buy != null) m_buy.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=m_selected!=null?m_selected.Button:CurrentTab,selectOnLeft=m_selected!=null?m_selected.Button:CurrentTab};
         }
         private void Focus(DispatcherDeliveryButton row)
         {
@@ -175,6 +181,22 @@ namespace CouchGuys.UI
         private void RefreshAction()
         {
             bool available=m_selected!=null && m_selected.Available;
+            if (HasPreview)
+            {
+                var option = m_selected != null ? m_filtered[m_rows.IndexOf(m_selected)] : default;
+                m_preview.sprite = option.Icon;
+                m_preview.enabled = option.Icon != null;
+                m_previewTitle.text = option.Title ?? string.Empty;
+                m_effect.text = (m_tab == 1 ? option.Description : option.Price) ?? string.Empty;
+                m_note.enabled = m_selected != null;
+                if (m_unavailable != null)
+                {
+                    string reason = m_selected == null || available ? string.Empty : option.UnavailableReason;
+                    m_unavailable.text = reason == "Cannot carry this item (inventory full or player unavailable)"
+                        ? "Inventory full or player unavailable" : reason;
+                }
+            }
+            if (m_buy == null) return;
             bool restoreFocus=EventSystem.current!=null && EventSystem.current.currentSelectedGameObject==m_buy.gameObject;
             m_buy.interactable=available;
             m_buySurface.color=available?m_actionColor:m_disabledColor;

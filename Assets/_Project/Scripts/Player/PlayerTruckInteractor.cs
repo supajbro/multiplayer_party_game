@@ -152,7 +152,7 @@ namespace CouchGuys.Player
                     Ray aim = CouchGuys.Feedback.PlayerGameFeel.AimRay(m_playerCamera, m_gameFeel);
                     SendTurretInputServerRpc(current.GetTurretAimDirection(m_currentSeatIndex.Value, aim), m_input.VehicleShootHeld);
                 }
-                UpdateHold(current.Settings.ExitHoldDuration, RequestExitServerRpc);
+                UpdateSeatInteraction(current.Settings.ExitHoldDuration, RequestExitServerRpc);
             }
             else
             {
@@ -174,7 +174,7 @@ namespace CouchGuys.Player
                     FindNearbyTruck();
                 }
                 if (m_rearInteractionTruck == null && m_nearbyTruck != null && Time.time >= m_nextInteractionTime)
-                    UpdateHold(m_nearbyTruck.Settings.EnterHoldDuration, RequestNearbyEntry);
+                    UpdateSeatInteraction(m_nearbyTruck.Settings.EnterHoldDuration, RequestNearbyEntry);
                 else if (m_rearInteractionTruck == null) m_holdProgress = 0f;
             }
         }
@@ -184,7 +184,10 @@ namespace CouchGuys.Player
             if (IsOwner && (CurrentPatrol != null || NearbyPatrol() != null || CurrentFlameCouch != null || HasFlameCouchInteraction)) return true;
             if (!IsOwner || CurrentTruck != null) return false;
             FindRearInteractionTruck();
-            return m_rearInteractionTruck != null;
+            if (m_rearInteractionTruck != null) return true;
+            // The carry controller runs first and would otherwise consume the helm press.
+            FindNearbyTruck();
+            return m_nearbyTruck != null && m_nearbyTruck.Settings.EnterHoldDuration <= 0f;
         }
 
         private void FindRearInteractionTruck()
@@ -224,11 +227,19 @@ namespace CouchGuys.Player
             SendDrivingInputServerRpc(current.NetworkObject, m_input.VehicleMove);
         }
 
-        private void UpdateHold(float duration, System.Action completed)
+        private void UpdateSeatInteraction(float duration, System.Action completed)
         {
-            if (!m_input.VehicleInteractHeld) { m_holdProgress = 0f; return; }
-            m_holdProgress += Time.unscaledDeltaTime;
-            if (m_holdProgress < duration) return;
+            if (duration <= 0f)
+            {
+                m_holdProgress = 0f;
+                if (Time.time < m_nextInteractionTime || !m_input.TryConsumeInteractPress(true)) return;
+            }
+            else
+            {
+                if (!m_input.VehicleInteractHeld) { m_holdProgress = 0f; return; }
+                m_holdProgress += Time.unscaledDeltaTime;
+                if (m_holdProgress < duration) return;
+            }
             m_holdProgress = 0f;
             m_nextInteractionTime = Time.time + (CurrentTruck != null ? CurrentTruck.Settings.InteractionCooldown : m_nearbyTruck.Settings.InteractionCooldown);
             completed?.Invoke();
@@ -242,13 +253,14 @@ namespace CouchGuys.Player
         private void FindNearbyTruck()
         {
             m_nearbyTruck = null;
+            if (TryGetComponent(out PlayerCouchCarrier carrier) && carrier.IsCarrying) return;
             float closest = float.PositiveInfinity;
             foreach (TruckController truck in TruckController.ActiveTrucks)
             {
                 if (truck == null || truck.Settings == null || !truck.HasAvailableSeat) continue;
                 int seat = truck.FindEntrySeat(transform.position);
                 if (seat < 0) continue;
-                float distance = (truck.GetDoorPoint(seat).position - transform.position).sqrMagnitude;
+                float distance = (truck.GetEntryPoint(seat).position - transform.position).sqrMagnitude;
                 if (distance < closest) { closest = distance; m_nearbyTruck = truck; }
             }
         }

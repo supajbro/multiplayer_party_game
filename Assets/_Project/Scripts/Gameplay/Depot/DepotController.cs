@@ -441,7 +441,8 @@ namespace CouchGuys.Gameplay.Depot
             bool occupied = count >= m_safetyHits.Length;
             for (int i = 0; i < count; i++)
                 if (m_safetyHits[i] != null &&
-                    m_safetyHits[i].GetComponentInParent<PlayerCouchCarrier>() != null)
+                    (m_safetyHits[i].GetComponentInParent<PlayerCouchCarrier>() != null ||
+                     m_safetyHits[i].GetComponentInParent<WheelieController>()?.IsCourier == true))
                     occupied = true;
             if (occupied || IsDoorwayBlocked(DepotDoorKind.Exit))
                 m_entranceLastOccupied = Time.time;
@@ -464,6 +465,7 @@ namespace CouchGuys.Gameplay.Depot
                 Collider hit = m_safetyHits[index];
                 if (hit == null || hit == volume || hit.transform.IsChildOf(transform)) continue;
                 if (hit.GetComponentInParent<PlayerCouchCarrier>() != null ||
+                    hit.GetComponentInParent<WheelieController>()?.IsCourier == true ||
                     hit.GetComponentInParent<TruckController>() != null)
                     return true;
             }

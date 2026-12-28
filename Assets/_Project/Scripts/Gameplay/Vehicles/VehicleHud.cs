@@ -35,7 +35,7 @@ namespace CouchGuys.Gameplay.Vehicles
             if (truck != null)
             {
                 duration = truck.Settings.ExitHoldDuration;
-                return "Hold E to Exit";
+                return duration > 0f ? "Hold E to Exit" : "Press E to Exit";
             }
             string world = m_interactor.WorldInteractionPrompt;
             if (!string.IsNullOrEmpty(world)) return world;
@@ -48,7 +48,8 @@ namespace CouchGuys.Gameplay.Vehicles
             {
                 m_promptTruck = truck;
                 m_promptSeat = seat;
-                m_entryPrompt = $"Hold E to {(seat == 0 ? "Drive" : "Ride in")} {truck.Settings.DisplayName}";
+                string action = truck.Settings.EnterHoldDuration > 0f ? "Hold" : "Press";
+                m_entryPrompt = $"{action} E to {(seat == 0 ? "Drive" : "Ride in")} {truck.Settings.DisplayName}";
             }
             duration = truck.Settings.EnterHoldDuration;
             return m_entryPrompt;

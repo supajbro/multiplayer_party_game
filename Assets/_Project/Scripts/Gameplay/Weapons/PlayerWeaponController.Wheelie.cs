@@ -10,7 +10,7 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private WheelieSettings m_wheelieSettings;
 
         private bool WheelieIsHelping => m_wheelieSettings != null && TryGetComponent(out WheelieController wheelie) &&
-            (wheelie.CarriedCouch != null || wheelie.CurrentTruck != null);
+            ((!wheelie.IsCourier && wheelie.CarriedCouch != null) || wheelie.CurrentTruck != null);
 
         private float FireInterval(WeaponDefinition weapon) => weapon.FireInterval /
             (m_wheelieSettings != null ? Mathf.Max(.05f, m_wheelieSettings.FireRateMultiplier) : 1f);

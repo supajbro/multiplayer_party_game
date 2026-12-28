@@ -186,6 +186,7 @@ namespace CouchGuys.Gameplay.Delivery
         public override void OnStartServer()
         {
             base.OnStartServer();
+            m_courierElapsed = 0f;
             m_dispatcherSpeaking.Value = false;
             m_dispatcherAttack.Value = default;
             m_dialogues.Clear();
@@ -226,7 +227,12 @@ namespace CouchGuys.Gameplay.Delivery
             using var performanceScope = CouchGuys.Networking.PerformanceWorkload.Measure(CouchGuys.Networking.PerformanceWorkload.SystemId.DeliveryUpdate, Time.frameCount);
             UpdateFlameCouchShowcase();
             RefreshHousePings();
-            if (IsServerInitialized) UpdateDeliveriesServer();
+            if (IsServerInitialized)
+            {
+                UpdateDeliveriesServer();
+                if (m_candidatesReady && m_generator.IsNavMeshReady)
+                    TickCourierReward();
+            }
             if (IsServerInitialized)
             {
                 foreach (var pair in m_dialogues.ToArray())
@@ -403,17 +409,21 @@ namespace CouchGuys.Gameplay.Delivery
 
         // Shared validated purchase path for dispatcher interaction and authoritative AI.
         [Server]
-        public bool TryStartDeliveryServer(DeliveryNPC npc, int tierIndex)
+        public bool TryStartDeliveryServer(DeliveryNPC npc, int tierIndex) =>
+            TryStartJob(npc, tierIndex, false, out _);
+
+        private bool TryStartJob(DeliveryNPC npc, int tierIndex, bool mainlandOnly, out int jobId)
         {
+            jobId = 0;
             m_chapterManager ??= GetComponent<SuburbsChapterManager>();
             DeliveryTierConfig tier = GetTierConfig(tierIndex);
             if (!IsServerInitialized || npc == null || !npc.isActiveAndEnabled || npc.Manager != this || tier == null ||
                 m_couchPrefab == null || m_couchPrefab.GetComponent<CouchCarryController>() == null ||
                 m_currency.Value < tier.PurchasePrice) return false;
             EnsureCandidateCache();
-            int destinationIndex = SelectDestinationIndex(tierIndex);
+            int destinationIndex = SelectDestinationIndex(tierIndex, mainlandOnly);
             if (destinationIndex < 0) return false;
-            BeginDeliveryServer(tierIndex, destinationIndex, npc);
+            jobId = BeginDeliveryServer(tierIndex, destinationIndex, npc);
             m_currency.Value -= tier.PurchasePrice;
             m_refreshDialogues = true;
             return true;
@@ -897,6 +907,10 @@ namespace CouchGuys.Gameplay.Delivery
         private void OnRegionClearing(NeighbourhoodGenerator generator)
         {
             ClearHousePings();
+            m_courierElapsed = 0f;
+            if (IsServerInitialized && m_courierReward != null && m_courierReward.IsSpawned)
+                Despawn(m_courierReward.NetworkObject);
+            m_courierReward = null;
             ClearFlameCouchShowcaseServer();
             if (IsServerInitialized) m_dispatcherAttack.Value = default;
             ClearDeliveriesServer();
@@ -912,6 +926,56 @@ namespace CouchGuys.Gameplay.Delivery
             m_depot = m_generator != null && m_generator.GeneratedStartingArea != null
                 ? m_generator.GeneratedStartingArea.Depot
                 : null;
+        }
+
+        private int EasyTierIndex => m_deliveryTiers == null ? -1 :
+            Array.FindIndex(m_deliveryTiers, config => config != null && config.Tier == DeliveryTier.Easy);
+        private float m_courierElapsed;
+        private WheelieSquadReward m_courierReward;
+
+        private void TickCourierReward()
+        {
+            var region = m_generator.SelectedRegion;
+            if (region == null || region.RegionId != "suburbs" || region.CourierCube == null ||
+                region.CourierChance <= 0f || Networking.GameplaySessionController.IsServerGameOver) return;
+
+            m_courierElapsed += Time.deltaTime;
+            if (m_courierElapsed < region.CourierIntervalSeconds) return;
+            // Keep the cadence even when an unclaimed cube occupies this interval.
+            m_courierElapsed %= region.CourierIntervalSeconds;
+            if (m_courierReward != null && m_courierReward.IsSpawned) return;
+            if (region.CourierChance < 1f && UnityEngine.Random.value >= region.CourierChance) return;
+
+            int tier = EasyTierIndex;
+            if (tier < 0 || tier >= m_tierCandidates.Length) return;
+            var houses = m_tierCandidates[tier];
+            int start = UnityEngine.Random.Range(0, houses.Count);
+            for (int i = 0; i < houses.Count; i++)
+            {
+                var house = GetDestination(houses[(start + i) % houses.Count]);
+                if (!house.TryGetComponent(out GeneratedProperty property) || !property.IsEasyDeliveryHouse ||
+                    property.Zone != SuburbZone.Easy || !m_generator.TryGetRoadConnections(property.RoadCoordinate, out _)) continue;
+                Vector3 road = m_generator.GridToWorld(property.RoadCoordinate);
+                Vector3 side = Vector3.ProjectOnPlane(house.transform.position - road, Vector3.up).normalized;
+                Vector3 verge = road + side * (m_generator.TileSize * .46f);
+                if (!UnityEngine.AI.NavMesh.SamplePosition(verge, out var hit, 1.25f, UnityEngine.AI.NavMesh.AllAreas) ||
+                    Physics.CheckSphere(hit.position + Vector3.up, .8f, Physics.DefaultRaycastLayers,
+                        QueryTriggerInteraction.Ignore)) continue;
+                m_courierReward = Instantiate(region.CourierCube, hit.position + Vector3.up, Quaternion.identity);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(m_courierReward.gameObject, gameObject.scene);
+                Spawn(m_courierReward.NetworkObject);
+                return;
+            }
+        }
+
+        internal bool TryDispatchCourier(DeliveryNPC npc, out int jobId) =>
+            TryStartJob(npc, EasyTierIndex, true, out jobId);
+
+        internal Vector3 CourierWaitingPosition(DeliveryNPC npc)
+        {
+            if (m_depot == null || !m_depot.HasConveyor) return npc.transform.position;
+            var path = m_depot.ConveyorPath;
+            return path[path.Count - 1].position;
         }
 
         private void EnsureCandidateCache()
@@ -939,7 +1003,7 @@ namespace CouchGuys.Gameplay.Delivery
             }
         }
 
-        private int SelectDestinationIndex(int tierIndex)
+        private int SelectDestinationIndex(int tierIndex, bool mainlandOnly = false)
         {
             EnsureCandidateCache();
             if (tierIndex < 0 || tierIndex >= m_tierCandidates.Length ||
@@ -948,7 +1012,9 @@ namespace CouchGuys.Gameplay.Delivery
             List<int> candidates = m_tierCandidates[tierIndex];
             List<int> unused = new List<int>(candidates.Count);
             for (int i = 0; i < candidates.Count; i++)
-                if (!m_usedDestinationIndices.Contains(candidates[i])) unused.Add(candidates[i]);
+                if (!m_usedDestinationIndices.Contains(candidates[i]) &&
+                    (!mainlandOnly || GetDestination(candidates[i]).TryGetComponent<GeneratedProperty>(out _)))
+                    unused.Add(candidates[i]);
             if (unused.Count == 0) return -1;
             List<int> pool = unused;
             unchecked

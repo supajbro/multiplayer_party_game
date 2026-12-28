@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CouchGuys.Player
 {
-    /// <summary>A saved trigger cube. The server alone grants one squad to the human who touches it.</summary>
+    /// <summary>A saved trigger cube. The server alone grants one delivery courier to the human who touches it.</summary>
     [RequireComponent(typeof(BoxCollider), typeof(Rigidbody))]
     public sealed class WheelieSquadReward : NetworkBehaviour
     {

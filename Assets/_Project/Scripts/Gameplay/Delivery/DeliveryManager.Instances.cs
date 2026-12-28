@@ -79,7 +79,7 @@ namespace CouchGuys.Gameplay.Delivery
             return result;
         }
 
-        private void BeginDeliveryServer(int tierIndex, int destinationIndex, DeliveryNPC npc)
+        private int BeginDeliveryServer(int tierIndex, int destinationIndex, DeliveryNPC npc)
         {
             var tier = GetTierConfig(tierIndex);
             var destination = GetDestination(destinationIndex);
@@ -100,6 +100,7 @@ namespace CouchGuys.Gameplay.Delivery
             ResolveDepot();
             runtime.Dispatch = StartCoroutine(DispenseDeliveryServer(id, npc.CouchSpawnPosition, npc.CouchSpawnRotation));
             SetStateServer(DeliveryState.Transport, DeliveryObjectiveStep.DeliverCouch);
+            return id;
         }
 
         private bool DispenseAreaClear(Vector3 position)

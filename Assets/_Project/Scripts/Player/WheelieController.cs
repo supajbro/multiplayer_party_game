@@ -59,10 +59,10 @@ namespace CouchGuys.Player
         private static void ResetState() { s_instances.Clear(); s_thieves = null; s_refreshThieves = 0f; s_squadSequence = 0; }
         internal static int NextSquadId() => ++s_squadSequence;
 
-        internal void Initialise(NetworkObject leader, int squad, int member, PlayerWeaponType weapon, bool dropFromSpawn)
+        internal void Initialise(NetworkObject leader, int squad, int member, PlayerWeaponType weapon, bool courier)
         {
             m_pendingLeader = leader; m_pendingSquad = squad; m_pendingMember = member; m_startingWeapon = weapon;
-            m_movingOffNavMesh = dropFromSpawn;
+            m_pendingCourier = courier;
             m_verticalSpeed = 0f;
             m_nextPillowBounce = 0f;
         }
@@ -80,6 +80,7 @@ namespace CouchGuys.Player
         {
             base.OnStartServer();
             if (m_settings == null || m_pendingLeader == null) { ServerManager.Despawn(NetworkObject); return; }
+            m_courier.Value = m_pendingCourier;
             m_assignedPlayer.Value = m_pendingLeader; m_squadId.Value = m_pendingSquad; m_memberIndex.Value = m_pendingMember;
             m_agent.radius = m_settings.AgentRadius; m_agent.height = m_settings.AgentHeight;
             m_agent.baseOffset = 0f; m_agent.updateRotation = false; m_agent.updatePosition = true;
@@ -102,10 +103,11 @@ namespace CouchGuys.Player
 
         private void Update()
         {
+            if (IsClientInitialized && IsCourier) UpdateChant();
             if (!IsServerInitialized || !IsSpawned || m_settings == null) return;
             NetworkObject leader = AssignedPlayer;
             // Never reassign to a nearer player after disconnect/despawn.
-            if (leader == null || !leader.IsSpawned) { ServerManager.Despawn(NetworkObject); return; }
+            if (!IsCourier && (leader == null || !leader.IsSpawned)) { ServerManager.Despawn(NetworkObject); return; }
             if (!m_weaponReady && m_health.IsAlive)
             { m_weapon.ConfigureAiWeaponServer(m_startingWeapon); m_weaponReady = true; }
             if (!m_health.IsAlive)
@@ -126,6 +128,15 @@ namespace CouchGuys.Player
             }
             if (m_health.IsKnockedDown || m_health.IsReturningToRing)
             { ReleaseAssistanceServer(); Stop(); ApplyImpulse(); Publish(false, transform.position); return; }
+            if (IsCourier)
+            {
+                TickCourierServer();
+                ApplyImpulse();
+                Publish(m_target != null, m_target != null
+                    ? m_target.transform.position + Vector3.up * m_settings.HostileAimHeight
+                    : transform.position + transform.forward);
+                return;
+            }
             if (TickAssistanceServer(leader))
             { m_target = null; Publish(false, transform.position + transform.forward); return; }
             if (!m_agent.enabled || !m_agent.isOnNavMesh) return;

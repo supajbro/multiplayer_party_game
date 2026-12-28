@@ -68,6 +68,14 @@ namespace CouchGuys.ProceduralGeneration
         [Header("Navigation")]
         [SerializeField] private bool m_buildNavMesh = true;
 
+        [Header("Roadside courier reward")]
+        [SerializeField] private CouchGuys.Player.WheelieSquadReward m_courierCube;
+        [SerializeField, Min(1f)] private float m_courierIntervalSeconds = 60f;
+        [SerializeField, Range(0f, 1f)] private float m_courierChance = .15f;
+        public CouchGuys.Player.WheelieSquadReward CourierCube => m_courierCube;
+        public float CourierIntervalSeconds => Mathf.Max(1f, m_courierIntervalSeconds);
+        public float CourierChance => m_courierChance;
+
         public string RegionId => m_regionId;
         public string DisplayName => string.IsNullOrWhiteSpace(m_displayName) ? name : m_displayName;
         public string Description => m_description;

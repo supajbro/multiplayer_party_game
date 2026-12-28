@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Region_Suburbs
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.ProceduralGeneration.RegionDefinition
   m_regionId: suburbs
+  m_courierCube: {fileID: 674077478599912704, guid: 5830865bf3a04674a9de79a43db8711a, type: 3}
+  m_courierIntervalSeconds: 60
+  m_courierChance: 0.15
   m_displayName: Suburbs
   m_description: 
   m_unlockCost: 0

@@ -120,7 +120,7 @@ namespace CouchGuys.Player
 
             if (CarriedCouch != null)
             {
-                TickCarryMovement(human);
+                TickCarryMovement(human.GetServerMovementIntent());
                 return true;
             }
             CouchCarryPoint closest = null;
@@ -140,7 +140,7 @@ namespace CouchGuys.Player
             Vector3 approach = closest.transform.position + outward * PlayerCouchCarrier.CarryDistance;
             approach.y = leader.transform.position.y;
             if (distance <= m_settings.CarryGrabRange &&
-                target.TryGrabPointServer(this, closest.PointIndex)) TickCarryMovement(human);
+                target.TryGrabPointServer(this, closest.PointIndex)) TickCarryMovement(human.GetServerMovementIntent());
             else
             {
                 SetDestination(approach, leader.transform.position);
@@ -150,14 +150,14 @@ namespace CouchGuys.Player
             return true;
         }
 
-        private void TickCarryMovement(PlayerCouchCarrier human)
+        private void TickCarryMovement(Vector3 intent)
         {
             var couch = CarriedCouch;
             var point = couch.GetPoint(CarriedPointIndex);
             if (point == null) { ReleaseCarryServer(); return; }
             // Mirror the human's authoritative intent, including stopping. Walking toward
             // the leader would pull opposite sides of the furniture against one another.
-            m_carryIntent = human.GetServerMovementIntent();
+            m_carryIntent = intent;
             Vector3 anchor = point.transform.position;
             Vector3 outward = Vector3.ProjectOnPlane(anchor - couch.transform.position, Vector3.up);
             float maximum = couch.MaxCarryDistance;

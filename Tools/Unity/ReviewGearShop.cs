@@ -80,9 +80,10 @@ public static class ReviewGearShop
                     Check(EventSystem.current.currentSelectedGameObject==ActiveRows()[0].gameObject,"First weapon receives initial focus");
                     Check(Ui.GetComponentsInChildren<MonoBehaviour>(true).All(c=>c!=null),"No missing UI components");
                     Check(Ui.GetComponentsInChildren<Graphic>(true).All(c=>c.GetComponent<CanvasRenderer>()!=null),"All saved graphics have CanvasRenderers");
-                    Check(Field<Scrollbar>(Gear,"m_scrollbar").gameObject.activeSelf,"Overflow scrollbar is visible without hovering");
-                    Check(Field<GameObject>(Gear,"m_moreBelow").activeSelf,"Scroll-for-more cue is visible at the top");
-                    Check(Gear.Scroll.content.rect.height>Gear.Scroll.viewport.rect.height,"List viewport intentionally shows a partial next row");
+                    Check(!Field<Scrollbar>(Gear,"m_scrollbar").gameObject.activeSelf,"Current weapons fit without scrolling");
+                    Check(!Field<GameObject>(Gear,"m_moreBelow").activeSelf,"Short lists hide the scroll cue");
+                    Check(Field<TMP_Text>(Ui,"m_funds").text=="$1,500","Team cash appears in its own readout");
+                    Check(Field<TMP_Text>(Gear,"m_remaining").text.EndsWith("$750"),"Preview shows funds after purchase");
                     CheckIcons();
                     Capture("Weapons-Top-1920x1080",1920,1080);
                     Capture("Weapons-1280x720",1280,720);Capture("Weapons-1440x1080",1440,1080);Capture("Weapons-2560x1080",2560,1080);
@@ -115,7 +116,12 @@ public static class ReviewGearShop
                     var keyboard=Keyboard.current??InputSystem.AddDevice<Keyboard>();InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F12));break;
                 case 5:
                     Check(Field<TMP_Text>(Gear,"m_keyLabel").text=="ENTER","Keyboard input restores the Enter keycap");
+                    var stock = Options(150);
+                    stock[1] = new DialogueShopCategory("Shop", Enumerable.Repeat(stock[1].Options, 6).SelectMany(group => group).ToArray());
+                    Ui.Bind(stock,150,"");Ui.SetInteractive(true);
+                    Canvas.ForceUpdateCanvases();
                     Gear.Scroll.verticalNormalizedPosition=1;
+                    Check(Field<Scrollbar>(Gear,"m_scrollbar").gameObject.activeSelf,"Expanded catalogue shows scrollbar");
                     float before=Gear.Scroll.content.anchoredPosition.y;
                     Gear.Scroll.OnScroll(new PointerEventData(EventSystem.current){scrollDelta=new Vector2(0,-1)});
                     Check(Gear.Scroll.content.anchoredPosition.y>before,"Mouse wheel scrolls the list");

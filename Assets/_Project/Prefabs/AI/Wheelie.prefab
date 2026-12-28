@@ -11103,6 +11103,7 @@ GameObject:
   - component: {fileID: 4652763089444198763}
   - component: {fileID: 3971550693105497220}
   - component: {fileID: 8820100000000202037}
+  - component: {fileID: 8245612037419828312}
   m_Layer: 0
   m_Name: Wheelie
   m_TagString: Untagged
@@ -11370,6 +11371,10 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 5899886064847041357}
   _networkObjectCache: {fileID: 0}
   m_settings: {fileID: 11400000, guid: 3f8abceb5a09e6f4181fcc8c28213211, type: 2}
+  m_chant: {fileID: 8245612037419828312}
+  m_chantRange: 12
+  m_dispatchRetry: 2
+  m_defenceRadius: 7
   m_agent: {fileID: 2816213353194887915}
   m_health: {fileID: 1457733349954172397}
   m_weapon: {fileID: 7520206895499366939}
@@ -13289,3 +13294,31 @@ MonoBehaviour:
   m_volume: 1
   m_movementThreshold: 0.4
   m_impactCooldown: 0.25
+--- !u!82 &8245612037419828312
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7534338068635202037}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: a247823037ac4cb88a438efaf81e61e4, type: 3}
+  m_Resource: {fileID: 8300000, guid: a247823037ac4cb88a438efaf81e61e4, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.65
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 3
+  MaxDistance: 12
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 1

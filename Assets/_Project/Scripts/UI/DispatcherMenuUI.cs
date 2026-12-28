@@ -180,7 +180,8 @@ namespace CouchGuys.UI
 
         public void Bind(IReadOnlyList<DialogueShopCategory> categories, int funds, string feedback)
         {
-            m_funds.text = m_purchaseAction != null || m_gearShop != null ? $"TEAM CASH  <b>${funds:N0}</b>" : $"TEAM ${funds:N0}";
+            m_funds.text = m_gearShop != null && m_gearShop.HasPreview ? $"${funds:N0}" :
+                m_purchaseAction != null || m_gearShop != null ? $"TEAM CASH  <b>${funds:N0}</b>" : $"TEAM ${funds:N0}";
             if (!string.IsNullOrWhiteSpace(feedback)) m_feedback.text = feedback;
             var options = categories.Count > 0 ? categories[0].Options : null;
             for (int i = 0; i < m_deliveries.Length; i++)

@@ -26,6 +26,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField, Min(0.1f)] private float m_hornCooldown = 0.5f;
         [Header("References")]
         [SerializeField] private Rigidbody m_rigidbody;
+        [SerializeField] private WaterBoatMotor m_boat;
         [SerializeField] private Transform m_visualModel;
         [SerializeField, Range(0f, .08f)] private float m_crashSquash = .045f;
         private readonly Feedback.VisualSquash m_crashShape = new();
@@ -139,6 +140,7 @@ namespace CouchGuys.Gameplay.Vehicles
         }
 
         public bool CanPlayerClaimSeat(int index) => index >= 0 && index < MaximumSeats &&
+            GetSeatAnchor(index) != null &&
             (GetOccupant(index) == null || GetOccupant(index).GetComponent<WheelieController>() != null);
         public NetworkObject Driver => m_driver.Value; public Transform CameraTarget => m_cameraTarget != null ? m_cameraTarget : transform;
         public int OccupantCount
@@ -305,7 +307,7 @@ namespace CouchGuys.Gameplay.Vehicles
         [Server]
         public void ApplyBatLaunchServer(Vector3 velocity, Vector3 spin)
         {
-            if (!IsDestroyed) m_batLaunch.Launch(m_rigidbody, velocity, spin);
+            if (!IsDestroyed && !m_boat) m_batLaunch.Launch(m_rigidbody, velocity, spin);
         }
 
         private void FixedUpdate()
@@ -315,6 +317,11 @@ namespace CouchGuys.Gameplay.Vehicles
             if (IsServerInitialized && m_batLaunch.Tick(m_rigidbody)) return;
             if (!IsServerInitialized || m_settings == null || m_rigidbody.isKinematic || IsGetawayTruck) return;
             if (Time.time - m_lastInputTime > 0.35f) m_driveInput = Vector2.zero;
+            if (m_boat)
+            {
+                m_boat.Drive(m_rigidbody, m_settings, Driver != null ? m_driveInput : Vector2.zero, Time.fixedDeltaTime);
+                return;
+            }
             SimulateDriving(Time.fixedDeltaTime);
             if (IsHoverTruck) TickHoverServer(Time.fixedDeltaTime);
             ConsumeFuel(Time.fixedDeltaTime);
@@ -405,16 +412,20 @@ namespace CouchGuys.Gameplay.Vehicles
         public Transform GetDoorPoint(int seatIndex) => m_exitPoints != null && seatIndex >= 0 &&
             seatIndex < m_exitPoints.Length ? m_exitPoints[seatIndex] : null;
 
+        // The helm is accessible from either side. Its exit marker is on the clear deck aft.
+        public Transform GetEntryPoint(int seatIndex) =>
+            m_boat != null ? GetSeatAnchor(seatIndex) : GetDoorPoint(seatIndex);
+
         public int FindEntrySeat(Vector3 position)
         {
             if (m_settings == null || IsDestroyed) return -1;
             int nearest = -1;
-            float closest = Mathf.Min(1.1f, m_settings.InteractionRange);
+            float closest = m_boat != null ? m_settings.InteractionRange : Mathf.Min(1.1f, m_settings.InteractionRange);
             closest *= closest;
             // Choose the actual nearest door first; an occupied door never redirects to another seat.
             for (int index = 0; index < MaximumSeats; index++)
             {
-                Transform door = GetDoorPoint(index);
+                Transform door = GetEntryPoint(index);
                 if (door == null) continue;
                 float distance = (position - door.position).sqrMagnitude;
                 if (distance > closest) continue;
@@ -487,7 +498,7 @@ namespace CouchGuys.Gameplay.Vehicles
 
         public bool IsPlayerNearRear(Transform player)
         {
-            if (IsGetawayTruck || player == null || m_settings == null) return false;
+            if (m_boat || IsGetawayTruck || player == null || m_settings == null) return false;
             if (IsHoverTruck)
             {
                 foreach (Transform dock in m_cargoPoints)
@@ -903,6 +914,8 @@ namespace CouchGuys.Gameplay.Vehicles
 
         private void OnCollisionEnter(Collision collision)
         {
+            // Walking on the deck and touching a beach are not road impacts.
+            if (m_boat) return;
             if (!IsServerInitialized || IsDestroyed || m_settings == null ||
                 collision.contactCount == 0)
                 return;
@@ -1085,7 +1098,8 @@ namespace CouchGuys.Gameplay.Vehicles
                 System.Array.Sort(groundHits, (a, b) => a.distance.CompareTo(b.distance));
                 foreach (RaycastHit ground in groundHits)
                 {
-                    if (ground.collider.transform.IsChildOf(transform) ||
+                    // Boat drivers step back onto their own deck, never the seabed.
+                    if (ground.collider.transform.IsChildOf(transform) != (m_boat != null) ||
                         (player != null && ground.collider.transform.IsChildOf(player.transform)) || ground.normal.y < .65f) continue;
                     candidate.y = ground.point.y + .04f + height * .5f - centre.y;
                     Vector3 middle = candidate + rotation * centre;

@@ -1,0 +1,11 @@
+PASS First row focus
+PASS Correct projected funds
+PASS Complete UI scripts
+PASS Unaffordable disabled
+PASS Single callback
+PASS Wheel scroll
+PASS Scroll available
+PASS Down reaches last row
+PASS End hides cue
+PASS Empty clears preview
+PASS Empty disabled
