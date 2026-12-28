@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using CouchGuys.Gameplay.Vehicles;
+using CouchGuys.Player;
 using UnityEngine.Rendering;
 
 namespace CouchGuys.ProceduralGeneration
@@ -8,6 +9,7 @@ namespace CouchGuys.ProceduralGeneration
     /// <summary>Renders saved grass art without rebuilding meshes or creating per-cluster objects.</summary>
     [DisallowMultipleComponent]
     [ExecuteAlways]
+    [DefaultExecutionOrder(200)] // Sample the animated hover rings after RobotHoverVFX.
     public sealed class GeneratedGrassTufts : MonoBehaviour
     {
         [Tooltip("Saved cluster prefab supplies editable mesh, material and art scale.")]
@@ -58,6 +60,8 @@ namespace CouchGuys.ProceduralGeneration
             if (exterior == null) return;
             m_roughDistance = settings.RoughDistance;
             m_recovery = settings.RecoverySeconds;
+            m_hoverRadius = settings.HoverRadius;
+            m_hoverStrength = settings.HoverStrength;
             m_meadow = settings.MeadowBlades;
             m_distance = settings.MeadowDistance;
             m_horizon = settings.MeadowHorizon != null ? settings.MeadowHorizon : m_distance;
@@ -109,7 +113,13 @@ namespace CouchGuys.ProceduralGeneration
         }
         private readonly Dictionary<Transform, Track> m_tracks = new();
         private readonly List<Transform> m_removed = new();
-        private readonly Vector4[] m_starts = new Vector4[32], m_ends = new Vector4[32];
+        // Reserve one segment per crew member in addition to the 32 vehicle segments.
+        private const int CrewSize = 4;
+        private readonly Vector4[] m_starts = new Vector4[32 + CrewSize], m_ends = new Vector4[32 + CrewSize];
+        private readonly (PlayerHealth Player, Vector3 Ring, Vector3 Tail)[] m_hover = new (PlayerHealth, Vector3, Vector3)[CrewSize];
+        private int m_hoverCount;
+        private float m_hoverRadius, m_hoverStrength;
+        private static readonly int HoverCount = Shader.PropertyToID("_HoverCount");
         private MaterialPropertyBlock m_wake;
         private static readonly int Starts = Shader.PropertyToID("_WakeStarts");
         private static readonly int Ends = Shader.PropertyToID("_WakeEnds");
@@ -118,6 +128,7 @@ namespace CouchGuys.ProceduralGeneration
         private void LateUpdate()
         {
             if (!Application.isPlaying || m_exterior == null) return;
+            UpdateHover();
             foreach (var board in MagneticHoverboardController.ActiveBoards)
                 if (board != null && !board.IsDestroyed) Record(board.transform, 1.45f);
             foreach (var truck in TruckController.ActiveTrucks)
@@ -127,6 +138,31 @@ namespace CouchGuys.ProceduralGeneration
                     Time.time - entry.Value.LastSample > m_recovery) m_removed.Add(entry.Key);
             foreach (var key in m_removed) m_tracks.Remove(key);
             m_removed.Clear();
+        }
+
+        private void UpdateHover()
+        {
+            int previousCount = m_hoverCount;
+            m_hoverCount = 0;
+            if (m_hoverStrength <= 0f) return;
+            var players = PlayerHealth.Instances;
+            float follow = 1f - Mathf.Exp(-Time.deltaTime * 8f);
+            for (int i = 0; i < players.Count && m_hoverCount < CrewSize; i++)
+            {
+                var player = players[i];
+                if (player == null || !player.isActiveAndEnabled || !player.IsSpawned ||
+                    !player.IsAlive || player.IsKnockedDown || player.IsReturningToRing ||
+                    !player.TryGetComponent(out RobotHoverVFX hover) || !hover.isActiveAndEnabled ||
+                    (player.TryGetComponent(out PlayerHoverboardInteractor board) && board.IsMounted)) continue;
+
+                Vector3 ring = hover.RingWorldPosition;
+                var previous = m_hover[m_hoverCount];
+                // Let the displaced grass catch up briefly. Never join different players or teleports.
+                Vector3 tail = previousCount > m_hoverCount && previous.Player == player &&
+                    (previous.Ring - ring).sqrMagnitude < 9f
+                    ? Vector3.Lerp(previous.Tail, ring, follow) : ring;
+                m_hover[m_hoverCount++] = (player, ring, tail);
+            }
         }
 
         private void Record(Transform source, float radius)
@@ -145,12 +181,21 @@ namespace CouchGuys.ProceduralGeneration
         private MaterialPropertyBlock WakeFor(Bounds bounds)
         {
             int n = 0;
+            for (int i = 0; i < m_hoverCount; i++)
+            {
+                var (_, ring, tail) = m_hover[i];
+                float range = m_hoverRadius + (ring - tail).magnitude;
+                if (bounds.SqrDistance(ring) > range * range) continue;
+                m_starts[n] = new Vector4(tail.x, tail.y, tail.z, m_hoverRadius);
+                m_ends[n++] = new Vector4(ring.x, ring.y, ring.z, m_hoverStrength);
+            }
+            int hoverCount = n;
             foreach (var entry in m_tracks)
             {
                 if (entry.Key == null || Time.time - entry.Value.LastSample > m_recovery) continue;
                 var track = entry.Value;
                 Vector3 end = entry.Key.position;
-                for (int i = 0; i < track.Count && n < m_starts.Length; i++)
+                for (int i = 0; i < track.Count && n < hoverCount + 32; i++)
                 {
                     Vector3 start = track.Points[i];
                     float length = (end - start).magnitude;
@@ -167,6 +212,7 @@ namespace CouchGuys.ProceduralGeneration
             if (n == 0) return null;
             m_wake ??= new MaterialPropertyBlock();
             m_wake.SetFloat(Count, n);
+            m_wake.SetFloat(HoverCount, hoverCount);
             m_wake.SetVectorArray(Starts, m_starts);
             m_wake.SetVectorArray(Ends, m_ends);
             return m_wake;

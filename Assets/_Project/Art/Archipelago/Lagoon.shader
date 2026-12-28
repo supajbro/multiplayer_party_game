@@ -15,6 +15,7 @@ Shader "CouchGuys/Lagoon"
    CBUFFER_START(UnityPerMaterial)
    float _Mode;
    CBUFFER_END
+   #include "SeaMist.hlsl"
    struct V { float4 pos:SV_POSITION; float3 world:TEXCOORD0; float2 uv:TEXCOORD1;  };
    V vert(float3 p:POSITION, float2 uv:TEXCOORD0)
    {
@@ -39,14 +40,15 @@ Shader "CouchGuys/Lagoon"
    }
    half4 frag(V i):SV_Target
    {
+       if (_Mode > .5) CullInSeaMist(i.world);
        float t=_Time.y;
        float2 p=i.world.xz;
        float range=length(p);
        float chop=noise(p*float2(.8,3)+float2(t*.35,t*.85));
        float swell=noise(p*float2(.18,.55)-t*.32);
-       float depth=smoothstep(112,189,range+12*noise(.05*p));
+       float depth=smoothstep(248,355,range+12*noise(.05*p));
        float3 sea=lerp(float3(.012,.56,.73),float3(.007,.136,.338),depth);
-       sea=lerp(sea,float3(.009,.056,.175),smoothstep(345,475,range));
+       sea=lerp(sea,float3(.009,.056,.175),smoothstep(535,680,range));
        sea*=.8+.24*swell+.19*noise(p*.08+t*.035);
        float ripple=chop*.36+swell*.64;
        float dist=distance(i.world,_WorldSpaceCameraPos);
@@ -65,7 +67,7 @@ Shader "CouchGuys/Lagoon"
            float streak=noise(float2(uv.x*31,uv.y*5+t*2))*.6+noise(float2(uv.x*62,uv.y*8+t*3))*.4;
            sea=lerp(float3(.02,.46,.76),float3(.87,1,1),smoothstep(.2,.84,streak)+.23*pow(1-saturate(uv.y),5));
        }
-       return half4(MixFog(sea,ComputeFogFactor(TransformWorldToHClip(i.world).z)),1);
+       return half4(SeaMist(sea,i.world),1);
    }
    ENDHLSL
   }

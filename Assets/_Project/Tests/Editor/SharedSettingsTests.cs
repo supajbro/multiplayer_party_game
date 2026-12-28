@@ -18,7 +18,12 @@ namespace CouchGuys.Tests.Editor
             Assert.That(view.Tabs.Select(tab => tab.Title), Is.EqualTo(new[] { "Gameplay", "Video", "Audio", "Controls" }));
             Assert.That(view.Tabs.Last().Button.navigation.selectOnDown, Is.EqualTo(view.BackButton));
             var rows=view.Tabs.SelectMany(t=>t.Rows).ToArray();
-            var hidden = new[] { SettingKey.ControllerSensitivity, SettingKey.ReducedMotion, SettingKey.ReticleScale, SettingKey.SettingsTextScale };
+            var hidden = new[]
+            {
+                SettingKey.ControllerSensitivity, SettingKey.ReducedMotion, SettingKey.ReticleScale, SettingKey.SettingsTextScale,
+                SettingKey.Reticle, SettingKey.HitMarkers, SettingKey.InteractionPrompts, SettingKey.ReverseScroll,
+                SettingKey.AllowTeammateGrabs, SettingKey.DamageNumbers
+            };
             var visible = System.Enum.GetValues(typeof(SettingKey)).Cast<SettingKey>().Except(hidden).Where(key => key != SettingKey.Count);
             Assert.That(rows.Select(row => row.Key), Is.EquivalentTo(visible));
             Assert.That(view.GetComponentsInChildren<SettingsRow>(true), Is.EquivalentTo(rows));

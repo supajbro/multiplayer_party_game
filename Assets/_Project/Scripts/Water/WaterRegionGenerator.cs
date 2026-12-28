@@ -54,20 +54,18 @@ namespace CouchGuys.Water
                 for (int i=0; i<count; i++)
                 {
                     float angle = bearing + (i + offset + Range(-.09f,.09f)) * 360f/count;
-                    if (Mathf.Abs(Mathf.DeltaAngle(180,angle)) < 16 && near < 100)
-                        angle = 180 + Mathf.Sign(Mathf.DeltaAngle(180,angle))*16;
                     sites.Add(new Site(pool[(first+i)%pool.Length], angle, Range(near,far), radius));
                 }
             }
-            Ring(Cottages, EasyCount, 74, 109, 19, .5f);
-            Ring(Villas, MediumCount, 218, 326, 27, .5f);
-            sites.Add(new Site(Summit, bearing, Range(510,585), 55));
+            Ring(Cottages, EasyCount, 204, 227, 19, .5f);
+            Ring(Villas, MediumCount, 400, 505, 27, .5f);
+            sites.Add(new Site(Summit, bearing, Range(720,815), 55));
             for (int i=0; i<SkerryCount; i++)
             {
                 for (int attempt=0; attempt<80; attempt++)
                 {
                     float angle = bearing + Range(12,348);
-                    var s = new Site(Skerries[rng.Next(Skerries.Length)],angle,Range(143,478),9);
+                    var s = new Site(Skerries[rng.Next(Skerries.Length)],angle,Range(252,657),9);
                     if (sites.Exists(other => Vector3.Distance(other.Position,s.Position) < other.Radius+s.Radius+26)) continue;
                     sites.Add(s);
                     break;

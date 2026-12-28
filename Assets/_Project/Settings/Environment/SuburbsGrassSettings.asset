@@ -39,6 +39,8 @@ MonoBehaviour:
   m_roughSpacing: 0.72
   m_roughDistance: 85
   m_recoverySeconds: 1.25
+  m_hoverRadius: 1.35
+  m_hoverStrength: 0.88
   m_meadowBlades: {fileID: 4300000, guid: dbad0e22ce5b31b4b9a9eec09a16c862, type: 2}
   m_meadowDistance: {fileID: 4300000, guid: 55605baae2e8b59439434c97bded05c6, type: 2}
   m_meadowHorizon: {fileID: 4300000, guid: 859e8efcc7c332d429d3bca0d7f0c5ff, type: 2}

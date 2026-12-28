@@ -42,6 +42,11 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField, Range(.55f, 1.5f)] private float m_roughSpacing = .72f;
         [SerializeField, Range(15f, 120f)] private float m_roughDistance = 85f;
         [SerializeField, Range(.4f, 2f)] private float m_recoverySeconds = 1.25f;
+        [Tooltip("Radius in metres of the air pushed out beneath a hovering player.")]
+        [SerializeField, Range(.4f, 2.5f)] private float m_hoverRadius = 1.35f;
+        [SerializeField, Range(0f, 1f)] private float m_hoverStrength = .88f;
+        public float HoverRadius => m_hoverRadius;
+        public float HoverStrength => m_hoverStrength;
         [SerializeField] private Mesh m_meadowBlades;
         [SerializeField] private Mesh m_meadowDistance;
         [SerializeField] private Mesh m_meadowHorizon;

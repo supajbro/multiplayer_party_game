@@ -42,15 +42,35 @@ Shader "Couch Guys/Suburbs Grass Tuft"
                 float _Meadow;
                 float4 _GrassBand;
             CBUFFER_END
-            float _WakeCount;
-            float4 _WakeStarts[32], _WakeEnds[32];
+            float _WakeCount, _HoverCount;
+            float4 _WakeStarts[36], _WakeEnds[36];
 
             // Root samples keep all vertices of a tuft moving together on slopes.
             float3 BendGrass(float3 root, float3 blade, float tip, out float pressure)
             {
                 pressure = 0;
                 float2 push = 0;
-                [loop] for (int i = 0; i < (int)_WakeCount; i++)
+                // A hovering ring presses down at the centre and fans the tips outwards.
+                // Stretch only the trailing half of the footprint as the robot moves.
+                [loop] for (int j = 0; j < (int)_HoverCount; j++)
+                {
+                    float4 tail = _WakeStarts[j], ring = _WakeEnds[j];
+                    float2 offset = root.xz - ring.xz;
+                    float2 trail = tail.xz - ring.xz;
+                    float radiusSq = tail.w * tail.w;
+                    float t = saturate(dot(offset, trail) / (radiusSq + dot(trail, trail)));
+                    float2 radial = offset - trail * t;
+                    float r2 = dot(radial, radial) / radiusSq + t * t;
+                    float amount = ring.w * (1 - smoothstep(.02, 1, r2))
+                        * (1 - smoothstep(.65, 1.65, abs(root.y - ring.y)));
+                    if (amount > pressure)
+                    {
+                        float ripple = sin(12 * r2 - 7 * _Time.y);
+                        pressure = amount;
+                        push = radial * rsqrt(.035 * radiusSq + dot(radial, radial)) * (.94 + .06 * ripple);
+                    }
+                }
+                [loop] for (int i = (int)_HoverCount; i < (int)_WakeCount; i++)
                 {
                     float4 a = _WakeStarts[i], b = _WakeEnds[i];
                     float2 travel = b.xz - a.xz;
