@@ -30,7 +30,8 @@ namespace CouchGuys.Tests.Editor
             m_objects.Add(obj);
             obj.transform.position = Origin + Vector3.up * .01f;
             m_cart = obj.AddComponent<ShoppingTrolleyController>();
-            m_settings = ScriptableObject.CreateInstance<ShoppingTrolleySettings>();
+            m_settings = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<ShoppingTrolleySettings>(
+                "Assets/_Project/Settings/ShoppingTrolley/ShoppingTrolleySettings.asset"));
             typeof(ShoppingTrolleyController).GetField("m_settings", Hidden).SetValue(m_cart, m_settings);
         }
 
@@ -52,6 +53,8 @@ namespace CouchGuys.Tests.Editor
             return result;
         }
 
+        [TestCase(30f)]
+        [TestCase(-30f)]
         [TestCase(20f)]
         [TestCase(-20f)]
         public void TrolleyCrossesSlopesWithoutGroundBlockingItsHull(float angle)
@@ -65,6 +68,21 @@ namespace CouchGuys.Tests.Editor
                 Assert.That(Move(Vector3.forward * .05f), Is.True, $"Stuck at slope step {i}.");
             Assert.That(m_cart.transform.position.y - Origin.y,
                 Is.EqualTo(4f * Mathf.Tan(angle * Mathf.Deg2Rad) + .01f).Within(.01f));
+        }
+
+        [TestCase(30f, true)]
+        [TestCase(40f, false)]
+        public void TrolleyChecksSlopeAcrossDiagonalApproaches(float angle, bool allowed)
+        {
+            var ramp = Box("Diagonal climb", Vector3.zero, new Vector3(20f, 1f, 30f));
+            ramp.transform.rotation = Quaternion.Euler(-angle, 0f, 0f);
+            ramp.transform.position = Origin - ramp.transform.up * .5f;
+            m_cart.transform.rotation = ramp.transform.rotation * Quaternion.Euler(0f, 45f, 0f);
+            for (int i = 0; i < 40; i++)
+            {
+                Assert.That(Move(Vector3.forward * .1f), Is.EqualTo(allowed), $"Diagonal step {i}");
+                if (!allowed) break;
+            }
         }
 
         [TestCase(.2f, true)]
@@ -86,17 +104,20 @@ namespace CouchGuys.Tests.Editor
             }
         }
 
-        [Test]
-        public void TrolleyCrossesFlatToSlopeTransitionInBothDirections()
+        [TestCase(2f, 0f)]
+        [TestCase(3.464102f, 0f)]
+        [TestCase(3.464102f, 45f)]
+        public void TrolleyCrossesFlatToSlopeTransitionInBothDirections(float rise, float yaw)
         {
             Box("Ground", new Vector3(0f, -.5f, 0f), new Vector3(20f, 1f, 30f));
+            m_cart.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             var ramp = new GameObject("Sloped ground");
             m_objects.Add(ramp);
             ramp.transform.position = Origin;
             var mesh = new Mesh
             {
                 vertices = new[] { new Vector3(-5f, 0f, 2f), new Vector3(5f, 0f, 2f),
-                    new Vector3(-5f, 2f, 8f), new Vector3(5f, 2f, 8f) },
+                    new Vector3(-5f, rise, 8f), new Vector3(5f, rise, 8f) },
                 triangles = new[] { 0, 2, 1, 1, 2, 3 }
             };
             try

@@ -16,8 +16,8 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
         [Min(.01f)] public float MinimumPedestrianImpactSpeed=.1f;
         [Header("Terrain and collision")]
         public LayerMask GroundLayers=~0, ObstacleLayers=~0;
-        [Min(.01f)] public float GroundProbeHeight=.65f, GroundProbeDistance=2f, MaximumStep=.28f, GroundClearance=.01f;
-        [Range(0,50)] public float MaximumSlope=25f;
+        [Min(.01f)] public float GroundProbeHeight=.95f, GroundProbeDistance=2.3f, MaximumStep=.28f, GroundClearance=.01f;
+        [Range(0,50)] public float MaximumSlope=35f;
         public Vector3 CollisionCentre=new(0,.8f,0), CollisionHalfSize=new(.65f,.7f,.9f);
         [Min(.001f)] public float CollisionSkin=.025f;
         [Header("Handle interaction")]

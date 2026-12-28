@@ -99,6 +99,56 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] public Image m_currencySymbol;
         [SerializeField] public TMP_Text m_timerText;
         [SerializeField] public Text m_failureText;
+        [SerializeField] private CanvasGroup m_failureGroup;
+        [SerializeField, Min(0.1f)] private float m_failureDuration = 2.62f;
+        [SerializeField, Min(0.01f)] private float m_failureEntrance = 0.77f;
+        [SerializeField, Min(0.01f)] private float m_failureFade = 0.22f;
+        [SerializeField, Min(0f)] private float m_failureBounce = 48f;
+        private Vector2? m_failureRest;
+
+        public bool PresentFailure(float elapsed, bool reducedMotion)
+        {
+            if (elapsed >= m_failureDuration)
+            {
+                m_failureText.gameObject.SetActive(false);
+                return false;
+            }
+
+            RectTransform rect = m_failureText.rectTransform;
+            m_failureRest ??= rect.anchoredPosition;
+            float t = reducedMotion ? 1f : Mathf.Clamp01(elapsed / m_failureEntrance);
+            float lift = 0f;
+            float squash = 0f;
+            if (t < 0.39f)
+            {
+                float fall = t / 0.39f;
+                float drop = ((RectTransform)rect.parent).rect.height * (1f - rect.anchorMax.y) + rect.rect.height * 0.6f;
+                lift = drop * (1f - fall * fall);
+                squash = -0.09f * fall;
+            }
+            else if (t < 0.47f)
+                squash = Mathf.Lerp(-0.09f, 0.24f, (t - 0.39f) / 0.08f);
+            else if (t < 0.82f)
+            {
+                float rebound = (t - 0.47f) / 0.35f;
+                lift = m_failureBounce * 4f * rebound * (1f - rebound);
+                squash = Mathf.Lerp(0.24f, -0.05f, rebound * 5f);
+            }
+            else if (t < 1f)
+            {
+                float settle = (t - 0.82f) / 0.18f;
+                squash = settle < 0.3f ? Mathf.Lerp(-0.05f, 0.065f, settle / 0.3f)
+                    : Mathf.Lerp(0.065f, 0f, (settle - 0.3f) / 0.7f);
+            }
+
+            // Keep the lettering grounded while it compresses.
+            rect.anchoredPosition = m_failureRest.Value + Vector2.up * (lift - squash * m_failureText.fontSize * 0.35f);
+            rect.localScale = new Vector3(1f + squash * 0.38f, 1f - squash, 1f);
+            m_failureGroup.alpha = Mathf.Clamp01((m_failureDuration - elapsed) / m_failureFade);
+            if (!rect.gameObject.activeSelf) rect.gameObject.SetActive(true);
+            return true;
+        }
+
         [SerializeField] public Text m_ammoText;
         [SerializeField] public Slider m_grappleChargeSlider;
         [SerializeField] public PlayerStatusBar m_healthBar;

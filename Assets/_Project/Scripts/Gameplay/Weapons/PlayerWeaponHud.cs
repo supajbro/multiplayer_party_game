@@ -50,7 +50,7 @@ namespace CouchGuys.Gameplay.Weapons
         private PlayerCouchCarrier m_carrier;
         private readonly List<Rect> m_pingBounds = new();
         private int m_seenFailureSequence;
-        private float m_failureVisibleUntil;
+        private float m_failureStartedAt = float.NegativeInfinity;
 
         private void Awake()
         {
@@ -235,9 +235,12 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_delivery != null && m_seenFailureSequence != m_delivery.DeliveryFailureSequence)
             {
                 m_seenFailureSequence = m_delivery.DeliveryFailureSequence;
-                m_failureVisibleUntil = Time.unscaledTime + 2.5f;
+                m_failureStartedAt = Time.unscaledTime;
             }
-            m_view.m_failureText.gameObject.SetActive(Time.unscaledTime < m_failureVisibleUntil);
+            if (float.IsNegativeInfinity(m_failureStartedAt)) return;
+            float elapsed = Time.unscaledTime - m_failureStartedAt;
+            if (!m_view.PresentFailure(elapsed, CouchGuys.UI.GameSettings.ReducedMotion))
+                m_failureStartedAt = float.NegativeInfinity;
         }
 
 

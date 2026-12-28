@@ -137,6 +137,9 @@ namespace CouchGuys.Gameplay.Delivery
                 DeliveryDestinationType.Mansion => DeliveryDestinationCategories.Mansion,
                 _ => DeliveryDestinationCategories.Standard
             };
+            if (destination.TryGetComponent(out CouchGuys.Water.IslandDelivery island))
+                return island.Tier == m_tier && (m_allowedCategories & category) != 0;
+
             // House identity determines the tier everywhere on the map.
             // Route measurements still provide reachability and delivery timing.
             bool easyHouse = destination.TryGetComponent(out GeneratedProperty property) &&

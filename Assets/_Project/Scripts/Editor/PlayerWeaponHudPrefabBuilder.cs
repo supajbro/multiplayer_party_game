@@ -29,6 +29,7 @@ namespace CouchGuys.Editor
         private Text m_currencyText;
         private TMP_Text m_timerText;
         private Text m_failureText;
+        private CanvasGroup m_failureGroup;
         private Text m_ammoText;
         private Slider m_grappleChargeSlider;
         private PlayerStatusBar m_healthBar;
@@ -632,12 +633,18 @@ namespace CouchGuys.Editor
             m_timerPanel.SetActive(false);
 
             m_failureText = Label("DeliveryFailed", m_canvasRoot.transform, "DELIVERY FAILED!",
-                42, TextAnchor.MiddleCenter, FontStyle.Bold, Red);
+                96, TextAnchor.MiddleCenter, FontStyle.Normal, new Color(1f, 0.29f, 0.3f));
+            m_failureText.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/Art/Logo/Source/LilitaOne-Regular.ttf");
             SetRect(m_failureText.rectTransform, new Vector2(0.5f, 0.78f), new Vector2(0.5f, 0.78f),
-                Vector2.zero, new Vector2(520f, 70f));
+                Vector2.zero, new Vector2(960f, 160f));
+            m_failureText.rectTransform.localRotation = Quaternion.Euler(0, 0, 3);
+            m_failureGroup = m_failureText.gameObject.AddComponent<CanvasGroup>();
             Outline outline = m_failureText.gameObject.AddComponent<Outline>();
-            outline.effectColor = Color.black;
-            outline.effectDistance = new Vector2(3f, -3f);
+            outline.effectColor = new Color(0.04f, 0.1f, 0.22f);
+            outline.effectDistance = new Vector2(4f, -4f);
+            Shadow depth = m_failureText.gameObject.AddComponent<Shadow>();
+            depth.effectColor = outline.effectColor;
+            depth.effectDistance = new Vector2(0f, -4f);
             m_failureText.gameObject.SetActive(false);
         }
 

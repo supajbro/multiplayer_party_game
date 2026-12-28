@@ -28,11 +28,11 @@ MonoBehaviour:
   ObstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  GroundProbeHeight: 0.65
-  GroundProbeDistance: 2
+  GroundProbeHeight: 0.95
+  GroundProbeDistance: 2.3
   MaximumStep: 0.28
   GroundClearance: 0.01
-  MaximumSlope: 25
+  MaximumSlope: 35
   CollisionCentre: {x: 0, y: 0.8, z: 0}
   CollisionHalfSize: {x: 0.65, y: 0.7, z: 0.9}
   CollisionSkin: 0.025

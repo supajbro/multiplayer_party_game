@@ -14,8 +14,9 @@ namespace CouchGuys.Player
         readonly SyncVar<NetworkObject> m_push=new(),m_ride=new();
         readonly SyncVar<Vector3> m_localPosition=new(new SyncTypeSettings(.05f));
         readonly SyncVar<float> m_localYaw=new(new SyncTypeSettings(.05f));
-        readonly SyncVar<Vector3> m_pushLocalPosition=new();
-        readonly SyncVar<Quaternion> m_pushLocalRotation=new();
+        Vector3 m_grabPosition;
+        Quaternion m_grabRotation;
+        float m_grabElapsed;
         RobotHoverVFX m_hoverVFX;
         PlayerInputReader m_input;ThirdPersonPlayerController m_controller;CharacterController m_capsule;
         [SerializeField] CapsuleCollider m_driverHitbox;
@@ -98,7 +99,6 @@ namespace CouchGuys.Player
             if(target==null){if(PushingTrolley!=null){m_lastServerInteract=Time.unscaledTime+PushingTrolley.Settings.InteractionCooldown;PushingTrolley.ReleaseDriver();}return;}
             var cart=Resolve(target);
             if(cart==null || !cart.IsSpawned || cart.gameObject.scene!=gameObject.scene || !cart.TryGrab(this))return;
-            CapturePushPose(cart);
             m_lastServerInteract=Time.unscaledTime+cart.Settings.InteractionCooldown;m_push.Value=target;ApplyState();
         }
         [ServerRpc] void InputServerRpc(Vector3 input,bool reversing,Channel channel=Channel.Unreliable)
@@ -130,7 +130,6 @@ namespace CouchGuys.Player
                 !TryGetComponent(out DebugCouchBotController bot) || !bot.IsAiTeammate ||
                 bot.RoleSettings == null || (bot.RoleSettings.Role != AITeammateRole.Trolley && bot.RoleSettings.Role != AITeammateRole.HumanSupport) ||
                 !cart.TryGrab(this)) return false;
-            CapturePushPose(cart);
             m_push.Value = cart.NetworkObject;
             ApplyState();
             return true;
@@ -155,17 +154,25 @@ namespace CouchGuys.Player
         {if(PushingTrolley==cart){m_push.Value=null;ApplyState();}}
         void CapturePushPose(ShoppingTrolleyController cart)
         {
-            // Keep the attachment position and height, but turn toward the trolley.
-            // Replicate the pose so every peer follows the same attachment point.
-            m_pushLocalPosition.Value=cart.transform.InverseTransformPoint(transform.position);
-            Vector3 facing=-m_pushLocalPosition.Value;
-            facing.y=0f;
-            m_pushLocalRotation.Value=Quaternion.LookRotation(facing.sqrMagnitude>.0001f?facing:Vector3.forward,Vector3.up);
+            // Each peer blends from its displayed pose to the same prefab anchor.
+            m_grabPosition=cart.transform.InverseTransformPoint(transform.position);
+            m_grabRotation=Quaternion.Inverse(cart.transform.rotation)*transform.rotation;
+            m_grabElapsed=0f;
         }
-        void ApplyPushPose(ShoppingTrolleyController cart)
+        void ApplyPushPose(ShoppingTrolleyController cart,float dt)
         {
-            transform.SetPositionAndRotation(cart.transform.TransformPoint(m_pushLocalPosition.Value),
-                cart.transform.rotation*m_pushLocalRotation.Value);
+            var anchor=cart.PushPoint;
+            m_grabElapsed+=dt;
+            float duration=cart.Settings.AuraAttachTime;
+            if(m_grabElapsed>=duration)
+            {
+                transform.SetPositionAndRotation(anchor.position,anchor.rotation);
+                return;
+            }
+            float t=Mathf.SmoothStep(0f,1f,m_grabElapsed/duration);
+            transform.SetPositionAndRotation(
+                Vector3.Lerp(cart.transform.TransformPoint(m_grabPosition),anchor.position,t),
+                Quaternion.Slerp(cart.transform.rotation*m_grabRotation,anchor.rotation,t));
         }
         void EndAttachments()
         {PushingTrolley?.ReleaseDriver();m_push.Value=null;m_ride.Value=null;ApplyState();}
@@ -173,6 +180,7 @@ namespace CouchGuys.Player
         void ApplyState()
         {
             var push=PushingTrolley;var ride=RidingTrolley;
+            if(m_appliedPush!=push && push!=null)CapturePushPose(push);
             if(m_appliedPush!=push){m_appliedPush?.IgnoreCharacter(m_capsule,false);push?.IgnoreCharacter(m_capsule,true);}
             if(m_appliedRide!=ride && ride!=null)
             {
@@ -213,7 +221,7 @@ namespace CouchGuys.Player
             var push=PushingTrolley;var ride=RidingTrolley;
             if(push!=null)
             {
-                ApplyPushPose(push);
+                ApplyPushPose(push,Time.deltaTime);
                 return;
             }
             if(ride==null){if(m_applied)ApplyState();return;}
