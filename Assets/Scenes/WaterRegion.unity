@@ -227,6 +227,7 @@ GameObject:
   - component: {fileID: 935978124}
   - component: {fileID: 935978123}
   - component: {fileID: 935978122}
+  - component: {fileID: 935978125}
   m_Layer: 0
   m_Name: OpenOcean
   m_TagString: Untagged
@@ -290,7 +291,22 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 935978121}
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 4300000, guid: 3ce4a805b31a3544d9f674cb696c46cb, type: 2}
+--- !u!114 &935978125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 935978121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67dfbf16829e4c82aba56757801eb98a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Water.OceanWaves
+  m_easySwell: 0.08
+  m_mediumSwell: 0.48
+  m_hardSwell: 0.9
 --- !u!4 &935978124
 Transform:
   m_ObjectHideFlags: 0
@@ -301,7 +317,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0, y: -0.45, z: -0}
-  m_LocalScale: {x: 500, y: 1, z: 500}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -417,6 +433,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed0151e42716df34c84c2464edf3d30b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Water.WaterRegionGenerator
+  m_ocean: {fileID: 935978125}
   Landing: {fileID: 6021049884469373845, guid: f10534a3dc95fce4fba7d02ec68b1101, type: 3}
   Summit: {fileID: 234340327346392716, guid: 784b374af537e3b468cc8f72b618b61b, type: 3}
   Cottages:
@@ -579,7 +596,7 @@ PrefabInstance:
     - target: {fileID: 101, guid: 9634bd45d2074a6b8457a06d06aee062, type: 3}
       propertyPath: m_oceanSurface
       value:
-      objectReference: {fileID: 935978124}
+      objectReference: {fileID: 935978125}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

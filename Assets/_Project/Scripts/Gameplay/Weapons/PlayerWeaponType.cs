@@ -11,6 +11,7 @@ namespace CouchGuys.Gameplay.Weapons
         // Inventory IDs 6-8 belong to healing items.
         BalloonGun = 9,
         GnomeRailgun = 10,
+        Grillnade = 11,
         // Keep clear of existing healing inventory IDs (6-8).
         Jetpack = 100
     }

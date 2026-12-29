@@ -7,7 +7,7 @@ namespace CouchGuys.UI
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class DeliveryPurchaseGraphic : MaskableGraphic
     {
-        public enum Shape { FocusRing, Pointer, Lock, Couch, DownChevron, Toolbox, Truck }
+        public enum Shape { FocusRing, Pointer, Lock, Couch, DownChevron, Toolbox, Truck, Check }
         [SerializeField] private Shape m_shape;
         [SerializeField, Min(0)] private float m_radius = 20;
         [SerializeField, Min(1)] private float m_thickness = 4;
@@ -15,6 +15,14 @@ namespace CouchGuys.UI
         {
             vh.Clear();
             var r = GetPixelAdjustedRect();
+            if (m_shape == Shape.Check)
+            {
+                Vector2[] points = {new(0,.43f), new(.15f,.6f), new(.38f,.35f), new(.85f,.91f), new(1,.76f), new(.38f,.04f)};
+                foreach (var p in points) vh.AddVert(new Vector2(r.xMin+p.x*r.width,r.yMin+p.y*r.height),color,Vector2.zero);
+                Quad(vh,0,1,2,5);
+                Quad(vh,2,3,4,5);
+                return;
+            }
             if (m_shape == Shape.Truck)
             {
                 Box(vh,r,0,.2f,1,.48f);Box(vh,r,.06f,.46f,.14f,.86f);

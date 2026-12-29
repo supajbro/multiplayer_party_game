@@ -124,6 +124,15 @@ namespace CouchGuys.Gameplay.Weapons
             Create(PlayerWeaponType.BalloonGun, "Balloon Gun", false, .65f, 45f, 1, 0f, 0f,
                 1f, 1f, 3f, 6, 30, 1.5f, 0f, 45f, new Vector3(.06f,.06f,.12f), .025f, .025f, .5f);
 
+        internal static WeaponDefinition CreateGrillnade(GrillnadeSettings settings) => new WeaponDefinition
+        {
+            m_type = PlayerWeaponType.Grillnade, m_displayName = "Grillnade",
+            m_magazineCapacity = 1, m_startingReserve = 0, m_damagePerPellet = 0,
+            m_explosionDamage = settings.Damage, m_explosionRadius = settings.Radius,
+            m_projectileCollisionRadius = settings.BodyRadius, m_knockback = settings.Push,
+            m_explosionUpwardForce = settings.Lift
+        };
+
         public static WeaponDefinition CreateGnomeRailgun() =>
             Create(PlayerWeaponType.GnomeRailgun, "Gnome Railgun", true, .18f, 120f, 1, 0f, 180f,
                 1f, 1f, 12f, 100, 0, 1f, 24f, 700f, new Vector3(.1f,.1f,.8f), .065f, .075f, 1.4f);

@@ -187,7 +187,8 @@ namespace CouchGuys.Gameplay.Weapons
 
         internal static GameObject ResolvePickupPrefab(PlayerWeaponType type)
         {
-            return type == PlayerWeaponType.GnomeRailgun
+            return type == PlayerWeaponType.Grillnade ? GrillnadeSettings.Load()?.Pickup :
+                type == PlayerWeaponType.GnomeRailgun
                 ? Resources.Load<GnomeRailgunSettings>(GnomeRailgunSettings.ResourcesPath)?.PickupPrefab
                 : type == PlayerWeaponType.BalloonGun
                 ? Resources.Load<BalloonGunSettings>(BalloonGunSettings.ResourcesPath)?.PickupPrefab

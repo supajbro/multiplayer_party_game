@@ -11374,6 +11374,8 @@ MonoBehaviour:
   m_chant: {fileID: 8245612037419828312}
   m_chantRange: 12
   m_dispatchRetry: 2
+  m_courierWalkSpeed: 4.5
+  m_couchNavigation: {fileID: 11400000, guid: 382bf7edefbe4c0d86c3305759d3f106, type: 2}
   m_defenceRadius: 7
   m_agent: {fileID: 2816213353194887915}
   m_health: {fileID: 1457733349954172397}

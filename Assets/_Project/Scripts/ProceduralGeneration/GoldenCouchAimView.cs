@@ -24,7 +24,7 @@ namespace CouchGuys.ProceduralGeneration
             if (visible) hint.text = pad ? "[X]  Take control" : "[E]  Take control";
         }
 
-        public void ShowPower(float charge, float distance, bool pad, bool charging)
+        public void ShowPower(float charge, float distance, bool pad, bool charging, bool throwing = false)
         {
             instrument.SetActive(true);
             int percent = Mathf.RoundToInt(100 * charge), metres = Mathf.RoundToInt(distance);
@@ -39,7 +39,7 @@ namespace CouchGuys.ProceduralGeneration
                 range.SetText("{0} m", metres);
                 m_metres = metres;
             }
-            action.text = charging
+            action.text = throwing ? (pad ? "Release RT to throw" : "Release LMB to throw") : charging
                 ? (pad ? "Release RT to launch     [X] Exit" : "Release LMB to launch     [E] Exit")
                 : (pad ? "Aim with stick     Hold RT     [X] Exit" : "Mouse to aim     Hold LMB     [E] Exit");
         }
@@ -53,7 +53,7 @@ namespace CouchGuys.ProceduralGeneration
 
         // Sample the same ballistic path as takeoff. Ignore the launch assembly and
         // riders. The first obstruction is a forecast, not a guaranteed touchdown.
-        public float Trace(Vector3 origin, Vector3 velocity, float gravity, Transform launcher)
+        public float Trace(Vector3 origin, Vector3 velocity, float gravity, Transform launcher, bool throwing = false)
         {
             Vector3 last = origin, normal = Vector3.up;
             float step = (2 * velocity.y / -gravity + .5f) / 48;
@@ -71,8 +71,8 @@ namespace CouchGuys.ProceduralGeneration
                 {
                     var contact = m_hits[j];
                     if (contact.distance >= nearest || contact.transform.IsChildOf(launcher) ||
-                        contact.collider.GetComponentInParent<Player.PlayerHealth>() != null ||
-                        (i < 6 && contact.collider.GetComponentInParent<Gameplay.Couch.CouchCarryController>() != null)) continue;
+                        (!throwing && contact.collider.GetComponentInParent<Player.PlayerHealth>() != null) ||
+                        (!throwing && i < 6 && contact.collider.GetComponentInParent<Gameplay.Couch.CouchCarryController>() != null)) continue;
                     hit = true;
                     nearest = contact.distance;
                     next = contact.point;

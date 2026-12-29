@@ -90,8 +90,12 @@ namespace CouchGuys.Gameplay.Delivery
         private readonly Dictionary<PlayerCouchCarrier, DispatcherSession> m_dialogues = new();
         private uint m_nextDialogueId;
         private bool m_refreshDialogues;
+        private WheelieController m_courierSpeaker;
+        private DeliveryNPC m_courierNpc;
+        private float m_courierTalkEnd;
+
         public bool IsDispatcherInDialogue(DeliveryNPC npc) =>
-            npc != null && m_dialogues.Values.Any(session => session.Npc == npc);
+            npc != null && (npc == m_courierNpc || m_dialogues.Values.Any(session => session.Npc == npc));
         public bool TryGetDispatcherLookTarget(DeliveryNPC npc, out Transform target)
         {
             target = null;
@@ -105,6 +109,8 @@ namespace CouchGuys.Gameplay.Delivery
                 firstSession = pair.Value.Id;
                 target = pair.Key.transform;
             }
+            if (target == null && npc == m_courierNpc && m_courierSpeaker != null)
+                target = m_courierSpeaker.transform;
             return target != null;
         }
         private bool m_candidatesReady;
@@ -187,6 +193,9 @@ namespace CouchGuys.Gameplay.Delivery
         {
             base.OnStartServer();
             m_courierElapsed = 0f;
+            m_courierSpeaker = null;
+            m_courierNpc = null;
+            m_courierTalkEnd = 0f;
             m_dispatcherSpeaking.Value = false;
             m_dispatcherAttack.Value = default;
             m_dialogues.Clear();
@@ -230,6 +239,10 @@ namespace CouchGuys.Gameplay.Delivery
             if (IsServerInitialized)
             {
                 UpdateDeliveriesServer();
+                // Expire interrupted interactions even if the courier despawns or is knocked down.
+                if (m_courierTalkEnd > 0f && (Time.time > m_courierTalkEnd + .5f ||
+                    m_courierSpeaker == null || !m_courierSpeaker.IsSpawned || m_courierNpc == null))
+                    EndCourierDialogue();
                 if (m_candidatesReady && m_generator.IsNavMeshReady)
                     TickCourierReward();
             }
@@ -341,7 +354,7 @@ namespace CouchGuys.Gameplay.Delivery
                 (player.TryGetComponent(out PlayerTruckInteractor truck) && truck.CurrentTruck != null) ||
                 (player.TryGetComponent(out PlayerHoverboardInteractor board) && board.IsMounted)) return false;
             m_dialogues[player] = new DispatcherSession { Terminal = terminal, Id = ++m_nextDialogueId };
-            m_dispatcherSpeaking.Value = m_dialogues.Values.Any(s => s.Npc != null);
+            m_dispatcherSpeaking.Value = m_courierNpc != null || m_dialogues.Values.Any(s => s.Npc != null);
             SendDialogueState(player);
             return true;
         }
@@ -364,7 +377,7 @@ namespace CouchGuys.Gameplay.Delivery
         private void ReleaseDialogueLockServer(PlayerCouchCarrier player, bool closeClient, string message)
         {
             if (ReferenceEquals(player, null) || !m_dialogues.Remove(player)) return;
-            m_dispatcherSpeaking.Value = m_dialogues.Values.Any(s => s.Npc != null);
+            m_dispatcherSpeaking.Value = m_courierNpc != null || m_dialogues.Values.Any(s => s.Npc != null);
             if (closeClient && player != null && player.Owner.IsValid)
                 player.CloseDeliveryDialogueTargetRpc(player.Owner, message);
         }
@@ -454,19 +467,19 @@ namespace CouchGuys.Gameplay.Delivery
             ShopItemDefinition item = m_shopCatalogue != null ? m_shopCatalogue.Find(itemId) : null;
             if (!IsShopItemAllowed(item, session.Terminal != null, session.Terminal != null ? session.Terminal.Category : ShopItemCategory.Weapon) || item.PurchaseBehaviour == null)
             {
-                SendDialogueState(player, "That item is not available.", true);
+                SendDialogueState(player, "That item is not available.", true, shopReply: requestId);
                 return false;
             }
 
             if (player.TryGetComponent(out PlayerHealth health) && (!health.IsAlive || health.IsKnockedDown))
             {
-                SendDialogueState(player, "You cannot shop right now.", true);
+                SendDialogueState(player, "You cannot shop right now.", true, shopReply: requestId);
                 return false;
             }
 
             if (m_currency.Value < item.Price)
             {
-                SendDialogueState(player, $"You need ${item.Price - m_currency.Value:N0} more.", true);
+                SendDialogueState(player, $"You need ${item.Price - m_currency.Value:N0} more.", true, shopReply: requestId);
                 return false;
             }
 
@@ -475,14 +488,14 @@ namespace CouchGuys.Gameplay.Delivery
             {
                 SendDialogueState(player, string.IsNullOrWhiteSpace(reason)
                     ? "The purchase could not be completed."
-                    : reason, true);
+                    : reason, true, shopReply: requestId);
                 return false;
             }
 
             // Fulfilment has succeeded on the authoritative server. Charging here
             // ensures a failed purchase can never consume the player's money.
             m_currency.Value -= item.Price;
-            SendDialogueState(player, $"Purchased {item.DisplayName}", true, purchaseSucceeded: true);
+            SendDialogueState(player, $"Purchased {item.DisplayName}", true, purchaseSucceeded: true, shopReply: requestId);
             return true;
         }
 
@@ -907,6 +920,7 @@ namespace CouchGuys.Gameplay.Delivery
         private void OnRegionClearing(NeighbourhoodGenerator generator)
         {
             ClearHousePings();
+            if (IsServerInitialized) EndCourierDialogue();
             m_courierElapsed = 0f;
             if (IsServerInitialized && m_courierReward != null && m_courierReward.IsSpawned)
                 Despawn(m_courierReward.NetworkObject);
@@ -968,14 +982,54 @@ namespace CouchGuys.Gameplay.Delivery
             }
         }
 
-        internal bool TryDispatchCourier(DeliveryNPC npc, out int jobId) =>
-            TryStartJob(npc, EasyTierIndex, true, out jobId);
+        internal Vector3 CourierRouteTarget(Vector3 position, Vector3 goal) =>
+            m_depot != null ? m_depot.CourierRouteTarget(position, goal) : goal;
 
-        internal Vector3 CourierWaitingPosition(DeliveryNPC npc)
+        internal Vector3 DispatcherApproach(DeliveryNPC npc, Vector3 position) =>
+            m_depot != null ? m_depot.CourierRouteTarget(position, m_depot.DispatcherApproach(npc.transform.position))
+                : npc.transform.position;
+
+        internal bool HasCourierWork() => SelectDestinationIndex(EasyTierIndex, true) >= 0;
+
+        internal bool CanTalkToDispatcher(DeliveryNPC npc, Vector3 position)
         {
-            if (m_depot == null || !m_depot.HasConveyor) return npc.transform.position;
-            var path = m_depot.ConveyorPath;
-            return path[path.Count - 1].position;
+            if (m_depot == null || !m_depot.IsInsideDepot(position) || npc == null || npc.Manager != this || !npc.isActiveAndEnabled ||
+                npc.InteractionDistanceSquared(position) > m_dialogueMaximumDistance * m_dialogueMaximumDistance)
+                return false;
+            return m_depot.CanUseDispatcherCounter(npc.transform.position, position) ||
+                (npc.transform.position - position).sqrMagnitude <= 2.25f;
+        }
+
+        // A short server-side exchange uses the same speaking and attention state as player dialogue.
+        // Only the courier that began it can claim the resulting job.
+        internal bool TalkToDispatcher(WheelieController courier, DeliveryNPC npc, out int jobId)
+        {
+            jobId = 0;
+            if (!IsServerInitialized || courier == null || !courier.IsSpawned || !courier.IsCourier ||
+                courier.gameObject.scene != gameObject.scene || !CanTalkToDispatcher(npc, courier.transform.position))
+                return false;
+            if (m_courierSpeaker == null)
+            {
+                if (IsDispatcherInDialogue(npc) || !HasCourierWork()) return false;
+                m_courierSpeaker = courier;
+                m_courierNpc = npc;
+                m_courierTalkEnd = Time.time + 1f;
+                m_dispatcherSpeaking.Value = true;
+            }
+            if (m_courierSpeaker != courier || m_courierNpc != npc) return false;
+            if (Time.time < m_courierTalkEnd) return true;
+
+            EndCourierDialogue();
+            TryStartJob(npc, EasyTierIndex, true, out jobId);
+            return false;
+        }
+
+        private void EndCourierDialogue()
+        {
+            m_courierSpeaker = null;
+            m_courierNpc = null;
+            m_courierTalkEnd = 0f;
+            m_dispatcherSpeaking.Value = m_dialogues.Values.Any(s => s.Npc != null);
         }
 
         private void EnsureCandidateCache()
@@ -1031,7 +1085,7 @@ namespace CouchGuys.Gameplay.Delivery
             PlayerCouchCarrier player,
             string notice = "",
             bool openShop = false,
-            bool purchaseSucceeded = false)
+            bool purchaseSucceeded = false, uint shopReply = 0)
         {
             if (player == null || !player.Owner.IsValid || !m_dialogues.TryGetValue(player, out var session) ||
                 (session.Npc == null && session.Terminal == null)) return;
@@ -1064,7 +1118,7 @@ namespace CouchGuys.Gameplay.Delivery
 
             player.OpenDeliveryDialogueTargetRpc(player.Owner, session.Terminal != null ? session.Terminal.transform.position : session.Npc.transform.position, session.Id,
                 available[0], reasons[0], available[1], reasons[1], available[2], reasons[2],
-                shopAvailable, shopReasons, m_currency.Value, notice, openShop, purchaseSucceeded, session.Terminal != null);
+                shopAvailable, shopReasons, m_currency.Value, notice, openShop, purchaseSucceeded, session.Terminal != null, shopReply);
         }
 
         private void OnCurrencyChanged(int previous, int next, bool asServer)

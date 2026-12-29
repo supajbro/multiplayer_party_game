@@ -12,7 +12,7 @@ using UnityEngine;
 namespace CouchGuys.Gameplay.Weapons
 {
     /// <summary>Server-only swept projectile simulation; clients receive transforms and one VFX event.</summary>
-    public sealed class RocketProjectile : NetworkBehaviour
+    public sealed partial class RocketProjectile : NetworkBehaviour
     {
         private PhysicsQueryBuffer m_queries;
         [SerializeField] private ExplosionVfxSet m_explosionPrefab;
@@ -97,6 +97,7 @@ namespace CouchGuys.Gameplay.Weapons
         private void FixedUpdate()
         {
             if (!IsServerInitialized || m_weapon == null || m_exploded) return;
+            if (m_grill != null) { StepGrillnade(); return; }
             // The depot blocks hostile rockets, while players may fire their weapons normally.
             if (m_isEnemyProjectile && (DepotSafeZone.Contains(transform.position) || DepotSafeZone.Intersects(
                     transform.position, transform.position + m_velocity * Time.fixedDeltaTime) ||
@@ -168,6 +169,7 @@ namespace CouchGuys.Gameplay.Weapons
             foreach (Collider collider in m_queries.OverlapSphere(position, m_weapon.ExplosionRadius,
                          m_mask, QueryTriggerInteraction.Collide))
             {
+                if (m_grill != null) LaunchCouch(collider, position);
                 Component target = FindDamageTarget(collider);
                 if (target == null) continue;
                 Vector3 point = collider.ClosestPoint(position);
@@ -207,7 +209,7 @@ namespace CouchGuys.Gameplay.Weapons
                     case MagneticHoverboardController board: board.ApplyBulletDamageServer(damage, m_shooter); break;
                     case TrafficVehicleController traffic: traffic.ApplyBulletDamageServer(damage, (Component)m_shooter ?? m_enemyShooter); break;
                 }
-                sample.Report(m_weaponOwner, PlayerWeaponType.RocketLauncher);
+                sample.Report(m_weaponOwner, m_weapon.Type);
             }
             PlayExplosionObserversRpc(position, m_weapon.ExplosionRadius,
                 m_explosionPrefab != null ? m_explosionPrefab.ChooseIndex() : -1);
@@ -217,11 +219,12 @@ namespace CouchGuys.Gameplay.Weapons
         [ObserversRpc(RunLocally = true)]
         private void PlayExplosionObserversRpc(Vector3 position, float radius, int effectIndex)
         {
-            CouchGuys.Integrations.CaptureAndPromoteEvents.Report("Rocket explosion", "Explosion");
+            CouchGuys.Integrations.CaptureAndPromoteEvents.Report(m_grill != null ? "Grillnade" : "Rocket explosion", "Explosion");
             if (NetworkManager.IsClientStarted)
             {
                 CouchGuys.Feedback.PlayerGameFeel.Explosion(position, radius);
                 WeaponAudioEmitter.PlayRocketExplosion(position);
+                if (m_grill != null) m_grill.Scatter(position);
             }
             if (NetworkManager.IsClientStarted && m_explosionPrefab != null)
                 m_explosionPrefab.Play(effectIndex, position, radius);

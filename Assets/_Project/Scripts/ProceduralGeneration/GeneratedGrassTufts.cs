@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Player;
 using UnityEngine.Rendering;
@@ -110,14 +111,15 @@ namespace CouchGuys.ProceduralGeneration
             public int Count;
             public float LastSample;
             public float Radius;
+            public Vector3 Current;
         }
         private readonly Dictionary<Transform, Track> m_tracks = new();
         private readonly List<Transform> m_removed = new();
-        // Reserve one segment per crew member in addition to the 32 vehicle segments.
-        private const int CrewSize = 4;
-        private readonly Vector4[] m_starts = new Vector4[32 + CrewSize], m_ends = new Vector4[32 + CrewSize];
-        private readonly (PlayerHealth Player, Vector3 Ring, Vector3 Tail)[] m_hover = new (PlayerHealth, Vector3, Vector3)[CrewSize];
-        private int m_hoverCount;
+        private readonly List<(Vector3 Start, Vector3 End, float Radius, float Age)> m_segments = new();
+        // Match SuburbsGrassTuft.shader. Allocate the shared slots per patch, players first.
+        private const int WakeCapacity = 36;
+        private readonly Vector4[] m_starts = new Vector4[WakeCapacity], m_ends = new Vector4[WakeCapacity];
+        private readonly List<(Transform Source, Vector3 Ring, Vector3 Tail)> m_hover = new();
         private float m_hoverRadius, m_hoverStrength;
         private static readonly int HoverCount = Shader.PropertyToID("_HoverCount");
         private MaterialPropertyBlock m_wake;
@@ -133,21 +135,28 @@ namespace CouchGuys.ProceduralGeneration
                 if (board != null && !board.IsDestroyed) Record(board.transform, 1.45f);
             foreach (var truck in TruckController.ActiveTrucks)
                 if (truck != null && !truck.IsDestroyed) Record(truck.transform, 1.85f);
+            // Police patrols also use RogueCar, including when off duty.
+            foreach (var car in RogueCar.Instances)
+                if (car != null && car.LeavesGrassTrail) Record(car.transform, 1.6f);
             foreach (var entry in m_tracks)
                 if (entry.Key == null || !entry.Key.gameObject.activeInHierarchy ||
                     Time.time - entry.Value.LastSample > m_recovery) m_removed.Add(entry.Key);
             foreach (var key in m_removed) m_tracks.Remove(key);
             m_removed.Clear();
+            UpdateSegments();
         }
 
         private void UpdateHover()
         {
-            int previousCount = m_hoverCount;
-            m_hoverCount = 0;
-            if (m_hoverStrength <= 0f) return;
+            if (m_hoverStrength <= 0f)
+            {
+                m_hover.Clear();
+                return;
+            }
+            int count = 0;
             var players = PlayerHealth.Instances;
             float follow = 1f - Mathf.Exp(-Time.deltaTime * 8f);
-            for (int i = 0; i < players.Count && m_hoverCount < CrewSize; i++)
+            for (int i = 0; i < players.Count; i++)
             {
                 var player = players[i];
                 if (player == null || !player.isActiveAndEnabled || !player.IsSpawned ||
@@ -155,13 +164,29 @@ namespace CouchGuys.ProceduralGeneration
                     !player.TryGetComponent(out RobotHoverVFX hover) || !hover.isActiveAndEnabled ||
                     (player.TryGetComponent(out PlayerHoverboardInteractor board) && board.IsMounted)) continue;
 
-                Vector3 ring = hover.RingWorldPosition;
-                var previous = m_hover[m_hoverCount];
-                // Let the displaced grass catch up briefly. Never join different players or teleports.
-                Vector3 tail = previousCount > m_hoverCount && previous.Player == player &&
-                    (previous.Ring - ring).sqrMagnitude < 9f
-                    ? Vector3.Lerp(previous.Tail, ring, follow) : ring;
-                m_hover[m_hoverCount++] = (player, ring, tail);
+                AddHover(player.transform, hover.RingWorldPosition);
+            }
+            // Thief roots sit at ground level. Mounted riders already have a board trail.
+            foreach (var thief in ThiefHealth.ClientInstances)
+            {
+                if (thief == null || !thief.isActiveAndEnabled || !thief.IsSpawned ||
+                    !thief.IsAlive || thief.IsBeingKnockedBack || thief.IsRidingHoverboard) continue;
+                AddHover(thief.transform, thief.transform.position);
+            }
+            if (count < m_hover.Count) m_hover.RemoveRange(count, m_hover.Count - count);
+
+            void AddHover(Transform source, Vector3 ring)
+            {
+                Vector3 tail = ring;
+                if (count < m_hover.Count)
+                {
+                    var previous = m_hover[count];
+                    if (previous.Source == source && (previous.Ring - ring).sqrMagnitude < 9f)
+                        tail = Vector3.Lerp(previous.Tail, ring, follow);
+                    m_hover[count] = (source, ring, tail);
+                }
+                else m_hover.Add((source, ring, tail));
+                count++;
             }
         }
 
@@ -169,19 +194,36 @@ namespace CouchGuys.ProceduralGeneration
         {
             if (!m_tracks.TryGetValue(source, out var track))
                 m_tracks.Add(source, track = new Track { Radius = radius });
-            if (track.Count > 0 && Time.time - track.LastSample < m_recovery / 8f) return;
-            if (track.Count > 0 && (source.position - track.Points[0]).sqrMagnitude > 144f)
+            track.Current = source.position;
+            if (track.Count > 0 && (track.Current - track.Points[0]).sqrMagnitude > 144f)
                 track.Count = 0;
+            if (track.Count > 0 && Time.time - track.LastSample < m_recovery / 8f) return;
             track.Count = Mathf.Min(8, track.Count + 1);
             for (int i = track.Count - 1; i > 0; i--) track.Points[i] = track.Points[i - 1];
             track.Points[0] = source.position;
             track.LastSample = Time.time;
         }
 
+        private void UpdateSegments()
+        {
+            // Newest first across vehicles so one long trail cannot crowd out nearby cars.
+            m_segments.Clear();
+            for (int i = 0; i < 8; i++)
+            {
+                foreach (var track in m_tracks.Values)
+                {
+                    if (i >= track.Count) continue;
+                    Vector3 end = i == 0 ? track.Current : track.Points[i - 1];
+                    float age = (Time.time - track.LastSample) / m_recovery + i / 8f;
+                    m_segments.Add((track.Points[i], end, track.Radius, age));
+                }
+            }
+        }
+
         private MaterialPropertyBlock WakeFor(Bounds bounds)
         {
             int n = 0;
-            for (int i = 0; i < m_hoverCount; i++)
+            for (int i = 0; i < m_hover.Count && n < WakeCapacity; i++)
             {
                 var (_, ring, tail) = m_hover[i];
                 float range = m_hoverRadius + (ring - tail).magnitude;
@@ -190,24 +232,13 @@ namespace CouchGuys.ProceduralGeneration
                 m_ends[n++] = new Vector4(ring.x, ring.y, ring.z, m_hoverStrength);
             }
             int hoverCount = n;
-            foreach (var entry in m_tracks)
+            foreach (var (start, end, radius, age) in m_segments)
             {
-                if (entry.Key == null || Time.time - entry.Value.LastSample > m_recovery) continue;
-                var track = entry.Value;
-                Vector3 end = entry.Key.position;
-                for (int i = 0; i < track.Count && n < hoverCount + 32; i++)
-                {
-                    Vector3 start = track.Points[i];
-                    float length = (end - start).magnitude;
-                    float radius = track.Radius + length * .5f;
-                    if (length < 12f && bounds.SqrDistance((start + end) * .5f) < radius * radius)
-                    {
-                        float age = (Time.time - track.LastSample) / m_recovery + i / 8f;
-                        m_starts[n] = new Vector4(start.x, start.y, start.z, track.Radius);
-                        m_ends[n++] = new Vector4(end.x, end.y, end.z, age);
-                    }
-                    end = start;
-                }
+                if (n == WakeCapacity) break;
+                float range = radius + (end - start).magnitude * .5f;
+                if (bounds.SqrDistance((start + end) * .5f) >= range * range) continue;
+                m_starts[n] = new Vector4(start.x, start.y, start.z, radius);
+                m_ends[n++] = new Vector4(end.x, end.y, end.z, age);
             }
             if (n == 0) return null;
             m_wake ??= new MaterialPropertyBlock();

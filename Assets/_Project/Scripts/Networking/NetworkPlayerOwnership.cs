@@ -124,9 +124,37 @@ namespace CouchGuys.Networking
             bool hoverboard = spawnIndex == 7;
             bool policeCar = spawnIndex == 12;
             bool vehicle = spawnIndex == 3 || hoverboard || policeCar;
-            if (spawnIndex < 0 || spawnIndex > 12) return;
+            if (spawnIndex < 0 || spawnIndex > 14) return;
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
             Vector3 position = transform.position + forward * (vehicle ? 8f : 2f);
+            if (spawnIndex == 14)
+            {
+                if (Physics.Raycast(position + Vector3.up, Vector3.down, out var floor, 50f, ~0, QueryTriggerInteraction.Ignore))
+                    position = floor.point;
+                CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
+                    CouchGuys.Gameplay.Weapons.PlayerWeaponType.Grillnade, position + Vector3.up * .45f,
+                    Quaternion.LookRotation(forward), Vector3.zero, scene: gameObject.scene);
+                return;
+            }
+            if (spawnIndex == 13)
+            {
+                // Sample the player's floor even inside the depot under its roof.
+                if (!UnityEngine.AI.NavMesh.SamplePosition(position, out var ground, 2f, UnityEngine.AI.NavMesh.AllAreas))
+                    return;
+                var registry = NetworkManager.SpawnablePrefabs;
+                if (registry == null) return;
+                for (int i = 0; i < registry.GetObjectCount(); i++)
+                {
+                    var reward = registry.GetObject(true, i);
+                    if (reward == null || !reward.TryGetComponent<WheelieSquadReward>(out _)) continue;
+                    var cube = Instantiate(reward, ground.position + Vector3.up, Quaternion.LookRotation(forward));
+                    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cube.gameObject, gameObject.scene);
+                    ServerManager.Spawn(cube);
+                    return;
+                }
+                Debug.LogWarning("Floating Wheelie Head is missing from the network spawnable prefabs.");
+                return;
+            }
             // Ground the spawn rather than inheriting the player's altitude while jumping.
             if (Physics.Raycast(position + Vector3.up * 10f, Vector3.down, out RaycastHit hit,
                     50f, ~0, QueryTriggerInteraction.Ignore)) position = hit.point;

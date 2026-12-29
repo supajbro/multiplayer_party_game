@@ -1,3 +1,4 @@
+using System.Collections;
 using System;
 using System.Collections.Generic;
 using TMPro;
@@ -29,6 +30,19 @@ namespace CouchGuys.UI
         [Header("Selected gear")]
         [SerializeField] private Image m_preview;
         [SerializeField] private TMP_Text m_previewTitle, m_effect, m_unavailable;
+        [Header("Inline purchase feedback")]
+        [SerializeField] private TMP_Text m_receipt, m_debit;
+        [SerializeField] private AudioClip m_successClip, m_errorClip;
+        [SerializeField, Range(0, 1)] private float m_cueVolume = .6f;
+        [SerializeField, Min(.1f)] private float m_receiptDuration = .8f;
+        [SerializeField, Min(0)] private float m_balanceDuration = .18f;
+        [SerializeField] private Color m_successColor = new Color32(137,230,165,255);
+        [SerializeField] private Color m_errorColor = new Color32(255,130,117,255);
+        private Coroutine m_receiptAnimation, m_balanceAnimation;
+        private string m_lastItem, m_resultTitle;
+        private Color m_effectColor;
+        private int m_quantity, m_balance, m_displayed;
+        private bool m_hasBalance;
         public bool HasPreview => m_preview != null;
         [Header("Optional single-category shop")]
         [SerializeField] private bool m_singleCategory;
@@ -56,6 +70,7 @@ namespace CouchGuys.UI
 
         private void Awake()
         {
+            if (m_effect != null) m_effectColor = m_effect.color;
             m_weaponsTab.onClick.AddListener(() => SelectTab(0));
             m_itemsTab.onClick.AddListener(() => SelectTab(1));
             if (m_buy != null) m_buy.onClick.AddListener(Buy);
@@ -63,7 +78,8 @@ namespace CouchGuys.UI
         }
         private void OnDestroy()
         {
-            foreach (var row in m_rows) if (row != null) row.Focused -= Focus;
+            foreach (var row in m_rows)
+                if (row != null) { row.Focused -= Focus; row.Rejected -= OnRejected; }
             if (m_scroll != null) m_scroll.onValueChanged.RemoveListener(Scrolled);
         }
         public void Bind(IReadOnlyList<DialogueShopOption> options, Action<string> notice)
@@ -115,7 +131,9 @@ namespace CouchGuys.UI
             while (m_rows.Count < m_filtered.Count)
             {
                 var row = Instantiate(m_rowPrefab, m_content);
-                row.Focused += Focus;m_rows.Add(row);
+                row.Focused += Focus;
+                if (HasPreview) row.Rejected += OnRejected;
+                m_rows.Add(row);
             }
             string selectedTitle = m_rememberedTitle[m_tab];
             m_selected = null;
@@ -188,12 +206,14 @@ namespace CouchGuys.UI
                 m_preview.enabled = option.Icon != null;
                 m_previewTitle.text = option.Title ?? string.Empty;
                 m_effect.text = (m_tab == 1 ? option.Description : option.Price) ?? string.Empty;
+                m_effect.color = m_tab == 0 && option.VisualState == DialogueShopVisualState.Unaffordable
+                    ? m_errorColor : m_effectColor;
                 m_note.enabled = m_selected != null;
                 if (m_unavailable != null)
                 {
+                    m_unavailable.enabled = m_resultTitle == null || m_resultTitle != option.Title;
                     string reason = m_selected == null || available ? string.Empty : option.UnavailableReason;
-                    m_unavailable.text = reason == "Cannot carry this item (inventory full or player unavailable)"
-                        ? "Inventory full or player unavailable" : reason;
+                    m_unavailable.text = ShortReason(reason);
                 }
             }
             if (m_buy == null) return;
@@ -230,6 +250,88 @@ namespace CouchGuys.UI
         {
             if(m_interactive && !m_owner.IsConfirmingPurchase && m_selected!=null && m_selected.Available)m_selected.Purchase();
         }
+        public void SetBalance(TMP_Text label, int funds)
+        {
+            if (m_hasBalance && m_balance == funds) return;
+            if (m_balanceAnimation != null) StopCoroutine(m_balanceAnimation);
+            m_balance = funds;
+            if (!m_hasBalance || !isActiveAndEnabled || GameSettings.ReducedMotion || m_balanceDuration <= 0)
+            {
+                m_hasBalance = true;
+                m_displayed = funds;
+                label.text = $"${funds:N0}";
+                return;
+            }
+            m_balanceAnimation = StartCoroutine(CountBalance(label));
+        }
+
+        private IEnumerator CountBalance(TMP_Text label)
+        {
+            int start = m_displayed;
+            for (float t = 0; t < m_balanceDuration; t += Time.unscaledDeltaTime)
+            {
+                int value = Mathf.RoundToInt(Mathf.SmoothStep(start, m_balance, t / m_balanceDuration));
+                if (value != m_displayed)
+                {
+                    m_displayed = value;
+                    label.text = $"${value:N0}";
+                }
+                yield return null;
+            }
+            m_displayed = m_balance;
+            label.text = $"${m_balance:N0}";
+            m_balanceAnimation = null;
+        }
+
+        private static string ShortReason(string reason) =>
+            reason == "Cannot carry this item (inventory full or player unavailable)"
+                ? "Inventory full or player unavailable" : reason;
+
+        private void OnRejected(DispatcherDeliveryButton row)
+        {
+            int index = m_rows.IndexOf(row);
+            if (index >= 0 && index < m_filtered.Count)
+                ShowResult(m_filtered[index].Title, m_tab == 0, 0, false, row.UnavailableReason);
+        }
+
+        public void ShowResult(string title, bool weapon, int price, bool success, string reason)
+        {
+            if (m_receipt == null || !isActiveAndEnabled) return;
+            if (m_receiptAnimation != null) StopCoroutine(m_receiptAnimation);
+            m_resultTitle = title;
+            if (m_unavailable != null) m_unavailable.enabled = m_previewTitle.text != title;
+            m_quantity = success && !weapon && m_lastItem == title ? m_quantity + 1 : 1;
+            m_lastItem = success && !weapon ? title : null;
+            string count = m_quantity > 1 ? $" \u00D7{m_quantity}" : string.Empty;
+            if (!success) reason = ShortReason(reason);
+            m_receipt.color = success ? m_successColor : m_errorColor;
+            m_receipt.text = success ? $"{(weapon ? "EQUIPPED" : "BOUGHT")}{count}\n{title}" :
+                string.IsNullOrWhiteSpace(reason) ? "Purchase failed" : reason;
+            m_debit.text = success && price > 0 ? $"-${(long)price * m_quantity:N0}" : string.Empty;
+            m_debit.alpha = 1;
+            if (weapon == (m_tab == 0))
+            {
+                int index = m_filtered.FindIndex(option => option.Title == title);
+                if (index >= 0) m_rows[index].FlashResult(success, m_errorColor);
+            }
+            UIButtonAudio.PlayShopCue(success ? m_successClip : m_errorClip, m_cueVolume);
+            m_receiptAnimation = StartCoroutine(FadeReceipt());
+        }
+
+        private IEnumerator FadeReceipt()
+        {
+            for (float t = 0; t < m_receiptDuration; t += Time.unscaledDeltaTime)
+            {
+                float alpha = GameSettings.ReducedMotion ? 1 : 1 - Mathf.InverseLerp(.7f, 1, t / m_receiptDuration);
+                m_receipt.alpha = m_debit.alpha = alpha;
+                yield return null;
+            }
+            m_receipt.text = m_debit.text = string.Empty;
+            m_lastItem = m_resultTitle = null;
+            if (m_unavailable != null) m_unavailable.enabled = true;
+            m_receiptAnimation = null;
+        }
+
         private void EnsureVisible(DispatcherDeliveryButton row)
         {
             var rect=(RectTransform)row.transform;
@@ -250,7 +352,9 @@ namespace CouchGuys.UI
         {
             bool overflow=m_filtered.Count>0 && m_content.rect.height>m_scroll.viewport.rect.height+1;
             bool more=overflow && m_scroll.verticalNormalizedPosition>.01f;
-            m_scrollbar.gameObject.SetActive(overflow);m_moreBelow.SetActive(more);m_bottomArrow.SetActive(more);
+            m_scrollbar.gameObject.SetActive(overflow);
+            if (m_moreBelow != null) m_moreBelow.SetActive(more);
+            m_bottomArrow.SetActive(more);
         }
     }
 }

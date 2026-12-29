@@ -252,6 +252,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Vehicles.WaterBoatMotor
   m_oceanSurface: {fileID: 0}
+  m_maxTilt: 11
   m_draft: 0.21
   m_lateralDrag: 4
 --- !u!65 &400

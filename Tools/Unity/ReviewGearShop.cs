@@ -81,9 +81,9 @@ public static class ReviewGearShop
                     Check(Ui.GetComponentsInChildren<MonoBehaviour>(true).All(c=>c!=null),"No missing UI components");
                     Check(Ui.GetComponentsInChildren<Graphic>(true).All(c=>c.GetComponent<CanvasRenderer>()!=null),"All saved graphics have CanvasRenderers");
                     Check(!Field<Scrollbar>(Gear,"m_scrollbar").gameObject.activeSelf,"Current weapons fit without scrolling");
-                    Check(!Field<GameObject>(Gear,"m_moreBelow").activeSelf,"Short lists hide the scroll cue");
+                    Check(!Field<GameObject>(Gear,"m_bottomArrow").activeSelf,"Short lists hide the scroll cue");
                     Check(Field<TMP_Text>(Ui,"m_funds").text=="$1,500","Team cash appears in its own readout");
-                    Check(Field<TMP_Text>(Gear,"m_remaining").text.EndsWith("$750"),"Preview shows funds after purchase");
+                    Check(Field<Button>(Gear,"m_buy")==null,"No second purchase button");
                     CheckIcons();
                     Capture("Weapons-Top-1920x1080",1920,1080);
                     Capture("Weapons-1280x720",1280,720);Capture("Weapons-1440x1080",1440,1080);Capture("Weapons-2560x1080",2560,1080);
@@ -93,18 +93,18 @@ public static class ReviewGearShop
                     var last=ActiveRows()[2];Check(EventSystem.current.currentSelectedGameObject==last.gameObject,"Controller navigation reaches the final weapon");
                     float top=-((RectTransform)last.transform).anchoredPosition.y-Gear.Scroll.content.anchoredPosition.y;
                     Check(top>=-.1f && top+((RectTransform)last.transform).rect.height<=Gear.Scroll.viewport.rect.height+.1f,"Focused final row is fully scrolled into view");
-                    Check(!Field<GameObject>(Gear,"m_moreBelow").activeSelf,"More-below cue disappears at list end");
-                    Check(!Field<Button>(Gear,"m_buy").interactable,"Unavailable weapon disables the buy action");
+                    Check(!Field<GameObject>(Gear,"m_bottomArrow").activeSelf,"More-below cue disappears at list end");
+                    Check(!last.Available,"Unavailable weapon disables the buy action");
                     last.Button.onClick.Invoke();Check(Purchases==0,"Unaffordable row does not purchase");Ui.ShowNotice("");Capture("Weapons-Bottom-1920x1080",1920,1080);
                     Ui.Bind(Options(3000),3000,"");Ui.SetInteractive(true);
-                    Check(Field<Button>(Gear,"m_buy").interactable,"Funds updates enable the existing selected purchase");
-                    Field<Button>(Gear,"m_buy").onClick.Invoke();Check(Purchases==1,"Buy invokes exactly one original callback");
+                    Check(last.Available,"Funds updates enable the existing selected purchase");
+                    ExecuteEvents.Execute(last.gameObject,new BaseEventData(EventSystem.current),ExecuteEvents.submitHandler);Check(Purchases==1,"Buy invokes exactly one original callback");
                     Field<Button>(Gear,"m_itemsTab").onClick.Invoke();Ui.Bind(Options(150),150,"");Ui.SetInteractive(true);
                     EventSystem.current.SetSelectedGameObject(ActiveRows()[1].gameObject);break;
                 case 3:
                     Check(Gear.ActiveTab==1 && ActiveRows().Length==3,"Items tab filters healing supplies and excludes weapons/vehicles");
                     CheckIcons();
-                    Check(Field<TMP_Text>(Gear,"m_buyLabel").text.StartsWith("BUY ITEM"),"Items use Buy Item rather than Buy and Equip");
+                    Check(Field<TMP_Text>(Gear,"m_previewTitle").text==Field<TMP_Text>(ActiveRows()[1],"m_title").text,"Preview follows focused item");
                     Check(Field<TMP_Text>(ActiveRows()[1],"m_description").text==Catalogue.Items.First(item=>item.DisplayName==Field<TMP_Text>(ActiveRows()[1],"m_title").text).ShopSummary,"Healing effect comes from actual item settings");
                     var longTitle=Field<TMP_Text>(ActiveRows()[1],"m_title");longTitle.ForceMeshUpdate();
                     Results.Add($"INFO long title: wrapping={longTitle.textWrappingMode}, size={longTitle.rectTransform.rect.size}, preferred={longTitle.preferredHeight}, truncated={longTitle.isTextTruncated}");
@@ -112,10 +112,10 @@ public static class ReviewGearShop
                     Capture("Items-Top-1920x1080",1920,1080);Capture("Items-1280x720",1280,720);Capture("Items-1440x1080",1440,1080);Capture("Items-2560x1080",2560,1080);
                     Pad=InputSystem.AddDevice<Gamepad>();InputSystem.QueueStateEvent(Pad,new GamepadState().WithButton(GamepadButton.North));break;
                 case 4:
-                    Check(Field<TMP_Text>(Gear,"m_keyLabel").text=="A","Gamepad button input updates the purchase keycap");Capture("Items-Gamepad-1920x1080",1920,1080);InputSystem.RemoveDevice(Pad);
+                    Check(EventSystem.current.currentSelectedGameObject==ActiveRows()[1].gameObject,"Gamepad retains row focus");Capture("Items-Gamepad-1920x1080",1920,1080);InputSystem.RemoveDevice(Pad);
                     var keyboard=Keyboard.current??InputSystem.AddDevice<Keyboard>();InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F12));break;
                 case 5:
-                    Check(Field<TMP_Text>(Gear,"m_keyLabel").text=="ENTER","Keyboard input restores the Enter keycap");
+                    Check(EventSystem.current.currentSelectedGameObject==ActiveRows()[1].gameObject,"Keyboard retains row focus");
                     var stock = Options(150);
                     stock[1] = new DialogueShopCategory("Shop", Enumerable.Repeat(stock[1].Options, 6).SelectMany(group => group).ToArray());
                     Ui.Bind(stock,150,"");Ui.SetInteractive(true);
@@ -128,11 +128,11 @@ public static class ReviewGearShop
                     Gear.Scroll.verticalNormalizedPosition=0;Capture("Items-Bottom-1920x1080",1920,1080);
                     Ui.Bind(Options(150,"Cannot carry this item (inventory full or player unavailable)"),150,"");Ui.SetInteractive(true);break;
                 case 6:
-                    Check(!Field<Button>(Gear,"m_buy").interactable,"Inventory or eligibility failure disables buying");Capture("Items-Unavailable-1920x1080",1920,1080);
+                    Check(ActiveRows().All(row=>!row.Available),"Inventory or eligibility failure disables buying");Capture("Items-Unavailable-1920x1080",1920,1080);
                     Ui.Bind(new[]{new DialogueShopCategory("Deliveries",Array.Empty<DialogueShopOption>()),new DialogueShopCategory("Shop",Array.Empty<DialogueShopOption>())},0,"");Ui.SetInteractive(true);break;
                 case 7:
-                    Check(!Field<GameObject>(Gear,"m_moreBelow").activeSelf && !Field<Scrollbar>(Gear,"m_scrollbar").gameObject.activeSelf,"Empty list hides scrollbar and misleading continuation cue");
-                    Check(!Field<Button>(Gear,"m_buy").interactable,"Empty tab has no purchasable stale row");Capture("Items-Empty-1920x1080",1920,1080);
+                    Check(!Field<GameObject>(Gear,"m_bottomArrow").activeSelf && !Field<Scrollbar>(Gear,"m_scrollbar").gameObject.activeSelf,"Empty list hides scrollbar and misleading continuation cue");
+                    Check(ActiveRows().Length==0,"Empty tab has no purchasable stale row");Capture("Items-Empty-1920x1080",1920,1080);
                     Ui.Bind(Options(1500),1500,"");Ui.SetInteractive(true);
                     EventSystem.current.SetSelectedGameObject(Field<Button>(Gear,"m_weaponsTab").gameObject);
                     ExecuteEvents.Execute(Field<Button>(Gear,"m_weaponsTab").gameObject,new BaseEventData(EventSystem.current),ExecuteEvents.submitHandler);break;
@@ -145,9 +145,15 @@ public static class ReviewGearShop
                     Pad=InputSystem.AddDevice<Gamepad>();InputSystem.QueueStateEvent(Pad,new GamepadState().WithButton(GamepadButton.North));break;
                 case 9:
                     Capture("Weapons-Gamepad-1920x1080",1920,1080);InputSystem.RemoveDevice(Pad);
-                    Time.timeScale=0;Ui.ShowPurchaseConfirmation("PURCHASED SHOTGUN");Next+=2.8;break;
+                    Time.timeScale=0;
+                    Ui.Bind(Options(0),0,"");
+                    Ui.ShowGearResult("Shotgun",true,1500,true,"");
+                    Check(!Ui.IsConfirmingPurchase && Field<CanvasGroup>(Ui,"m_group").interactable,"Purchase leaves browsing enabled");
+                    Check(EventSystem.current.currentSelectedGameObject==ActiveRows()[1].gameObject,"Purchase preserves focus");
+                    Capture("Equipped-1920x1080",1920,1080);
+                    Next+=.6;break;
                 case 10:
-                    Check(!Ui.IsConfirmingPurchase,"Purchase confirmation finishes while paused");Time.timeScale=1;
+                    Check(Field<TMP_Text>(Gear,"m_receipt").text=="","Receipt clears while paused");Time.timeScale=1;
                     Capture("Restored-1920x1080",1920,1080);Finish(0);break;
             }
         }catch(Exception e){Results.Add(e.ToString());Finish(1);}

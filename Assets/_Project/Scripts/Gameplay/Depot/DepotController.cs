@@ -324,6 +324,31 @@ namespace CouchGuys.Gameplay.Depot
         private float m_nextGarageCheck;
         private bool m_cachedGarageOpen;
 
+        internal bool IsInsideDepot(Vector3 position) =>
+            m_truckInterior.Contains(transform.InverseTransformPoint(position));
+
+        // Target the far side of the sliding entrance so a courier doesn't take
+        // the truck-only shortcut across the closed garage on either leg.
+        internal Vector3 CourierRouteTarget(Vector3 position, Vector3 goal)
+        {
+            if (m_entranceDetectionCentre == null || m_deliveryNpc == null) return goal;
+            bool inside = IsInsideDepot(position);
+            if (inside == IsInsideDepot(goal)) return goal;
+            Vector3 entrance = m_entranceDetectionCentre.position;
+            entrance.y = m_deliveryNpc.position.y;
+            return entrance + transform.forward * (inside ? 2.5f : -2.5f);
+        }
+
+        internal Vector3 DispatcherApproach(Vector3 dispatcherPosition)
+        {
+            if (m_deliveryNpc == null || m_counterInteractionArea.size.sqrMagnitude <= 0f ||
+                (dispatcherPosition - m_deliveryNpc.position).sqrMagnitude > m_counterDispatcherDistance * m_counterDispatcherDistance)
+                return dispatcherPosition;
+            Vector3 counter = transform.TransformPoint(m_counterInteractionArea.center);
+            counter.y = m_deliveryNpc.position.y;
+            return counter;
+        }
+
         public bool CanUseDispatcherCounter(Vector3 dispatcherPosition, Vector3 playerPosition)
         {
             return DispatcherCounterDistanceSquared(dispatcherPosition, playerPosition) <= .0001f;
@@ -444,6 +469,20 @@ namespace CouchGuys.Gameplay.Depot
                     (m_safetyHits[i].GetComponentInParent<PlayerCouchCarrier>() != null ||
                      m_safetyHits[i].GetComponentInParent<WheelieController>()?.IsCourier == true))
                     occupied = true;
+            // A courier can push a couch ahead of its own proximity collider.
+            // Keep the entrance clear until the trailing end has passed as well.
+            if (!occupied)
+            {
+                foreach (var robot in WheelieController.Instances)
+                {
+                    if (robot == null || !robot.IsCourier || robot.gameObject.scene != gameObject.scene) continue;
+                    var couch = robot.CarriedCouch;
+                    if (couch == null || (couch.transform.position - m_entranceDetectionCentre.position).sqrMagnitude >
+                        m_entranceDetectionRadius * m_entranceDetectionRadius) continue;
+                    occupied = true;
+                    break;
+                }
+            }
             if (occupied || IsDoorwayBlocked(DepotDoorKind.Exit))
                 m_entranceLastOccupied = Time.time;
             return Time.time - m_entranceLastOccupied <= m_entranceClosingDelay;

@@ -1,0 +1,23 @@
+PASS First row focus
+PASS No extra purchase button
+PASS Complete UI scripts
+PASS Unaffordable row blocked with reason
+PASS Single callback
+PASS Receipt suppresses conflicting shortfall
+PASS No modal or input block
+PASS Item click buys once
+Receipt before repeat = BOUGHT Probably-Fine Repair Spray
+PASS Repeated purchases grouped
+PASS Focus preserved
+PASS Final cash matches server balance
+PASS Debit groups both purchases
+PASS Receipt clears while paused
+PASS Check clears
+PASS Both cues resolve
+PASS Wheel scroll
+PASS Scroll available
+PASS Down reaches last row
+PASS Late reply preserves scroll and current focus
+PASS End hides cue
+PASS Empty clears preview
+PASS Empty has no purchase targets

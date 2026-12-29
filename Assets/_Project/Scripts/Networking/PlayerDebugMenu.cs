@@ -43,7 +43,7 @@ namespace CouchGuys.Networking
         private static readonly string[] TeammateNames =
             { "Human Support", "Combat", "Carrier", "Support", "Trolley", "Grabber" };
         private static readonly string[] SpawnNames =
-            { "Pistol", "Assault Rifle", "Shotgun", "Truck", "Grapple Gun", "Rocket Launcher", "Baseball Bat", "Magnetic Hoverboard", "Spawn Wheelie Squad", "Jetpack", "Balloon Gun", "Gnome Railgun", "Police Car (Empty)" };
+            { "Pistol", "Assault Rifle", "Shotgun", "Truck", "Grapple Gun", "Rocket Launcher", "Baseball Bat", "Magnetic Hoverboard", "Spawn Wheelie Squad", "Jetpack", "Balloon Gun", "Gnome Railgun", "Police Car (Empty)", "Floating Wheelie Head", "Grillnade" };
 
         private void Awake()
         {

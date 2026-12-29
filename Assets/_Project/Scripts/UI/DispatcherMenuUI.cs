@@ -125,6 +125,11 @@ namespace CouchGuys.UI
             }
         }
 
+        public void ShowGearResult(string title, bool weapon, int price, bool success, string reason)
+        {
+            if (m_gearShop != null) m_gearShop.ShowResult(title, weapon, price, success, reason);
+        }
+
         public void ShowPurchaseConfirmation(string message)
         {
             if (m_confirmation != null) StopCoroutine(m_confirmation);
@@ -180,8 +185,8 @@ namespace CouchGuys.UI
 
         public void Bind(IReadOnlyList<DialogueShopCategory> categories, int funds, string feedback)
         {
-            m_funds.text = m_gearShop != null && m_gearShop.HasPreview ? $"${funds:N0}" :
-                m_purchaseAction != null || m_gearShop != null ? $"TEAM CASH  <b>${funds:N0}</b>" : $"TEAM ${funds:N0}";
+            if (m_gearShop != null && m_gearShop.HasPreview) m_gearShop.SetBalance(m_funds, funds);
+            else m_funds.text = m_purchaseAction != null || m_gearShop != null ? $"TEAM CASH  <b>${funds:N0}</b>" : $"TEAM ${funds:N0}";
             if (!string.IsNullOrWhiteSpace(feedback)) m_feedback.text = feedback;
             var options = categories.Count > 0 ? categories[0].Options : null;
             for (int i = 0; i < m_deliveries.Length; i++)

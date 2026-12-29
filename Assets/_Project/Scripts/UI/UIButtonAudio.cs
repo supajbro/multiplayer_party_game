@@ -85,6 +85,12 @@ namespace CouchGuys.UI
             if (clip != null) s_instance.m_deliverySource.PlayOneShot(clip, s_instance.m_deliveryVolume * GameSettings.UiGain);
         }
 
+        public static void PlayShopCue(AudioClip clip, float volume)
+        {
+            if (s_instance != null && s_instance.m_deliverySource != null && clip != null)
+                s_instance.m_deliverySource.PlayOneShot(clip, volume * GameSettings.UiGain);
+        }
+
         public static void PlayInteraction()
         {
             if (s_instance == null) Initialise();

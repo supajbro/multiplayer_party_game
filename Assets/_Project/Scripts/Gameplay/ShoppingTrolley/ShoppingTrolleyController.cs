@@ -134,7 +134,15 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
                 delta/distance,m_hits,rotation,distance+Settings.CollisionSkin,Settings.ObstacleLayers,QueryTriggerInteraction.Ignore);
             if(n==m_hits.Length)return false;
             System.Array.Sort(m_hits,0,n,GnomeSweepOrder);
-            for(int i=0;i<n;i++)if(!Ignore(m_hits[i].collider))return false;
+            // The kinematic trolley stops before contact, so the fence never receives OnCollisionEnter.
+            for(int i=0;i<n;i++)
+            {
+                var hit=m_hits[i];
+                if(Ignore(hit.collider))continue;
+                if(hit.collider.TryGetComponent<CouchGuys.ProceduralGeneration.PicketFencePanel>(out var panel)
+                    && IsServerInitialized && panel.HitTrolley(m_velocity,hit.normal))continue;
+                return false;
+            }
             return true;
         }
         void HitPedestrians(Vector3 position,Quaternion rotation,Vector3 delta,float speed)

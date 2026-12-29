@@ -21,6 +21,9 @@ namespace CouchGuys.Gameplay.Enemies
         internal bool IsLocalMusicThreat => isActiveAndEnabled && m_vehicle != null &&
             (m_patrol == null || m_patrol.OnDuty) && m_vehicle.IsClientInitialized && m_vehicle.IsSpawned && !m_vehicle.IsDestroyed;
 
+        internal bool LeavesGrassTrail => m_vehicle != null && m_vehicle.IsClientInitialized &&
+            m_vehicle.IsSpawned && !m_vehicle.IsDestroyed && !m_vehicle.IsBatLaunched;
+
         private void OnEnable() => Instances.Add(this);
 
         private TrafficVehicleController m_vehicle;

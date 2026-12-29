@@ -1,6 +1,7 @@
 using CouchGuys.Gameplay.Couch;
 using CouchGuys.Gameplay.Delivery;
 using CouchGuys.Gameplay.Enemies;
+using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Networking;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -21,6 +22,13 @@ namespace CouchGuys.Player
         private DeliveryNPC m_dispatcher;
         private int m_jobId;
         private float m_retryAt;
+        private bool m_waitingForWork;
+        [SerializeField] private GetawayTruckSettings m_couchNavigation;
+        [SerializeField, Min(.1f)] private float m_courierWalkSpeed = 4.5f;
+        private CouchClearancePath m_clearance;
+        private Vector3 m_walkGoal;
+        private Vector3 m_lastWalkPosition;
+        private float m_checkProgressAt;
         private Vector3 m_waypoint;
         internal bool IsCourier => m_courier.Value;
 
@@ -41,6 +49,12 @@ namespace CouchGuys.Player
 
         private void TickCourierServer()
         {
+            if (m_agent.enabled && !m_agent.isOnNavMesh && Time.time >= m_nextDestination)
+            {
+                m_nextDestination = Time.time + m_settings.DestinationUpdateInterval;
+                if (NavMesh.SamplePosition(transform.position, out var floor, m_settings.NavigationSampleRadius, m_agent.areaMask))
+                    m_agent.Warp(floor.position);
+            }
             if (!m_agent.enabled || !m_agent.isOnNavMesh || GameplaySessionController.IsServerGameOver)
             {
                 ReleaseCarryServer();
@@ -63,18 +77,26 @@ namespace CouchGuys.Player
                 ReleaseCarryServer();
                 m_target = null;
                 m_jobId = 0;
-                // Wait beside the dispenser, clear of the next couch.
-                Vector3 depot = manager.CourierWaitingPosition(m_dispatcher);
-                if ((depot - transform.position).sqrMagnitude > 25f)
-                    WalkTo(depot);
-                else
+                if (Time.time < m_retryAt) { Stop(); return; }
+                if (m_waitingForWork && !manager.HasCourierWork())
                 {
+                    m_retryAt = Time.time + m_dispatchRetry;
                     Stop();
-                    if (Time.time >= m_retryAt)
-                    {
-                        m_retryAt = Time.time + m_dispatchRetry;
-                        manager.TryDispatchCourier(m_dispatcher, out m_jobId);
-                    }
+                    return;
+                }
+                m_waitingForWork = false;
+                if (!manager.CanTalkToDispatcher(m_dispatcher, transform.position))
+                {
+                    WalkTo(manager.DispatcherApproach(m_dispatcher, transform.position));
+                    return;
+                }
+                Stop();
+                TurnTowards(m_dispatcher.transform.position - transform.position);
+                if (!manager.TalkToDispatcher(this, m_dispatcher, out m_jobId))
+                {
+                    m_waitingForWork = m_jobId == 0;
+                    m_retryAt = Time.time + m_dispatchRetry;
+                    m_nextDestination = 0f;
                 }
                 return;
             }
@@ -89,7 +111,7 @@ namespace CouchGuys.Player
             {
                 var destination = manager.GetDestination(job.DestinationIndex);
                 if (destination != null && destination.DropPosition != null)
-                    CarryTo(destination.DropPosition.position);
+                    CarryTo(manager.CourierRouteTarget(couch.transform.position, destination.DropPosition.position));
                 else ReleaseCarryServer();
             }
             else if (!couch.IsLoaded && couch.IsPickupAvailable) ApproachGrip(couch);
@@ -99,12 +121,25 @@ namespace CouchGuys.Player
 
         private void WalkTo(Vector3 goal)
         {
-            if (Time.time >= m_nextDestination)
+            // Keep a valid route while the goal is stationary. Reissuing SetDestination
+            // each scan can interrupt a pending path or an entrance traversal.
+            if (m_agent.pathPending || m_agent.isOnOffMeshLink) return;
+            bool stalled = false;
+            if (Time.time >= m_checkProgressAt)
+            {
+                stalled = (transform.position - m_lastWalkPosition).sqrMagnitude < .04f;
+                m_lastWalkPosition = transform.position;
+                m_checkProgressAt = Time.time + 1f;
+            }
+            if (Time.time >= m_nextDestination &&
+                (stalled || m_agent.isStopped || !m_agent.hasPath || m_agent.isPathStale ||
+                 m_agent.pathStatus != NavMeshPathStatus.PathComplete || (goal - m_walkGoal).sqrMagnitude > .16f))
             {
                 m_nextDestination = Time.time + m_settings.DestinationUpdateInterval;
-                if (!NavMesh.SamplePosition(goal, out var hit, 5f, m_agent.areaMask)) { Stop(); return; }
-                m_agent.speed = m_settings.MovementSpeed;
+                if (!NavMesh.SamplePosition(goal, out var hit, 3f, m_agent.areaMask)) { Stop(); return; }
+                m_agent.speed = m_courierWalkSpeed;
                 m_agent.isStopped = false;
+                m_walkGoal = goal;
                 m_agent.SetDestination(hit.position);
             }
             if (m_agent.velocity.sqrMagnitude > .01f) TurnTowards(m_agent.velocity);
@@ -133,21 +168,30 @@ namespace CouchGuys.Player
 
         private void CarryTo(Vector3 goal)
         {
-            // The shared grip constraints move the agent manually while carrying.
-            if (Time.time >= m_nextDestination || (m_waypoint - transform.position).sqrMagnitude < .09f)
+            // Steer the couch centre, not the offset grip. The hull needs more room
+            // at doorways and corners than the small Wheelie navigation agent.
+            var couch = CarriedCouch;
+            Vector3 centre = couch.transform.position;
+            if (Time.time >= m_nextDestination)
             {
                 m_nextDestination = Time.time + m_settings.DestinationUpdateInterval;
-                m_waypoint = goal;
-                if (NavMesh.SamplePosition(goal, out var hit, 5f, m_agent.areaMask) &&
-                    m_agent.CalculatePath(hit.position, m_path))
+                Vector3[] corners = null;
+                if (m_couchNavigation != null)
                 {
-                    var corners = m_path.corners;
-                    for (int i = 1; i < corners.Length; i++)
-                        if ((corners[i] - transform.position).sqrMagnitude > .16f)
-                        { m_waypoint = corners[i]; break; }
+                    m_clearance ??= new CouchClearancePath();
+                    m_clearance.TryBuild(couch, goal, m_couchNavigation, 5f, true, out corners, out _);
                 }
+                if (corners == null && NavMesh.SamplePosition(centre, out var start, 3f, m_agent.areaMask) &&
+                    NavMesh.SamplePosition(goal, out var end, 5f, m_agent.areaMask) &&
+                    NavMesh.CalculatePath(start.position, end.position, m_agent.areaMask, m_path))
+                    corners = m_path.corners;
+                m_waypoint = goal;
+                if (corners != null)
+                    for (int i = 1; i < corners.Length; i++)
+                        if (Vector3.ProjectOnPlane(corners[i] - centre, Vector3.up).sqrMagnitude > .64f)
+                        { m_waypoint = corners[i]; break; }
             }
-            TickCarryMovement(Vector3.ProjectOnPlane(m_waypoint - transform.position, Vector3.up).normalized);
+            TickCarryMovement(Vector3.ProjectOnPlane(m_waypoint - centre, Vector3.up).normalized);
         }
 
         private bool ThreatensJob(ThiefHealth thief, CouchCarryController couch)

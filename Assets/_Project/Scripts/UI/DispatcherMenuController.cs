@@ -184,6 +184,11 @@ namespace CouchGuys.UI
         }
 
         private float m_readyAt;
+        public void ShowGearResult(string title, bool weapon, int price, bool success, string reason)
+        {
+            if (m_ui != null && !IsClosing) m_ui.ShowGearResult(title, weapon, price, success, reason);
+        }
+
         public void ShowPurchaseConfirmation(string message)
         {
             if (m_ui != null && !IsClosing) m_ui.ShowPurchaseConfirmation(message);

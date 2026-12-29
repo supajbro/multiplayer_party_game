@@ -25,6 +25,14 @@ namespace CouchGuys.UI
         [SerializeField] private bool m_gearShopLayout;
         [SerializeField] private Vector2 m_weaponTitlePosition = new(260, -62), m_weaponTitleSize = new(500, 100);
         [SerializeField] private Vector2 m_itemTitlePosition = new(260, -10), m_itemTitleSize = new(500, 112);
+        [Header("Optional gear result")]
+        [SerializeField] private Graphic m_flashSurface;
+        [SerializeField] private GameObject m_check;
+        [SerializeField] private Color m_flashColor = new Color32(29,109,78,255);
+        [SerializeField, Min(.05f)] private float m_flashSeconds = .4f;
+        private Color m_surfaceBase, m_priceBase;
+        private Coroutine m_flash;
+        public event Action<DispatcherDeliveryButton> Rejected;
         private DialogueShopOption m_option;
         private Action<string> m_notice;
         private bool m_purchaseFocused;
@@ -37,6 +45,7 @@ namespace CouchGuys.UI
 
         public void Bind(DialogueShopOption option, Action<string> notice, Sprite artwork = null)
         {
+            if (m_option.Title != option.Title) ResetFlash();
             m_option = option;
             m_notice = notice;
             m_title.text = option.Title;
@@ -51,7 +60,7 @@ namespace CouchGuys.UI
             m_economy.text = string.IsNullOrEmpty(option.Reward) ? option.Price : $"Cost {option.Price}  ·  Payout {option.Reward}";
             if (m_cost != null) m_cost.text = option.Price;
             if (m_payout != null) m_payout.text = option.Reward;
-            if (m_lock != null) m_lock.SetActive(!option.Available);
+            if (m_lock != null) m_lock.SetActive(!option.Available && (m_check == null || !m_check.activeSelf));
             m_reason.text = option.Available ? string.Empty : option.UnavailableReason;
             if(m_gearShopLayout && m_reason.text == "Cannot carry this item (inventory full or player unavailable)")
                 m_reason.text = "Inventory full or player unavailable";
@@ -67,8 +76,42 @@ namespace CouchGuys.UI
         public void Purchase()
         {
             if (m_option.Available) m_option.Selected?.Invoke();
+            else if (Rejected != null) Rejected(this);
             else m_notice?.Invoke(m_option.UnavailableReason);
         }
+        public void FlashResult(bool success, Color error)
+        {
+            if (m_flashSurface == null || !isActiveAndEnabled) return;
+            ResetFlash();
+            m_surfaceBase = m_flashSurface.color;
+            m_priceBase = m_cost.color;
+            if (success)
+            {
+                m_flashSurface.color = m_flashColor;
+                m_lock.SetActive(false);
+                m_check.SetActive(true);
+            }
+            else m_cost.color = error;
+            m_flash = StartCoroutine(EndFlash());
+        }
+
+        private System.Collections.IEnumerator EndFlash()
+        {
+            yield return new WaitForSecondsRealtime(m_flashSeconds);
+            ResetFlash();
+        }
+
+        private void ResetFlash()
+        {
+            if (m_flash == null) return;
+            StopCoroutine(m_flash);
+            m_flash = null;
+            m_flashSurface.color = m_surfaceBase;
+            m_cost.color = m_priceBase;
+            m_check.SetActive(false);
+            m_lock.SetActive(!Available);
+        }
+
         public void SetPurchaseFocus(bool focused) { m_purchaseFocused = focused; RefreshHighlight(); }
         public void OnPointerEnter(PointerEventData data)
         {
@@ -80,7 +123,7 @@ namespace CouchGuys.UI
         public void OnPointerExit(PointerEventData data) { m_hovered = false; RefreshHighlight(); }
         public void OnSelect(BaseEventData data) { m_selected = true; Focused?.Invoke(this); RefreshHighlight(); }
         public void OnDeselect(BaseEventData data) { m_selected = false; RefreshHighlight(); }
-        private void OnDisable() { m_selected = m_hovered = m_purchaseFocused = false; RefreshHighlight(); }
+        private void OnDisable() { ResetFlash(); m_selected = m_hovered = m_purchaseFocused = false; RefreshHighlight(); }
         private void RefreshHighlight()
         {
             if (m_highlight != null) m_highlight.enabled = m_purchaseFocus == null && (m_hovered || m_selected);

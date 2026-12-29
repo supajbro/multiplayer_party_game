@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d729e1cbde1d43046b636e6f99e2402a, type: 3}
+  m_Name: Grillnade
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Weapons.GrillnadeSettings
+  ChargeSeconds: 1.5
+  MinimumRange: 2
+  MaximumRange: 24
+  Angle: 38
+  Gravity: 22
+  BodyRadius: 0.124
+  SecondsAfterLanding: 0.65
+  Radius: 6
+  Damage: 125
+  Push: 14
+  Lift: 9
+  CouchPush: 13
+  CouchLift: 10
+  CouchSpin: 6
+  Count: 12
+  SausageSpeed: 10
+  SausageLifetime: 2
+  Icon: {fileID: 21300000, guid: 34176e93fac75e44d90a96790efdc867, type: 3}
+  Held: {fileID: 7205568269564686982, guid: 0d383f38b11eca04dabb5d41e15a5168, type: 3}
+  Pickup: {fileID: 2706058657716237602, guid: 6e37b359f7e881549aa006ba088d9409, type: 3}
+  Projectile: {fileID: 1648195138263493190, guid: aeaf6d9d75bcda14eb638b1740e2262b, type: 3}
+  Aim: {fileID: 3134716289734315770, guid: 8e86d7d5cb1a2e34f80d37dfff0056ff, type: 3}
+  Sausage: {fileID: 4361021458280521459, guid: b3ff8a7c63ca5014cbca7e0389bc43a7, type: 3}
+  GripOffset: {x: 0, y: 0, z: 0.14}

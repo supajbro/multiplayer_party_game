@@ -7,6 +7,7 @@ namespace CouchGuys.Water
 {
     public sealed class WaterRegionGenerator : MonoBehaviour
     {
+        [SerializeField] private OceanWaves m_ocean;
         public GameObject Landing, Summit;
         public GameObject[] Cottages, Villas, Skerries;
         private readonly List<GameObject> spawned = new();
@@ -54,18 +55,18 @@ namespace CouchGuys.Water
                 for (int i=0; i<count; i++)
                 {
                     float angle = bearing + (i + offset + Range(-.09f,.09f)) * 360f/count;
-                    sites.Add(new Site(pool[(first+i)%pool.Length], angle, Range(near,far), radius));
+                    sites.Add(new Site(pool[(first+i)%pool.Length], angle, Range(near,far) * OceanWaves.RegionScale, radius));
                 }
             }
             Ring(Cottages, EasyCount, 204, 227, 19, .5f);
             Ring(Villas, MediumCount, 400, 505, 27, .5f);
-            sites.Add(new Site(Summit, bearing, Range(720,815), 55));
+            sites.Add(new Site(Summit, bearing, Range(720,815) * OceanWaves.RegionScale, 55));
             for (int i=0; i<SkerryCount; i++)
             {
                 for (int attempt=0; attempt<80; attempt++)
                 {
                     float angle = bearing + Range(12,348);
-                    var s = new Site(Skerries[rng.Next(Skerries.Length)],angle,Range(252,657),9);
+                    var s = new Site(Skerries[rng.Next(Skerries.Length)],angle,Range(252,657) * OceanWaves.RegionScale,9);
                     if (sites.Exists(other => Vector3.Distance(other.Position,s.Position) < other.Radius+s.Radius+26)) continue;
                     sites.Add(s);
                     break;
@@ -88,7 +89,9 @@ namespace CouchGuys.Water
             }
             spawned.Clear();
             destinations.Clear();
-            foreach (var site in Layout(seed))
+            var sites = Layout(seed);
+            if (m_ocean) m_ocean.SetShelters(sites, transform.position);
+            foreach (var site in sites)
             {
                 var island = Instantiate(site.Asset, transform.position + site.Position,
                     Quaternion.Euler(0,site.Heading,0), transform);

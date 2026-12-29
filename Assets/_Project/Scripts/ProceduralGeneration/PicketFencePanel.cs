@@ -52,27 +52,42 @@ namespace CouchGuys.ProceduralGeneration
         private void OnCollisionEnter(Collision collision)
         {
             if (collision.contactCount == 0 || collision.rigidbody == null) return;
-            bool truck = collision.rigidbody.TryGetComponent<TruckController>(out _) ||
+            bool vehicle = collision.rigidbody.TryGetComponent<TruckController>(out _) ||
+                collision.rigidbody.TryGetComponent<MagneticHoverboardController>(out _) ||
                 collision.rigidbody.TryGetComponent<Gameplay.Traffic.PoliceCar>(out var patrol) &&
                 patrol.Vehicle.IsServerInitialized;
-            if (!truck && !collision.rigidbody.TryGetComponent<CouchCarryController>(out _)) return;
+            if (!vehicle && !collision.rigidbody.TryGetComponent<CouchCarryController>(out _)) return;
             Vector3 direction = Vector3.ProjectOnPlane(collision.GetContact(0).normal, Vector3.up);
             if (direction.sqrMagnitude < .25f) return;
             direction.Normalize();
             float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, direction));
-            if (speed < (truck ? m_truckBreakSpeed : m_couchBreakSpeed))
-            {
-                if (speed > .5f) Wobble();
-                return;
-            }
-            Break(direction);
+            if (!TryBreakOnImpact(speed, direction, vehicle ? m_truckBreakSpeed : m_couchBreakSpeed)) return;
             // The solver treats the intact section as a wall. Restore only the lost
             // normal speed, even when a wide bumper hits two sections in one step.
-            if (truck && !gameObject.activeSelf && !collision.rigidbody.isKinematic)
+            if (vehicle && !collision.rigidbody.isKinematic)
             {
                 float remaining = Vector3.Dot(collision.rigidbody.linearVelocity, direction);
                 collision.rigidbody.linearVelocity += direction * Mathf.Max(0, speed * m_truckSpeedRetention - remaining);
             }
+        }
+
+        internal bool HitTrolley(Vector3 velocity, Vector3 normal)
+        {
+            Vector3 direction = Vector3.ProjectOnPlane(-normal, Vector3.up);
+            if (direction.sqrMagnitude < .25f) return false;
+            direction.Normalize();
+            return TryBreakOnImpact(Vector3.Dot(velocity, direction), direction, m_truckBreakSpeed);
+        }
+
+        private bool TryBreakOnImpact(float speed, Vector3 direction, float threshold)
+        {
+            if (speed < threshold)
+            {
+                if (speed > .5f) Wobble();
+                return false;
+            }
+            Break(direction);
+            return !gameObject.activeSelf;
         }
 
         private void Wobble()

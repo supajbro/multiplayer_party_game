@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -51,6 +52,12 @@ namespace CouchGuys.Gameplay.Enemies
         private ThiefNavigator m_navigator;
         private EnemyWeapon m_weapon;
 
+        internal static readonly HashSet<ThiefHealth> ClientInstances = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetInstances() => ClientInstances.Clear();
+
+        internal bool IsRidingHoverboard => m_navigator != null && m_navigator.IsRidingHoverboard;
         public event Action<float, float> HealthChanged;
         public bool IsAlive => !m_dead.Value;
         public float CurrentHealth => m_currentHealth.Value;
@@ -92,7 +99,14 @@ namespace CouchGuys.Gameplay.Enemies
         public override void OnStartClient()
         {
             base.OnStartClient();
+            ClientInstances.Add(this);
             ApplyRagdollState();
+        }
+
+        public override void OnStopClient()
+        {
+            ClientInstances.Remove(this);
+            base.OnStopClient();
         }
 
         [Server]

@@ -1,0 +1,16 @@
+PASS First row focus
+PASS No extra purchase button
+PASS Complete UI scripts
+PASS Unaffordable row blocked with reason
+PASS Single callback
+PASS No modal
+PASS Item click buys once
+PASS Repeated purchases grouped
+PASS Focus preserved
+PASS Receipt clears while paused
+PASS Wheel scroll
+PASS Scroll available
+PASS Down reaches last row
+PASS End hides cue
+PASS Empty clears preview
+PASS Empty has no purchase targets

@@ -66,6 +66,7 @@ namespace CouchGuys.Player
         private Transform m_cachedMovementAnchor;
         private int m_cachedMovementPointIndex = int.MinValue;
         private uint m_shopPurchaseRequestId;
+        private readonly Dictionary<uint, ShopItemDefinition> m_pendingGear = new();
         private uint m_closedDispatcherSession;
         private uint m_dispatcherSession;
         private DispatcherMenuController m_dispatcherMenu;
@@ -738,7 +739,6 @@ namespace CouchGuys.Player
         [ServerRpc]
         private void RequestShopPurchaseServerRpc(string itemId, uint requestId)
         {
-            if (TryGetComponent(out PlayerHealth health) && health.IsKnockedDown) return;
             DeliveryManager deliveryManager = FindFirstObjectByType<DeliveryManager>();
             deliveryManager?.TryPurchaseShopItemServer(this, itemId, requestId);
         }
@@ -755,13 +755,17 @@ namespace CouchGuys.Player
             bool easyAvailable, string easyReason, bool mediumAvailable, string mediumReason,
             bool hardAvailable, string hardReason,
             bool[] shopAvailable, string[] shopReasons, int currentCurrency,
-            string notice, bool openShop, bool purchaseSucceeded, bool weaponTerminal)
+            string notice, bool openShop, bool purchaseSucceeded, bool weaponTerminal, uint shopReply)
         {
             if (!IsOwner) return;
             if (sessionId <= m_closedDispatcherSession || (m_dispatcherMenu != null && m_dispatcherMenu.IsClosing)) return;
             DeliveryManager manager = FindFirstObjectByType<DeliveryManager>();
             var shopTerminal = weaponTerminal ? WeaponShopTerminal.Resolve(dispatcherPosition) : null;
             var shopCategory = shopTerminal != null ? shopTerminal.Category : ShopItemCategory.Weapon;
+            bool gear = weaponTerminal && shopCategory == ShopItemCategory.Weapon;
+            if (sessionId != m_dispatcherSession) m_pendingGear.Clear();
+            // Unsolicited currency updates have no reply ID and must not release a pending item.
+            m_pendingGear.Remove(shopReply, out var completed);
             List<DialogueShopOption> deliveryOptions = new();
             bool[] available = { easyAvailable, mediumAvailable, hardAvailable };
             string[] reasons = { easyReason, mediumReason, hardReason };
@@ -805,8 +809,10 @@ namespace CouchGuys.Player
                     reason,
                     () =>
                     {
+                        if (gear && m_pendingGear.ContainsValue(item)) return;
                         m_shopPurchaseRequestId++;
                         if (m_shopPurchaseRequestId == 0) m_shopPurchaseRequestId++;
+                        if (gear) m_pendingGear.Add(m_shopPurchaseRequestId, item);
                         RequestShopPurchaseServerRpc(capturedItemId, m_shopPurchaseRequestId);
                     },
                     item.Icon,
@@ -844,7 +850,7 @@ namespace CouchGuys.Player
                 }
             }
             m_dispatcherSession = sessionId;
-            if (m_dispatcherMenu == null || !m_dispatcherMenu.OpenLocal(this, categories, currentCurrency, notice, () =>
+            if (m_dispatcherMenu == null || !m_dispatcherMenu.OpenLocal(this, categories, currentCurrency, gear && shopReply != 0 ? string.Empty : notice, () =>
                 {
                     m_closedDispatcherSession = sessionId;
                     RequestCloseDialogueServerRpc(sessionId);
@@ -853,7 +859,12 @@ namespace CouchGuys.Player
                 m_closedDispatcherSession = sessionId;
                 RequestCloseDialogueServerRpc(sessionId);
             }
-            else if (purchaseSucceeded) m_dispatcherMenu.ShowPurchaseConfirmation(notice);
+            else if (gear && completed != null)
+            {
+                m_dispatcherMenu.ShowGearResult(completed.DisplayName, completed.Category == ShopItemCategory.Weapon,
+                    completed.Price, purchaseSucceeded, notice);
+            }
+            else if (!gear && purchaseSucceeded) m_dispatcherMenu.ShowPurchaseConfirmation(notice);
         }
 
         [TargetRpc]
