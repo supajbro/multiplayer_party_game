@@ -120,7 +120,7 @@ namespace CouchGuys.ProceduralGeneration
                         0, z + (float)random.NextDouble() * openSpacing)));
             var field = Instantiate(m_grassSettings.GrassFieldPrefab, m_residentialGroundRoot);
             field.name = "GeneratedGrassTufts";
-            field.Initialise(chunks, rejected, m_grassSettings, exterior);
+            field.Initialise(chunks, rejected, m_grassSettings, exterior, GeneratedTerrain.GetComponent<MeshRenderer>().sharedMaterial);
 
             void Place(Vector3 world)
             {
@@ -156,11 +156,18 @@ namespace CouchGuys.ProceduralGeneration
             int resolution = m_grassSettings.ContactResolution;
             float stepX = bounds.size.x / resolution, stepZ = bounds.size.z / resolution;
             var pixels = new Color32[resolution * resolution];
+            var coverage = exterior != null && woodland != null ? new byte[pixels.Length] : null;
             for (int z = 0; z < resolution; z++)
                 for (int x = 0; x < resolution; x++)
                 {
+                    float dryness = 0f, amount = 1f;
                     float density = woodland != null ? woodland.Sample(new Vector3(bounds.min.x + (x + 0.5f) * stepX,
-                        0f, bounds.min.z + (z + 0.5f) * stepZ)) : 0f;
+                        0f, bounds.min.z + (z + 0.5f) * stepZ), out dryness, out amount) : 0f;
+                    if (coverage != null)
+                    {
+                        coverage[z * resolution + x] = (byte)Mathf.RoundToInt(amount * 255f);
+                        density = Mathf.Max(density, dryness * Mathf.Clamp01(amount * 3f));
+                    }
                     pixels[z * resolution + x] = new Color32(0, 0, (byte)Mathf.RoundToInt(density * 255f), 255);
                 }
             float width = Mathf.Max(0.1f, m_grassSettings.ContactWidth);
@@ -201,7 +208,7 @@ namespace CouchGuys.ProceduralGeneration
                         pixels[index].g = axis;
                     }
             }
-            if (exterior != null) ScatterExterior(exterior, pixels, bounds, resolution);
+            if (exterior != null) ScatterExterior(exterior, pixels, bounds, resolution, woodland, coverage);
             var mask = new Texture2D(resolution, resolution, TextureFormat.RGBA32, true, true)
                 { name = "Generated lawn contacts", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             mask.SetPixels32(pixels); mask.Apply(true, true);
@@ -212,7 +219,7 @@ namespace CouchGuys.ProceduralGeneration
 
         // Rasterise exclusions once instead of querying every fence panel for every blade.
         private void ScatterExterior(Dictionary<Vector2Int, List<Matrix4x4>> chunks,
-            Color32[] pixels, Bounds bounds, int size)
+            Color32[] pixels, Bounds bounds, int size, WoodlandVergeMask woodland, byte[] coverage)
         {
             Vector3 min = bounds.min;
             float dx = bounds.size.x / size, dz = bounds.size.z / size;
@@ -240,9 +247,28 @@ namespace CouchGuys.ProceduralGeneration
                     new Vector2(property.ReservedDrivewayWidth * .5f, delta.magnitude * .5f)), false);
             }
 
+            // Keep tunnel mouths clear without running the tree proximity search for every tuft.
+            foreach (var portal in m_trafficRoadPortals)
+            {
+                Vector2 along = XZ(portal.WorldOutward).normalized;
+                Stamp(new OrientedFootprint(XZ(portal.WorldPosition), new Vector2(-along.y, along.x),
+                    along, new Vector2(GetTunnelOuterHalfWidth(), m_borderSettings.TunnelDepth * .5f)), false);
+            }
+
+            if (HasSummitExit && m_borderSettings.SummitGatewayPrefab != null &&
+                m_borderSettings.SummitGatewayPrefab.TryGetComponent(out SummitTunnelGeometry tunnel))
+            {
+                var summit = SummitExitPortal;
+                Vector2 along = XZ(summit.WorldOutward).normalized;
+                float start = tunnel.EntranceOffset - m_borderSettings.TunnelClearance;
+                float end = tunnel.SceneryForwardExtent;
+                Stamp(new OrientedFootprint(XZ(summit.WorldPosition) + along * ((start + end) * .5f),
+                    new Vector2(-along.y, along.x), along, new Vector2(tunnel.SceneryHalfWidth, (end - start) * .5f)), false);
+            }
+
             var rng = new System.Random(DeriveSeed(CurrentSeed, 0x215A573));
             float spacing = m_grassSettings.RoughSpacing;
-            Rect area = CalculatePlayableLocalBounds();
+            Rect area = woodland != null ? woodland.LocalScatterBounds : CalculatePlayableLocalBounds();
             for (float z = area.yMin; z < area.yMax; z += spacing)
             for (float x = area.xMin; x < area.xMax; x += spacing)
             {
@@ -251,7 +277,8 @@ namespace CouchGuys.ProceduralGeneration
                 int ix = Mathf.FloorToInt((p.x - min.x) / dx), iz = Mathf.FloorToInt((p.z - min.z) / dz);
                 if ((uint)ix >= size || (uint)iz >= size) continue;
                 int index = iz * size + ix;
-                if (blocked[index] || pixels[index].r > 58 || pixels[index].b > 85 ||
+                if (blocked[index] || pixels[index].r > 58 ||
+                    (coverage != null && coverage[index] < 255 && Next() * 255 >= coverage[index]) ||
                     IsInCatapultBlock(p) || IsInsideFountainBlock(XZ(p), .5f)) continue;
                 float patch = Mathf.PerlinNoise(p.x * .21f + 51f, p.z * .21f + 73f);
                 SampleDetailedSidewalkHeight(ref p);

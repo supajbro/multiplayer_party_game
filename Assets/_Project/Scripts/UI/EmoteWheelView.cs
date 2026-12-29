@@ -1,5 +1,4 @@
 using CouchGuys.Player;
-using TMPro;
 using UnityEngine;
 
 namespace CouchGuys.UI
@@ -8,11 +7,7 @@ namespace CouchGuys.UI
     {
         [SerializeField] private RectTransform m_wheel;
         [SerializeField] private EmoteWheelSector[] m_segments;
-        [SerializeField] private TMP_Text[] m_labels;
-        [SerializeField] private TMP_Text m_name;
-        [SerializeField] private TMP_Text m_preview;
-        [SerializeField] private Color m_normal = new(.055f, .07f, .09f, .96f);
-        [SerializeField] private Color m_selected = new(.46f, .12f, .78f, 1);
+        [SerializeField] private RectTransform m_pointer;
         [SerializeField, Range(0, 1)] private float m_deadZone = .43f;
         public int Selected { get; private set; } = -1;
 
@@ -28,17 +23,19 @@ namespace CouchGuys.UI
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(m_wheel, screenPoint, null, out Vector2 point);
             float radius = Mathf.Min(m_wheel.rect.width, m_wheel.rect.height) * .5f;
-            Selected = SelectSegment(point, radius * m_deadZone, radius);
-            for (int i = 0; i < m_segments.Length; i++)
-            {
-                m_segments[i].color = i == Selected ? m_selected : m_normal;
-                m_labels[i].text = i < definitions.Length && definitions[i] != null ?
-                    $"<size=30><color=#FFAA14>{i + 1:00}</color></size>\n{definitions[i].DisplayName}" : "";
-                m_labels[i].color = i == Selected ? new Color(.2f, 1, 1) : Color.white;
-            }
-            EmoteDefinition chosen = Selected >= 0 && Selected < definitions.Length ? definitions[Selected] : null;
-            m_name.text = chosen != null ? chosen.DisplayName : "EMOTES";
-            m_preview.text = chosen != null ? chosen.PreviewLabel + (chosen.Loop ? "\nLOOP" : "\nONE SHOT") : "Point to select\nRelease B to play";
+            int next = SelectSegment(point, radius * m_deadZone, radius);
+            if (next >= 0 && (next >= m_segments.Length || definitions == null ||
+                next >= definitions.Length || definitions[next] == null))
+                next = -1;
+
+            if (next == Selected) return;
+            if (Selected >= 0) m_segments[Selected].SetFocused(false);
+            Selected = next;
+            m_pointer.gameObject.SetActive(next >= 0);
+            if (next < 0) return;
+
+            m_segments[next].SetFocused(true);
+            m_pointer.localRotation = Quaternion.Euler(0, 0, -60f * next);
         }
     }
 }

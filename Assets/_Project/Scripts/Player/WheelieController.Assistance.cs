@@ -38,6 +38,7 @@ namespace CouchGuys.Player
 
         void ICouchCarrierServer.SetCarriedCouchServer(CouchCarryController couch, int point)
         {
+            m_clearedDepot = false;
             m_carryPoint.Value = point;
             m_carryObject.Value = couch.NetworkObject;
             m_carryIntent = Vector3.zero;

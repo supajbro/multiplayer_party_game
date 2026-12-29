@@ -553,26 +553,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &7201230098123911001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 314089375313071271}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
-  m_SerializedVersion: 0
-  m_OverrideArea: 0
-  m_Area: 0
-  m_OverrideGenerateLinks: 0
-  m_GenerateLinks: 0
-  m_IgnoreFromBuild: 1
-  m_ApplyToChildren: 1
-  m_AffectedAgents: ffffffff
 --- !u!65 &8235993036518899632
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -594,6 +574,26 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.015149999, y: 0.0022999966, z: 0.034175}
   m_Center: {x: 0, y: 0.0005500005, z: 0.00008749962}
+--- !u!114 &7201230098123911001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 314089375313071271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &320239582874643518
 GameObject:
   m_ObjectHideFlags: 0
@@ -4002,7 +4002,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 1
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4271874788684065078
 Transform:
   m_ObjectHideFlags: 0
@@ -4564,7 +4564,7 @@ ReflectionProbe:
   m_RenderDynamicObjects: 0
   m_UseOcclusionCulling: 1
   m_Importance: 1
-  m_CustomBakedTexture: {fileID: 8900000, guid: 22329d8190708bd45917790e8e8b9a6b, type: 3}
+  m_CustomBakedTexture: {fileID: 8900000, guid: fbfd1f8ab3b913b458c7d50e25bce643, type: 3}
 --- !u!1 &1228912097650559788
 GameObject:
   m_ObjectHideFlags: 0
@@ -9989,6 +9989,7 @@ MonoBehaviour:
   m_conveyorExitSpeed: 2.25
   m_couchDropOffPoint: {fileID: 4466179847396213321}
   m_entranceDetectionCentre: {fileID: 3396710902030009874}
+  m_courierExitClearance: 5.5
   m_entranceDetectionRadius: 3.4
   m_entranceOpeningSpeed: 1.4
   m_entranceClosingSpeed: 1
@@ -10609,460 +10610,436 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Depot.DepotBakedLighting
   m_lightmaps:
-  - {fileID: 2800000, guid: 021b9295815a45146b39b9a9c7cf5951, type: 3}
-  - {fileID: 2800000, guid: ff1307251b397434884af420685d6536, type: 3}
-  - {fileID: 2800000, guid: 7f35ca84784ed2d4d8b51bd643cd7b78, type: 3}
+  - {fileID: 2800000, guid: 025b10d60f3df7546acf8cfcd1b44b48, type: 3}
+  - {fileID: 2800000, guid: 85d1e180757a5a54881e0352d40b1fb5, type: 3}
+  - {fileID: 2800000, guid: d9ef9c9a9e5340e439a5a4c5fd89c81d, type: 3}
   m_surfaces:
   - Renderer: {fileID: 6909563883580311848}
     TextureIndex: 2
-    ScaleOffset: {x: 0.12073295, y: 0.120862395, z: 0.43666556, w: 0.83705425}
+    ScaleOffset: {x: 0.120732948, y: 0.120862395, z: 0.7667437, w: 0.0382261276}
   - Renderer: {fileID: 9061682844335426639}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.09550407, y: 0.09570794, z: 0.60839844, w: 0.4326172}
+    TextureIndex: 2
+    ScaleOffset: {x: 0.09550407, y: 0.09570794, z: 0.3466797, w: 0.8095703}
   - Renderer: {fileID: 4964400318816877558}
     TextureIndex: 1
-    ScaleOffset: {x: 0.09133091, y: 0.09296592, z: 0.61035156, w: 0.2998047}
+    ScaleOffset: {x: 0.09133091, y: 0.09296592, z: 0.610351563, w: 0.389648438}
   - Renderer: {fileID: 5693177075355532973}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.06236328, y: 0.06422548, z: 0.24808799, w: 0.37306005}
+    TextureIndex: 2
+    ScaleOffset: {x: 0.06236328, y: 0.06422548, z: 0.7773849, w: 0.195325688}
   - Renderer: {fileID: 7497836170094194441}
     TextureIndex: 0
-    ScaleOffset: {x: 0.014739407, y: 0.014268799, z: 0.3796617, w: 0.9070125}
+    ScaleOffset: {x: 0.0147394072, y: 0.0142687988, z: 0.381614834, w: 0.9265438}
   - Renderer: {fileID: 4928259959146934835}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0023995407, y: 0.0020105785, z: 0.0009405694, w: 0.15133703}
+    ScaleOffset: {x: 0.00239954074, y: 0.00201057852, z: 0.004846819, w: 0.194305778}
   - Renderer: {fileID: 2319620760535873465}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0023995407, y: 0.0020105785, z: 0.9325812, w: 0.885712}
+    ScaleOffset: {x: 0.00239954074, y: 0.00201057852, z: 0.122034319, w: 0.7997745}
   - Renderer: {fileID: 4563779657625948162}
     TextureIndex: 0
-    ScaleOffset: {x: 0.012009321, y: 0.012080801, z: 0.2859527, w: 0.98321724}
+    ScaleOffset: {x: 0.0120093208, y: 0.0120808007, z: 0.104312047, w: 0.9871235}
   - Renderer: {fileID: 2788628198991603779}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0022321134, y: 0.002002135, z: 0.67867744, w: 0.98727465}
+    ScaleOffset: {x: 0.00223211339, y: 0.002002135, z: 0.372036844, w: 0.946259}
   - Renderer: {fileID: 1415670852762046704}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0022321134, y: 0.002002135, z: 0.006802456, w: 0.6474309}
+    ScaleOffset: {x: 0.00223211339, y: 0.002002135, z: 0.9638337, w: 0.276337147}
   - Renderer: {fileID: 3620130785812035862}
     TextureIndex: 0
-    ScaleOffset: {x: 0.014209035, y: 0.014858673, z: 0.27420092, w: 0.9480193}
+    ScaleOffset: {x: 0.0142090349, y: 0.0148586733, z: 0.9304509, w: 0.229269311}
   - Renderer: {fileID: 6098117543410450123}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0023995407, y: 0.0020105785, z: 0.8857062, w: 0.9931339}
+    ScaleOffset: {x: 0.00239954074, y: 0.00201057852, z: 0.004846819, w: 0.08493078}
   - Renderer: {fileID: 7844637147350117995}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0023995407, y: 0.0020105785, z: 0.9403937, w: 0.07321203}
+    ScaleOffset: {x: 0.00239954074, y: 0.00201057852, z: 0.3642218, w: 0.7997745}
   - Renderer: {fileID: 5987449069621780038}
     TextureIndex: 0
-    ScaleOffset: {x: 0.014464657, y: 0.013989307, z: 0.9792752, w: 0.074985474}
+    ScaleOffset: {x: 0.0144646568, y: 0.013989307, z: 0.0105252173, w: 0.98318857}
   - Renderer: {fileID: 1753295912311760934}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0022321134, y: 0.002002135, z: 0.104458705, w: 0.39547777}
+    ScaleOffset: {x: 0.00223211339, y: 0.002002135, z: 0.993130565, w: 0.05172778}
   - Renderer: {fileID: 3357839797592880889}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0022321134, y: 0.002002135, z: 0.7314118, w: 0.97164965}
+    ScaleOffset: {x: 0.00223211339, y: 0.002002135, z: 0.00289620575, w: 0.438446522}
   - Renderer: {fileID: 6423686174130379225}
     TextureIndex: 0
-    ScaleOffset: {x: 0.014922267, y: 0.014200561, z: 0.13356523, w: 0.98513854}
+    ScaleOffset: {x: 0.0149222668, y: 0.0142005607, z: 0.2722371, w: 0.985138535}
   - Renderer: {fileID: 8660777662157797967}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0060340604, y: 0.0069931536, z: 0.30362043, w: 0.99110603}
+    ScaleOffset: {x: 0.00603406038, y: 0.0069931536, z: 0.3016673, w: 0.00282479031}
   - Renderer: {fileID: 1753738253792651368}
     TextureIndex: 0
-    ScaleOffset: {x: 0.014922266, y: 0.014200562, z: 0.9402059, w: 0.39138857}
+    ScaleOffset: {x: 0.0149222659, y: 0.0142005617, z: 0.5730184, w: 0.9831854}
   - Renderer: {fileID: 8155219751554373425}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0060340604, y: 0.0069931536, z: 0.0028391767, w: 0.96962166}
+    ScaleOffset: {x: 0.00603406038, y: 0.0069931536, z: 0.00283917668, w: 0.506731033}
   - Renderer: {fileID: 4802235338789585708}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.027514996, y: 0.026633816, z: 0.9634545, w: 0.7642489}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.027514996, y: 0.0266338158, z: 0.96931386, w: 0.697842658}
   - Renderer: {fileID: 7057732328372712564}
     TextureIndex: 0
-    ScaleOffset: {x: 0.023019671, y: 0.022354102, z: 0.9400844, w: 0.15689126}
+    ScaleOffset: {x: 0.0230196714, y: 0.0223541018, z: 0.652975, w: 0.947906852}
   - Renderer: {fileID: 7904964538750323180}
     TextureIndex: 0
-    ScaleOffset: {x: 0.012070312, y: 0.012070338, z: 0.836733, w: 0.71563923}
+    ScaleOffset: {x: 0.0120703122, y: 0.0120703382, z: 0.7683736, w: 0.715639234}
   - Renderer: {fileID: 7648991037699068679}
     TextureIndex: 0
-    ScaleOffset: {x: 0.042236693, y: 0.045402855, z: 0.5589368, w: 0.98076427}
+    ScaleOffset: {x: 0.0422366932, y: 0.0454028547, z: 0.40854615, w: 0.9749049}
   - Renderer: {fileID: 4428233561762303953}
     TextureIndex: 0
-    ScaleOffset: {x: 0.03419894, y: 0.034507524, z: 0.86960423, w: 0.44772458}
+    ScaleOffset: {x: 0.03419894, y: 0.0345075242, z: 0.850073, w: 0.445771456}
   - Renderer: {fileID: 7978694870422735269}
     TextureIndex: 0
-    ScaleOffset: {x: 0.016001254, y: 0.0144159915, z: 0.23315842, w: 0.98122907}
+    ScaleOffset: {x: 0.0160012543, y: 0.0144159915, z: 0.9831584, w: 0.9382603}
   - Renderer: {fileID: 2473660259361018819}
     TextureIndex: 0
-    ScaleOffset: {x: 0.013998401, y: 0.012049464, z: 0.49100095, w: 0.96173334}
+    ScaleOffset: {x: 0.0139984014, y: 0.0120494636, z: 0.8249853, w: 0.7156396}
   - Renderer: {fileID: 1327911503158826998}
     TextureIndex: 0
-    ScaleOffset: {x: 0.016001256, y: 0.014415985, z: 0.4675334, w: 0.9597447}
+    ScaleOffset: {x: 0.0160012562, y: 0.014415985, z: 0.95581466, w: 0.7566197}
   - Renderer: {fileID: 7972148994371631288}
     TextureIndex: 0
-    ScaleOffset: {x: 0.013998406, y: 0.012049466, z: 0.9109228, w: 0.4461083}
+    ScaleOffset: {x: 0.013998406, y: 0.0120494664, z: 0.38162595, w: 0.899233341}
   - Renderer: {fileID: 3018694933695261996}
     TextureIndex: 0
-    ScaleOffset: {x: 0.042236693, y: 0.045402855, z: 0.08628051, w: 0.98076427}
+    ScaleOffset: {x: 0.0422366932, y: 0.0454028547, z: 0.93979615, w: 0.00224864483}
   - Renderer: {fileID: 2171234420537429220}
     TextureIndex: 0
-    ScaleOffset: {x: 0.03419894, y: 0.03450752, z: 0.96335423, w: 0.16256833}
+    ScaleOffset: {x: 0.03419894, y: 0.03450752, z: 0.8832761, w: 0.951630831}
   - Renderer: {fileID: 8780181913416044623}
     TextureIndex: 0
-    ScaleOffset: {x: 0.016001254, y: 0.01441599, z: 0.77612716, w: 0.9851353}
+    ScaleOffset: {x: 0.0160012543, y: 0.01441599, z: 0.1296428, w: 0.9831822}
   - Renderer: {fileID: 8657561861375354382}
     TextureIndex: 0
-    ScaleOffset: {x: 0.013998401, y: 0.012049464, z: 0.5202978, w: 0.96173334}
+    ScaleOffset: {x: 0.0139984014, y: 0.0120494636, z: 0.5124853, w: 0.985170841}
   - Renderer: {fileID: 227273431571877624}
     TextureIndex: 0
-    ScaleOffset: {x: 0.016001256, y: 0.014415984, z: 0.37964278, w: 0.92654157}
+    ScaleOffset: {x: 0.0160012562, y: 0.014415984, z: 0.9675334, w: 0.606229067}
   - Renderer: {fileID: 8059965247082331607}
     TextureIndex: 0
-    ScaleOffset: {x: 0.013998406, y: 0.012049466, z: 0.8152197, w: 0.98712397}
-  - Renderer: {fileID: 53900692479821343}
-    TextureIndex: 0
-    ScaleOffset: {x: 0.07443359, y: 0.076979026, z: 0.9236882, w: 0.56622815}
+    ScaleOffset: {x: 0.013998406, y: 0.0120494664, z: 0.9851416, w: 0.563295841}
   - Renderer: {fileID: 103674330735503332}
     TextureIndex: 1
-    ScaleOffset: {x: 0.55322266, y: 0.55556345, z: -0.007321777, w: 0.60397124}
+    ScaleOffset: {x: 0.553222656, y: 0.55556345, z: -0.007321777, w: 0.603971243}
   - Renderer: {fileID: 1004752104588763192}
-    TextureIndex: 0
-    ScaleOffset: {x: 0.08012544, y: 0.08054172, z: 0.9138372, w: 0.91578406}
+    TextureIndex: 1
+    ScaleOffset: {x: 0.08012544, y: 0.08054172, z: 0.646259069, w: 0.9196903}
   - Renderer: {fileID: 903897151386243005}
     TextureIndex: 0
-    ScaleOffset: {x: 0.10218135, y: 0.1060698, z: 0.4428032, w: 0.97790116}
+    ScaleOffset: {x: 0.102181353, y: 0.1060698, z: 0.6127251, w: 0.9818074}
   - Renderer: {fileID: 577357591478765000}
     TextureIndex: 2
-    ScaleOffset: {x: 0.12793072, y: 0.1279122, z: 0.69046384, w: 0.4365579}
+    ScaleOffset: {x: 0.127930716, y: 0.1279122, z: 0.674838841, w: 0.6650735}
   - Renderer: {fileID: 1099173908543180677}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.07596374, y: 0.07602335, z: 0.16780585, w: 0.6853831}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.07596374, y: 0.07602335, z: 0.9236652, w: 0.5838206}
   - Renderer: {fileID: 818368188144937403}
     TextureIndex: 0
-    ScaleOffset: {x: 0.050338946, y: 0.050665703, z: 0.9474871, w: 0.26584157}
+    ScaleOffset: {x: 0.0503389463, y: 0.0506657027, z: 0.949440241, w: 0.226779073}
   - Renderer: {fileID: 896902309134485901}
     TextureIndex: 0
-    ScaleOffset: {x: 0.02212101, y: 0.023906551, z: 0.8404885, w: 0.44397733}
+    ScaleOffset: {x: 0.02212101, y: 0.0239065513, z: 0.940097868, w: 0.707649231}
   - Renderer: {fileID: 678387884846705235}
     TextureIndex: 0
-    ScaleOffset: {x: 0.012083087, y: 0.011825628, z: 0.15704532, w: 0.98322105}
-  - Renderer: {fileID: 907434909561822440}
-    TextureIndex: 0
-    ScaleOffset: {x: 0.084098704, y: 0.08392422, z: 0.9137776, w: 0.82393646}
+    ScaleOffset: {x: 0.0120830871, y: 0.0118256276, z: 0.7722797, w: 0.9890804}
   - Renderer: {fileID: 639430740127709930}
     TextureIndex: 0
-    ScaleOffset: {x: 0.07438952, y: 0.076706804, z: 0.8357982, w: 0.9568572}
+    ScaleOffset: {x: 0.07438952, y: 0.0767068043, z: 0.925641954, w: 0.450997829}
   - Renderer: {fileID: 405827906989206650}
     TextureIndex: 0
-    ScaleOffset: {x: 0.018440962, y: 0.018504158, z: 0.006559323, w: 0.7839021}
+    ScaleOffset: {x: 0.0184409618, y: 0.0185041577, z: 0.002653073, w: 0.7995271}
   - Renderer: {fileID: 827823689687307764}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.04058522, y: 0.042430114, z: 0.73474276, w: 0.9593245}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.04058522, y: 0.042430114, z: 0.000367784232, w: 0.832371354}
   - Renderer: {fileID: 6655546226648747931}
     TextureIndex: 2
-    ScaleOffset: {x: 0.14133844, y: 0.1404054, z: 0.678544, w: 0.21566735}
+    ScaleOffset: {x: 0.141338438, y: 0.1404054, z: 0.6101846, w: 0.11801111}
   - Renderer: {fileID: 242282291044795840}
     TextureIndex: 0
-    ScaleOffset: {x: 0.012130679, y: 0.011993611, z: 0.9851696, w: 0.70978105}
+    ScaleOffset: {x: 0.0121306786, y: 0.0119936112, z: 0.795716465, w: 0.7156404}
   - Renderer: {fileID: 3021388427246010480}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.10003013, y: 0.10119334, z: 0.82174176, w: 0.1986774}
+    TextureIndex: 1
+    ScaleOffset: {x: 0.100030132, y: 0.101193339, z: 0.8959605, w: 0.6127399}
   - Renderer: {fileID: 8931578723034184382}
     TextureIndex: 0
-    ScaleOffset: {x: 0.02667994, y: 0.027288673, z: 0.400967, w: 0.981036}
+    ScaleOffset: {x: 0.02667994, y: 0.0272886734, z: 0.375576377, w: 0.977129757}
   - Renderer: {fileID: 1541865066303759307}
     TextureIndex: 0
-    ScaleOffset: {x: 0.018282544, y: 0.01837491, z: 0.97921795, w: 0.6940603}
+    ScaleOffset: {x: 0.0182825439, y: 0.01837491, z: 0.8346867, w: 0.9733572}
   - Renderer: {fileID: 987467603200481361}
     TextureIndex: 2
-    ScaleOffset: {x: 0.14283285, y: 0.14257656, z: 0.6101622, w: 0.6941504}
+    ScaleOffset: {x: 0.142832845, y: 0.14257656, z: -0.00116593018, w: 0.512509763}
   - Renderer: {fileID: 166835463547877827}
     TextureIndex: 0
-    ScaleOffset: {x: 0.18910156, y: 0.19369087, z: 0.07626504, w: 0.94924307}
+    ScaleOffset: {x: 0.189101562, y: 0.193690866, z: 0.101655662, w: 0.9453368}
   - Renderer: {fileID: 6718946058727704181}
     TextureIndex: 0
-    ScaleOffset: {x: 0.05810712, y: 0.058829617, z: 0.7520581, w: 0.97079724}
-  - Renderer: {fileID: 2997854421902475490}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.07000473, y: 0.07053192, z: 0.60539526, w: 0.24601233}
+    ScaleOffset: {x: 0.05810712, y: 0.0588296168, z: 0.8633862, w: 0.964937866}
   - Renderer: {fileID: 8188794438473386658}
     TextureIndex: 0
-    ScaleOffset: {x: 0.024029465, y: 0.047391117, z: 0.11389737, w: 0.0002656958}
+    ScaleOffset: {x: 0.0240294654, y: 0.0473911166, z: 0.8951474, w: 0.4533907}
   - Renderer: {fileID: 1998283565729030098}
     TextureIndex: 0
-    ScaleOffset: {x: 0.04616826, y: 0.04769305, z: 0.7639559, w: 0.71705806}
+    ScaleOffset: {x: 0.04616826, y: 0.04769305, z: 0.785440266, w: 0.445573658}
   - Renderer: {fileID: 1416100728632942528}
     TextureIndex: 0
-    ScaleOffset: {x: 0.030187419, y: 0.032374777, z: 0.1841175, w: 0.9809597}
+    ScaleOffset: {x: 0.0301874187, y: 0.0323747769, z: 0.166539371, w: 0.984865963}
   - Renderer: {fileID: 5797073791663018388}
     TextureIndex: 2
-    ScaleOffset: {x: 0.074112505, y: 0.075172536, z: 0.14830238, w: 0.8455521}
+    ScaleOffset: {x: 0.0741125047, y: 0.0751725361, z: 0.6522086, w: 0.8162552}
   - Renderer: {fileID: 1569052637968870948}
     TextureIndex: 1
-    ScaleOffset: {x: 0.046367258, y: 0.046557285, z: 0.67215604, w: 0.0041844533}
+    ScaleOffset: {x: 0.0463672578, y: 0.0465572849, z: 0.6467654, w: 0.0100438278}
   - Renderer: {fileID: 6963876505382734357}
     TextureIndex: 2
-    ScaleOffset: {x: 0.15794921, y: 0.16192757, z: 0.7154042, w: 0.13721952}
+    ScaleOffset: {x: 0.157949209, y: 0.161927566, z: 0.0396229476, w: 0.7602664}
   - Renderer: {fileID: 8487562628794124871}
     TextureIndex: 0
-    ScaleOffset: {x: 0.062083695, y: 0.065625116, z: 0.6621547, w: 0.9706953}
+    ScaleOffset: {x: 0.0620836951, y: 0.0656251162, z: 0.7207484, w: 0.972648442}
   - Renderer: {fileID: 4615482901595744744}
     TextureIndex: 0
-    ScaleOffset: {x: 0.012153695, y: 0.012073124, z: 0.871888, w: 0.71563923}
+    ScaleOffset: {x: 0.0121536953, y: 0.0120731238, z: 0.987122357, w: 0.5418111}
   - Renderer: {fileID: 7387849644794910858}
     TextureIndex: 0
-    ScaleOffset: {x: 0.37418577, y: 0.37677845, z: 0.009035651, w: 0.8449343}
+    ScaleOffset: {x: 0.374185771, y: 0.376778454, z: 0.009035651, w: 0.8449343}
   - Renderer: {fileID: 2087553839542256381}
     TextureIndex: 0
-    ScaleOffset: {x: 0.18709148, y: 0.19860326, z: 0.6466077, w: 0.95307565}
+    ScaleOffset: {x: 0.187091485, y: 0.198603258, z: 0.673951447, w: 0.9550288}
   - Renderer: {fileID: 6598956951296202810}
     TextureIndex: 2
-    ScaleOffset: {x: 0.23391208, y: 0.23505357, z: 0.0013741313, w: 0.55213827}
+    ScaleOffset: {x: 0.233912081, y: 0.235053569, z: 0.0150460061, w: 0.552138269}
   - Renderer: {fileID: 7362581230436674303}
     TextureIndex: 2
-    ScaleOffset: {x: 0.18066871, y: 0.18459134, z: 0.23068841, w: 0.73844206}
+    ScaleOffset: {x: 0.180668712, y: 0.184591338, z: 0.509985268, w: 0.00211394252}
   - Renderer: {fileID: 1949311795487447211}
     TextureIndex: 0
-    ScaleOffset: {x: 0.054527897, y: 0.060793042, z: 0.7677368, w: 0.44537717}
+    ScaleOffset: {x: 0.0545278974, y: 0.0607930422, z: 0.213049263, w: 0.9805334}
   - Renderer: {fileID: 182593803684015210}
     TextureIndex: 2
-    ScaleOffset: {x: 0.17340167, y: 0.17380308, z: 0.6585318, w: 0.72883826}
+    ScaleOffset: {x: 0.173401669, y: 0.173803076, z: 0.0589224137, w: 0.650713265}
   - Renderer: {fileID: 6413062921024939477}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.08413769, y: 0.08465919, z: 0.913777, w: 0.0172848}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.08413769, y: 0.08465919, z: 0.458698869, w: 0.9547848}
   - Renderer: {fileID: 4040810271479306352}
     TextureIndex: 0
-    ScaleOffset: {x: 0.010016165, y: 0.010033305, z: 0.38559195, w: 0.8699667}
+    ScaleOffset: {x: 0.0100161647, y: 0.0100333048, z: 0.3035607, w: 0.946138561}
   - Renderer: {fileID: 4340584540914962359}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.091710374, y: 0.09112162, z: 0.85506964, w: 0.43906286}
+    TextureIndex: 1
+    ScaleOffset: {x: 0.0917103738, y: 0.09112162, z: 0.614835262, w: 0.288672239}
   - Renderer: {fileID: 5177944405419994238}
     TextureIndex: 0
-    ScaleOffset: {x: 0.026729945, y: 0.029191317, z: 0.00057561335, w: 0.98100746}
+    ScaleOffset: {x: 0.0267299451, y: 0.029191317, z: 0.895106852, w: 0.981007457}
   - Renderer: {fileID: 698305688579806322}
     TextureIndex: 0
-    ScaleOffset: {x: 0.04395916, y: 0.043998342, z: 0.0022703002, w: 0.0003165874}
+    ScaleOffset: {x: 0.04395916, y: 0.043998342, z: 0.000317175116, w: 0.00226971228}
   - Renderer: {fileID: 1430684670761205656}
     TextureIndex: 0
-    ScaleOffset: {x: 0.05235043, y: 0.051998947, z: 0.93964446, w: 0.8517591}
+    ScaleOffset: {x: 0.05235043, y: 0.0519989468, z: 0.9435507, w: 0.101759076}
   - Renderer: {fileID: 7157304908865235202}
     TextureIndex: 0
-    ScaleOffset: {x: 0.08404153, y: 0.08494481, z: 0.9137784, w: 0.73017114}
+    ScaleOffset: {x: 0.08404153, y: 0.08494481, z: 0.9137784, w: 0.730171144}
   - Renderer: {fileID: 1595546676106234934}
     TextureIndex: 0
-    ScaleOffset: {x: 0.0864621, y: 0.087331265, z: 0.302414, w: 0.9449791}
+    ScaleOffset: {x: 0.0864621, y: 0.0873312652, z: 0.300460875, w: 0.9606041}
   - Renderer: {fileID: 4404433640973258763}
     TextureIndex: 0
-    ScaleOffset: {x: 0.04615054, y: 0.046708845, z: 0.9534093, w: 0.8655103}
+    ScaleOffset: {x: 0.04615054, y: 0.0467088446, z: 0.035440553, w: 0.94949466}
   - Renderer: {fileID: 5284407942403950361}
     TextureIndex: 0
-    ScaleOffset: {x: 0.015409757, y: 0.024365056, z: 0.3425423, w: 0.00061108667}
+    ScaleOffset: {x: 0.0154097574, y: 0.0243650563, z: 0.746839166, w: 0.990845442}
   - Renderer: {fileID: 8880167606993128115}
     TextureIndex: 1
-    ScaleOffset: {x: 0.16960149, y: 0.17096911, z: 0.5433544, w: 0.82849014}
+    ScaleOffset: {x: 0.169601485, y: 0.170969114, z: 0.5511669, w: 0.826537}
   - Renderer: {fileID: 6529634837652840412}
     TextureIndex: 0
-    ScaleOffset: {x: 0.05237821, y: 0.05294239, z: 0.94940966, w: 0.7619012}
-  - Renderer: {fileID: 5565467431407185900}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.14737535, y: 0.14604121, z: 0.8522816, w: 0.80152035}
+    ScaleOffset: {x: 0.05237821, y: 0.05294239, z: 0.9455034, w: 0.7755731}
   - Renderer: {fileID: 1941191761140177801}
     TextureIndex: 0
-    ScaleOffset: {x: 0.030850267, y: 0.037917953, z: 0.7036388, w: 0.9925953}
-  - Renderer: {fileID: 6020851335769127779}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.10191345, y: 0.101904884, z: 0.89593226, w: 0.6185886}
+    ScaleOffset: {x: 0.030850267, y: 0.037917953, z: 0.7134044, w: 0.72111094}
   - Renderer: {fileID: 7529719506515261598}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.07528556, y: 0.07701749, z: 0.70687854, w: 0.83966506}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.07528556, y: 0.07701749, z: 0.925628543, w: 0.9275557}
   - Renderer: {fileID: 7125177084157529143}
     TextureIndex: 2
     ScaleOffset: {x: 0.5210453, y: 0.5234303, z: -0.006839117, w: -0.006874892}
   - Renderer: {fileID: 8390359978600986729}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.036283612, y: 0.036618076, z: 0.9613698, w: 0.32464606}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.0362836123, y: 0.0366180763, z: 0.9594167, w: 0.793396056}
   - Renderer: {fileID: 7949562702505793922}
-    TextureIndex: 0
-    ScaleOffset: {x: 0.036283612, y: 0.036618076, z: 0.9613698, w: 0.7816773}
-  - Renderer: {fileID: 7589865493450429236}
-    TextureIndex: 0
-    ScaleOffset: {x: 0.036283612, y: 0.036618076, z: 0.3598073, w: 0.96331793}
-  - Renderer: {fileID: 3110997420361394323}
     TextureIndex: 1
-    ScaleOffset: {x: 0.036283612, y: 0.036618076, z: 0.6625417, w: 0.38519293}
+    ScaleOffset: {x: 0.0362836123, y: 0.0366180763, z: 0.9359792, w: 0.0101929167}
+  - Renderer: {fileID: 7589865493450429236}
+    TextureIndex: 1
+    ScaleOffset: {x: 0.0362836123, y: 0.0366180763, z: 0.248479187, w: 0.3910523}
+  - Renderer: {fileID: 3110997420361394323}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.0362836123, y: 0.0366180763, z: 0.955510437, w: 0.115661666}
   - Renderer: {fileID: 7907676093138819589}
     TextureIndex: 2
-    ScaleOffset: {x: 0.10611121, y: 0.10624632, z: 0.82555676, w: 0.5970391}
+    ScaleOffset: {x: 0.106111214, y: 0.106246322, z: 0.7806349, w: 0.434929729}
   - Renderer: {fileID: 5234168469727036128}
     TextureIndex: 2
-    ScaleOffset: {x: 0.09956308, y: 0.09990887, z: 0.84518623, w: 0.01900918}
+    ScaleOffset: {x: 0.09956308, y: 0.09990887, z: 0.1772175, w: 0.798306048}
   - Renderer: {fileID: 4436684317477471934}
-    TextureIndex: 0
-    ScaleOffset: {x: 0.04221033, y: 0.04215441, z: 0.03159341, w: 0.95542234}
-  - Renderer: {fileID: 2108449131961252398}
     TextureIndex: 1
-    ScaleOffset: {x: 0.04221033, y: 0.04215441, z: 0.6878434, w: 0.9534692}
+    ScaleOffset: {x: 0.04221033, y: 0.04215441, z: 0.8460465, w: 0.008156747}
   - Renderer: {fileID: 6868494597016654523}
     TextureIndex: 0
-    ScaleOffset: {x: 0.08298374, y: 0.08219929, z: 0.9235599, w: 0.6266967}
+    ScaleOffset: {x: 0.08298374, y: 0.08219929, z: 0.9235599, w: 0.484118581}
   - Renderer: {fileID: 2739971670566621786}
     TextureIndex: 0
     ScaleOffset: {x: 0.868724, y: 0.8672082, z: 0.0009765625, w: 0.0009765625}
   - Renderer: {fileID: 6411808994150953442}
     TextureIndex: 0
-    ScaleOffset: {x: 0.14887738, y: 0.1480808, z: 0.39913404, w: 0.8249272}
+    ScaleOffset: {x: 0.148877382, y: 0.1480808, z: 0.3971809, w: 0.821020961}
   - Renderer: {fileID: 547393010928035271}
     TextureIndex: 2
-    ScaleOffset: {x: 0.22381613, y: 0.22295128, z: 0.15582244, w: 0.32966354}
+    ScaleOffset: {x: 0.223816127, y: 0.222951278, z: 0.155822441, w: 0.329663545}
   - Renderer: {fileID: 908228369926470276}
     TextureIndex: 1
-    ScaleOffset: {x: 0.23706573, y: 0.23706609, z: 0.73179555, w: 0.7220299}
+    ScaleOffset: {x: 0.237065732, y: 0.23706609, z: 0.731795549, w: 0.7220299}
   - Renderer: {fileID: 3625899866604513068}
     TextureIndex: 2
-    ScaleOffset: {x: 0.12191045, y: 0.122658685, z: 0.53625727, w: 0.21007419}
+    ScaleOffset: {x: 0.121910453, y: 0.122658685, z: 0.7022729, w: 0.00108980725}
   - Renderer: {fileID: 957755827458426010}
     TextureIndex: 2
-    ScaleOffset: {x: 0.11533337, y: 0.1158104, z: 0.7609653, w: 0.55978626}
+    ScaleOffset: {x: 0.115333371, y: 0.1158104, z: 0.7082309, w: 0.260958165}
   - Renderer: {fileID: 1071636707963570390}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.11886699, y: 0.11751515, z: 0.6027092, w: 0.8820263}
+    TextureIndex: 2
+    ScaleOffset: {x: 0.118866988, y: 0.117515147, z: 0.473802924, w: 0.7081982}
   - Renderer: {fileID: 5851285987554691062}
     TextureIndex: 2
-    ScaleOffset: {x: 0.11245839, y: 0.11432492, z: 0.02077406, w: 0.79418355}
+    ScaleOffset: {x: 0.112458393, y: 0.11432492, z: 0.708274066, w: 0.7062929}
   - Renderer: {fileID: 9161978770510719191}
     TextureIndex: 2
-    ScaleOffset: {x: 0.11245839, y: 0.11432492, z: 0.08327406, w: 0.81762105}
+    ScaleOffset: {x: 0.112458393, y: 0.11432492, z: 0.559836566, w: 0.7219179}
   - Renderer: {fileID: 1833358096127487420}
     TextureIndex: 2
-    ScaleOffset: {x: 0.23471493, y: 0.23409145, z: 0.49159646, w: 0.32949644}
+    ScaleOffset: {x: 0.234714925, y: 0.234091446, z: 0.31190896, w: 0.3490277}
   - Renderer: {fileID: 9004129992748328074}
     TextureIndex: 2
-    ScaleOffset: {x: 0.16661598, y: 0.16851807, z: 0.25043043, w: 0.5687613}
+    ScaleOffset: {x: 0.166615978, y: 0.168518066, z: 0.516055465, w: 0.09610504}
   - Renderer: {fileID: 6424202093942903824}
     TextureIndex: 2
-    ScaleOffset: {x: 0.11393154, y: 0.114813946, z: 0.7883301, w: 0.31761372}
+    ScaleOffset: {x: 0.113931537, y: 0.114813946, z: 0.708251953, w: 0.397691846}
   - Renderer: {fileID: 3196821110043211983}
     TextureIndex: 0
-    ScaleOffset: {x: 0.087663434, y: 0.08721398, z: 0.92348975, w: 0.4723246}
+    ScaleOffset: {x: 0.0876634344, y: 0.08721398, z: 0.9176304, w: 0.837559}
   - Renderer: {fileID: 7517176821278964025}
     TextureIndex: 0
-    ScaleOffset: {x: 0.068407826, y: 0.06842364, z: 0.9315911, w: 0.41010645}
+    ScaleOffset: {x: 0.0684078261, y: 0.06842364, z: 0.9315911, w: 0.16205959}
   - Renderer: {fileID: 5533566351107640894}
     TextureIndex: 0
     ScaleOffset: {x: 0.3681546, y: 0.3693358, z: 0.5462355, w: 0.7278584}
   - Renderer: {fileID: 8095458504202805336}
     TextureIndex: 1
-    ScaleOffset: {x: 0.37620148, y: 0.37785584, z: 0.6027554, w: 0.053902477}
+    ScaleOffset: {x: 0.376201481, y: 0.377855837, z: 0.6027554, w: 0.053902477}
   - Renderer: {fileID: 4095299637349035619}
     TextureIndex: 0
-    ScaleOffset: {x: 0.47132644, y: 0.47099784, z: 0.5368754, w: -0.006088405}
+    ScaleOffset: {x: 0.471326441, y: 0.47099784, z: 0.5368754, w: -0.006088405}
   - Renderer: {fileID: 1716847929105090228}
     TextureIndex: 0
-    ScaleOffset: {x: 0.3822368, y: 0.38236737, z: 0.542118, w: 0.46203792}
+    ScaleOffset: {x: 0.3822368, y: 0.382367373, z: 0.542118, w: 0.462037921}
   - Renderer: {fileID: 3870242486962452269}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.14253765, y: 0.1417447, z: 0.0009765625, w: 0.39746094}
+    TextureIndex: 1
+    ScaleOffset: {x: 0.142537653, y: 0.1417447, z: 0.8544922, w: 0.834960938}
   - Renderer: {fileID: 6754264337001794187}
     TextureIndex: 2
-    ScaleOffset: {x: 0.13974121, y: 0.14032489, z: 0.4658203, w: 0.69433594}
+    ScaleOffset: {x: 0.139741212, y: 0.140324891, z: 0.5595703, w: 0.5517578}
   - Renderer: {fileID: 5822174428109753924}
     TextureIndex: 2
-    ScaleOffset: {x: 0.13972707, y: 0.14036886, z: 0.018554688, w: 0.6513672}
+    ScaleOffset: {x: 0.139727071, y: 0.140368864, z: 0.0107421875, w: 0.368164063}
   - Renderer: {fileID: 4851439353363661710}
     TextureIndex: 2
-    ScaleOffset: {x: 0.28567186, y: 0.29127994, z: 0.426379, w: 0.6411386}
+    ScaleOffset: {x: 0.28567186, y: 0.291279942, z: 0.26817587, w: 0.646998}
   - Renderer: {fileID: 5462060298363093786}
     TextureIndex: 2
-    ScaleOffset: {x: 0.28567186, y: 0.29127994, z: 0.40684775, w: 0.58840424}
+    ScaleOffset: {x: 0.28567186, y: 0.291279942, z: 0.24669148, w: 0.596216738}
   - Renderer: {fileID: 4154186544394522598}
     TextureIndex: 2
-    ScaleOffset: {x: 0.12876008, y: 0.13062096, z: 0.7138889, w: 0.004876623}
+    ScaleOffset: {x: 0.128760085, y: 0.130620956, z: 0.288107663, w: 0.7001891}
   - Renderer: {fileID: 4986179280538851265}
     TextureIndex: 0
-    ScaleOffset: {x: 0.06639671, y: 0.06682545, z: 0.9335744, w: 0.0019273058}
+    ScaleOffset: {x: 0.06639671, y: 0.06682545, z: 0.9335744, w: 0.6327867}
   - Renderer: {fileID: 913032018179784852}
     TextureIndex: 1
-    ScaleOffset: {x: 0.2538006, y: 0.25380105, z: 0.7042008, w: 0.26865393}
+    ScaleOffset: {x: 0.2538006, y: 0.253801048, z: 0.7042008, w: 0.268653929}
   - Renderer: {fileID: 1285555149929516560}
     TextureIndex: 1
-    ScaleOffset: {x: 0.15551475, y: 0.15575613, z: 0.8408203, w: 0.52441406}
+    ScaleOffset: {x: 0.155514747, y: 0.155756131, z: 0.8408203, w: 0.524414063}
   - Renderer: {fileID: 7994185461041269300}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.117911756, y: 0.1184554, z: 0.7238173, w: 0.5109185}
+    TextureIndex: 1
+    ScaleOffset: {x: 0.117911756, y: 0.1184554, z: 0.6066298, w: 0.8800591}
   - Renderer: {fileID: 4874919634613774644}
     TextureIndex: 1
-    ScaleOffset: {x: 0.2991184, y: 0.2993623, z: 0.54003906, w: 0.5263672}
+    ScaleOffset: {x: 0.2991184, y: 0.2993623, z: 0.540039063, w: 0.5263672}
   - Renderer: {fileID: 8118157338469821139}
     TextureIndex: 1
-    ScaleOffset: {x: 0.6108952, y: 0.61042345, z: 0.0009765625, w: 0.0009765625}
+    ScaleOffset: {x: 0.6108952, y: 0.610423446, z: 0.0009765625, w: 0.0009765625}
   - Renderer: {fileID: 6953191576387634127}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.024550097, y: 0.02609497, z: 0.7271708, w: 0.6607414}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.0245500971, y: 0.02609497, z: 0.5533427, w: 0.9732414}
   - Renderer: {fileID: 7852236517774162592}
     TextureIndex: 0
-    ScaleOffset: {x: 0.024550097, y: 0.02609497, z: 0.26818645, w: 0.967382}
+    ScaleOffset: {x: 0.0245500971, y: 0.02609497, z: 0.5924052, w: 0.9732414}
   - Renderer: {fileID: 2543062616165751351}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.024550097, y: 0.02609497, z: 0.8717021, w: 0.76621014}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.0245500971, y: 0.02609497, z: 0.7955302, w: 0.9732414}
   - Renderer: {fileID: 520581636017261820}
     TextureIndex: 0
-    ScaleOffset: {x: 0.024550097, y: 0.02609497, z: 0.9654521, w: 0.28964764}
+    ScaleOffset: {x: 0.0245500971, y: 0.02609497, z: 0.9732646, w: 0.250585139}
   - Renderer: {fileID: 5023141235130447764}
     TextureIndex: 0
-    ScaleOffset: {x: 0.024550097, y: 0.02609497, z: 0.9771708, w: 0.88339764}
+    ScaleOffset: {x: 0.0245500971, y: 0.02609497, z: 0.94006145, w: 0.602147639}
   - Renderer: {fileID: 6257501050016882484}
     TextureIndex: 0
-    ScaleOffset: {x: 0.024550097, y: 0.02609497, z: 0.61193645, w: 0.9732414}
+    ScaleOffset: {x: 0.0245500971, y: 0.02609497, z: 0.9771708, w: 0.9595695}
   - Renderer: {fileID: 8399990621289380213}
     TextureIndex: 0
-    ScaleOffset: {x: 0.07026045, y: 0.071068235, z: 0.92961013, w: 0.08194179}
+    ScaleOffset: {x: 0.07026045, y: 0.0710682347, z: 0.929610133, w: 0.025301164}
   - Renderer: {fileID: 7837243993387487301}
     TextureIndex: 0
-    ScaleOffset: {x: 0.07035609, y: 0.07146744, z: 0.9296087, w: 0.32021704}
+    ScaleOffset: {x: 0.07035609, y: 0.07146744, z: 0.9296087, w: 0.283107668}
   - Renderer: {fileID: 6873081212145031075}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.07394959, y: 0.07380905, z: 0.86314857, w: 0.33776006}
+    TextureIndex: 1
+    ScaleOffset: {x: 0.07394959, y: 0.07380905, z: 0.8748673, w: 0.761588156}
   - Renderer: {fileID: 8164269687893853985}
     TextureIndex: 0
-    ScaleOffset: {x: 0.07685316, y: 0.074737035, z: 0.9314644, w: 0.18540238}
+    ScaleOffset: {x: 0.07685316, y: 0.0747370347, z: 0.9314644, w: 0.361183643}
   - Renderer: {fileID: 6186821156770864402}
     TextureIndex: 2
-    ScaleOffset: {x: 0.12271485, y: 0.12487566, z: 0.23546396, w: 0.8311347}
+    ScaleOffset: {x: 0.122714847, y: 0.124875657, z: 0.7530421, w: 0.124103427}
   - Renderer: {fileID: 9017565558155682215}
     TextureIndex: 2
-    ScaleOffset: {x: 0.114553586, y: 0.11677465, z: 0.573477, w: 0.8390687}
+    ScaleOffset: {x: 0.114553586, y: 0.116774648, z: 0.7726958, w: 0.288287431}
   - Renderer: {fileID: 9009212189189156044}
     TextureIndex: 2
-    ScaleOffset: {x: 0.10841672, y: 0.10954812, z: 0.83724093, w: 0.6926927}
+    ScaleOffset: {x: 0.108416721, y: 0.109548122, z: 0.774740934, w: 0.7298021}
   - Renderer: {fileID: 7477039006460452911}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.04830287, y: 0.048412997, z: 0.6154864, w: 0.0041566174}
+    TextureIndex: 0
+    ScaleOffset: {x: 0.04830287, y: 0.0484129973, z: 0.0490801446, w: 0.963140965}
   - Renderer: {fileID: 5307413268939983797}
     TextureIndex: 2
-    ScaleOffset: {x: 0.1079077, y: 0.10790562, z: 0.7942798, w: 0.7864674}
+    ScaleOffset: {x: 0.1079077, y: 0.107905619, z: 0.710295439, w: 0.5364674}
   - Renderer: {fileID: 117214759047163271}
     TextureIndex: 1
-    ScaleOffset: {x: 0.052304685, y: 0.0532465, z: 0.75605136, w: 0.004084115}
+    ScaleOffset: {x: 0.0523046851, y: 0.0532465, z: 0.746285737, w: 0.0236153658}
   - Renderer: {fileID: 5487645180800095320}
-    TextureIndex: 0
-    ScaleOffset: {x: 0.061948095, y: 0.061941817, z: 0.9355942, w: 0.9355943}
+    TextureIndex: 2
+    ScaleOffset: {x: 0.0619480945, y: 0.0619418174, z: 0.7773911, w: 0.8301256}
   - Renderer: {fileID: 3570356312774674036}
     TextureIndex: 0
-    ScaleOffset: {x: 0.012070312, y: 0.012132276, z: 0.9871236, w: 0.6746227}
-  - Renderer: {fileID: 6680009112283251404}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.2158154, y: 0.21581124, z: 0.2750831, w: 0.35125503}
-  - Renderer: {fileID: 1491816180320085246}
-    TextureIndex: 2
-    ScaleOffset: {x: 0.10460937, y: 0.106493, z: 0.6790949, w: 0.37242603}
+    ScaleOffset: {x: 0.0120703122, y: 0.0121322758, z: 0.9871236, w: 0.000794578344}
   - Renderer: {fileID: 3990050133752080118}
-    TextureIndex: 1
-    ScaleOffset: {x: 0.061948095, y: 0.061941817, z: 0.90825045, w: 0.9336412}
+    TextureIndex: 2
+    ScaleOffset: {x: 0.0619480945, y: 0.0619418174, z: 0.8242661, w: 0.5996568}
   - Renderer: {fileID: 5403190788936021210}
     TextureIndex: 0
-    ScaleOffset: {x: 0.012070312, y: 0.012132276, z: 0.7058736, w: 0.71563834}
+    ScaleOffset: {x: 0.0120703122, y: 0.0121322758, z: 0.756654859, w: 0.4480602}
   - Renderer: {fileID: 7414307109124085641}
     TextureIndex: 2
-    ScaleOffset: {x: 0.20269775, y: 0.20270218, z: 0.50878906, w: 0.0029296875}
+    ScaleOffset: {x: 0.202697754, y: 0.20270218, z: 0.4970703, w: 0.3388672}
 --- !u!1 &2427302093381775792
 GameObject:
   m_ObjectHideFlags: 0
@@ -11282,7 +11259,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 1
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3618740094432558508
 Transform:
   m_ObjectHideFlags: 0
@@ -25154,7 +25131,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 1
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3314269809096365936
 Transform:
   m_ObjectHideFlags: 0
@@ -32102,26 +32079,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &7201230098123911002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9077412213058666073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
-  m_SerializedVersion: 0
-  m_OverrideArea: 0
-  m_Area: 0
-  m_OverrideGenerateLinks: 0
-  m_GenerateLinks: 0
-  m_IgnoreFromBuild: 1
-  m_ApplyToChildren: 1
-  m_AffectedAgents: ffffffff
 --- !u!65 &7411672016337220075
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -32143,6 +32100,26 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.015149999, y: 0.0022999966, z: 0.034175}
   m_Center: {x: 0, y: 0.0005500005, z: 0.00008749962}
+--- !u!114 &7201230098123911002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9077412213058666073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &9168992144064647699
 GameObject:
   m_ObjectHideFlags: 0
@@ -32527,7 +32504,7 @@ PrefabInstance:
       objectReference: {fileID: 4300000, guid: 9a8b4320395930247aef4a41b208e8bb, type: 2}
     - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.55205363
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
       propertyPath: m_LocalPosition.y
@@ -32535,23 +32512,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.6787977
+      value: 11.991
       objectReference: {fileID: 0}
     - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
-      propertyPath: m_LocalRotation.y
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.0000029504295
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -32559,7 +32536,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 180
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7203526268504993027, guid: 622ab0bb68249264698025bfd8a6b405, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -32698,31 +32675,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.91
+      value: 0.49
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.015
+      value: 0.014999986
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -8.76
+      value: 8.037741
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -32730,7 +32707,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: 8974423372902327701, guid: c5a1aa6dc19b06441aa4324d00a7ad8d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -33106,31 +33083,31 @@ PrefabInstance:
       objectReference: {fileID: 4300000, guid: 844a8486e03553a4a920ec609bf8a4e3, type: 2}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.91
+      value: 0.52
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -9.81
+      value: 9.59
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -33138,7 +33115,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: 5809240521455171794, guid: 498e8e3613877994b9883626db754e03, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -33482,6 +33459,10 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 4300000, guid: 53b785675e238984fbf3643f0a0f1659, type: 2}
+    - target: {fileID: 6609701650509761637, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.58250046
+      objectReference: {fileID: 0}
     - target: {fileID: 6685814168141027478, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -33551,6 +33532,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8341673126851709038, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8341673126851709038, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 1
       objectReference: {fileID: 0}
@@ -33558,13 +33543,49 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 4300000, guid: 31b57ac88db53474285261216a062296, type: 2}
+    - target: {fileID: 8881944841969969165, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0000046533823
+      objectReference: {fileID: 0}
+    - target: {fileID: 8881944841969969165, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.81749535
+      objectReference: {fileID: 0}
+    - target: {fileID: 8921496161628708495, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.0000047683716
+      objectReference: {fileID: 0}
+    - target: {fileID: 8921496161628708495, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.16500473
+      objectReference: {fileID: 0}
+    - target: {fileID: 8921496161628708495, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.0000028461216
+      objectReference: {fileID: 0}
+    - target: {fileID: 8921496161628708495, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8921496161628708495, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8921496161628708495, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8921496161628708495, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -180
+      objectReference: {fileID: 0}
     - target: {fileID: 9154843472176759774, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9203788433897596357, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.55205363
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 9203788433897596357, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
       propertyPath: m_LocalPosition.y
@@ -33572,7 +33593,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9203788433897596357, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7.6787977
+      value: 12.5825
       objectReference: {fileID: 0}
     - target: {fileID: 9203788433897596357, guid: 84adab1684f503f40bcdf508726d5325, type: 3}
       propertyPath: m_LocalRotation.w

@@ -12,14 +12,14 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
+
 using UnityEngine.UI;
 using Object=UnityEngine.Object;
 
 public static class ReviewVehicleShop
 {
     static DispatcherMenuUI Ui;static GearShopView View;static Camera Camera;static ShopCatalogue Catalogue;
-    static string Output;static int Step,Purchases;static double Next;static Gamepad Pad;
+    static string Output;static int Step,Purchases;static double Next;
     static readonly List<string> Results=new();
     static T Field<T>(Object obj,string name)where T:Object=>(T)new SerializedObject(obj).FindProperty(name).objectReferenceValue;
     static void Check(bool ok,string text){Results.Add((ok?"PASS ":"FAIL ")+text);if(!ok)throw new Exception(text);}
@@ -31,7 +31,7 @@ public static class ReviewVehicleShop
         PrefabUtility.UnpackPrefabInstance(terminal,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
         var controller=terminal.GetComponent<DispatcherMenuController>();var anchor=Field<Transform>(controller,"m_screenCanvasAnchor");var focus=Field<Transform>(controller,"m_cameraFocusPoint");
         Field<GameObject>(controller,"m_idleScreen").SetActive(false);
-        Camera=new GameObject("Vehicle shop review camera",typeof(Camera)).GetComponent<Camera>();Camera.transform.SetPositionAndRotation(focus.position,focus.rotation);Camera.fieldOfView=48;Camera.clearFlags=CameraClearFlags.SolidColor;Camera.backgroundColor=new Color(.08f,.12f,.19f);
+        Camera=new GameObject("Vehicle shop review camera",typeof(Camera),typeof(AudioListener)).GetComponent<Camera>();Camera.transform.SetPositionAndRotation(focus.position,focus.rotation);Camera.fieldOfView=48;Camera.clearFlags=CameraClearFlags.SolidColor;Camera.backgroundColor=new Color(.08f,.12f,.19f);
         foreach(var c in terminal.GetComponentsInChildren<MonoBehaviour>(true))Object.DestroyImmediate(c);
         Ui=((GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(AuthorVehicleShop.MenuPath),anchor)).GetComponent<DispatcherMenuUI>();Ui.ConfigureCamera(Camera);
         Ui.GetComponentInChildren<EventSystem>(true).gameObject.SetActive(true);
@@ -72,13 +72,9 @@ public static class ReviewVehicleShop
                     Check(Ui.GetComponentsInChildren<Graphic>(true).All(c=>c.GetComponent<CanvasRenderer>()!=null),"Saved graphics all have CanvasRenderers");
                     Check(!Field<Button>(View,"m_weaponsTab").gameObject.activeSelf && !Field<Button>(View,"m_itemsTab").gameObject.activeSelf,"Vehicle catalogue has no artificial category tabs");
                     Check(Field<TMP_Text>(View,"m_catalogueCount").text=="3 VEHICLES","Catalogue count is bound to current options");
-                    Check(!Field<Scrollbar>(View,"m_scrollbar").gameObject.activeSelf && !Field<GameObject>(View,"m_moreBelow").activeSelf,"Three vehicles fit without scroll cues");
+                    Check(Field<AudioClip>(View,"m_successClip")!=null && Field<AudioClip>(View,"m_errorClip")!=null,"Both audio cues are bound");
+                    Check(View.HasPreview && Field<Button>(View,"m_buy")==null,"Inline preview and row purchase layout");
                     Check(View.Scroll.content.rect.height<=View.Scroll.viewport.rect.height,"All regular vehicles fit");
-                    if(Output.Replace('\\','/').Contains("/Compact/"))
-                    {
-                        Check(!Field<TMP_Text>(View,"m_note").gameObject.activeSelf,"Spawn note is removed from the vehicle UI");
-                        Check(Rows().Count(row=>{var rect=(RectTransform)row.transform;return -rect.anchoredPosition.y+rect.rect.height<=View.Scroll.viewport.rect.height+.1f;})>=3,"Compact layout shows three complete vehicles at once");
-                    }
                     for(int i=0;i<Rows().Length;i++)
                     {
                         var item=Catalogue.Items.First(x=>x.DisplayName==Field<TMP_Text>(Rows()[i],"m_title").text);var image=Field<Image>(Rows()[i],"m_artwork");
@@ -90,55 +86,43 @@ public static class ReviewVehicleShop
                     ExecuteEvents.Execute(Rows()[0].gameObject,new AxisEventData(EventSystem.current){moveDir=MoveDirection.Down},ExecuteEvents.moveHandler);break;
                 case 2:
                     Check(EventSystem.current.currentSelectedGameObject==Rows()[1].gameObject,"Controller navigation reaches Magnetic Hoverboard");
-                    Check(Field<TMP_Text>(View,"m_buyLabel").text=="BUY VEHICLE · $8,000","Fixed action shows selected vehicle price");
-                    foreach(var row in Rows())
-                    {
-                        var title=Field<TMP_Text>(row,"m_title");title.ForceMeshUpdate();var desc=Field<TMP_Text>(row,"m_description");desc.ForceMeshUpdate();
-                        Results.Add($"INFO {title.text}: title {title.preferredHeight}/{title.rectTransform.rect.height}, summary {desc.preferredHeight}/{desc.rectTransform.rect.height}");
-                        Check(!title.isTextTruncated,"Complete vehicle name: "+title.text);
-                        Check(!desc.isTextTruncated,"Complete vehicle summary: "+title.text);
-                    }
+                    Check(Field<TMP_Text>(View,"m_previewTitle").text=="Magnetic Hoverboard","Preview follows controller focus");
+                    Check(Field<Image>(View,"m_preview").sprite==Field<Image>(Rows()[1],"m_artwork").sprite,"Selected vehicle preview matches row");
                     Capture("Hoverboard-1920x1080",1920,1080);Capture("Hoverboard-1280x720",1280,720);Capture("Hoverboard-1440x1080",1440,1080);Capture("Hoverboard-2560x1080",2560,1080);
-                    Field<Button>(View,"m_buy").onClick.Invoke();Check(Purchases==1,"Buy invokes exactly one original purchase callback");
-                    EventSystem.current.SetSelectedGameObject(Rows()[2].gameObject);break;
+                    Time.timeScale=0;Time.captureDeltaTime=1f/30;
+                    ExecuteEvents.Execute(Rows()[1].gameObject,new BaseEventData(EventSystem.current),ExecuteEvents.submitHandler);
+                    Check(Purchases==1,"Submit purchases once");
+                    Ui.Bind(Options(2000),2000,"");Ui.SetInteractive(true);
+                    Ui.ShowGearResult("Magnetic Hoverboard",false,8000,true,"");
+                    Check(!Ui.IsConfirmingPurchase && Field<CanvasGroup>(Ui,"m_group").interactable,"No blocking confirmation");
+                    Check(Field<TMP_Text>(View,"m_debit").text=="-$8,000" && Field<GameObject>(Rows()[1],"m_check").activeSelf,"Debit and success check");
+                    Capture("Bought",1920,1080);Next=EditorApplication.timeSinceStartup;break;
                 case 3:
-                    var last=Rows()[2];float top=-((RectTransform)last.transform).anchoredPosition.y-View.Scroll.content.anchoredPosition.y;
-                    Check(top>=-.1f && top+((RectTransform)last.transform).rect.height<=View.Scroll.viewport.rect.height+.1f,"Final focused vehicle is fully scrolled into view");
-                    Check(!Field<GameObject>(View,"m_moreBelow").activeSelf,"More-below cue disappears at bottom");
-                    Check(!Field<Button>(View,"m_buy").interactable,"Unaffordable vehicle disables fixed buy control");
-                    Check(Field<TMP_Text>(View,"m_buyLabel").text=="Need $20,000 more","Disabled action explains exact shortage");
-                    last.Button.onClick.Invoke();Check(Purchases==1,"Unaffordable row cannot purchase");Ui.ShowNotice("");Capture("Insufficient-Funds-1920x1080",1920,1080);
-                    Ui.Bind(Options(150000),150000,"");Ui.SetInteractive(true);break;
+                    if(Field<TMP_Text>(Ui,"m_funds").text=="$10,000" && Field<TMP_Text>(View,"m_receipt").text!="")
+                    {Step--;Next=EditorApplication.timeSinceStartup;break;}
+                    Capture("Receipt",1920,1080);Time.captureDeltaTime=0;Next+=.65;break;
                 case 4:
-                    Check(Field<Button>(View,"m_buy").interactable && Field<TMP_Text>(View,"m_buyLabel").text=="BUY VEHICLE · $30,000","Funds update preserves selection and enables HoverTruck");
-                    Capture("HoverTruck-1920x1080",1920,1080);
-                    Ui.Bind(Options(150000,"No clear vehicle spawn location nearby"),150000,"");Ui.SetInteractive(true);break;
+                    Check(Field<TMP_Text>(View,"m_receipt").text=="" && Field<TMP_Text>(Ui,"m_funds").text=="$2,000","Receipt clears and cash settles while paused");
+                    Capture("Settled",1920,1080);
+                    EventSystem.current.SetSelectedGameObject(Rows()[2].gameObject);
+                    Rows()[2].Button.onClick.Invoke();
+                    Check(Purchases==1 && Field<TMP_Text>(View,"m_receipt").text=="Need $28,000 more","Insufficient funds rejected inline");
+                    Capture("Insufficient",1920,1080);Next+=.5;break;
                 case 5:
-                    Check(!Field<Button>(View,"m_buy").interactable,"Blocked spawn disables buying despite sufficient funds");
-                    Check(Field<TMP_Text>(View,"m_buyLabel").text=="No clear vehicle spawn location nearby","Blocked spawn reason remains specific");
-                    Capture("Spawn-Blocked-1920x1080",1920,1080);
-                    Ui.Bind(new[]{new DialogueShopCategory("Deliveries",Array.Empty<DialogueShopOption>()),new DialogueShopCategory("Shop",Array.Empty<DialogueShopOption>())},0,"");Ui.SetInteractive(true);break;
+                    Ui.Bind(Options(150000,"No clear vehicle spawn location nearby"),150000,"");Ui.SetInteractive(true);
+                    Ui.ShowGearResult("Hover Truck",false,30000,false,"No clear vehicle spawn location nearby");
+                    Check(Field<TMP_Text>(View,"m_receipt").text=="No clear vehicle spawn location nearby" && Field<TMP_Text>(View,"m_debit").text=="","Spawn failure shows reason without debit");
+                    Capture("Blocked",1920,1080);Next+=.6;break;
                 case 6:
-                    Check(Rows().Length==0 && !Field<Button>(View,"m_buy").interactable,"Empty catalogue has no stale purchasable rows");
-                    Check(!Field<GameObject>(View,"m_moreBelow").activeSelf && !Field<Scrollbar>(View,"m_scrollbar").gameObject.activeSelf,"Empty catalogue hides scroll cues");Capture("Empty-1920x1080",1920,1080);
-                    Check(Field<GameObject>(View,"m_empty").GetComponent<TMP_Text>().text=="NO VEHICLES AVAILABLE","Empty state uses vehicle-specific wording");
-                    Ui.Bind(Options(10000),10000,"");Ui.SetInteractive(true);EventSystem.current.SetSelectedGameObject(Rows()[1].gameObject);View.Scroll.verticalNormalizedPosition=1;
-                    float before=View.Scroll.content.anchoredPosition.y;View.Scroll.OnScroll(new PointerEventData(EventSystem.current){scrollDelta=new Vector2(0,-1)});
-                    Check(View.Scroll.content.anchoredPosition.y==before,"Short catalogue remains in place");View.Scroll.verticalNormalizedPosition=1;
-                    Pad=InputSystem.AddDevice<Gamepad>();InputSystem.QueueStateEvent(Pad,new GamepadState().WithButton(GamepadButton.North));break;
+                    Capture("Unavailable",1920,1080);
+                    Ui.Bind(new[]{new DialogueShopCategory("Deliveries",Array.Empty<DialogueShopOption>()),new DialogueShopCategory("Shop",Array.Empty<DialogueShopOption>())},0,"");Ui.SetInteractive(true);break;
                 case 7:
-                    Check(Field<TMP_Text>(View,"m_keyLabel").text=="A","Gamepad input changes purchase prompt to A");Capture("Gamepad-1920x1080",1920,1080);InputSystem.RemoveDevice(Pad);
-                    var keyboard=Keyboard.current??InputSystem.AddDevice<Keyboard>();InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F12));break;
-                case 8:
-                    Check(Field<TMP_Text>(View,"m_keyLabel").text=="ENTER","Keyboard input restores Enter prompt");
-                    Time.timeScale=0;Ui.ShowPurchaseConfirmation("PURCHASED MAGNETIC HOVERBOARD");
-                    Check(!Field<CanvasGroup>(Ui,"m_group").interactable,"Confirmation contains purchase input");Next+=2.8;break;
-                case 9:
-                    Check(!Ui.IsConfirmingPurchase,"Confirmation completes while gameplay time is paused");Time.timeScale=1;
+                    Check(Rows().Length==0 && !Field<Image>(View,"m_preview").enabled,"Empty catalogue clears selection");
+                    Capture("Empty",1920,1080);Time.timeScale=1;
                     var weapon=AssetDatabase.LoadAssetAtPath<GameObject>(AuthorGearShop.TerminalPath).GetComponent<DispatcherMenuController>();
                     Check(AssetDatabase.GetAssetPath(Field<DispatcherMenuUI>(weapon,"m_menuPrefab"))==AuthorGearShop.MenuPath,"Weapon terminal retains its separate GearShop prefab");
                     Check(!new SerializedObject(AssetDatabase.LoadAssetAtPath<GameObject>(AuthorGearShop.MenuPath).GetComponent<GearShopView>()).FindProperty("m_singleCategory").boolValue,"Gear shop retains its existing two-tab configuration");
-                    Capture("Final-1920x1080",1920,1080);Finish(0);break;
+                    Finish(0);break;
             }
         }catch(Exception e){Results.Add(e.ToString());Finish(1);}
     }

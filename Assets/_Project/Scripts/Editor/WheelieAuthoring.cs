@@ -122,6 +122,7 @@ namespace CouchGuys.Editor
                 Set(controller, "m_settings", settings, "m_agent", agent, "m_health", health, "m_weapon", weapon);
                 Set(face, "m_displaySettings", AssetDatabase.LoadAssetAtPath<RobotFaceDisplaySettings>("Assets/_Project/Resources/RobotFaceDisplaySettings.asset"), "m_faceRenderer", screen);
                 Set(presentation, "m_controller", controller, "m_health", health, "m_weapon", weapon,
+                    "m_auraPrefab", AssetDatabase.LoadAssetAtPath<MagneticCarryEffect>("Assets/_Project/Prefabs/VFX/MagneticCarryAura.prefab"),
                     "m_wheel", Bone("Wheel"), "m_waist", Bone("Waist"), "m_torso", Bone("Torso"), "m_head", Bone("Head"),
                     "m_rightUpperArm", Bone("UpperArm.R"), "m_rightForearm", Bone("Forearm.R"),
                     "m_rightElbow", Bone("Forearm.R"), "m_rightWrist", Bone("Wrist.R"),

@@ -762,7 +762,7 @@ namespace CouchGuys.Player
             DeliveryManager manager = FindFirstObjectByType<DeliveryManager>();
             var shopTerminal = weaponTerminal ? WeaponShopTerminal.Resolve(dispatcherPosition) : null;
             var shopCategory = shopTerminal != null ? shopTerminal.Category : ShopItemCategory.Weapon;
-            bool gear = weaponTerminal && shopCategory == ShopItemCategory.Weapon;
+            bool inlineFeedback = weaponTerminal && shopCategory is ShopItemCategory.Weapon or ShopItemCategory.Vehicle;
             if (sessionId != m_dispatcherSession) m_pendingGear.Clear();
             // Unsolicited currency updates have no reply ID and must not release a pending item.
             m_pendingGear.Remove(shopReply, out var completed);
@@ -809,10 +809,10 @@ namespace CouchGuys.Player
                     reason,
                     () =>
                     {
-                        if (gear && m_pendingGear.ContainsValue(item)) return;
+                        if (inlineFeedback && m_pendingGear.ContainsValue(item)) return;
                         m_shopPurchaseRequestId++;
                         if (m_shopPurchaseRequestId == 0) m_shopPurchaseRequestId++;
-                        if (gear) m_pendingGear.Add(m_shopPurchaseRequestId, item);
+                        if (inlineFeedback) m_pendingGear.Add(m_shopPurchaseRequestId, item);
                         RequestShopPurchaseServerRpc(capturedItemId, m_shopPurchaseRequestId);
                     },
                     item.Icon,
@@ -850,7 +850,7 @@ namespace CouchGuys.Player
                 }
             }
             m_dispatcherSession = sessionId;
-            if (m_dispatcherMenu == null || !m_dispatcherMenu.OpenLocal(this, categories, currentCurrency, gear && shopReply != 0 ? string.Empty : notice, () =>
+            if (m_dispatcherMenu == null || !m_dispatcherMenu.OpenLocal(this, categories, currentCurrency, inlineFeedback && shopReply != 0 ? string.Empty : notice, () =>
                 {
                     m_closedDispatcherSession = sessionId;
                     RequestCloseDialogueServerRpc(sessionId);
@@ -859,12 +859,12 @@ namespace CouchGuys.Player
                 m_closedDispatcherSession = sessionId;
                 RequestCloseDialogueServerRpc(sessionId);
             }
-            else if (gear && completed != null)
+            else if (inlineFeedback && completed != null)
             {
                 m_dispatcherMenu.ShowGearResult(completed.DisplayName, completed.Category == ShopItemCategory.Weapon,
                     completed.Price, purchaseSucceeded, notice);
             }
-            else if (!gear && purchaseSucceeded) m_dispatcherMenu.ShowPurchaseConfirmation(notice);
+            else if (!inlineFeedback && purchaseSucceeded) m_dispatcherMenu.ShowPurchaseConfirmation(notice);
         }
 
         [TargetRpc]

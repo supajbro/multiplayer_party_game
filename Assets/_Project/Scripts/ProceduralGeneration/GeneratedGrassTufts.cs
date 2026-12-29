@@ -26,6 +26,10 @@ namespace CouchGuys.ProceduralGeneration
         private readonly Plane[] m_planes = new Plane[6];
         private Mesh m_mesh, m_meadow, m_distance, m_horizon;
         private Material m_material;
+        private Mesh m_distant;
+        private Material m_distantMaterial;
+        private Vector4 m_distantBand;
+        private readonly List<Batch> m_distantBatches = new List<Batch>();
         private float m_drawDistance;
         private Material m_exterior, m_midMaterial, m_farMaterial;
         private readonly Matrix4x4[] m_visible = new Matrix4x4[1023];
@@ -34,12 +38,12 @@ namespace CouchGuys.ProceduralGeneration
         // The base layer retains its original cluster budget. The near layer is culled separately.
         public int ExteriorTriangleCount => m_meadow == null ? 0 : (int)m_meadow.GetIndexCount(0) / 3 * ExteriorCount;
         public int ExteriorCount { get; private set; }
-        public int BatchCount => m_batches.Count;
+        public int BatchCount => m_batches.Count + m_distantBatches.Count;
         public int LastSubmittedBatchCount { get; private set; }
         public int TriangleCount => m_mesh != null ? m_mesh.triangles.Length / 3 * m_tuftCount : 0;
 
         public void Initialise(Dictionary<Vector2Int, List<Matrix4x4>> chunks, int rejected,
-            SuburbsGrassSettings settings, Dictionary<Vector2Int, List<Matrix4x4>> exterior = null)
+            SuburbsGrassSettings settings, Dictionary<Vector2Int, List<Matrix4x4>> exterior = null, Material lawn = null)
         {
             m_rejectedCandidateCount = rejected;
             m_drawDistance = settings.GrassTuftDrawDistance;
@@ -68,6 +72,13 @@ namespace CouchGuys.ProceduralGeneration
             m_horizon = settings.MeadowHorizon != null ? settings.MeadowHorizon : m_distance;
             m_exterior = new Material(m_material);
             m_exterior.SetFloat("_Meadow", 1);
+            if (lawn != null && settings.WoodlandVerge != null)
+            {
+                m_exterior.SetTexture("_LawnMask", lawn.GetTexture("_LawnMask"));
+                m_exterior.SetVector("_LawnMaskBounds", lawn.GetVector("_LawnMaskBounds"));
+                m_exterior.SetColor("_DryRoot", settings.WoodlandVerge.GrassBase);
+                m_exterior.SetColor("_DryTip", settings.WoodlandVerge.GrassTips);
+            }
             m_exterior.SetColor("_BaseColor", settings.RootTint);
             m_exterior.SetColor("_TipColor", settings.TipTint);
             m_exterior.SetFloat("_DrawDistance", m_roughDistance);
@@ -78,6 +89,18 @@ namespace CouchGuys.ProceduralGeneration
             m_nearBand = new Vector4(-2, -1, 12 * scale, 18 * scale);
             m_midBand = new Vector4(m_nearBand.z, m_nearBand.w, 29 * scale, 41 * scale);
             m_farBand = new Vector4(m_midBand.z, m_midBand.w, m_roughDistance - 20 * scale, m_roughDistance);
+            if (m_roughDistance > 85f && settings.MeadowDistant != null)
+            {
+                m_distant = settings.MeadowDistant;
+                m_farBand.z = 50f;
+                m_farBand.w = 65f;
+                m_distantBand = new Vector4(m_farBand.z, m_farBand.w,
+                    Mathf.Max(m_farBand.w, m_roughDistance * .8f), m_roughDistance);
+                m_distantMaterial = new Material(m_exterior);
+                m_distantMaterial.SetVector("_GrassBand", m_distantBand);
+                m_distantMaterial.SetFloat("_Meadow", 2f);
+                AddDistantBatches(exterior);
+            }
             m_exterior.SetVector("_GrassBand", m_nearBand);
             m_midMaterial = new Material(m_exterior);
             m_midMaterial.SetVector("_GrassBand", m_midBand);
@@ -86,7 +109,29 @@ namespace CouchGuys.ProceduralGeneration
             AddBatches(exterior, Matrix4x4.identity, true);
         }
 
-        private void AddBatches(Dictionary<Vector2Int, List<Matrix4x4>> chunks, Matrix4x4 art, bool exterior)
+        // Stable quarter-density sample. Group once into 32 m tiles so moving the
+        // camera never reshuffles clumps or pays for full-density distant culling.
+        private void AddDistantBatches(Dictionary<Vector2Int, List<Matrix4x4>> exterior)
+        {
+            var tiles = new Dictionary<Vector2Int, List<Matrix4x4>>();
+            var sample = new System.Random(7351);
+            foreach (var chunk in exterior.Values)
+            {
+                for (int i = 0; i < chunk.Count; i += 4)
+                {
+                    // Vary the selection within each group to avoid parallel rows.
+                    var matrix = chunk[i + sample.Next(Mathf.Min(4, chunk.Count - i))];
+                    var key = new Vector2Int(Mathf.FloorToInt(matrix.m03 / 32f),
+                        Mathf.FloorToInt(matrix.m23 / 32f));
+                    if (!tiles.TryGetValue(key, out var tile))
+                        tiles.Add(key, tile = new List<Matrix4x4>());
+                    tile.Add(matrix);
+                }
+            }
+            AddBatches(tiles, Matrix4x4.identity, true, true);
+        }
+
+        private void AddBatches(Dictionary<Vector2Int, List<Matrix4x4>> chunks, Matrix4x4 art, bool exterior, bool distant = false)
         {
             foreach (var chunk in chunks.Values)
                 for (int start = 0; start < chunk.Count; start += 1023)
@@ -99,7 +144,8 @@ namespace CouchGuys.ProceduralGeneration
                         bounds.Encapsulate((Vector3)matrices[i].GetColumn(3));
                     }
                     bounds.Expand(exterior ? 3f : 2f);
-                    m_batches.Add(new Batch { Matrices = matrices, Bounds = bounds, Exterior = exterior });
+                    (distant ? m_distantBatches : m_batches).Add(new Batch { Matrices = matrices, Bounds = bounds, Exterior = exterior });
+                    if (distant) continue;
                     if (exterior) ExteriorCount += matrices.Length;
                     else m_tuftCount += matrices.Length;
                 }
@@ -263,7 +309,7 @@ namespace CouchGuys.ProceduralGeneration
             Vector3 eye = camera.transform.position;
             foreach (var batch in m_batches)
             {
-                float range = batch.Exterior ? m_roughDistance : m_drawDistance;
+                float range = batch.Exterior ? m_farBand.w : m_drawDistance;
                 float distanceSq = batch.Bounds.SqrDistance(eye);
                 if (distanceSq > range * range ||
                     !GeometryUtility.TestPlanesAABB(m_planes, batch.Bounds)) continue;
@@ -310,9 +356,24 @@ namespace CouchGuys.ProceduralGeneration
                         Graphics.DrawMesh(m_mesh, matrix, m_material, gameObject.layer, camera, 0, null,
                             ShadowCastingMode.Off, true, null, LightProbeUsage.Off);
             }
+            // The shader clips partial tiles and uses the same dither as the horizon.
+            foreach (var batch in m_distantBatches)
+            {
+                if (batch.Bounds.SqrDistance(eye) >= m_roughDistance * m_roughDistance ||
+                    !GeometryUtility.TestPlanesAABB(m_planes, batch.Bounds)) continue;
+                Vector3 delta = batch.Bounds.center - eye;
+                var corner = new Vector3(Mathf.Abs(delta.x), Mathf.Abs(delta.y), Mathf.Abs(delta.z))
+                    + batch.Bounds.extents;
+                if (corner.sqrMagnitude <= m_distantBand.x * m_distantBand.x) continue;
+                LastSubmittedBatchCount++;
+                Graphics.DrawMeshInstanced(m_distant, 0, m_distantMaterial, batch.Matrices,
+                    batch.Matrices.Length, null, ShadowCastingMode.Off, false, gameObject.layer,
+                    camera, LightProbeUsage.Off);
+            }
         }
         private void OnDestroy()
         {
+            Release(m_distantMaterial);
             Release(m_farMaterial);
             Release(m_midMaterial);
             Release(m_exterior);

@@ -28,7 +28,11 @@ namespace CouchGuys.ProceduralGeneration
                 playable.yMin - m_outer - m_irregularity,
                 playable.xMax + m_outer + m_irregularity, m_rearLimit + m_irregularity);
         }
-        public float Sample(Vector3 world)
+        public float Sample(Vector3 world) => Sample(world, out _, out _);
+
+        // Only the approach to the trees gets meadow grass. A low woodland density
+        // on the far side of the trees must not start a second meadow.
+        public float Sample(Vector3 world, out float dryness, out float meadowCoverage)
         {
             Vector3 local = m_worldToMap.MultiplyPoint3x4(world);
             float noise = (Mathf.PerlinNoise(local.x * 0.055f + m_seed, local.z * 0.055f) - 0.5f) * 2f;
@@ -44,6 +48,14 @@ namespace CouchGuys.ProceduralGeneration
                 band = Mathf.Max(band, rear * horizontal * (0.65f + noise * 0.22f));
             }
             else band = Mathf.Max(band, Band(local.z - m_playable.yMax, noise));
+            float rearDistance = local.z - m_playable.yMax;
+            float rearStart = m_summit ? 20f : m_inner;
+            float edge = d - m_inner - noise * m_irregularity;
+            float rearEdge = rearDistance - rearStart - noise * m_irregularity;
+            dryness = Mathf.Max(Smooth(-Mathf.Clamp(m_inner * .9f, 1f, 44f), m_feather, edge),
+                Smooth(-Mathf.Clamp(rearStart * .9f, 1f, 44f), m_feather, rearEdge));
+            meadowCoverage = 1f - Mathf.Max(Smooth(-m_feather, m_feather * 1.5f, edge),
+                Smooth(-m_feather, m_feather * (m_summit ? 3f : 1.5f), rearEdge));
             return Mathf.Clamp01(band * end);
         }
         private float Band(float distance, float noise)

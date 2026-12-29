@@ -982,8 +982,7 @@ namespace CouchGuys.Gameplay.Delivery
             }
         }
 
-        internal Vector3 CourierRouteTarget(Vector3 position, Vector3 goal) =>
-            m_depot != null ? m_depot.CourierRouteTarget(position, goal) : goal;
+        internal DepotController CourierDepot => m_depot;
 
         internal Vector3 DispatcherApproach(DeliveryNPC npc, Vector3 position) =>
             m_depot != null ? m_depot.CourierRouteTarget(position, m_depot.DispatcherApproach(npc.transform.position))

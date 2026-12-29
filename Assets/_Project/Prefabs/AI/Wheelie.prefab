@@ -11426,6 +11426,7 @@ MonoBehaviour:
   m_rightWrist: {fileID: 8336385825651690831}
   m_leftElbow: {fileID: 8919959104634312059}
   m_leftWrist: {fileID: 4722593166195459761}
+  m_auraPrefab: {fileID: 15874004329490329, guid: fb06f42f6b771f244aaac9e894949e4b, type: 3}
 --- !u!114 &3971550693105497220
 MonoBehaviour:
   m_ObjectHideFlags: 0

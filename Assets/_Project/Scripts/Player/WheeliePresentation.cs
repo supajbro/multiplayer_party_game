@@ -13,6 +13,9 @@ namespace CouchGuys.Player
         [SerializeField] private Transform m_wheel, m_waist, m_torso, m_head;
         [SerializeField] private Transform m_rightUpperArm, m_rightForearm, m_leftUpperArm, m_leftForearm;
         [SerializeField] private Transform m_rightElbow, m_rightWrist, m_leftElbow, m_leftWrist;
+        [SerializeField] private MagneticCarryEffect m_auraPrefab;
+        private MagneticCarryEffect m_aura;
+        private Transform m_auraGrip;
         private Transform[] m_bones;
         private Quaternion[] m_rest;
         private Vector3 m_previousPosition, m_velocity;
@@ -27,6 +30,12 @@ namespace CouchGuys.Player
             m_weapon.ShotPresented += OnShot;
         }
         private void OnDestroy() { if (m_weapon != null) m_weapon.ShotPresented -= OnShot; }
+        private void OnDisable()
+        {
+            if (m_aura != null) Destroy(m_aura.gameObject);
+            m_aura = null;
+            m_auraGrip = null;
+        }
         private void OnShot(PlayerWeaponType weapon) => m_recoil = m_controller.Settings.RecoilAngle;
 
         private void LateUpdate()
@@ -76,7 +85,20 @@ namespace CouchGuys.Player
             AimArm(m_leftUpperArm, m_leftElbow, 6, m_controller.Combat.AimPoint, leftBlend * .8f, blend);
             AimArm(m_leftForearm, m_leftWrist, 7, m_controller.Combat.AimPoint, leftBlend, blend);
             var couch = m_controller.CarriedCouch;
-            var grip = couch != null ? couch.GetPoint(m_controller.CarriedPointIndex) : null;
+            var grip = couch != null && !couch.IsLoaded ? couch.GetPoint(m_controller.CarriedPointIndex) : null;
+            Transform attachment = grip != null && m_controller.IsClientInitialized ? grip.transform : null;
+            if (attachment != m_auraGrip || (attachment == null && m_aura != null))
+            {
+                if (m_aura != null) m_aura.Release();
+                m_aura = null;
+                m_auraGrip = attachment;
+                if (attachment != null && m_auraPrefab != null)
+                {
+                    m_aura = Instantiate(m_auraPrefab);
+                    m_aura.Attach(m_leftWrist, m_rightWrist, m_torso, attachment, transform,
+                        couch.transform, couch.CargoBounds);
+                }
+            }
             if (grip != null)
             {
                 Vector3 target = grip.transform.position;

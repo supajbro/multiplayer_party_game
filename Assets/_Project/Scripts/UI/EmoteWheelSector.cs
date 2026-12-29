@@ -3,31 +3,27 @@ using UnityEngine.UI;
 
 namespace CouchGuys.UI
 {
-    // Editable annular sector; generates only UI mesh geometry, never a hierarchy.
-    [RequireComponent(typeof(CanvasRenderer))]
-    public sealed class EmoteWheelSector : MaskableGraphic
+    public sealed class EmoteWheelSector : MonoBehaviour
     {
-        [Range(0, 5)] public int Segment;
-        [Range(0, 1)] public float InnerRadius = .43f;
-        [Range(0, 10)] public float GapDegrees = 2f;
-        protected override void OnPopulateMesh(VertexHelper vh)
+        [SerializeField] private Image m_face;
+        [SerializeField] private Image m_pose;
+        [SerializeField] private Sprite m_focusSprite;
+        [SerializeField] private Color m_focusInk = new(.03f, .1f, .2f);
+        [SerializeField, Range(1f, 1.1f)] private float m_focusScale = 1.035f;
+
+        private Color m_ink;
+        private Vector3 m_size;
+
+        public void SetFocused(bool focused)
         {
-            vh.Clear();
-            Vector2 centre = rectTransform.rect.center;
-            float radius = Mathf.Min(rectTransform.rect.width, rectTransform.rect.height) * .5f;
-            const int steps = 20;
-            for (int i = 0; i <= steps; i++)
+            if (focused)
             {
-                float angle = (Segment * 60f - 30f + GapDegrees * .5f +
-                    (60f - GapDegrees) * i / steps) * Mathf.Deg2Rad;
-                Vector2 direction = new(Mathf.Sin(angle), Mathf.Cos(angle));
-                vh.AddVert(centre + direction * radius * InnerRadius, color, Vector2.zero);
-                vh.AddVert(centre + direction * radius, color, Vector2.zero);
-                if (i == steps) continue;
-                int index = i * 2;
-                vh.AddTriangle(index, index + 1, index + 3);
-                vh.AddTriangle(index, index + 3, index + 2);
+                m_ink = m_pose.color;
+                m_size = transform.localScale;
             }
+            m_face.overrideSprite = focused ? m_focusSprite : null;
+            m_pose.color = focused ? m_focusInk : m_ink;
+            transform.localScale = focused ? m_size * m_focusScale : m_size;
         }
     }
 }

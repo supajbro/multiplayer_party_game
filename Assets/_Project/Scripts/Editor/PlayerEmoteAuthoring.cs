@@ -4,10 +4,8 @@ using System.IO;
 using System.Linq;
 using CouchGuys.Player;
 using CouchGuys.UI;
-using TMPro;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace CouchGuys.Editor
@@ -118,19 +116,7 @@ namespace CouchGuys.Editor
                 Set(controller, "m_playback", playback);
                 SetArray(controller, "m_definitions", definitions);
                 var wheel = AssetDatabase.LoadAssetAtPath<EmoteWheelView>("Assets/_Project/Prefabs/UI/EmoteWheel.prefab");
-                if (wheel == null) wheel = BuildWheel();
-                else
-                {
-                    GameObject contents = PrefabUtility.LoadPrefabContents("Assets/_Project/Prefabs/UI/EmoteWheel.prefab");
-                    try
-                    {
-                        bool changed = false;
-                        foreach (var sector in contents.GetComponentsInChildren<EmoteWheelSector>(true))
-                            if (sector.GetComponent<CanvasRenderer>() == null) { sector.gameObject.AddComponent<CanvasRenderer>(); changed = true; }
-                        if (changed) PrefabUtility.SaveAsPrefabAsset(contents, "Assets/_Project/Prefabs/UI/EmoteWheel.prefab");
-                    }
-                    finally { PrefabUtility.UnloadPrefabContents(contents); }
-                }
+                if (wheel == null) throw new FileNotFoundException("Restore the saved EmoteWheel prefab before binding player emotes.");
                 Set(controller, "m_wheelPrefab", wheel);
                 var networkObject = player.GetComponent<FishNet.Object.NetworkObject>();
                 var networkSerialized = new SerializedObject(networkObject);
@@ -225,57 +211,6 @@ namespace CouchGuys.Editor
         }
 
         private static Vector3 animatorDirection(Transform bone, float sign) => bone.root.right * sign;
-
-        private static EmoteWheelView BuildWheel()
-        {
-            var root = new GameObject("EmoteWheel", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            try
-            {
-                var canvas = root.GetComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 80;
-                var scaler = root.GetComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1920, 1080);
-                var view = root.AddComponent<EmoteWheelView>();
-                var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Project/Art/Fonts/Barlow_Semi_Condensed/BarlowSemiCondensed-Regular SDF.asset");
-                RectTransform Panel(string name, Transform parent, Vector2 size, Vector2 position)
-                {
-                    var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-                    rect.SetParent(parent, false); rect.sizeDelta = size; rect.anchoredPosition = position; return rect;
-                }
-                TMP_Text Label(string name, Transform parent, Vector2 size, Vector2 position, string value, float fontSize)
-                {
-                    var rect = Panel(name, parent, size, position);
-                    var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-                    text.font = font; text.text = value; text.fontSize = fontSize;
-                    text.fontStyle = FontStyles.Bold; text.alignment = TextAlignmentOptions.Center;
-                    text.raycastTarget = false; return text;
-                }
-                var shade = Panel("Backdrop", root.transform, Vector2.zero, Vector2.zero);
-                shade.anchorMin = Vector2.zero; shade.anchorMax = Vector2.one;
-                var image = shade.gameObject.AddComponent<Image>(); image.color = new Color(.015f, .025f, .05f, .55f); image.raycastTarget = false;
-                var wheel = Panel("Wheel", root.transform, new Vector2(620, 620), Vector2.zero);
-                var segments = new EmoteWheelSector[6]; var labels = new TMP_Text[6];
-                for (int i = 0; i < 6; i++)
-                {
-                    var rect = Panel("Segment " + (i + 1), wheel, new Vector2(620, 620), Vector2.zero);
-                    segments[i] = rect.gameObject.AddComponent<EmoteWheelSector>();
-                    segments[i].Segment = i; segments[i].raycastTarget = false;
-                    float a = i * Mathf.PI / 3;
-                    labels[i] = Label("Label " + (i + 1), wheel, new Vector2(175, 110),
-                        new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * 226, Names[i], 23);
-                }
-                var title = Label("Selected Name", wheel, new Vector2(250, 75), new Vector2(0, 28), "EMOTES", 29);
-                title.color = new Color(1, .66f, .08f);
-                var preview = Label("Preview Label", wheel, new Vector2(245, 80), new Vector2(0, -45), "Point to select", 21);
-                Label("Header", root.transform, new Vector2(700, 70), new Vector2(0, 390), "COUCH GUYS  /  EMOTES", 44);
-                Label("Instructions", root.transform, new Vector2(900, 60), new Vector2(0, -380), "HOLD B  •  POINT TO SELECT  •  RELEASE TO PLAY\nCentre / outside to cancel", 24);
-                Set(view, "m_wheel", wheel); SetArray(view, "m_segments", segments); SetArray(view, "m_labels", labels);
-                Set(view, "m_name", title); Set(view, "m_preview", preview);
-                return PrefabUtility.SaveAsPrefabAsset(root, "Assets/_Project/Prefabs/UI/EmoteWheel.prefab").GetComponent<EmoteWheelView>();
-            }
-            finally { Object.DestroyImmediate(root); }
-        }
 
         private static void Set(Object target, string name, Object value)
         {

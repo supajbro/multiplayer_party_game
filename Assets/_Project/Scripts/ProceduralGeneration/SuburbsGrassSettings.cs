@@ -40,7 +40,7 @@ namespace CouchGuys.ProceduralGeneration
         [Header("Suburbs outside fenced yards")]
         [SerializeField] private bool m_roughGrass;
         [SerializeField, Range(.55f, 1.5f)] private float m_roughSpacing = .72f;
-        [SerializeField, Range(15f, 120f)] private float m_roughDistance = 85f;
+        [SerializeField, Range(15f, 250f)] private float m_roughDistance = 180f;
         [SerializeField, Range(.4f, 2f)] private float m_recoverySeconds = 1.25f;
         [Tooltip("Radius in metres of the air pushed out beneath a hovering player.")]
         [SerializeField, Range(.4f, 2.5f)] private float m_hoverRadius = 1.35f;
@@ -50,6 +50,9 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField] private Mesh m_meadowBlades;
         [SerializeField] private Mesh m_meadowDistance;
         [SerializeField] private Mesh m_meadowHorizon;
+        [Tooltip("Sparse clumps for ranges over 85 metres. Leave empty for the original three levels.")]
+        [SerializeField] private Mesh m_meadowDistant;
+        public Mesh MeadowDistant => m_meadowDistant;
         [SerializeField] private Color m_rootTint = new Color(.105f, .246f, .099f);
         [SerializeField] private Color m_tipTint = new Color(.63f, .79f, .25f);
         public Mesh MeadowBlades => m_meadowBlades;

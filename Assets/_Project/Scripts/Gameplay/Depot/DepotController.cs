@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CouchGuys.Gameplay.Couch;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Networking;
 using CouchGuys.Player;
@@ -199,6 +200,8 @@ namespace CouchGuys.Gameplay.Depot
 
         [Header("Doors")]
         [SerializeField] private Transform m_entranceDetectionCentre;
+        [SerializeField, Min(0.5f), Tooltip("Distance past the sliding doors that the Wheelie and trailing edge of its couch must clear before turning.")]
+        private float m_courierExitClearance = 2.4f;
         [SerializeField, Min(1f)] private float m_entranceDetectionRadius = 4.5f;
         [SerializeField, Min(0.1f)] private float m_entranceOpeningSpeed = 1.4f;
         [SerializeField, Min(0.1f)] private float m_entranceClosingSpeed = 1f;
@@ -337,6 +340,51 @@ namespace CouchGuys.Gameplay.Depot
             Vector3 entrance = m_entranceDetectionCentre.position;
             entrance.y = m_deliveryNpc.position.y;
             return entrance + transform.forward * (inside ? 2.5f : -2.5f);
+        }
+
+        internal Vector3 CourierCarryTarget(Vector3 carrier, CouchCarryController couch, Vector3 goal)
+        {
+            if (m_entranceDetectionCentre == null || m_deliveryNpc == null || IsInsideDepot(goal))
+                return CourierRouteTarget(couch.transform.position, goal);
+
+            Vector3 entrance = m_entranceDetectionCentre.position;
+            entrance.y = m_deliveryNpc.position.y;
+            Vector3 forward = transform.forward;
+            Vector3 centre = couch.transform.position;
+            float depth = Vector3.Dot(centre - entrance, forward);
+            if (!IsInsideDepot(centre) && !IsInsideDepot(carrier))
+            {
+                // Only constrain the exit lane, never a later trip alongside the depot.
+                if (depth < 0f || Mathf.Abs(Vector3.Dot(centre - entrance, transform.right)) > m_entranceDetectionRadius)
+                    return goal;
+                Bounds hull = couch.CargoBounds;
+                Transform cargo = couch.transform;
+                Vector3 localAxis = cargo.localToWorldMatrix.transpose.MultiplyVector(forward);
+                float halfDepth = Vector3.Dot(hull.extents, Abs(localAxis));
+                float trailingEdge = Vector3.Dot(cargo.TransformPoint(hull.center) - entrance, forward) - halfDepth;
+                if (trailingEdge >= m_courierExitClearance &&
+                    Vector3.Dot(carrier - entrance, forward) >= m_courierExitClearance)
+                    return goal;
+            }
+
+            // CarryTo steers the couch centre. Aim the midpoint of the pair through the
+            // opening so an offset grip doesn't drag the Wheelie into the doorframe.
+            float offset = Vector3.Dot(carrier - centre, transform.right) * .5f;
+            float alignment = Mathf.InverseLerp(-2f, 0f, depth);
+            return entrance + forward * Mathf.Max(2.5f, depth + 1.5f)
+                - transform.right * (Mathf.Clamp(offset, -.85f, .85f) * alignment);
+        }
+
+        internal bool TryGetCourierPassage(Vector3 carrier, Vector3 centre, out Vector3 entrance)
+        {
+            entrance = default;
+            if (m_entranceDetectionCentre == null || m_exitDoor == null || m_exitDoor.Progress < .9f)
+                return false;
+            entrance = m_entranceDetectionCentre.position;
+            Vector3 offset = centre - entrance;
+            return Vector3.Dot(offset, transform.forward) >= -1.5f &&
+                Mathf.Abs(Vector3.Dot(offset, transform.right)) <= m_entranceDetectionRadius &&
+                Vector3.Dot(carrier - entrance, transform.forward) >= -m_entranceDetectionRadius;
         }
 
         internal Vector3 DispatcherApproach(Vector3 dispatcherPosition)

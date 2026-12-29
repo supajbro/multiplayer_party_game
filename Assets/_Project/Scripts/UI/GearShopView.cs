@@ -147,7 +147,8 @@ namespace CouchGuys.UI
                 if (m_selected == null || m_filtered[i].Title == selectedTitle) m_selected = m_rows[i];
                 if (m_filtered[i].Title == selectedTitle) selectedTitle = null;
             }
-            m_weaponsUnderline.SetActive(!m_singleCategory && m_tab == 0);m_itemsUnderline.SetActive(!m_singleCategory && m_tab == 1);
+            m_weaponsUnderline.SetActive(m_tab == 0 && (!m_singleCategory || HasPreview));
+            m_itemsUnderline.SetActive(!m_singleCategory && m_tab == 1);
             m_note.text = m_singleCategory ? m_categoryNote : m_tab == 0 ? m_weaponNote : m_itemNote;
             if (m_singleCategory && m_catalogueCount != null) m_catalogueCount.text = $"{m_filtered.Count} VEHICLES";
             m_empty.SetActive(m_filtered.Count == 0);
@@ -164,12 +165,13 @@ namespace CouchGuys.UI
         {
             if (m_singleCategory)
             {
+                var buy = m_buy != null && m_buy.interactable ? m_buy : null;
                 for(int i=0;i<m_filtered.Count;i++)
                     m_rows[i].Button.navigation=new Navigation{mode=Navigation.Mode.Explicit,
                         selectOnUp=i>0?m_rows[i-1].Button:null,
-                        selectOnDown=i+1<m_filtered.Count?m_rows[i+1].Button:m_buy.interactable?m_buy:null,
-                        selectOnRight=m_buy.interactable?m_buy:null};
-                m_buy.navigation=new Navigation{mode=Navigation.Mode.Explicit,
+                        selectOnDown=i+1<m_filtered.Count?m_rows[i+1].Button:buy,
+                        selectOnRight=buy};
+                if (m_buy != null) m_buy.navigation=new Navigation{mode=Navigation.Mode.Explicit,
                     selectOnUp=m_selected!=null?m_selected.Button:null,selectOnLeft=m_selected!=null?m_selected.Button:null};
                 return;
             }
@@ -208,6 +210,7 @@ namespace CouchGuys.UI
                 m_effect.text = (m_tab == 1 ? option.Description : option.Price) ?? string.Empty;
                 m_effect.color = m_tab == 0 && option.VisualState == DialogueShopVisualState.Unaffordable
                     ? m_errorColor : m_effectColor;
+                if (m_singleCategory) m_note.text = option.Description ?? string.Empty;
                 m_note.enabled = m_selected != null;
                 if (m_unavailable != null)
                 {
@@ -309,7 +312,7 @@ namespace CouchGuys.UI
                 string.IsNullOrWhiteSpace(reason) ? "Purchase failed" : reason;
             m_debit.text = success && price > 0 ? $"-${(long)price * m_quantity:N0}" : string.Empty;
             m_debit.alpha = 1;
-            if (weapon == (m_tab == 0))
+            if (m_singleCategory || weapon == (m_tab == 0))
             {
                 int index = m_filtered.FindIndex(option => option.Title == title);
                 if (index >= 0) m_rows[index].FlashResult(success, m_errorColor);

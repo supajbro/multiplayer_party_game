@@ -1,5 +1,6 @@
 using CouchGuys.Gameplay.Couch;
 using CouchGuys.Gameplay.Delivery;
+using CouchGuys.Gameplay.Depot;
 using CouchGuys.Gameplay.Enemies;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Networking;
@@ -30,6 +31,7 @@ namespace CouchGuys.Player
         private Vector3 m_lastWalkPosition;
         private float m_checkProgressAt;
         private Vector3 m_waypoint;
+        private bool m_clearedDepot;
         internal bool IsCourier => m_courier.Value;
 
         private void UpdateChant()
@@ -111,7 +113,7 @@ namespace CouchGuys.Player
             {
                 var destination = manager.GetDestination(job.DestinationIndex);
                 if (destination != null && destination.DropPosition != null)
-                    CarryTo(manager.CourierRouteTarget(couch.transform.position, destination.DropPosition.position));
+                    CarryTo(manager.CourierDepot, destination.DropPosition.position);
                 else ReleaseCarryServer();
             }
             else if (!couch.IsLoaded && couch.IsPickupAvailable) ApproachGrip(couch);
@@ -166,7 +168,7 @@ namespace CouchGuys.Player
             WalkTo(nearest != null ? nearest.transform.position : couch.transform.position);
         }
 
-        private void CarryTo(Vector3 goal)
+        private void CarryTo(DepotController depot, Vector3 goal)
         {
             // Steer the couch centre, not the offset grip. The hull needs more room
             // at doorways and corners than the small Wheelie navigation agent.
@@ -174,6 +176,14 @@ namespace CouchGuys.Player
             Vector3 centre = couch.transform.position;
             if (Time.time >= m_nextDestination)
             {
+                // A turn can swing the grip back across the clearance margin. Once the
+                // pair has exited, don't pull it back to the door on the next replan.
+                if (!m_clearedDepot && depot != null)
+                {
+                    Vector3 target = depot.CourierCarryTarget(transform.position, couch, goal);
+                    m_clearedDepot = target == goal;
+                    goal = target;
+                }
                 m_nextDestination = Time.time + m_settings.DestinationUpdateInterval;
                 Vector3[] corners = null;
                 if (m_couchNavigation != null)
@@ -191,7 +201,39 @@ namespace CouchGuys.Player
                         if (Vector3.ProjectOnPlane(corners[i] - centre, Vector3.up).sqrMagnitude > .64f)
                         { m_waypoint = corners[i]; break; }
             }
+            if (!m_clearedDepot && depot != null &&
+                depot.TryGetCourierPassage(transform.position, centre, out Vector3 entrance))
+            {
+                CrossEntrance(couch, depot.transform, entrance);
+                return;
+            }
             TickCarryMovement(Vector3.ProjectOnPlane(m_waypoint - centre, Vector3.up).normalized);
+        }
+
+        private void CrossEntrance(CouchCarryController couch, Transform depot, Vector3 entrance)
+        {
+            // The normal grip correction pushes out along the couch's rotated end.
+            // At a jamb that can pin the carrier against the wall while the couch
+            // keeps going. Steer the agent down the opening independently instead.
+            Vector3 right = depot.right, forward = depot.forward;
+            Vector3 offset = transform.position - entrance;
+            float lateral = Vector3.Dot(offset, right);
+            float depth = Vector3.Dot(offset, forward);
+            Vector3 cargo = couch.transform.position - entrance;
+            float lead = Vector3.Dot(cargo, forward) - depth;
+            // Stay behind the load if it catches on a post or another carrier.
+            bool besideFrame = Mathf.Abs(lateral) > .8f && depth < 0f;
+            float advance = besideFrame ? 0f : Mathf.Clamp01(lead - PlayerCouchCarrier.CarryDistance);
+            Vector3 movement = -right * lateral + forward * advance;
+            float step = couch.GetConfiguredCarrierMoveSpeedServer() * Time.deltaTime;
+            m_agent.nextPosition = transform.position;
+            m_agent.Move(Vector3.ClampMagnitude(movement, 1f) * step);
+            transform.position = m_agent.nextPosition;
+
+            // Let the carrier catch up before asking the physical couch to advance.
+            m_carryIntent = Vector3.ClampMagnitude(forward * Mathf.Clamp01(2.5f - lead)
+                - right * Vector3.Dot(cargo, right), 1f);
+            TurnTowards(couch.transform.position - transform.position);
         }
 
         private bool ThreatensJob(ThiefHealth thief, CouchCarryController couch)

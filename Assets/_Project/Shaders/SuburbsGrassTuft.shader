@@ -9,6 +9,10 @@ Shader "Couch Guys/Suburbs Grass Tuft"
         _WindSpeed("Wind Speed", Float) = 0.65
         _DrawDistance("Draw Distance", Float) = 42
         [HideInInspector] _GrassBand("LOD fade in and out", Vector) = (-2,-1,65,85)
+        [HideInInspector] _LawnMask("Lawn mask", 2D) = "black" {}
+        [HideInInspector] _LawnMaskBounds("Mask bounds", Vector) = (0,0,0,0)
+        [HideInInspector] _DryRoot("Dry root", Color) = (.25,.34,.08,1)
+        [HideInInspector] _DryTip("Dry tip", Color) = (.68,.62,.28,1)
         _Meadow("Exterior meadow", Float) = 0
         _FadeHeight("Distance Fade Sink Height", Float) = 0.5
     }
@@ -31,7 +35,10 @@ Shader "Couch Guys/Suburbs Grass Tuft"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            TEXTURE2D(_LawnMask); SAMPLER(sampler_LawnMask);
             CBUFFER_START(UnityPerMaterial)
+                float4 _LawnMaskBounds;
+                half4 _DryRoot, _DryTip;
                 half4 _BaseColor;
                 half4 _TipColor;
                 half _WindEnabled;
@@ -95,7 +102,7 @@ Shader "Couch Guys/Suburbs Grass Tuft"
             }
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float2 phase : TEXCOORD1; float2 root : TEXCOORD2; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half3 normalWS : TEXCOORD1; half height : TEXCOORD2; half fogFactor : TEXCOORD3; half3 tint : COLOR; half2 detail : TEXCOORD4; float2 fade : TEXCOORD5; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; half3 normalWS : TEXCOORD1; half height : TEXCOORD2; half fogFactor : TEXCOORD3; half3 tint : COLOR; half3 detail : TEXCOORD4; float2 fade : TEXCOORD5; };
             Varyings Vert(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
@@ -109,6 +116,23 @@ Shader "Couch Guys/Suburbs Grass Tuft"
                 // UV1.y identifies stems (1/2), seed heads (3), petals (4) and centres (5).
                 float kind = input.phase.y * _Meadow;
                 float patchSeed = frac(52.982 * frac(dot(anchor.xz, float2(.06711,.005838))));
+                // Use the same world-space tint for every blade and every LOD of a clump.
+                float2 maskUV = (anchor.xz - _LawnMaskBounds.xy) * _LawnMaskBounds.zw;
+                half dry = _Meadow > .5 ? SAMPLE_TEXTURE2D_LOD(_LawnMask, sampler_LawnMask, maskUV, 0).b : 0;
+                dry = saturate(dry * (.78 + .55 * patchSeed));
+                // Distant clumps need only a silhouette, a height gradient and fog.
+                if (_Meadow > 1.5)
+                {
+                    output.positionCS = d <= _GrassBand.x || d >= _GrassBand.w
+                        ? float4(0,0,-1,1) : TransformWorldToHClip(positionWS);
+                    output.positionWS = positionWS;
+                    output.normalWS = half3(0,1,0);
+                    output.height = input.uv.y;
+                    output.tint = input.color.rgb * (.84 + patchSeed * .32);
+                    output.detail = half3(input.uv.x, input.phase.x, dry);
+                    output.fogFactor = ComputeFogFactor(output.positionCS.z);
+                    return output;
+                }
                 bool hidden = false;
                 if (_Meadow > .5)
                 {
@@ -137,7 +161,7 @@ Shader "Couch Guys/Suburbs Grass Tuft"
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.height = lerp(input.uv.y, sqrt(input.uv.y), pressure);
                 output.tint = input.color.rgb * lerp(1, .84 + patchSeed * .32, _Meadow);
-                output.detail = half2(input.uv.x, kind);
+                output.detail = half3(input.uv.x, kind, dry);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
@@ -151,6 +175,16 @@ Shader "Couch Guys/Suburbs Grass Tuft"
                     if (noise >= input.fade.x || noise < input.fade.y) discard;
                 }
                 else clip(_DrawDistance - distance(_WorldSpaceCameraPos, input.positionWS));
+                if (_Meadow > 1.5)
+                {
+                    // Cut narrow, staggered blades into each broad triangle without extra vertices.
+                    float blade = input.detail.x * 7.0 + input.detail.y + input.height * .45;
+                    half ridge = 1 - abs(frac(blade) * 2 - 1);
+                    clip(ridge - smoothstep(.08, .95, input.height) * .72);
+                    half3 distant = lerp(_BaseColor.rgb, _TipColor.rgb, input.height * input.height);
+                    distant = lerp(distant, lerp(_DryRoot.rgb, _DryTip.rgb, input.height), input.detail.z);
+                    return half4(MixFog(distant * (.62 + .31 * ridge) * input.tint * GetMainLight().color, input.fogFactor), 1);
+                }
                 half3 normalWS = normalize(input.normalWS);
                 Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half lightTerm = lerp(0.78h, 1.0h, abs(dot(normalWS, mainLight.direction))) * lerp(0.62h,1.0h,mainLight.shadowAttenuation);
@@ -161,6 +195,8 @@ Shader "Couch Guys/Suburbs Grass Tuft"
                     half3 mid = half3(.05,.214,.037);
                     half3 leaf = lerp(_BaseColor.rgb, mid, smoothstep(0,.68,h));
                     leaf = lerp(leaf, _TipColor.rgb, smoothstep(.52,1,h));
+                    half3 straw = lerp(_DryRoot.rgb, _DryTip.rgb, smoothstep(.08,.95,h));
+                    leaf = lerp(leaf, straw, input.detail.z);
                     half ridge = 1 - abs(2 * input.detail.x - 1);
                     half3 lit = mainLight.color * lightTerm;
                     colour = leaf * input.tint * (.78 + .29 * ridge) * (lit + half3(.12,.16,.10));

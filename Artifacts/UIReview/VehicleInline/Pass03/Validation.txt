@@ -1,0 +1,25 @@
+PASS Vehicle shop excludes the Flame Couch
+PASS Initial focus selects Sled
+PASS Saved UI has no missing components
+PASS Saved graphics all have CanvasRenderers
+PASS Vehicle catalogue has no artificial category tabs
+PASS Catalogue count is bound to current options
+PASS Both audio cues are bound
+PASS Inline preview and row purchase layout
+PASS All regular vehicles fit
+PASS Sled has an untinted saved preview
+PASS Magnetic Hoverboard has an untinted saved preview
+PASS Hover Truck has an untinted saved preview
+PASS Vehicles are ordered by actual numeric price
+PASS Controller navigation reaches Magnetic Hoverboard
+PASS Preview follows controller focus
+PASS Selected vehicle preview matches row
+PASS Submit purchases once
+PASS No blocking confirmation
+PASS Debit and success check
+PASS Receipt clears and cash settles while paused
+PASS Insufficient funds rejected inline
+PASS Spawn failure shows reason without debit
+PASS Empty catalogue clears selection
+PASS Weapon terminal retains its separate GearShop prefab
+PASS Gear shop retains its existing two-tab configuration

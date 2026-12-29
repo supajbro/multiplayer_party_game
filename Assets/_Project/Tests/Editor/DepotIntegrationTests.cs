@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using CouchGuys.Gameplay.Couch;
 using CouchGuys.Gameplay.Depot;
 using CouchGuys.Player;
 using CouchGuys.ProceduralGeneration;
@@ -105,6 +106,50 @@ namespace CouchGuys.Tests.Editor
                 Assert.That(depot.ShouldOpenAutomaticEntrance(),Is.False);
             }
             finally { Object.DestroyImmediate(player); Dispose(root); }
+        }
+
+        [TestCase(0f)]
+        [TestCase(90f)]
+        public void CourierWaitsForCarrierAndCouchToClearSuburbsEntrance(float yaw)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var region = AssetDatabase.LoadAssetAtPath<RegionDefinition>("Assets/_Project/Settings/Regions/Region_Suburbs.asset");
+            var root = Object.Instantiate(region.StartingAreaPrefab);
+            var cargo = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Couch.prefab"));
+            try
+            {
+                root.transform.SetPositionAndRotation(new Vector3(31, 2, -42), Quaternion.Euler(0, yaw, 0));
+                var depot = root.GetComponent<DepotController>();
+                var couch = cargo.GetComponent<CouchCarryController>();
+                var entrance = (Transform)typeof(DepotController).GetField("m_entranceDetectionCentre", flags).GetValue(depot);
+                var route = typeof(DepotController).GetMethod("CourierCarryTarget", flags);
+                Vector3 forward = root.transform.forward, right = root.transform.right;
+                Vector3 origin = entrance.position, goal = origin + right * 30f;
+                cargo.transform.rotation = root.transform.rotation * Quaternion.Euler(0, 90, 0);
+                typeof(CouchCarryController).GetField("m_cargoBounds", flags).SetValue(couch,
+                    new Bounds(Vector3.zero, new Vector3(3f, 1f, 1f)));
+                Vector3 Target(Vector3 carrier) => (Vector3)route.Invoke(depot, new object[] { carrier, couch, goal });
+
+                var passage = typeof(DepotController).GetMethod("TryGetCourierPassage", flags);
+                object[] jam = { origin + right * 2.25f - forward * .9f, origin + forward * .9f, null };
+                depot.ApplyDoorStates(false, false, true);
+                Assert.That(passage.Invoke(depot, jam), Is.False, "Never steer through a closed door.");
+                depot.ApplyDoorStates(true, false, true);
+                Assert.That(passage.Invoke(depot, jam), Is.True, "Recover a carrier stranded beside the right jamb.");
+                Assert.That(jam[2], Is.EqualTo(origin));
+
+                cargo.transform.position = origin + forward * 3.5f;
+                Vector3 target = Target(origin + right - forward * .5f);
+                Assert.That(Vector3.Dot(target - cargo.transform.position, forward), Is.Positive);
+                Assert.That(Vector3.Dot(target - origin, right), Is.Negative, "Allow room for the right-hand grip.");
+                cargo.transform.position = origin + forward * 2.2f;
+                Assert.That(Target(origin + forward * 3f), Is.Not.EqualTo(goal), "The trailing end still needs clearance.");
+                cargo.transform.position = origin + forward * 5f;
+                Assert.That(Target(origin + forward * 2.5f), Is.Not.EqualTo(goal), "Keep room for the turn past the outside wall.");
+                cargo.transform.position = origin + forward * 7.5f;
+                Assert.That(Target(origin + forward * 6f), Is.EqualTo(goal));
+            }
+            finally { Object.DestroyImmediate(cargo); Dispose(root); }
         }
 
         [MenuItem("Couch Guys/Run Depot Checks %#&t")]
