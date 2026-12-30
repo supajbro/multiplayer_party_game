@@ -1,0 +1,1 @@
+PASS: serialized references, hidden startup, key/action split, latest label, progress clamp, hide reversal, keyless feedback, completed hide; rendered 1920x1080, 1280x720, 1440x1080, 2560x1080. Six gesture and five dock checks passed.

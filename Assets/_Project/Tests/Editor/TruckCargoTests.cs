@@ -138,6 +138,58 @@ namespace CouchGuys.Tests.Editor
             Assert.That(Physics.GetIgnoreCollision(m_body, obstacle), Is.False);
         }
 
+        [Test]
+        public void ClientCanPreviewFreeDockAcrossBedAtRangeBoundary()
+        {
+            var hover = ScriptableObject.CreateInstance<HoverTruckSettings>();
+            var driving = ScriptableObject.CreateInstance<TruckSettings>();
+            var network = m_truck.GetComponent<NetworkObject>();
+            var id = typeof(NetworkObject).GetProperty("ObjectId");
+            var inactive = typeof(NetworkObject).GetProperty("IsDeinitializing", Private);
+            try
+            {
+                Set(m_truck, "m_hoverSettings", hover);
+                Set(m_truck, "m_settings", driving);
+                Set(m_truck, "m_cargoPoints", new[] { m_truck.transform, Create("Far dock", Origin + Vector3.right * 4f).transform });
+                // Simulate the replicated slot list without an active server.
+                var slots = new FishNet.Object.Synchronizing.SyncList<NetworkObject>();
+                typeof(TruckController).GetField("m_loadedCouches", Private | BindingFlags.Public).SetValue(m_truck, slots);
+                slots.Collection.Add(network);
+                slots.Collection.Add(null);
+                id.SetValue(network, 42);
+                inactive.SetValue(network, false);
+                var query = typeof(TruckController).GetMethod("FindMagneticDock", Private);
+                object[] args = { Origin - Vector3.right * 10f, 0f, -1 };
+                Assert.That(query.Invoke(m_truck, args), Is.True);
+                Assert.That(args[2], Is.EqualTo(1));
+                slots.Collection[1] = network;
+                Assert.That(query.Invoke(m_truck, args), Is.True);
+                Assert.That(args[2], Is.EqualTo(-1));
+                args[0] = Origin - Vector3.right * 10.1f;
+                Assert.That(query.Invoke(m_truck, args), Is.False);
+            }
+            finally
+            {
+                inactive.SetValue(network, true);
+                id.SetValue(network, NetworkObject.UNSET_OBJECTID_VALUE);
+                Object.DestroyImmediate(hover);
+                Object.DestroyImmediate(driving);
+            }
+        }
+
+        [TestCase(true, true, false, .39f, "Release")]
+        [TestCase(true, true, true, .39f, "Waiting")]
+        [TestCase(true, true, true, .4f, "Load")]
+        [TestCase(true, true, false, .42f, "Load")]
+        [TestCase(false, true, true, .41f, "Cancel")]
+        [TestCase(true, false, true, .4f, "Cancel")]
+        public void MagneticLoadGesture(bool inRange, bool free, bool held, float elapsed, string expected)
+        {
+            var resolve = typeof(CouchGuys.Player.PlayerCouchCarrier).GetMethod("ResolveLoadGesture",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(resolve.Invoke(null, new object[] { inRange, free, held, elapsed, .4f }).ToString(), Is.EqualTo(expected));
+        }
+
         private Pose FindPose()
         {
             object[] args = { m_couch, 0, Vector3.zero, Quaternion.identity };

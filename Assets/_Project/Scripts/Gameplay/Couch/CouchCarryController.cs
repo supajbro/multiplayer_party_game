@@ -1045,7 +1045,8 @@ namespace CouchGuys.Gameplay.Couch
             if (truckObject == null || !truckObject.TryGetComponent(out TruckController truck)) return;
             Transform point = truck.GetCargoPoint(cargoSlot);
             if (point == null) return;
-            BeginCargoTransition(AnimateIntoCargo(point, duration, truck.Settings.AutoPositionLoadedCouches));
+            BeginCargoTransition(AnimateIntoCargo(point, duration, truck.Settings.AutoPositionLoadedCouches,
+                truck.IsHoverTruck ? truck.HoverSettings : null));
         }
 
         [ObserversRpc(RunLocally = true)]
@@ -1060,8 +1061,9 @@ namespace CouchGuys.Gameplay.Couch
             m_cargoTransition = StartCoroutine(transition);
         }
 
-        private IEnumerator AnimateIntoCargo(Transform cargoPoint, float duration, bool autoPosition)
+        private IEnumerator AnimateIntoCargo(Transform cargoPoint, float duration, bool autoPosition, HoverTruckSettings hover)
         {
+            if (hover != null) CouchGuys.Feedback.InteractionAudioVoice.PlayClip(hover.LoadPull, transform.position, transform);
             SetCargoPhysics(true);
             transform.SetParent(null, true);
             Vector3 startPosition = transform.position;
@@ -1072,11 +1074,14 @@ namespace CouchGuys.Gameplay.Couch
                 elapsed += Time.deltaTime;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
                 transform.SetPositionAndRotation(
-                    Vector3.Lerp(startPosition, cargoPoint.position, t),
+                    Vector3.Lerp(startPosition, cargoPoint.position, t) +
+                        Vector3.up * (hover != null ? 4f * t * (1f - t) * hover.LoadArcHeight : 0f),
                     autoPosition ? Quaternion.Slerp(startRotation, cargoPoint.rotation, t) : startRotation);
                 yield return null;
             }
             if (cargoPoint != null) AttachToCargoPoint(cargoPoint, autoPosition);
+            if (hover != null && cargoPoint != null)
+                CouchGuys.Feedback.InteractionAudioVoice.PlayClip(hover.LoadLock, cargoPoint.position);
             m_cargoTransition = null;
         }
 

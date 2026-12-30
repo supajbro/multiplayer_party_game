@@ -23,6 +23,8 @@ namespace CouchGuys.Gameplay.Delivery
             m_worldHeight = Mathf.Max(.001f, ((RectTransform)transform).rect.height * transform.lossyScale.y);
         }
 
+        public void CenterText() => m_label.horizontalAlignment = HorizontalAlignmentOptions.Center;
+
         public void Show(string line)
         {
             m_label.text = line;
@@ -35,6 +37,13 @@ namespace CouchGuys.Gameplay.Delivery
             visibility = Mathf.SmoothStep(0f, 1f, visibility);
             m_group.alpha = visibility;
             m_content.localScale = m_authoredScale * Mathf.Lerp(0.92f, 1f, visibility);
+        }
+
+        public void Present(Camera camera, float age, float duration, float fadeSeconds)
+        {
+            float fade = Mathf.Min(Mathf.Max(.01f, fadeSeconds), duration * .5f);
+            SetProgress(Mathf.Min(age, duration - age) / fade);
+            Face(camera);
         }
 
         public void Face(Camera camera)

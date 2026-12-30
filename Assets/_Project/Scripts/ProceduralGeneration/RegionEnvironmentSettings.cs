@@ -280,6 +280,8 @@ namespace CouchGuys.ProceduralGeneration
         public GameObject PublicBin;
         public GameObject Mailbox;
         public GameObject FlowerCluster;
+        public GameObject LawnChampion;
+        public GameObject LawnChallenger;
         public GameObject Bush;
         public GameObject Fountain;
         public GameObject Statue;

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0666c378ae7196705f3b0719587c466, type: 3}
+  m_Name: NpcCashSettings
+  m_EditorClassIdentifier:
+  Bundle: {fileID: 4250483939942417765, guid: 1a6db7167b41eb2499c5821fb5e0ce84, type: 3}
+  PickupSound: {fileID: 8300000, guid: f0afc0bcd62d87e4d8ecd19043f8aec1, type: 3}
+  PickupRadius: 2
+  Lifetime: 30
+  JackpotPercent: 2
+  JackpotMultiplier: 5
+  Civilian: {Chance: 50, Minimum: 25, Maximum: 100}
+  Thief: {Chance: 80, Minimum: 75, Maximum: 200}
+  Armed: {Chance: 90, Minimum: 150, Maximum: 300}
+  Officer: {Chance: 75, Minimum: 100, Maximum: 250}
+  BaseballRobot: {Chance: 100, Minimum: 200, Maximum: 400}
+  Hoverboard: {Chance: 100, Minimum: 300, Maximum: 500}
+  Jetpack: {Chance: 100, Minimum: 400, Maximum: 750}
+  Boss: {Chance: 100, Minimum: 1000, Maximum: 2500}
+  Voice: {fileID: 8200000, guid: 8d6f218ffe3af513b0e594741f024229, type: 3}

@@ -142,6 +142,8 @@ namespace CouchGuys.Gameplay.Delivery
             m_chapterManager ??= GetComponent<SuburbsChapterManager>();
             m_shopCatalogue ??= Resources.Load<ShopCatalogue>("Shop/DeliveryManagerShop");
             m_gameFeel ??= Resources.Load<CouchGuys.Feedback.GameFeelSettings>("Feedback/GameFeel");
+            m_cashSettings ??= Resources.Load<NpcCashSettings>("NpcCashSettings");
+            m_cashDrops.OnChange += CashChanged;
             m_currency.OnChange += OnCurrencyChanged;
             m_state.OnChange += OnStateChanged;
             m_objectiveStep.OnChange += OnObjectiveStepChanged;
@@ -156,6 +158,8 @@ namespace CouchGuys.Gameplay.Delivery
         {
             ClearHousePings();
             m_deliveries.OnChange -= OnDeliveriesChanged;
+            ClearCashViews();
+            m_cashDrops.OnChange -= CashChanged;
             m_currency.OnChange -= OnCurrencyChanged;
             m_state.OnChange -= OnStateChanged;
             m_objectiveStep.OnChange -= OnObjectiveStepChanged;
@@ -186,6 +190,7 @@ namespace CouchGuys.Gameplay.Delivery
         public override void OnStopClient()
         {
             ClearHousePings();
+            ClearCashViews();
             base.OnStopClient();
         }
 
@@ -234,6 +239,7 @@ namespace CouchGuys.Gameplay.Delivery
         private void Update()
         {
             using var performanceScope = CouchGuys.Networking.PerformanceWorkload.Measure(CouchGuys.Networking.PerformanceWorkload.SystemId.DeliveryUpdate, Time.frameCount);
+            TickCash();
             UpdateFlameCouchShowcase();
             RefreshHousePings();
             if (IsServerInitialized)
@@ -922,6 +928,7 @@ namespace CouchGuys.Gameplay.Delivery
         private void OnRegionClearing(NeighbourhoodGenerator generator)
         {
             ClearHousePings();
+            if (IsServerInitialized) m_cashDrops.Clear();
             if (IsServerInitialized) EndCourierDialogue();
             m_courierElapsed = 0f;
             if (IsServerInitialized && m_courierReward != null && m_courierReward.IsSpawned)
@@ -1177,6 +1184,7 @@ namespace CouchGuys.Gameplay.Delivery
         {
             if (IsServerStarted)
             {
+                m_cashDrops.Clear();
                 ClearDeliveriesServer();
                 ClearGetawaysServer();
                 ClearRecipientsServer();

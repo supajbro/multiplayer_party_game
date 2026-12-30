@@ -124,7 +124,11 @@ namespace CouchGuys.UI
             if (m_source != null && m_click != null)
             {
                 float variation = Mathf.Clamp(m_pitchVariation, 0f, 0.1f);
-                m_source.pitch = UnityEngine.Random.Range(1f - variation, 1f + variation);
+                float offset = UnityEngine.Random.Range(-variation, variation);
+                // Move near-repeats into the other half of the allowed pitch range.
+                if (Mathf.Abs(1f + offset - m_source.pitch) < variation * 0.25f)
+                    offset += offset < 0f ? variation : -variation;
+                m_source.pitch = 1f + offset;
                 m_source.PlayOneShot(m_click, m_clickVolume * GameSettings.UiGain);
             }
         }

@@ -14,6 +14,13 @@ namespace CouchGuys.Gameplay.Vehicles
         [Min(0f)] public float AngularDamping = 5f;
         public LayerMask GroundMask = ~0;
 
+        [Header("Magnetic loading")]
+        [Min(.1f)] public float LoadRange = 10f;
+        [Min(.05f)] public float LoadHoldSeconds = .4f;
+        [Min(0)] public float LoadArcHeight = 2f;
+        public AudioClip LoadPull;
+        public AudioClip LoadLock;
+
         [Header("Presentation")]
         [Range(0f, 15f)] public float Banking = 5f;
         [Min(0f)] public float BobAmplitude = .035f;

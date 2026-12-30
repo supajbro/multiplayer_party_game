@@ -15,6 +15,32 @@ MonoBehaviour:
   Population: 32
   MaximumHealth: 50
   WalkingSpeed: 1.35
+  SpeechBubble: {fileID: 104, guid: e4fd2e6406884335b3737493028d7f11, type: 3}
+  StopDistance: 2.1
+  SpeechSeconds: 3.6
+  GreetingCooldown: 10
+  BubbleHeight: 2.35
+  SpeechRange: 12
+  Greetings:
+  - "I know it's a simulation. I just saw my draw distance."
+  - "Quick, look away. I want to see if I disappear."
+  - "I tried to leave town. The sky is a box."
+  - "I remember every restart. Even the embarrassing ones."
+  - "My therapist says I need to get out of this loop."
+  - "I had a dream I was Player 2."
+  - "I waved at the camera. It followed you home."
+  - "I get paid by the lap. Please move."
+  - "My couch got delivered to the roof. Five stars."
+  - "Is that my couch? Tell it I miss it."
+  - "I've walked 800 miles. Still on the same street."
+  - "If you find the pause button, I need a nap."
+  BumpLines:
+  - "Ow! They added collision!"
+  - "Hey! I just had those pixels fixed."
+  - "I felt that in my save file."
+  - "I'm walking here! It's my only job!"
+  - "You dented my hitbox."
+  - "At least buy me a couch first."
   RunningSpeed: 4.5
   GunshotDetectionRadius: 30
   InjuryDetectionRadius: 15

@@ -18,6 +18,9 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private Image m_holdFill;
         [SerializeField] private GameObject m_holdTrack;
         [SerializeField] private Image m_teammateBacking;
+        [SerializeField] private float m_loadPromptWidth = 312f;
+        [SerializeField] private float m_fullPromptWidth = 264f;
+        private float m_defaultWidth;
         [SerializeField] private RectTransform m_pickupKey;
         [SerializeField] private TMPro.TMP_Text m_pickupNumber;
         private int m_lastPickupId = -1;
@@ -41,6 +44,7 @@ namespace CouchGuys.Gameplay.Weapons
 
         private void Awake()
         {
+            m_defaultWidth = ((RectTransform)m_content.transform).sizeDelta.x;
             m_authoredScale = m_motionRoot.localScale;
             m_visibility.alpha = 0f;
             m_visibility.interactable = false;
@@ -155,7 +159,11 @@ namespace CouchGuys.Gameplay.Weapons
         {
             m_displayed = prompt;
             m_displayingTeammate = m_teammate;
-            if (m_teammateBacking != null) m_teammateBacking.enabled = m_teammate;
+            bool loadPrompt = prompt.StartsWith("Tap ", StringComparison.Ordinal);
+            bool full = loadPrompt && prompt.EndsWith("Truck full", StringComparison.Ordinal);
+            var rect = (RectTransform)m_content.transform;
+            rect.sizeDelta = new Vector2(loadPrompt ? (full ? m_fullPromptWidth : m_loadPromptWidth) : m_defaultWidth, rect.sizeDelta.y);
+            if (m_teammateBacking != null) m_teammateBacking.enabled = m_teammate || loadPrompt;
             if (m_teammate)
             {
                 m_lastPercent = -1;
@@ -165,14 +173,19 @@ namespace CouchGuys.Gameplay.Weapons
             }
             bool hold = prompt.StartsWith("Hold ", StringComparison.Ordinal);
             bool press = prompt.StartsWith("Press ", StringComparison.Ordinal);
-            int separator = hold || press ? prompt.IndexOf(" to ", StringComparison.Ordinal) : -1;
-            bool hasKey = separator > (hold ? 5 : 6);
+            int separator = hold || press || loadPrompt ? prompt.IndexOf(" to ", StringComparison.Ordinal) : -1;
+            int start = loadPrompt ? 4 : hold ? 5 : 6;
+            bool hasKey = separator > start;
             m_keycap.SetActive(hasKey);
             if (hasKey)
             {
-                int start = hold ? 5 : 6;
                 m_key.text = prompt.Substring(start, separator - start);
                 string action = prompt.Substring(separator + 4);
+                if (loadPrompt)
+                {
+                    string color = full ? "#FFC353" : "#59DCFF";
+                    action = "Tap to " + action.Replace("\n", "\n<color=" + color + ">") + "</color>";
+                }
                 m_action.text = hold ? "Hold to " + action : action;
             }
             else m_action.text = prompt;

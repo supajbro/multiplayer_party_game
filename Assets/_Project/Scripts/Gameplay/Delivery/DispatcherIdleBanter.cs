@@ -130,9 +130,7 @@ namespace CouchGuys.Gameplay.Delivery
         private void LateUpdate()
         {
             if (!m_visible || m_camera == null) return;
-            float fade = Mathf.Min(Mathf.Max(0.01f, m_fadeSeconds), (m_hideAt - m_startedAt) * 0.5f);
-            m_bubble.SetProgress(Mathf.Min((Time.time - m_startedAt) / fade, (m_hideAt - Time.time) / fade));
-            m_bubble.Face(m_camera);
+            m_bubble.Present(m_camera, Time.time - m_startedAt, m_hideAt - m_startedAt, m_fadeSeconds);
         }
 
         private void Hide()

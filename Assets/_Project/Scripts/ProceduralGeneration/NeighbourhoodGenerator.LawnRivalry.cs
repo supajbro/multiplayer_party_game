@@ -45,8 +45,8 @@ namespace CouchGuys.ProceduralGeneration
                 b = q;
             }
             if (winner < 0) return;
-            var champion = Resources.Load<GameObject>("LawnRivalry/Champion");
-            var challenger = Resources.Load<GameObject>("LawnRivalry/Challenger");
+            var champion = m_environmentSettings.Prefabs.LawnChampion;
+            var challenger = m_environmentSettings.Prefabs.LawnChallenger;
             if (!champion || !challenger) return;
             var facing = Quaternion.LookRotation(m_generatedProperties[winner].FrontageDirection);
             Instantiate(champion, a, facing, m_residentialDecorationsRoot);

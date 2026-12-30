@@ -51,10 +51,40 @@ namespace CouchGuys.Gameplay.Weapons
                 CancelLocalItemRelease(); // Suppression or device loss must never release an item.
         }
 
-        public string GetItemReleasePrompt(out float progress, out float duration)
+        private Vector3 GetItemReleasePosition(Vector3 origin, Vector3 direction) =>
+            Physics.Raycast(origin, direction, 0.8f, m_hitMask, QueryTriggerInteraction.Ignore)
+                ? origin : origin + direction * 0.65f;
+
+        private float m_nextBinCheck;
+        private bool m_hasBinTarget;
+
+        private bool CanPromptRecycling(Shop.ShopCatalogue catalogue)
+        {
+            int item = m_equippedIndex.Value;
+            if (item != GetInventoryWeaponIndex(SelectedHotbarSlot) || !CanHandleWeapon) return false;
+            if (EquippedHealingItem == null && (!(ValidIndex(item) || JetpackSelected) ||
+                catalogue == null || catalogue.FindInventoryItem(item) == null)) return false;
+
+            // Only preview the arc periodically. The server always checks again at release.
+            if (Time.unscaledTime >= m_nextBinCheck)
+            {
+                m_nextBinCheck = Time.unscaledTime + 0.1f;
+                m_hasBinTarget = RecyclingBin.HasThrowTarget(transform,
+                    GetItemReleasePosition(transform.position + Vector3.up, transform.forward));
+            }
+            return m_hasBinTarget;
+        }
+
+        public string GetItemReleasePrompt(out float progress, out float duration, Shop.ShopCatalogue catalogue = null)
         {
             progress = duration = 0f;
-            if (m_releaseSlot < 0 || !CanReleaseItemLocally) return null;
+            if (!CanReleaseItemLocally) return null;
+            if (m_releaseSlot < 0)
+            {
+                if (!CanPromptRecycling(catalogue)) return null;
+                duration = ThrowHoldDuration;
+                return "Hold Q to throw";
+            }
             duration = ThrowHoldDuration;
             progress = Mathf.Min(duration, Time.unscaledTime - m_releaseStartedAt);
             return progress >= duration ? "Hold Q to throw (release now)" : "Hold Q to throw";

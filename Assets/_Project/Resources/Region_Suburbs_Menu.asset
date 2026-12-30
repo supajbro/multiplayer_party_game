@@ -207,6 +207,8 @@ MonoBehaviour:
       PublicBin: {fileID: 0}
       Mailbox: {fileID: 0}
       FlowerCluster: {fileID: 0}
+      LawnChampion: {fileID: 8873572980411072779, guid: 9cf300313b8982d4784eedfeba152e84, type: 3}
+      LawnChallenger: {fileID: 8196464356120772706, guid: 3f3e7688f6bac1f459c43553e326e3e0, type: 3}
       Bush: {fileID: 0}
       Fountain: {fileID: 0}
       Statue: {fileID: 0}

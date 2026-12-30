@@ -4,6 +4,7 @@ using CouchGuys.Gameplay.Delivery;
 using CouchGuys.Gameplay.Depot;
 using CouchGuys.Gameplay.Shop;
 using CouchGuys.Gameplay.Sled;
+using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Input;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
@@ -121,6 +122,10 @@ namespace CouchGuys.Player
         private void Update()
         {
             UpdateTeammateGrab();
+            if (m_loadPending && (!IsOwner || InTeammateGrab || m_input == null || !m_input.CouchInputAvailable ||
+                m_input.AimingCouch || m_heldCouch != m_carriedCouch.Value ||
+                (TryGetComponent(out PlayerHealth state) && (state.IsKnockedDown || state.HasReviveInteraction))))
+                CancelLoad();
             if (HeldByTeammate) return;
             if (HoldingTeammate)
             {
@@ -156,13 +161,100 @@ namespace CouchGuys.Player
             {
                 if (IsCarrying)
                 {
-                    RequestReleaseServerRpc();
+                    if (m_loadTruck == null || !m_input.CarryInteractHeld)
+                        RequestReleaseServerRpc();
+                    else
+                    {
+                        m_loadPending = true;
+                        m_heldCouch = m_carriedCouch.Value;
+                        m_loadStart = Time.unscaledTime;
+                    }
                 }
                 else
                 {
                     TryRequestNearestInteraction();
                 }
             }
+            if (m_loadPending) UpdateMagneticLoad();
+        }
+
+        private TruckController m_loadTruck;
+        private NetworkObject m_heldCouch;
+        private bool m_loadPending;
+        private float m_loadStart;
+        internal float LoadProgress => m_loadPending ? Time.unscaledTime - m_loadStart : 0f;
+        internal float LoadDuration => m_loadTruck != null && Time.unscaledTime >= m_sledFeedbackUntil
+            ? m_loadTruck.HoverSettings.LoadHoldSeconds : 0f;
+
+        private void CancelLoad()
+        {
+            if (m_loadTruck != null) m_loadTruck.HighlightDock(-1);
+            m_loadPending = false;
+            m_heldCouch = null;
+            m_loadTruck = null;
+            m_nextInteractionPromptRefresh = 0f;
+        }
+
+        internal enum LoadGesture { Waiting, Release, Load, Cancel }
+
+        internal static LoadGesture ResolveLoadGesture(bool inRange, bool available, bool held, float elapsed, float duration)
+        {
+            if (!inRange) return LoadGesture.Cancel;
+            if (elapsed >= duration) return available ? LoadGesture.Load : LoadGesture.Cancel;
+            return held ? LoadGesture.Waiting : LoadGesture.Release;
+        }
+
+        private void UpdateMagneticLoad()
+        {
+            // Losing the target during a hold must never turn it into a drop.
+            if (m_loadTruck != null)
+            {
+                bool inRange = m_loadTruck.FindMagneticDock(transform.position, out _, out int slot);
+                var gesture = ResolveLoadGesture(inRange, slot >= 0, m_input.CarryInteractHeld, LoadProgress,
+                    m_loadTruck.HoverSettings.LoadHoldSeconds);
+                if (gesture == LoadGesture.Waiting) { m_loadTruck.HighlightDock(slot); return; }
+                if (gesture == LoadGesture.Release) RequestReleaseServerRpc();
+                if (gesture == LoadGesture.Load) RequestMagneticLoadServerRpc(m_loadTruck.NetworkObject, m_heldCouch);
+            }
+            CancelLoad();
+        }
+
+        [ServerRpc]
+        private void RequestMagneticLoadServerRpc(NetworkObject truckObject, NetworkObject couchObject)
+        {
+            if (couchObject == null || couchObject != m_carriedCouch.Value) return;
+            if (truckObject != null && truckObject.TryGetComponent(out TruckController truck) &&
+                truck.TryMagneticLoadServer(this, GetCarriedCouchServer())) return;
+            ShowSledFeedbackTargetRpc(Owner, "Could not load truck. Still carrying couch.");
+        }
+
+        private bool UpdateMagneticPrompt()
+        {
+            if (m_loadPending) return true;
+            bool full = false;
+            TruckController target = null;
+            int dock = -1;
+            float nearest = float.PositiveInfinity;
+            foreach (var truck in TruckController.ActiveTrucks)
+            {
+                if (truck == null || !truck.FindMagneticDock(transform.position, out float distance, out int slot)) continue;
+                if (slot < 0) { full = true; continue; }
+                if (distance >= nearest) continue;
+                nearest = distance;
+                target = truck;
+                dock = slot;
+            }
+            if (m_loadTruck != null && m_loadTruck != target) m_loadTruck.HighlightDock(-1);
+            m_loadTruck = target;
+            if (m_loadTruck != null)
+            {
+                m_loadTruck.HighlightDock(dock);
+                m_sledInteractionPrompt = m_usingPad ? "Tap Y to release\nHold to load truck" : "Tap E to release\nHold to load truck";
+            }
+            else if (full)
+                m_sledInteractionPrompt = m_usingPad ? "Tap Y to release\nTruck full" : "Tap E to release\nTruck full";
+            else return false;
+            return true;
         }
 
         public override void OnStartServer()
@@ -185,6 +277,7 @@ namespace CouchGuys.Player
 
         public override void OnStopClient()
         {
+            CancelLoad();
             GameSettings.Changed -= SendGrabPreference;
             LeaveCatapult();
             if (IsOwner)
@@ -623,8 +716,9 @@ namespace CouchGuys.Player
             }
             if (IsCarrying)
             {
+                if (UpdateMagneticPrompt()) return;
                 var loadingSled = SledController.FindLoadingSled(transform.position + Vector3.up);
-                m_sledInteractionPrompt = loadingSled == null ? "Press E to release couch" :
+                m_sledInteractionPrompt = loadingSled == null ? (m_usingPad ? "Press Y to release couch" : "Press E to release couch") :
                     loadingSled.GetCouchLoadingStatus(CarriedCouch);
                 return;
             }
@@ -1134,6 +1228,7 @@ namespace CouchGuys.Player
 
         private void OnCarriedCouchChanged(NetworkObject previous, NetworkObject next, bool asServer)
         {
+            CancelLoad();
             UpdateCarriedCouchCollision(next);
         }
 

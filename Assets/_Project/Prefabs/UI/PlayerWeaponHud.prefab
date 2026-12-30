@@ -7557,6 +7557,8 @@ MonoBehaviour:
   m_holdFill: {fileID: 910000000000000057}
   m_holdTrack: {fileID: 910000000000000050}
   m_teammateBacking: {fileID: 910000000000000137}
+  m_loadPromptWidth: 312
+  m_fullPromptWidth: 264
   m_pickupKey: {fileID: 7911721529345313246}
   m_pickupNumber: {fileID: 981000043}
   m_appearDuration: 0.22
@@ -7723,9 +7725,9 @@ RectTransform:
   - {fileID: 910000000000000043}
   m_Father: {fileID: 910000000000000028}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -164, y: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 36, y: 0}
   m_SizeDelta: {x: 72, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &910000000000000034
@@ -7931,10 +7933,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 910000000000000028}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: 34, y: 0}
-  m_SizeDelta: {x: 308, y: 48}
+  m_SizeDelta: {x: -92, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &910000000000000048
 CanvasRenderer:
@@ -13507,7 +13509,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -127, y: -180}
+  m_AnchoredPosition: {x: -127, y: -76}
   m_SizeDelta: {x: 194, y: 46}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &995100002
@@ -15729,7 +15731,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2568008756215883191
 RectTransform:
   m_ObjectHideFlags: 0
@@ -15752,7 +15754,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -120, y: -76}
+  m_AnchoredPosition: {x: -120, y: -180}
   m_SizeDelta: {x: 182, y: 54}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8033418011733759610
@@ -16002,7 +16004,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2

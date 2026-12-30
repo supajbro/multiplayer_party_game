@@ -431,12 +431,19 @@ namespace CouchGuys.Gameplay.Enemies
                 if (damage > 0) PlayHitObserversRpc();
                 return;
             }
+            bool boardRider = IsRidingHoverboard || (m_navigator != null && m_navigator.CombatSquad != null);
             m_navigator?.ReleaseHoverboardServer();
             float appliedDamage = Mathf.Max(0f, damage);
             m_currentHealth.Value = Mathf.Max(0f, m_currentHealth.Value - appliedDamage);
             Vector3 impulse = NpcImpactPhysics.Impulse(impactDirection, knockbackForce, upwardForce);
             if (m_currentHealth.Value <= 0f)
             {
+                var tier = boardRider ? Delivery.CashTier.Hoverboard :
+                    TryGetComponent<BaseballBatRobot>(out _) ? Delivery.CashTier.BaseballRobot :
+                    GetComponentInChildren<RocketThiefTankPresentation>(true) != null ? Delivery.CashTier.Boss :
+                    m_weapon != null || TryGetComponent<GrapplerThief>(out _) ? Delivery.CashTier.Armed :
+                    Delivery.CashTier.Thief;
+                Delivery.DeliveryManager.DropCashServer(this, tier);
                 CouchGuys.Gameplay.Healing.HealingItemCatalogue.DropFromThiefServer(transform.position);
                 m_deathImpulse.Value = impulse * ragdollImpulseScale;
                 m_airborneSpin.Value = impulse.y > .5f || m_ragdollState.Value != 0 || !HasGroundSupport()

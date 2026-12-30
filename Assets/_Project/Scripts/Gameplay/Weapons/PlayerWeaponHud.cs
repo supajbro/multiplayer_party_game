@@ -353,7 +353,7 @@ namespace CouchGuys.Gameplay.Weapons
                 string prompt = m_carrier != null ? m_carrier.TeammatePrompt(out progress, out duration) : null;
                 if (prompt == null) prompt = m_health.GetRevivePrompt(out progress, out duration);
                 if (prompt == null && m_weapons != null)
-                    prompt = m_weapons.GetItemReleasePrompt(out progress, out duration);
+                    prompt = m_weapons.GetItemReleasePrompt(out progress, out duration, m_view.m_itemCatalogue);
                 if (prompt == null && !m_health.IsKnockedDown && m_vehicleHud != null)
                     prompt = m_vehicleHud.GetInteractionPrompt(out progress, out duration);
                 m_view.m_interactionPrompt.Present(prompt, progress, duration, m_carrier != null && m_carrier.InTeammateGrab,

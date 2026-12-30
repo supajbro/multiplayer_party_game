@@ -100,6 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9026233042636237276}
   - component: {fileID: 5847478304793247625}
+  - component: {fileID: 4781201}
   m_Layer: 0
   m_Name: Champion Display
   m_TagString: Untagged
@@ -364,3 +365,25 @@ Transform:
   - {fileID: 9026233042636237276}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!64 &4781201
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6004003412912413816}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 65a8db00e8b8b724995c5cad2da0991d, type: 2}

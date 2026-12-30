@@ -127,7 +127,8 @@ namespace CouchGuys.Gameplay.Weapons
         public bool HasEquippedWeapon => ValidIndex(m_equippedIndex.Value);
         public bool EmoteIncompatibleAction => IsReloading || RailgunChargeFraction > 0f || m_grappleAttached.Value || m_punchStage != 0 ||
             m_batSwinging || Time.time < m_switchCompleteAt;
-        public bool CanHandleWeaponServer => m_wheelieSettings == null && IsServerInitialized && m_health != null && m_health.IsAlive &&
+        public bool CanHandleWeaponServer => IsServerInitialized && CanHandleWeapon;
+        private bool CanHandleWeapon => m_wheelieSettings == null && m_health != null && m_health.IsAlive &&
             !(TryGetComponent(out PlayerHoverboardInteractor hoverboard) && hoverboard.IsMounted) &&
             !m_health.IsKnockedDown && !(m_couchCarrier != null && m_couchCarrier.HandsBusy) &&
             !(TryGetComponent(out PlayerTruckInteractor truck) && (truck.CurrentPatrol != null || truck.CurrentTruck != null || truck.CurrentFlameCouch != null));
@@ -533,11 +534,11 @@ namespace CouchGuys.Gameplay.Weapons
             int index = m_equippedIndex.Value;
             Vector3 origin = transform.position + Vector3.up;
             Vector3 direction = transform.forward;
-            float distance = Physics.Raycast(origin, direction, 0.8f, m_hitMask, QueryTriggerInteraction.Ignore) ? 0f : 0.65f;
+            Vector3 releasePosition = GetItemReleasePosition(origin, direction);
             Vector3 velocity = thrown ? direction * Mathf.Max(0f, m_throwSpeed) + Vector3.up * Mathf.Max(0f, m_throwLift) : direction * 1.5f;
             if (EquippedHealingItem is HealingItemSettings healing)
             {
-                var healingPickup = WeaponPickup.SpawnHealingServer(healing, thrown ? origin + direction * distance : origin,
+                var healingPickup = WeaponPickup.SpawnHealingServer(healing, thrown ? releasePosition : origin,
                     transform.rotation, thrown ? velocity : Vector3.zero);
                 if (healingPickup == null) return false;
                 if (sled != null && !sled.TryStoreWeaponServer(healingPickup))
@@ -553,10 +554,10 @@ namespace CouchGuys.Gameplay.Weapons
                 return true;
             }
             if (index == (int)PlayerWeaponType.Jetpack)
-                return ReleaseJetpackServer(origin + direction * distance, transform.rotation, velocity, sled, thrown);
+                return ReleaseJetpackServer(releasePosition, transform.rotation, velocity, sled, thrown);
             if (!ValidIndex(index)) return true;
             WeaponPickup pickup = WeaponPickup.SpawnServer((PlayerWeaponType)index,
-                origin + direction * distance, Quaternion.LookRotation(direction), velocity,
+                releasePosition, Quaternion.LookRotation(direction), velocity,
                 m_magazine[index], m_reserve[index], railgunHeat: m_storedRailgunHeat[SelectedHotbarSlot],
                 railgunOverheated: m_storedRailgunOverheated[SelectedHotbarSlot]);
             if (pickup == null) return false;
