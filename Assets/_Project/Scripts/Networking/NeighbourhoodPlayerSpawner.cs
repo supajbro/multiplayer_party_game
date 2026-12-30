@@ -14,7 +14,7 @@ using System.Collections.Generic;
 
 namespace CouchGuys.Networking
 {
-    public struct PlayerCharacterMessage : IBroadcast { public string CharacterId; }
+    public struct PlayerCharacterMessage : IBroadcast { public string CharacterId; public byte Colour; }
 
     /// <summary>
     /// Spawns each connected Player only after the authoritative neighbourhood exists,
@@ -40,6 +40,7 @@ namespace CouchGuys.Networking
         private bool m_aiTeamSpawned;
         private readonly HashSet<int> m_pendingConnections = new HashSet<int>();
         private readonly HashSet<int> m_spawnedConnections = new HashSet<int>();
+        private readonly Dictionary<int, byte> m_colourChoices = new();
         private readonly Dictionary<int, string> m_characterChoices = new();
 
         public NetworkObject PlayerPrefab => m_playerPrefab;
@@ -79,6 +80,7 @@ namespace CouchGuys.Networking
                 m_pendingConnections.Clear();
                 m_spawnedConnections.Clear();
                 m_characterChoices.Clear();
+                m_colourChoices.Clear();
             }
         }
 
@@ -88,12 +90,14 @@ namespace CouchGuys.Networking
             m_pendingConnections.Remove(connection.ClientId);
             m_spawnedConnections.Remove(connection.ClientId);
             m_characterChoices.Remove(connection.ClientId);
+            m_colourChoices.Remove(connection.ClientId);
         }
 
         private void OnPlayerCharacter(NetworkConnection connection, PlayerCharacterMessage message, Channel channel)
         {
             if (m_spawnedConnections.Contains(connection.ClientId) || m_characterCatalog == null || m_characterCatalog.Count == 0) return;
             var character = m_characterCatalog.Resolve(message.CharacterId);
+            m_colourChoices[connection.ClientId] = (byte)RobotPalette.Validate(message.Colour);
             m_characterChoices[connection.ClientId] = character != null ? character.Id : string.Empty;
         }
 
@@ -118,7 +122,7 @@ namespace CouchGuys.Networking
             {
                 if (m_characterCatalog != null && m_characterCatalog.Count > 0)
                     m_networkManager.ClientManager.Broadcast(new PlayerCharacterMessage
-                    { CharacterId = m_characterCatalog[m_characterCatalog.SelectedIndex].Id });
+                    { CharacterId = m_characterCatalog[m_characterCatalog.SelectedIndex].Id, Colour = (byte)m_characterCatalog.SelectedColour });
                 return;
             }
 
@@ -235,7 +239,7 @@ namespace CouchGuys.Networking
                 spawnPoint.rotation,
                 true);
             if (player.TryGetComponent(out PlayerCharacterAppearance appearance))
-                appearance.PrepareForSpawn(selectedCharacter);
+                appearance.PrepareForSpawn(selectedCharacter, m_colourChoices.TryGetValue(connection.ClientId, out var colour) ? colour : (byte)0);
             m_networkManager.ServerManager.Spawn(player, connection);
             m_pendingConnections.Remove(connection.ClientId);
             m_spawnedConnections.Add(connection.ClientId);

@@ -101,6 +101,7 @@ namespace CouchGuys.Gameplay.Weapons
             }
             switch (target)
             {
+                case CouchGuys.Gameplay.Weapons.YardBBQ bbq: bbq.Strike(); break;
                 case CouchGuys.Gameplay.Gnomes.GardenGnome gnome:
                     gnome.ApplyDamageServer(settings.Damage, away, m_health);
                     break;

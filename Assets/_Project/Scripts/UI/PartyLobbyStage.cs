@@ -13,6 +13,8 @@ namespace CouchGuys.UI
         public sealed class Slot
         {
             public GameObject Root;
+            [NonSerialized] public int ShownRobot = -1;
+            [NonSerialized] public RobotColour ShownColour;
             [Tooltip("Matches the order in PlayerCharacters. All variants are saved prefab instances.")]
             public GameObject[] Robots = Array.Empty<GameObject>();
             [Tooltip("Conservative local envelope including idle animation, hands, antennae and the floor ring. Validate when replacing models.")]
@@ -111,6 +113,13 @@ namespace CouchGuys.UI
                 slot.Root.SetActive(i < capacity);
                 int selected = i < members.Count && catalog != null ? catalog.FindIndex(members[i].CharacterId) : -1;
                 for (int j = 0; j < slot.Robots.Length; j++) slot.Robots[j].SetActive(j == selected);
+                if (selected >= 0 && selected < slot.Robots.Length &&
+                    (slot.ShownRobot != selected || slot.ShownColour != members[i].Colour))
+                {
+                    slot.ShownColour = members[i].Colour;
+                    RobotPalette.Apply(slot.Robots[selected], slot.ShownColour);
+                }
+                slot.ShownRobot = selected;
             }
         }
     }

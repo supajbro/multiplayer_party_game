@@ -218,6 +218,27 @@ namespace CouchGuys.UI
             if (SelectionView != null)
             {
                 Bind(SelectionView.BackButton, Back);
+                if (SelectionView.ColourButtons.Length > 0)
+                {
+                    // Automatic navigation changes its target with the screen aspect ratio.
+                    CustomiseDone.navigation = new Navigation
+                    {
+                        mode = Navigation.Mode.Explicit,
+                        selectOnUp = SelectionView.ColourButtons[0],
+                        selectOnRight = PreviousCharacter
+                    };
+                }
+                for (int i = 0; i < SelectionView.ColourButtons.Length; i++)
+                {
+                    var preset = RobotPalette.Swatch(i);
+                    Bind(SelectionView.ColourButtons[i], () =>
+                    {
+                        Characters.SelectColour(preset);
+                        RefreshColour();
+                        SelectionView.Present(Characters);
+                        PublishAppearance();
+                    });
+                }
                 foreach (var choice in SelectionView.Choices)
                 {
                     string id = choice.CharacterId;
@@ -639,7 +660,7 @@ namespace CouchGuys.UI
                 CrewCount.text = $"{members.Count} / {capacity} crew members";
                 if (CrewView != null)
                 {
-                    CrewView.Visibility.text = m_lobby.LobbyVisibility + (CrewView.Title != null ? "  ·" : "");
+                    CrewView.Visibility.text = m_lobby.LobbyVisibility + (CrewView.Title != null ? "  Ã‚Â·" : "");
                     CrewView.Present(members, capacity, Characters, m_lobby.IsGameLoading);
                 }
                 if (CrewStage != null && m_page == LobbyPage) CrewStage.Present(members, capacity, Characters);
@@ -714,7 +735,18 @@ namespace CouchGuys.UI
         {
             if (Characters == null || Characters.Count == 0) return;
             Characters.Select(index); ShowCharacter();
-            m_lobby?.PublishMenuCharacter(Characters[Characters.SelectedIndex].Id);
+            PublishAppearance();
+        }
+
+        private void PublishAppearance() =>
+            m_lobby?.PublishMenuCharacter(Characters[Characters.SelectedIndex].Id, (byte)Characters.SelectedColour);
+
+        private void RefreshColour()
+        {
+            var model = CrewStage != null && CrewStage.SoloRobots.Length == Characters.Count
+                ? CrewStage.SoloRobots[Characters.SelectedIndex]
+                : Characters.SelectedIndex == 0 ? OriginalCharacter : m_preview;
+            RobotPalette.Apply(model, Characters.SelectedColour);
         }
         private void ShowCharacter()
         {
@@ -731,6 +763,7 @@ namespace CouchGuys.UI
                 if (Characters.SelectedIndex != 0 && character.MenuVisualPrefab != null && CharacterAnchor != null)
                     m_preview = Instantiate(character.MenuVisualPrefab, CharacterAnchor, false);
             }
+            RefreshColour();
             string name = string.IsNullOrWhiteSpace(character.DisplayName) ? character.Id : character.DisplayName;
             CharacterName.text = HomeCharacterName.text = name;
             if (HostCharacterName != null) HostCharacterName.text = name;

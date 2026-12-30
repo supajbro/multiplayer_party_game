@@ -30,6 +30,17 @@ namespace CouchGuys.Gameplay.Weapons
             m_weaponModels[GrillIndex] = model;
         }
 
+        public int GetGrillnadeCount(int slot) => GetInventoryWeaponIndex(slot) == GrillIndex &&
+            slot < m_healingQuantities.Count ? m_healingQuantities[slot] : 0;
+
+        private void RemoveGrillnade(int slot)
+        {
+            if (--m_healingQuantities[slot] > 0) return;
+            m_inventory[slot] = -1;
+            m_storedMagazines[slot] = 0;
+            if (slot == SelectedHotbarSlot) m_equippedIndex.Value = -1;
+        }
+
         private bool GrillSelected => m_equippedIndex.Value == GrillIndex &&
             GetInventoryWeaponIndex(SelectedHotbarSlot) == GrillIndex && GrillSettings != null;
 
@@ -102,9 +113,7 @@ namespace CouchGuys.Gameplay.Weapons
             projectile.ThrowGrillnade(this, m_health, GrillSettings.Velocity(heading.normalized, power, origin.y - transform.position.y));
             ServerManager.Spawn(projectile.NetworkObject);
             ClearItemReleaseServer();
-            m_inventory[slot] = -1;
-            m_storedMagazines[slot] = 0;
-            m_equippedIndex.Value = -1;
+            RemoveGrillnade(slot);
             PlayReleaseAudioServer(true, false);
         }
     }

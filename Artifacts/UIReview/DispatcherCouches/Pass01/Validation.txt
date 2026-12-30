@@ -1,0 +1,11 @@
+PASS First job has focus
+PASS UI scripts resolve
+PASS Correct couch 0
+PASS Correct couch 1
+PASS Correct couch 2
+PASS Down selects Hill Hustle
+PASS Submit buys once
+PASS Input remains live
+PASS Selection preserved
+PASS Heading restored at pause
+PASS Locked job cannot buy

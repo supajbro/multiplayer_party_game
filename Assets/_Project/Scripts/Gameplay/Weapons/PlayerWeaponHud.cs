@@ -49,6 +49,7 @@ namespace CouchGuys.Gameplay.Weapons
         private readonly List<DeliveryInstance> m_sortedDeliveries = new();
         private PlayerCouchCarrier m_carrier;
         private readonly List<Rect> m_pingBounds = new();
+        private readonly List<DeliveryTimerHudView> m_downedPings = new();
         private int m_seenFailureSequence;
         private float m_failureStartedAt = float.NegativeInfinity;
 
@@ -280,11 +281,41 @@ namespace CouchGuys.Gameplay.Weapons
                 m_view.m_deliveryEmptyState.SetActive(m_sortedDeliveries.Count == 0);
         }
 
-        private void LayoutDeliveryTimers()
+        private void LayoutPings()
         {
-            if (m_delivery == null || m_sortedDeliveries.Count == 0) return;
             var camera = CouchGuys.Networking.NetworkPlayerOwnership.LocalPlayer?.PlayerCamera;
             m_pingBounds.Clear();
+            // Reserve space for rescue pings even when the delivery panel is hidden.
+            int used = 0;
+            var template = m_view.m_deliveryTimerTemplate;
+            if (camera != null && camera.isActiveAndEnabled && template != null)
+            {
+                var players = PlayerHealth.Instances;
+                for (int i = 0; i < players.Count; i++)
+                {
+                    var target = players[i];
+                    if (target == null || target == m_health || !target.isActiveAndEnabled ||
+                        !target.IsSpawned || !target.IsDownedTeammate) continue;
+
+                    if (used == m_downedPings.Count)
+                    {
+                        var marker = Instantiate(template, m_view.transform, false);
+                        marker.name = "DownedTeammatePing";
+                        marker.ShowIdentifier(true);
+                        marker.Bind(0, "+");
+                        m_downedPings.Add(marker);
+                    }
+                    var badge = m_downedPings[used++];
+                    badge.gameObject.SetActive(true);
+                    badge.PresentDowned(target.IsBeingRevived, target.ReviveFraction, target.HasPendingRespawn,
+                        target.DownedRemaining, target.RespawnDelay);
+                    badge.Place(camera.WorldToViewportPoint(target.AimPoint), m_pingBounds, m_view.m_deliveryTimerSpacing);
+                }
+            }
+            for (int i = used; i < m_downedPings.Count; i++)
+                m_downedPings[i].gameObject.SetActive(false);
+
+            if (m_delivery == null || m_sortedDeliveries.Count == 0) return;
             // Reserve the true destination first when several pings share an edge.
             for (int priority = 0; priority <= 2; priority++)
             foreach (var job in m_sortedDeliveries)
@@ -315,7 +346,7 @@ namespace CouchGuys.Gameplay.Weapons
             m_hiddenForDispatcher = hideForDispatcher;
             if (m_hiddenForDispatcher) return;
             RefreshDeliveryTimer();
-            LayoutDeliveryTimers();
+            LayoutPings();
             if (m_view.m_interactionPrompt != null)
             {
                 float progress = 0f, duration = 0f;
@@ -384,6 +415,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (m_delivery != null) m_delivery.DeliveriesChanged -= SyncDeliveryTimers;
             m_delivery = null;
             m_deliveryTimers.Clear();
+            m_downedPings.Clear();
             m_sortedDeliveries.Clear();
             m_nextSlowRefresh = 0f;
         }

@@ -156,6 +156,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (target == null) target = collider.GetComponentInParent<TruckController>();
             if (target == null) target = collider.GetComponentInParent<MagneticHoverboardController>();
             if (target == null) target = collider.GetComponentInParent<TrafficVehicleController>();
+            if (target == null) target = collider.GetComponent<YardBBQ>();
             return target;
         }
 
@@ -194,6 +195,7 @@ namespace CouchGuys.Gameplay.Weapons
                 var sample = new PlayerWeaponController.DamageSample(entry.Key, entry.Value.point);
                 switch (entry.Key)
                 {
+                    case CouchGuys.Gameplay.Weapons.YardBBQ bbq: bbq.Strike(); break;
                     case CouchGuys.Gameplay.Gnomes.GardenGnome gnome: gnome.ApplyDamageServer(damage, direction, (Component)m_shooter??m_enemyShooter); break;
                     case CouchGuys.Gameplay.Gnomes.AngryGnome angryGnome: angryGnome.ApplyDamageServer(damage,direction); break;
                     case DeliveryNPC dispatcher: dispatcher.ReactToAttackServer(direction, force, strength); break;

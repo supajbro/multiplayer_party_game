@@ -19,6 +19,8 @@ namespace CouchGuys.UI
             public Graphic SelectedBorder;
         }
         public Choice[] Choices = Array.Empty<Choice>();
+        public Button[] ColourButtons = Array.Empty<Button>();
+        public TMP_Text ColourLabel;
         public Button BackButton;
         public TMP_Text Title;
         public RectTransform PreviewAnchor;
@@ -37,10 +39,15 @@ namespace CouchGuys.UI
         public void Present(PlayerCharacterCatalog catalog)
         {
             if(catalog == null || catalog.Count == 0) return;
+            var colour = catalog.SelectedColour;
+            if (ColourLabel != null) ColourLabel.text = "Colour  ·  " + colour;
+            for (int i = 0; i < ColourButtons.Length; i++)
+                ColourButtons[i].GetComponent<DepotMenuButton>().SetChosen(RobotPalette.Swatch(i) == colour);
             string selected = catalog[catalog.SelectedIndex].Id;
             foreach(var choice in Choices)
             {
                 int index = catalog.FindIndex(choice.CharacterId);
+                choice.Portrait.color = catalog.ColourFor(choice.CharacterId).Tint();
                 choice.Name.text = catalog[index].DisplayName;
                 bool chosen = selected == choice.CharacterId;
                 choice.SelectedBorder.enabled = chosen;

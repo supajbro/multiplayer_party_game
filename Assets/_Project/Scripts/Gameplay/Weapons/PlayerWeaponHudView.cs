@@ -468,7 +468,7 @@ namespace CouchGuys.Gameplay.Weapons
                 {
                     Text label = m_healingQuantities[slot];
                     if (label == null) continue;
-                    int quantity = weapons.GetInventoryHealingQuantity(slot);
+                    int quantity = weapons.GetInventoryHealingQuantity(slot) + weapons.GetGrillnadeCount(slot);
                     bool jetpackSlot = weapons.GetInventoryWeaponIndex(slot) == (int)PlayerWeaponType.Jetpack &&
                         weapons.JetpackDefinition?.SlotIcon == null;
                     label.gameObject.SetActive(jetpackSlot || quantity > 1);
@@ -488,7 +488,8 @@ namespace CouchGuys.Gameplay.Weapons
             m_ammoText.color = m_weaponColour;
             if (m_ammoText.gameObject.activeSelf)
             {
-                string ammo = healing ? $"{weapons.EquippedWeaponName}  |  Click to use" :
+                int grills = weapons.GetGrillnadeCount(weapons.SelectedHotbarSlot);
+                string ammo = grills > 0 ? $"Grillnade  ×{grills}" : healing ? $"{weapons.EquippedWeaponName}  |  Click to use" :
                     $"{weapons.CurrentMagazine} <size={Mathf.RoundToInt(m_ammoText.fontSize * m_reserveTextScale)}><color=#{ColorUtility.ToHtmlStringRGBA(m_reserveColour)}>/ {weapons.CurrentReserve}</color></size>";
                 if (m_ammoText.text != ammo) m_ammoText.text = ammo;
             }

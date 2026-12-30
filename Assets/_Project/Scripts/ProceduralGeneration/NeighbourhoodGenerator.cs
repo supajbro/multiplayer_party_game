@@ -833,6 +833,7 @@ namespace CouchGuys.ProceduralGeneration
             m_generatedRoadRenderBatches.Clear();
             m_generatedProperties.Clear();
             FencePanels.Clear();
+            YardGrills.Clear();
             m_generatedLots.Clear();
             m_deliveryDestinations.Clear();
             m_roadCells.Clear();

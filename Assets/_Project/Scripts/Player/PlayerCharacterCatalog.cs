@@ -39,6 +39,27 @@ namespace CouchGuys.Player
             return 0;
         }
 
+        public RobotColour ColourFor(string id)
+        {
+            string key = "Player.Colour." + id;
+            if (!PlayerPrefs.HasKey(key)) return RobotColour.Default;
+            int saved = PlayerPrefs.GetInt(key);
+            // The original palette stored an explicit Cyan choice as zero.
+            return saved == 0 ? RobotColour.Cyan : RobotPalette.Validate(saved);
+        }
+
+        public RobotColour SelectedColour => ColourFor(this[SelectedIndex].Id);
+
+        public void SelectColour(RobotColour colour)
+        {
+            if (Count == 0) return;
+            string key = "Player.Colour." + this[SelectedIndex].Id;
+            colour = RobotPalette.Validate((int)colour);
+            if (colour == RobotColour.Default) PlayerPrefs.DeleteKey(key);
+            else PlayerPrefs.SetInt(key, (int)colour);
+            PlayerPrefs.Save();
+        }
+
         public void Select(int index)
         {
             if (Count == 0) return;

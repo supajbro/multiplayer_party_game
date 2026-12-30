@@ -43,7 +43,8 @@ namespace CouchGuys.Networking
 #endif
             }
         }
-        public Color IdentityColour => m_colourPalette.GetColour(OwnerId);
+        public Color IdentityColour => TryGetComponent(out PlayerCharacterAppearance appearance)
+            ? appearance.Colour.Tint() : m_colourPalette.GetColour(OwnerId);
 
         private static readonly List<NetworkPlayerOwnership> s_clientPlayers = new(8);
         public static IReadOnlyList<NetworkPlayerOwnership> ClientPlayers => s_clientPlayers;
@@ -427,6 +428,11 @@ namespace CouchGuys.Networking
         private void ApplyIdentityColour()
         {
             PlayerHealth health = GetComponent<PlayerHealth>();
+            if ((health == null || !health.IsAiTeammate) && TryGetComponent(out PlayerCharacterAppearance appearance))
+            {
+                appearance.ApplyColour();
+                return;
+            }
             ApplyPlayerColour(health != null && health.IsAiTeammate ? 2 : OwnerId);
         }
 

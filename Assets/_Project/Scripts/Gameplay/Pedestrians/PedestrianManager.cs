@@ -49,6 +49,21 @@ namespace CouchGuys.Gameplay.Pedestrians
 
         private void RegionGenerated(NeighbourhoodGenerator generator) => m_built = false;
 
+        internal bool ReadyForYards => m_built && m_settings != null && isActiveAndEnabled;
+
+        internal PedestrianController SpawnInYard(int model, Vector3 position, Quaternion rotation, bool smoke)
+        {
+            if (!ServerStarted || !ReadyForYards || model < 0 || model >= m_settings.Characters.Length) return null;
+            var prefab = m_settings.Characters[model];
+            if (!prefab) return null;
+            var instance = Instantiate(prefab, position, rotation);
+            InstanceFinder.ServerManager.Spawn(instance);
+            var npc = instance.GetComponent<PedestrianController>();
+            npc.InitialiseYardServer(this, m_graph, m_settings, model, smoke);
+            m_active.Add(npc);
+            return npc;
+        }
+
         private void Update()
         {
             if (!ServerStarted || m_settings == null || m_generator == null ||
@@ -63,15 +78,19 @@ namespace CouchGuys.Gameplay.Pedestrians
             }
             if (Time.time < m_nextPopulationUpdate) return;
             m_nextPopulationUpdate = Time.time + 0.5f;
+            // Yard schedules own their population. Keep them in the shared fear and injury lists.
+            int walkers = 0;
             for (int i = m_active.Count - 1; i >= 0; i--)
             {
                 PedestrianController npc = m_active[i];
                 if (npc == null || !npc.IsSpawned) { m_active.RemoveAt(i); continue; }
+                if (npc.IsYardResident) continue;
                 if (DistanceToClosestPlayer(npc.transform.position) >
                     Mathf.Max(m_settings.ActivationDistance + 5f, m_settings.DespawnDistance) ||
-                    m_active.Count > Mathf.Max(0, m_settings.Population)) Despawn(npc);
+                    walkers >= Mathf.Max(0, m_settings.Population)) Despawn(npc);
+                else walkers++;
             }
-            if (m_active.Count >= Mathf.Max(0, m_settings.Population) ||
+            if (walkers >= Mathf.Max(0, m_settings.Population) ||
                 m_graph.SpawnNodes.Count == 0 || m_settings.Characters.Length == 0) return;
             // Bounded work, distributed across the region and relevant to every player.
             for (int attempt = 0; attempt < 32; attempt++)
@@ -140,7 +159,7 @@ namespace CouchGuys.Gameplay.Pedestrians
             m_built = false;
         }
 
-        private static float DistanceToClosestPlayer(Vector3 position)
+        internal static float DistanceToClosestPlayer(Vector3 position)
         {
             float nearest = float.PositiveInfinity;
             foreach (PlayerHealth player in PlayerHealth.Instances)

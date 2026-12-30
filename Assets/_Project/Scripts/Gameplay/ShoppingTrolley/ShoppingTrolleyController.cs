@@ -139,6 +139,12 @@ namespace CouchGuys.Gameplay.ShoppingTrolley
             {
                 var hit=m_hits[i];
                 if(Ignore(hit.collider))continue;
+                if (IsServerInitialized && m_velocity.sqrMagnitude > 1f &&
+                    hit.collider.TryGetComponent<CouchGuys.Gameplay.Weapons.YardBBQ>(out var bbq))
+                {
+                    bbq.Strike();
+                    continue;
+                }
                 if(hit.collider.TryGetComponent<CouchGuys.ProceduralGeneration.PicketFencePanel>(out var panel)
                     && IsServerInitialized && panel.HitTrolley(m_velocity,hit.normal))continue;
                 return false;

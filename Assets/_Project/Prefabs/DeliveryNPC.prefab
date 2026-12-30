@@ -187,7 +187,7 @@ MonoBehaviour:
   m_cameraFocusPoint: {fileID: 8569314174528196421}
   m_screenCanvasAnchor: {fileID: 8128079719686655616}
   m_transitionSeconds: 0.6
-  m_focusFieldOfView: 48
+  m_focusFieldOfView: 38
   m_shopOnly: 0
   m_idleScreen: {fileID: 0}
   m_defaultNotice: 

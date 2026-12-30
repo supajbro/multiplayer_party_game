@@ -8,7 +8,7 @@ namespace CouchGuys.Water
     {
         public const float RegionScale = 2f;
         [SerializeField, Min(0)] private float m_easySwell = .08f;
-        [SerializeField, Min(0)] private float m_mediumSwell = .48f;
+        [SerializeField, Min(0)] private float m_mediumSwell = 1.05f;
         [SerializeField, Min(0)] private float m_hardSwell = .9f;
 
         // XZ wave vector, angular speed and amplitude. Shorter crossing waves
@@ -63,7 +63,7 @@ namespace CouchGuys.Water
         {
             var p = new Vector2(point.x, point.z);
             float range = p.magnitude / RegionScale;
-            float medium = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(248, 355, range));
+            float medium = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(234, 305, range));
             float hard = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(535, 680, range));
             float shelter = 1;
             for (int i = 0; i < shelterCount; i++)
@@ -74,9 +74,11 @@ namespace CouchGuys.Water
             }
             float Wave(Vector4 w) => w.w * Mathf.Sin(p.x * w.x + p.y * w.y - time * w.z);
             float swell = Mathf.Lerp(m_mediumSwell, m_hardSwell, hard);
+            // Introduce cross chop on the villa routes, reaching full strength offshore.
+            float cross = medium * Mathf.Lerp(.32f, 1f, hard);
             float height = m_easySwell * Wave(Waves[0])
                 + medium * swell * (Wave(Waves[1]) + Wave(Waves[2]))
-                + hard * swell * (Wave(Waves[3]) + Wave(Waves[4]));
+                + cross * swell * (Wave(Waves[3]) + Wave(Waves[4]));
             return transform.position.y + height * shelter;
         }
     }

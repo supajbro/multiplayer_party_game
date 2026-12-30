@@ -35,20 +35,39 @@ namespace CouchGuys.UI
         [SerializeField] private string m_freeActionText = "ACCEPT FREE DELIVERY", m_paidActionText = "ACCEPT DELIVERY";
         [SerializeField, Tooltip("Show the selected job's upfront charge on the accept action.")]
         private bool m_includeActionFee;
+        [Header("Inline delivery board")]
+        [SerializeField] private TMP_Text m_deliveryHeading, m_feeDelta;
+        [SerializeField] private AudioClip m_jobStarted, m_jobRejected;
+        [SerializeField, Min(.1f)] private float m_resultSeconds = .95f;
+        [SerializeField] private Color m_successTint = new Color32(137,230,165,255);
+        [SerializeField] private Color m_errorTint = new Color32(255,130,117,255);
+        private Coroutine m_deliveryResult;
+        private string m_idleHeading;
+        private Color m_idleTint;
         private DispatcherDeliveryButton m_focusedDelivery;
         private bool m_needsInitialFocus;
         private bool m_usingGamepad;
         private System.IDisposable m_inputSubscription;
         private void Awake()
         {
-            if (m_purchaseAction == null) return;
-            foreach (var card in m_deliveries) card.Focused += FocusDelivery;
-            m_purchaseAction.onClick.AddListener(AcceptDelivery);
+            if (m_deliveryHeading == null && m_purchaseAction == null) return;
+            if (m_deliveryHeading != null)
+            {
+                m_idleHeading = m_deliveryHeading.text;
+                m_idleTint = m_deliveryHeading.color;
+            }
+            foreach (var card in m_deliveries)
+            {
+                card.Focused += FocusDelivery;
+                if (m_deliveryHeading != null) card.Rejected += OnRejected;
+            }
+            if (m_purchaseAction != null) m_purchaseAction.onClick.AddListener(AcceptDelivery);
         }
         private void OnEnable() { m_inputSubscription = InputSystem.onAnyButtonPress.Call(InputChanged); }
         private void OnDestroy()
         {
-            foreach (var card in m_deliveries) if (card != null) card.Focused -= FocusDelivery;
+            foreach (var card in m_deliveries)
+                if (card != null) { card.Focused -= FocusDelivery; card.Rejected -= OnRejected; }
         }
         private void InputChanged(InputControl control)
         {
@@ -59,7 +78,6 @@ namespace CouchGuys.UI
         }
         private void FocusDelivery(DispatcherDeliveryButton card)
         {
-            if (m_purchaseAction == null) return;
             m_focusedDelivery = card;
             foreach (var delivery in m_deliveries) delivery.SetPurchaseFocus(delivery == card);
             RefreshPurchaseAction();
@@ -125,6 +143,37 @@ namespace CouchGuys.UI
             }
         }
 
+        private void OnRejected(DispatcherDeliveryButton card) =>
+            ShowDeliveryResult(System.Array.IndexOf(m_deliveries, card), false, "JOB LOCKED");
+
+        public void ShowDeliveryResult(int tier, bool success, string message)
+        {
+            if (m_deliveryHeading == null || tier < 0 || tier >= m_deliveries.Length) return;
+            if (m_deliveryResult != null) StopCoroutine(m_deliveryResult);
+            var card = m_deliveries[tier];
+            card.FlashResult(success, m_errorTint);
+            m_deliveryHeading.color = success ? m_successTint : m_errorTint;
+            m_deliveryHeading.text = message;
+            m_feeDelta.text = success && card.Price != "FREE" ? "-" + card.Price : string.Empty;
+            UIButtonAudio.PlayShopCue(success ? m_jobStarted : m_jobRejected, .6f);
+            m_deliveryResult = StartCoroutine(RestoreDeliveryHeading());
+        }
+
+        private IEnumerator RestoreDeliveryHeading()
+        {
+            yield return new WaitForSecondsRealtime(m_resultSeconds);
+            ResetDeliveryResult();
+        }
+
+        private void ResetDeliveryResult()
+        {
+            if (m_deliveryHeading == null) return;
+            m_deliveryHeading.text = m_focusedDelivery != null ? m_idleHeading : "NO JOBS AVAILABLE";
+            m_deliveryHeading.color = m_idleTint;
+            m_feeDelta.text = string.Empty;
+            m_deliveryResult = null;
+        }
+
         public void ShowGearResult(string title, bool weapon, int price, bool success, string reason)
         {
             if (m_gearShop != null) m_gearShop.ShowResult(title, weapon, price, success, reason);
@@ -175,6 +224,7 @@ namespace CouchGuys.UI
         {
             m_inputSubscription?.Dispose();m_inputSubscription = null;
             StopAllCoroutines();
+            ResetDeliveryResult();
             m_confirmation = null;
             IsConfirmingPurchase = false;
             if (m_menuContent != null) m_menuContent.localScale = Vector3.one;
@@ -186,6 +236,7 @@ namespace CouchGuys.UI
         public void Bind(IReadOnlyList<DialogueShopCategory> categories, int funds, string feedback)
         {
             if (m_gearShop != null && m_gearShop.HasPreview) m_gearShop.SetBalance(m_funds, funds);
+            else if (m_deliveryHeading != null) m_funds.text = $"${funds:N0}";
             else m_funds.text = m_purchaseAction != null || m_gearShop != null ? $"TEAM CASH  <b>${funds:N0}</b>" : $"TEAM ${funds:N0}";
             if (!string.IsNullOrWhiteSpace(feedback)) m_feedback.text = feedback;
             var options = categories.Count > 0 ? categories[0].Options : null;
@@ -195,7 +246,7 @@ namespace CouchGuys.UI
                 m_deliveries[i].gameObject.SetActive(visible);
                 if (visible) m_deliveries[i].Bind(options[i], ShowNotice);
             }
-            if (m_purchaseAction != null)
+            if (m_purchaseAction != null || m_deliveryHeading != null)
             {
                 if (m_focusedDelivery == null || !m_focusedDelivery.gameObject.activeSelf)
                 {
@@ -203,6 +254,12 @@ namespace CouchGuys.UI
                     m_needsInitialFocus = m_focusedDelivery != null;
                 }
                 if (m_focusedDelivery != null) FocusDelivery(m_focusedDelivery); else RefreshPurchaseAction();
+            }
+            if (m_deliveryHeading != null)
+            {
+                if (m_deliveryResult == null)
+                    m_deliveryHeading.text = m_focusedDelivery != null ? m_idleHeading : "NO JOBS AVAILABLE";
+                return;
             }
             options = categories.Count > 1 ? categories[1].Options : null;
             if (m_gearShop != null) { m_gearShop.Bind(options, ShowNotice); return; }
@@ -227,7 +284,7 @@ namespace CouchGuys.UI
             m_shopPanel.SetActive(SelectedCategory == 1);
             if (SelectedCategory == 1) m_shopScroll.verticalNormalizedPosition = 1f;
             if (SelectedCategory == 1 && m_gearShop != null) m_gearShop.Show();
-            if (m_purchaseAction != null)
+            if (m_purchaseAction != null || m_deliveryHeading != null)
             {
                 m_needsInitialFocus = SelectedCategory == 0;
                 if (SelectedCategory == 0 && m_focusedDelivery != null) FocusDelivery(m_focusedDelivery);

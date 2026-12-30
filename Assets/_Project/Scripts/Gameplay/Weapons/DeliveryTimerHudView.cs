@@ -43,6 +43,28 @@ namespace CouchGuys.Gameplay.Weapons
             m_house.gameObject.SetActive(!show);
         }
 
+        private (bool reviving, bool timed, int value)? m_lastRescueReadout;
+
+        public void PresentDowned(bool reviving, float progress, bool timed, float remaining, float delay)
+        {
+            Color accent = reviving ? new Color(.24f, 1f, .66f) : new Color(1f, .34f, .29f);
+            m_framed = true;
+            m_routeFrame.gameObject.SetActive(true);
+            m_routeFrame.color = m_pointerTip.color = m_identifier.color = m_fill.color = accent;
+            m_routeLabel.text = reviving ? "REVIVING" : "DOWNED";
+            m_fill.fillAmount = reviving ? progress : timed && delay > 0f ? Mathf.Clamp01(remaining / delay) : 1f;
+            int value = reviving ? Mathf.FloorToInt(progress * 100f) : Mathf.CeilToInt(remaining);
+            if (m_lastRescueReadout == (reviving, timed, value)) return;
+            m_lastRescueReadout = (reviving, timed, value);
+            m_countdown.color = Color.white;
+            if (reviving)
+                m_countdown.SetText("{0}%", value);
+            else if (timed)
+                m_countdown.SetText("{0}s", value);
+            else
+                m_countdown.text = "HELP";
+        }
+
         // Work in canvas units so the same safe margins apply at every CanvasScaler resolution.
         public void Place(Vector3 viewport, List<Rect> occupied, float gap)
         {

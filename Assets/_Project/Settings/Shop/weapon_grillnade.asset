@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47a9d384fe104a878d888afc5a20adf1, type: 3}
+  m_Name: weapon_grillnade
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Gameplay.Shop.ShopItemDefinition
+  m_itemId: weapon_grillnade
+  m_displayName: Grillnade
+  m_description: One explosive BBQ. Hold to throw farther. Stack up to 6.
+  m_price: 400
+  m_category: 1
+  m_icon: {fileID: 21300000, guid: 34176e93fac75e44d90a96790efdc867, type: 3}
+  m_slotIcon: {fileID: 21300000, guid: 34176e93fac75e44d90a96790efdc867, type: 3}
+  m_purchaseBehaviour: {fileID: 11400000, guid: 11519ef500384628b648d6f439426ae7, type: 2}

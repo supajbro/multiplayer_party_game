@@ -134,6 +134,12 @@ namespace CouchGuys.Gameplay.Weapons
             float damage = m_punchDamage * (cross ? m_crossDamageMultiplier : 1f);
             float force = m_punchKnockback * (cross ? m_crossKnockbackMultiplier : 1f);
             Vector3 direction = transform.forward;
+            if (nearest is YardBBQ bbq)
+            {
+                bbq.Strike(punch: true);
+                PunchImpactObserversRpc(point, -direction);
+                return;
+            }
             if (nearest is PicketFencePanel fence)
             {
                 fence.Break(direction);

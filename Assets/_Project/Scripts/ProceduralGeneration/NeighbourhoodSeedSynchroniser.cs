@@ -37,6 +37,16 @@ namespace CouchGuys.ProceduralGeneration
         private readonly List<StreetlightPose> m_streetlightPoses = new();
         // Signed, one-based indices preserve the impact side without networking every panel.
         private readonly SyncList<int> m_brokenPanels = new();
+        private readonly SyncList<int> m_brokenGrills = new();
+        private int m_appliedGrills;
+        internal void RecordGrillBreak(int index) => m_brokenGrills.Add(index);
+
+        [ObserversRpc]
+        internal void RattleGrillObserversRpc(int index)
+        {
+            if (!IsServerInitialized && m_generator && (uint)index < m_generator.YardGrills.Count)
+                m_generator.YardGrills[index].Rattle();
+        }
         private int m_appliedBreaks;
         private bool m_fencesReady;
 
@@ -67,6 +77,7 @@ namespace CouchGuys.ProceduralGeneration
             {
                 if (!m_generator.IsGenerationReady)
                 {
+                    m_appliedGrills = 0;
                     m_appliedBreaks = 0;
                     m_fencesReady = false;
                     return;
@@ -77,6 +88,12 @@ namespace CouchGuys.ProceduralGeneration
                     int index = Mathf.Abs(value) - 1;
                     if ((uint)index < m_generator.FencePanels.Count)
                         m_generator.FencePanels[index].Scatter(value > 0 ? 1 : -1, m_fencesReady);
+                }
+                while (m_appliedGrills < m_brokenGrills.Count)
+                {
+                    int index = m_brokenGrills[m_appliedGrills++];
+                    if ((uint)index < m_generator.YardGrills.Count)
+                        m_generator.YardGrills[index].Scatter(m_fencesReady);
                 }
                 m_fencesReady = true;
             }
@@ -209,7 +226,12 @@ namespace CouchGuys.ProceduralGeneration
             }
 
             m_appliedSeed = seed;
-            if (IsServerInitialized) m_brokenPanels.Clear();
+            if (IsServerInitialized)
+            {
+                m_brokenPanels.Clear();
+                m_brokenGrills.Clear();
+            }
+            m_appliedGrills = 0;
             m_appliedBreaks = 0;
             m_fencesReady = false;
             m_appliedRegionIndex = regionIndex;

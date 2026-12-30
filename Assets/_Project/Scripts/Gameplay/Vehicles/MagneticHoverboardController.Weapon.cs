@@ -236,6 +236,7 @@ namespace CouchGuys.Gameplay.Vehicles
                 var sample = new PlayerWeaponController.DamageSample(entry.Key, entry.Value);
                 switch (entry.Key)
                 {
+                    case CouchGuys.Gameplay.Weapons.YardBBQ bbq: bbq.Strike(); break;
                     case CouchGuys.Gameplay.Gnomes.GardenGnome gnome: gnome.ApplyDamageServer(damage, direction, attacker); break;
                     case CouchGuys.Gameplay.Gnomes.AngryGnome angryGnome: angryGnome.ApplyDamageServer(damage,direction); break;
                     case PlayerHealth player: player.ApplyExplosionDamageServer(damage, direction, force, lift); break;

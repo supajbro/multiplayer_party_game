@@ -152,6 +152,8 @@ namespace CouchGuys.Player
         public bool IsDowned => !IsAlive && m_knockedDown.Value;
         /// <summary>Presentation reads the existing replicated revive lease; no extra traffic.</summary>
         public bool IsBeingRevived => IsDowned && m_reviver.Value != null;
+        public bool IsDownedTeammate => m_wheelieSettings == null && IsDowned;
+        public float ReviveFraction => IsBeingRevived ? Mathf.Clamp01(m_reviveProgress.Value / m_reviveDuration) : 0f;
         public bool HasPendingRespawn => IsDowned && !IsAiTeammate;
         public float DownedRemaining => m_downedRemaining.Value;
         public float RespawnDelay => m_respawnDelay;

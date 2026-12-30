@@ -387,6 +387,11 @@ namespace CouchGuys.Gameplay.Enemies
                         hit.collider.transform.root == transform.root || IsSquadCollider(hit.collider)) continue;
                     end = hit.point;
                     if (DepotSafeZone.Intersects(origin, hit.point)) break;
+                    if (hit.collider.TryGetComponent(out CouchGuys.Gameplay.Weapons.YardBBQ bbq))
+                    {
+                        bbq.Strike();
+                        break;
+                    }
                     var gnome = hit.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>();
                     if (gnome != null)
                     {

@@ -391,10 +391,11 @@ namespace CouchGuys.Gameplay.Delivery
         }
 
         [Server]
-        public bool TryPurchaseDeliveryServer(PlayerCouchCarrier player, int tierIndex)
+        public bool TryPurchaseDeliveryServer(PlayerCouchCarrier player, int tierIndex, uint sessionId = 0)
         {
             m_chapterManager ??= GetComponent<SuburbsChapterManager>();
             if (!IsServerInitialized || player == null || !m_dialogues.TryGetValue(player, out var session)) return false;
+            if (sessionId != 0 && session.Id != sessionId) return false;
             DeliveryNPC npc = session.Npc;
             DeliveryTierConfig tier = GetTierConfig(tierIndex);
             if (npc == null || tier == null || session.Terminal != null) return false;
@@ -405,17 +406,18 @@ namespace CouchGuys.Gameplay.Delivery
                 return false;
             }
 
-            if (player.TryGetComponent(out PlayerHealth health) && !health.IsAlive)
+            if (player.TryGetComponent(out PlayerHealth health) && (!health.IsAlive || health.IsKnockedDown))
             {
+                SendDialogueState(player, "Cannot start a job right now", deliveryReply: tierIndex);
                 return false;
             }
 
             if (!TryStartDeliveryServer(npc, tierIndex))
             {
-                SendDialogueState(player);
+                SendDialogueState(player, "Job unavailable", deliveryReply: tierIndex);
                 return false;
             }
-            SendDialogueState(player, $"Started {tier.DisplayName}", purchaseSucceeded: true);
+            SendDialogueState(player, $"Started {tier.DisplayName}", purchaseSucceeded: true, deliveryReply: tierIndex);
             m_refreshDialogues = true;
             return true;
         }
@@ -1084,7 +1086,7 @@ namespace CouchGuys.Gameplay.Delivery
             PlayerCouchCarrier player,
             string notice = "",
             bool openShop = false,
-            bool purchaseSucceeded = false, uint shopReply = 0)
+            bool purchaseSucceeded = false, uint shopReply = 0, int deliveryReply = -1)
         {
             if (player == null || !player.Owner.IsValid || !m_dialogues.TryGetValue(player, out var session) ||
                 (session.Npc == null && session.Terminal == null)) return;
@@ -1095,7 +1097,7 @@ namespace CouchGuys.Gameplay.Delivery
             {
                 DeliveryTierConfig tier = GetTierConfig(index);
                 if (tier == null) reasons[index] = "Not configured";
-                else if (SelectDestinationIndex(index) < 0) reasons[index] = $"No available {tier.Tier} delivery houses";
+                else if (SelectDestinationIndex(index) < 0) reasons[index] = "No routes available";
                 else if (m_currency.Value < tier.PurchasePrice) reasons[index] = $"Need ${tier.PurchasePrice - m_currency.Value:N0} more";
                 else available[index] = true;
             }
@@ -1117,7 +1119,7 @@ namespace CouchGuys.Gameplay.Delivery
 
             player.OpenDeliveryDialogueTargetRpc(player.Owner, session.Terminal != null ? session.Terminal.transform.position : session.Npc.transform.position, session.Id,
                 available[0], reasons[0], available[1], reasons[1], available[2], reasons[2],
-                shopAvailable, shopReasons, m_currency.Value, notice, openShop, purchaseSucceeded, session.Terminal != null, shopReply);
+                shopAvailable, shopReasons, m_currency.Value, notice, openShop, purchaseSucceeded, session.Terminal != null, shopReply, deliveryReply);
         }
 
         private void OnCurrencyChanged(int previous, int next, bool asServer)

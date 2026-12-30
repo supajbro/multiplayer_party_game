@@ -305,7 +305,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.Water.OceanWaves
   m_easySwell: 0.08
-  m_mediumSwell: 0.48
+  m_mediumSwell: 1.05
   m_hardSwell: 0.9
 --- !u!4 &935978124
 Transform:

@@ -1,3 +1,4 @@
+using CouchGuys.ProceduralGeneration;
 using System.Collections.Generic;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
@@ -244,6 +245,49 @@ namespace CouchGuys.Gameplay.Pedestrians
             return false;
         }
 
+        // Zero is a street pedestrian or recipient. The other values encode model and prop
+        // for observers, including clients joining while a gathering is already running.
+        private readonly SyncVar<byte> m_yardActivity = new();
+        internal bool IsYardResident => m_yardActivity.Value != 0;
+        private YardBreak.Resident m_yardPose;
+
+        internal void InitialiseYardServer(PedestrianManager manager, SidewalkGraph graph,
+            PedestrianSettings settings, int model, bool smoke)
+        {
+            m_manager = manager;
+            m_graph = graph;
+            m_settings = settings;
+            m_health = Mathf.Max(1f, settings.MaximumHealth);
+            m_initialised = true;
+            m_state.Value = MovementState.Idle;
+            m_yardActivity.Value = (byte)(1 + model * 2 + (smoke ? 1 : 0));
+        }
+
+        private void StopYardPose()
+        {
+            m_yardPose?.Remove();
+            m_yardPose = null;
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsYardResident || !IsClientInitialized || m_state.Value != MovementState.Idle ||
+                m_batAirborne.Value || !m_animator || !m_animator.enabled)
+            {
+                if (m_yardPose != null) StopYardPose();
+                return;
+            }
+            if (m_yardPose == null)
+            {
+                int code = m_yardActivity.Value - 1;
+                bool smoke = (code & 1) != 0;
+                var kit = Resources.Load<GameObject>("YardBreak/Residents");
+                Transform item = Instantiate(kit.transform.Find(smoke ? "Cigarette" : "Lager"), transform, false);
+                m_yardPose = new YardBreak.Resident(transform, item, smoke, code / 2, (ObjectId % 37) * .21f);
+            }
+            m_yardPose.Pose((float)TimeManager.TicksToTime(TimeManager.Tick));
+        }
+
         private void Awake()
         {
             m_batAirborne.OnChange += BatAirborneChanged;
@@ -288,6 +332,7 @@ namespace CouchGuys.Gameplay.Pedestrians
         {
             m_grappleHeld = false;
             m_initialised = false;
+            StopYardPose();
             base.OnStopNetwork();
         }
 
@@ -658,7 +703,9 @@ namespace CouchGuys.Gameplay.Pedestrians
             m_navPath ??= new NavMeshPath();
             m_returnPath.Clear();
             m_returnCandidates.Clear();
-            m_returnCandidates.AddRange(m_graph.SpawnNodes);
+            // Yard residents start off the sidewalk graph. Retrace their escape route
+            // back into the garden rather than walking toward an unassigned street node.
+            if (!IsYardResident) m_returnCandidates.AddRange(m_graph.SpawnNodes);
             Vector3 from = transform.position;
             m_returnCandidates.Sort((a, b) => (m_graph.Nodes[a].Position - from).sqrMagnitude
                 .CompareTo((m_graph.Nodes[b].Position - from).sqrMagnitude));
@@ -752,11 +799,12 @@ namespace CouchGuys.Gameplay.Pedestrians
                 m_target = m_graph.ChooseNext(m_returnNode, -1);
             }
             m_escapeTrail.Clear();
-            m_state.Value = MovementState.Walking;
+            m_state.Value = IsYardResident ? MovementState.Idle : MovementState.Walking;
         }
 
         private void StateChanged(MovementState oldState, MovementState next, bool asServer)
         {
+            if (next != MovementState.Idle) StopYardPose();
             if (next == MovementState.Frightened) m_lastMotionTime = Time.time;
             ApplyState();
         }

@@ -14,6 +14,8 @@ namespace CouchGuys.Player
         [Tooltip("Initial appearance for scene instances and legacy prefab variants. Network spawns use the server's selected ID.")]
         [SerializeField] private string m_initialCharacterId = "couch-guy";
         private readonly SyncVar<string> m_characterId = new(string.Empty);
+        private readonly SyncVar<byte> m_colour = new();
+        public RobotColour Colour => RobotPalette.Validate(m_colour.Value);
         private PlayerCharacterVisual m_visual;
         private PlayerCharacterVisual m_source;
         public string CharacterId => m_catalog != null ? m_catalog.Resolve(CharacterKey)?.Id ?? "couch-guy" : "couch-guy";
@@ -36,24 +38,40 @@ namespace CouchGuys.Player
         private void Awake()
         {
             m_characterId.OnChange += OnCharacterChanged;
+            m_colour.OnChange += OnColourChanged;
             ApplyVisual();
         }
 
-        private void OnDestroy() => m_characterId.OnChange -= OnCharacterChanged;
+        private void OnDestroy()
+        {
+            m_characterId.OnChange -= OnCharacterChanged;
+            m_colour.OnChange -= OnColourChanged;
+        }
+
+        private void OnColourChanged(byte previous, byte next, bool asServer) => ApplyColour();
+
+        internal void ApplyColour()
+        {
+            if (m_visual == null) return;
+            RobotPalette.Apply(m_visual.gameObject, Colour);
+        }
 
         // The spawner validates this ID before spawning. No prefab references are accepted from clients.
-        public void PrepareForSpawn(string characterId)
+        public void PrepareForSpawn(string characterId, byte colour = 0)
         {
             if (IsSpawned) return;
+            m_colour.Value = (byte)RobotPalette.Validate(colour);
             var choice = m_catalog != null ? m_catalog.Resolve(characterId) : null;
             m_characterId.Value = choice != null ? choice.Id : string.Empty;
             ApplyVisual();
+            ApplyColour();
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
-            ApplyVisual(); // Includes initial SyncVar state for late observers and pooled instances.
+            ApplyVisual();
+            ApplyColour(); // Includes initial SyncVar state for late observers and pooled instances.
         }
 
         public override void OnStartServer()
@@ -83,6 +101,7 @@ namespace CouchGuys.Player
             m_visual = Instantiate(source, m_visualRoot, false);
             m_source = source;
             m_visual.Bind(gameObject);
+            ApplyColour();
             if (old != null) Destroy(old.gameObject);
         }
     }

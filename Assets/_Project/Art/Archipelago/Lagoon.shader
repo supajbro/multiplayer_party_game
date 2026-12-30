@@ -35,11 +35,12 @@ Shader "CouchGuys/Lagoon"
            o.world.xz+=floor(_WorldSpaceCameraPos.xz);
            float2 q=o.world.xz;
            float r=length(q)/max(1,_Swell.w);
-           float medium=smoothstep(248,355,r), hard=smoothstep(535,680,r);
+           float medium=smoothstep(234,305,r), hard=smoothstep(535,680,r);
            float swell=lerp(_Swell.y,_Swell.z,hard);
+           float crossChop=medium*lerp(.32,1,hard);
            float h=_Swell.x*waveAt(q,_Waves[0])
                +medium*swell*(waveAt(q,_Waves[1])+waveAt(q,_Waves[2]))
-               +hard*swell*(waveAt(q,_Waves[3])+waveAt(q,_Waves[4]));
+               +crossChop*swell*(waveAt(q,_Waves[3])+waveAt(q,_Waves[4]));
            float exposure=1-smoothstep(80,148,length(p.xz));
            [loop] for(int j=0;j<(int)_ShelterCount;j++)
                exposure=min(exposure,smoothstep(0,32,length(q-_Shelters[j].xy)-_Shelters[j].z));

@@ -11,6 +11,8 @@ Shader "Couch Guys/Suburbs Mowed Lawn"
         _SurfaceDetail("Surface detail: R colour, GB normal", 2D) = "gray" {}
         _DetailTileSize("Detail Tile Size", Float) = 4
         _NormalStrength("Normal Strength", Range(0,1)) = 0.22
+        [HideInInspector] _ChampionYard("Champion Yard", Vector) = (0,0,0,0)
+        [HideInInspector] _ChampionFacing("Champion Facing", Vector) = (0,0,0,0)
         _LawnMask("Generated Contact Mask", 2D) = "black" {}
         _LawnMaskBounds("Mask bounds", Vector) = (0,0,0,0)
         _ContactStrength("Contact Strength", Range(0,1)) = 0.38
@@ -41,7 +43,7 @@ Shader "Couch Guys/Suburbs Mowed Lawn"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor, _LightStripeColor, _DarkStripeColor;
                 half4 _VergeGreen, _VergeDry;
-                float4 _LawnMaskBounds;
+                float4 _LawnMaskBounds, _ChampionYard, _ChampionFacing;
                 float _StripeWidth, _DetailTileSize;
                 half _StripeContrast, _DetailStrength, _NormalStrength, _ContactStrength;
             CBUFFER_END
@@ -74,6 +76,14 @@ Shader "Couch Guys/Suburbs Mowed Lawn"
                 albedo=lerp(albedo,rough,woodland*.88h);
                 half broad=Noise(world*0.065)-0.5h;
                 half patches=Noise(world*0.63)-0.5h;
+                // Crisp alternating mower passes confined to the winning front garden.
+                float2 yardDelta = world - _ChampionYard.xy;
+                float depth = dot(yardDelta, _ChampionFacing.xy);
+                float across = dot(yardDelta, float2(_ChampionFacing.y, -_ChampionFacing.x));
+                half insideYard = smoothstep(0.0, 0.35, min(_ChampionYard.z - abs(across),
+                    min(depth - _ChampionFacing.z, _ChampionYard.w - depth)));
+                half passColour = smoothstep(-0.2, 0.2, sin(across * 2.6));
+                albedo = lerp(albedo, lerp(_DarkStripeColor.rgb, _LightStripeColor.rgb, passColour), insideYard * 0.86h);
                 half unmanaged=(1-mask.a)*(1-woodland);
                 albedo*=lerp(half3(1,1,1),lerp(half3(.77,.86,.8),half3(1.14,1.04,.84),dry),unmanaged);
                 albedo*=1+broad*0.38h+patches*0.12h;

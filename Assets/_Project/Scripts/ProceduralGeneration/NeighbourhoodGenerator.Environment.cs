@@ -545,6 +545,7 @@ namespace CouchGuys.ProceduralGeneration
             ResidentialDecorationSettings settings = m_environmentSettings.ResidentialDecorations;
             settings.Validate();
             if (!settings.Enabled) return;
+            CreateLawnRivalry();
             EnvironmentPrefabLibrary prefabs = m_environmentSettings.Prefabs;
             for (int index = 0; index < m_generatedProperties.Count; index++)
             {

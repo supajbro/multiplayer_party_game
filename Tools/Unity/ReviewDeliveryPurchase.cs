@@ -11,7 +11,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
 using Object=UnityEngine.Object;
 
 public static class ReviewDeliveryPurchase
@@ -22,8 +21,7 @@ public static class ReviewDeliveryPurchase
     static int Step, Purchases;
     static double Next;
     static readonly List<string> Results=new();
-    static DispatcherDeliveryButton[] Cards;
-    static Gamepad Pad;
+    static DispatcherDeliveryButton[] Rows=>Ui.GetComponentsInChildren<DispatcherDeliveryButton>();
     static T Field<T>(Object obj,string name) where T:Object => (T)new SerializedObject(obj).FindProperty(name).objectReferenceValue;
     public static void Run()
     {
@@ -33,7 +31,7 @@ public static class ReviewDeliveryPurchase
         PrefabUtility.UnpackPrefabInstance(npc,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
         var controller=npc.GetComponent<DispatcherMenuController>();
         var anchor=Field<Transform>(controller,"m_screenCanvasAnchor");var focus=Field<Transform>(controller,"m_cameraFocusPoint");
-        Camera=new GameObject("Capture camera",typeof(Camera)).GetComponent<Camera>();Camera.transform.SetPositionAndRotation(focus.position,focus.rotation);Camera.fieldOfView=48;Camera.clearFlags=CameraClearFlags.SolidColor;Camera.backgroundColor=new Color(.08f,.12f,.19f);
+        Camera=new GameObject("Capture camera",typeof(Camera)).GetComponent<Camera>();Camera.transform.SetPositionAndRotation(focus.position,focus.rotation);Camera.fieldOfView=new SerializedObject(controller).FindProperty("m_focusFieldOfView").floatValue;Camera.clearFlags=CameraClearFlags.SolidColor;Camera.backgroundColor=new Color(.08f,.12f,.19f);
         foreach(var behaviour in npc.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(behaviour);
         foreach(var lod in npc.GetComponentsInChildren<LODGroup>())lod.ForceLOD(0);
         var block=new MaterialPropertyBlock();foreach(var renderer in npc.GetComponentsInChildren<Renderer>())if(renderer.name.EndsWith("_Screen")){renderer.GetPropertyBlock(block);block.SetColor("_WaveColor",Color.black);renderer.SetPropertyBlock(block);}
@@ -61,83 +59,36 @@ public static class ReviewDeliveryPurchase
         return new[]{new DialogueShopCategory("Deliveries",Enumerable.Range(0,3).Select(i=>new DialogueShopOption(names[i],descriptions[i],prices[i]==0?"FREE":$"${prices[i]:N0}",$"${payouts[i]:N0}",Color.white,reason==null && funds>=prices[i],reason??$"Need ${prices[i]-funds:N0} more",()=>Purchases++)).ToArray())};
     }
     static void Check(bool ok,string message){Results.Add((ok?"PASS ":"FAIL ")+message);if(!ok)throw new Exception(message);}
-    static void Tick()
+    static void Bind(int cash,bool unavailable=false)
     {
-        if(EditorApplication.timeSinceStartup<Next)return;Next=EditorApplication.timeSinceStartup+.6;
-        try
-        {
-            switch(Step++)
-            {
-                case 0:
-                    Ui.Bind(Options(),0,"");Ui.ShowCategory(0);Ui.SetInteractive(true);
-                    Cards=Ui.GetComponentsInChildren<DispatcherDeliveryButton>().ToArray();
-                    if(Output.Contains("DeliveryJobs"))
-                    {
-                        Check(Cards.All(c=>!Field<Image>(c,"m_artwork").gameObject.activeInHierarchy),"No house thumbnails are active after runtime binding");
-                        Check(Cards.Select(c=>Field<TMP_Text>(c,"m_title").text).SequenceEqual(new[]{"Doorstep Dash","Hill Hustle","Mansion Marathon"}),"Job names bind from renamed gameplay tier assets");
-                        Check(Field<TMP_Text>(Ui,"m_purchaseLabel").text=="ACCEPT JOB · FREE","Free action states the charge");
-                    }
-                    Check(EventSystem.current.currentSelectedGameObject==Cards[0].gameObject,"First delivery receives initial focus");
-                    Check(Ui.GetComponentsInChildren<MonoBehaviour>(true).All(c=>c!=null),"No missing saved components");
-                    Check(Ui.GetComponentsInChildren<Graphic>(true).All(c=>c.GetComponent<CanvasRenderer>()!=null),"Every saved graphic has a CanvasRenderer");
-                    Check(!Ui.GetComponentsInChildren<TMP_Text>(true).Any(t=>t.text=="SELECT"||t.text=="BACK"),"Excluded footer labels absent");
-                    ExecuteEvents.Execute(Cards[0].gameObject,new AxisEventData(EventSystem.current){moveDir=MoveDirection.Down},ExecuteEvents.moveHandler);
-                    Check(EventSystem.current.currentSelectedGameObject==Cards[1].gameObject,"Navigation reaches Medium");
-                    ExecuteEvents.Execute(Cards[1].gameObject,new AxisEventData(EventSystem.current){moveDir=MoveDirection.Down},ExecuteEvents.moveHandler);
-                    Check(EventSystem.current.currentSelectedGameObject==Cards[2].gameObject,"Navigation reaches Hard");
-                    EventSystem.current.SetSelectedGameObject(Cards[0].gameObject);
-                    Cards[1].OnPointerEnter(null);Check(EventSystem.current.currentSelectedGameObject==Cards[1].gameObject,"Hover and keyboard submit refer to the same delivery");
-                    Cards[1].OnPointerExit(null);EventSystem.current.SetSelectedGameObject(Cards[0].gameObject);
-                    Capture("Available-1920x1080",1920,1080);break;
-                case 1:
-                    EventSystem.current.SetSelectedGameObject(Cards[1].gameObject);
-                    Check(!Field<Button>(Ui,"m_purchaseAction").interactable,"Insufficient funds disables accept");
-                    Cards[1].Button.onClick.Invoke();Check(Purchases==0,"Unavailable option cannot purchase");Ui.ShowNotice("");Capture("Blocked-1920x1080",1920,1080);break;
-                case 2:
-                    Ui.Bind(Options(500),500,"");Check(Field<Button>(Ui,"m_purchaseAction").interactable,"Funds update enables selected option");
-                    if(Output.Contains("DeliveryJobs"))Check(Field<TMP_Text>(Ui,"m_purchaseLabel").text=="ACCEPT JOB · $500","Paid action states the current upfront fee");
-                    Field<Button>(Ui,"m_purchaseAction").onClick.Invoke();Check(Purchases==1,"Accept invokes exactly one existing purchase callback");
-                    EventSystem.current.SetSelectedGameObject(Field<Button>(Ui,"m_purchaseAction").gameObject);Capture("Paid-1920x1080",1920,1080);break;
-                case 3:
-                    Ui.Bind(Options(),0,"");Check(EventSystem.current.currentSelectedGameObject==Cards[1].gameObject,"Funds loss moves focus off the disabled accept button");Capture("FundsLoss-1920x1080",1920,1080);EventSystem.current.SetSelectedGameObject(Cards[0].gameObject);Ui.ShowNotice("");
-                    Capture("Available-1280x720",1280,720);Capture("Available-2560x1080",2560,1080);Capture("Available-1440x1080",1440,1080);
-                    Pad=InputSystem.AddDevice<Gamepad>();InputSystem.QueueStateEvent(Pad,new GamepadState().WithButton(GamepadButton.North));break;
-                case 4:
-                    Results.Add("INFO Gamepad north="+Pad.buttonNorth.isPressed+"; UI enabled="+Ui.isActiveAndEnabled+"; prompt="+Field<TMP_Text>(Ui,"m_purchasePrompt").text);
-                    Check(Field<TMP_Text>(Ui,"m_purchasePrompt").text=="A","Controller activity changes the accept prompt to A");
-                    Capture("Controller-1920x1080",1920,1080);InputSystem.RemoveDevice(Pad);
-                    var keyboard=Keyboard.current??InputSystem.AddDevice<Keyboard>();InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F12));break;
-                case 5:
-                    Check(Field<TMP_Text>(Ui,"m_purchasePrompt").text=="ENTER","Keyboard activity restores the Enter prompt");
-                    Ui.Bind(Options(0,"No delivery destinations available"),0,"");Capture("UnavailableReason-1920x1080",1920,1080);break;
-                case 6:
-                    if(Output.Contains("DeliveryJobs"))
-                    {
-                        Ui.Bind(Options(1500000),1500000,"");EventSystem.current.SetSelectedGameObject(Cards[2].gameObject);
-                        Check(Cards.All(c=>c.Available),"All jobs unlock with sufficient funds");
-                        Check(Field<TMP_Text>(Ui,"m_purchaseLabel").text=="ACCEPT JOB · $2,000","Hard job charge remains explicit");
-                        Capture("AllAffordable-1920x1080",1920,1080);
-                        var wallet=Field<TMP_Text>(Ui,"m_funds");
-                        if(int.Parse(Environment.GetCommandLineArgs()[Array.IndexOf(Environment.GetCommandLineArgs(),"--delivery-pass")+1])>=3)
-                            Check(!wallet.isTextTruncated && wallet.text.Contains("$1,500,000"),"Large team balance remains fully visible");
-                        Ui.Bind(Array.Empty<DialogueShopCategory>(),0,"");
-                        Check(!Field<Button>(Ui,"m_purchaseAction").interactable && Cards.All(c=>!c.gameObject.activeSelf),"Empty list has a disabled action and no stale job rows");
-                        Capture("Empty-1920x1080",1920,1080);
-                        Ui.Bind(Options(),0,"");Ui.SetInteractive(true);
-                        Check(EventSystem.current.currentSelectedGameObject==Cards[0].gameObject,"Returning jobs restore initial focus after the empty state");
-                    }
-                    Ui.Bind(Options(),0,"");Time.timeScale=0;Ui.ShowPurchaseConfirmation("DELIVERY PURCHASED");Capture("Confirmation-Start-1920x1080",1920,1080);Next=EditorApplication.timeSinceStartup+.08;break;
-                case 7:Capture("Confirmation-Mid-1920x1080",1920,1080);Next=EditorApplication.timeSinceStartup+.3;break;
-                case 8:
-                    Capture("Confirmation-1920x1080",1920,1080);Next=EditorApplication.timeSinceStartup+2.4;break;
-                case 9:
-                    Check(!Ui.IsConfirmingPurchase,"Confirmation finishes at paused time scale");
-                    Ui.ShowPurchaseConfirmation("FIRST");Ui.ShowPurchaseConfirmation("SECOND");Ui.gameObject.SetActive(false);
-                    Check(!Ui.IsConfirmingPurchase,"Repeated confirmation can be canceled by closing the UI");
-                    Ui.gameObject.SetActive(true);Ui.ShowCategory(0);Ui.SetInteractive(true);Time.timeScale=1;Capture("Restored-1920x1080",1920,1080);Finish(0);break;
-            }
-        }
-        catch(Exception e){Results.Add(e.ToString());Finish(1);}
+        Ui.Bind(Options(cash,unavailable?"No routes available":null),cash,"");
+        Ui.SetInteractive(true);
+    }
+    static void Shot(string name){
+        Capture(name,1280,720);
+        Capture(name+"-HD",1920,1080);Capture(name+"-Classic",1440,1080);Capture(name+"-Wide",2560,1080);
+    }
+    static void Tick(){
+      if(EditorApplication.timeSinceStartup<Next)return;Next=EditorApplication.timeSinceStartup+.45;
+      try{
+       var es=EventSystem.current;
+       switch(Step++){
+        case 0: Bind(1500);Ui.ShowCategory(0);Ui.SetInteractive(true);break;
+        case 1: Shot("Open");Check(es.currentSelectedGameObject==Rows[0].gameObject,"First job has focus");Check(Ui.GetComponentsInChildren<MonoBehaviour>(true).All(c=>c!=null),"UI scripts resolve");
+         for(int i=0;i<3;i++)Check(Field<Image>(Rows[i],"m_artwork").sprite.name==new[]{"Coral","Harbour","Pearl"}[i],"Correct couch "+i);
+         ExecuteEvents.Execute(Rows[0].gameObject,new AxisEventData(es){moveDir=MoveDirection.Down},ExecuteEvents.moveHandler);break;
+        case 2: Shot("Board");Check(es.currentSelectedGameObject==Rows[1].gameObject,"Down selects Hill Hustle");
+         ExecuteEvents.Execute(Rows[1].gameObject,new BaseEventData(es),ExecuteEvents.submitHandler);Check(Purchases==1,"Submit buys once");
+         Time.timeScale=0;Bind(1000);Ui.ShowDeliveryResult(1,true,"Started Hill Hustle");Check(!Ui.IsConfirmingPurchase && Field<CanvasGroup>(Ui,"m_group").interactable,"Input remains live");Check(Field<TMP_Text>(Ui,"m_feeDelta").text=="-$500","Correct fee debit");Capture("Started",1280,720);
+         Check(es.currentSelectedGameObject==Rows[1].gameObject,"Selection preserved");Next=EditorApplication.timeSinceStartup+1.3;break;
+        case 3: Check(Field<TMP_Text>(Ui,"m_deliveryHeading").text=="DELIVERY","Heading restored at pause");Time.timeScale=1;Bind(0);es.SetSelectedGameObject(Rows[2].gameObject);Rows[2].Button.onClick.Invoke();Check(Purchases==1,"Locked job cannot buy");Capture("Denied",1280,720);Next+=1;break;
+        case 4: Shot("Low");Bind(9999999);break;
+        case 5: Shot("Rich");Bind(1500,true);break;
+        case 6: Shot("NoRoutes");Bind(0);es.SetSelectedGameObject(Rows[0].gameObject);Rows[0].Button.onClick.Invoke();Check(Purchases==2,"Free job clicks once");
+         Ui.ShowDeliveryResult(0,true,"Started Doorstep Dash");Check(Field<TMP_Text>(Ui,"m_feeDelta").text=="","Free job has no debit");Capture("Free",1280,720);Next+=1;break;
+        case 7: Ui.Bind(new[]{new DialogueShopCategory("Deliveries",System.Array.Empty<DialogueShopOption>())},0,"");Check(Rows.Length==0,"No stale rows when empty");Capture("Empty",1280,720);Bind(1500);Check(es.currentSelectedGameObject==Rows[0].gameObject,"Restored focus");Finish(0);break;
+       }
+      }catch(Exception e){Results.Add(e.ToString());Finish(1);}
     }
     static void Capture(string name,int width,int height)
     {

@@ -65,6 +65,7 @@ namespace CouchGuys.Player
         private CouchCarryController m_cachedMovementCouch;
         private Transform m_cachedMovementAnchor;
         private int m_cachedMovementPointIndex = int.MinValue;
+        private readonly HashSet<int> m_pendingDeliveries = new();
         private uint m_shopPurchaseRequestId;
         private readonly Dictionary<uint, ShopItemDefinition> m_pendingGear = new();
         private uint m_closedDispatcherSession;
@@ -729,11 +730,10 @@ namespace CouchGuys.Player
         }
 
         [ServerRpc]
-        private void RequestDeliveryPurchaseServerRpc(int tierIndex)
+        private void RequestDeliveryPurchaseServerRpc(int tierIndex, uint sessionId)
         {
-            if (TryGetComponent(out PlayerHealth health) && health.IsKnockedDown) return;
             DeliveryManager deliveryManager = FindFirstObjectByType<DeliveryManager>();
-            deliveryManager?.TryPurchaseDeliveryServer(this, tierIndex);
+            deliveryManager?.TryPurchaseDeliveryServer(this, tierIndex, sessionId);
         }
 
         [ServerRpc]
@@ -755,7 +755,7 @@ namespace CouchGuys.Player
             bool easyAvailable, string easyReason, bool mediumAvailable, string mediumReason,
             bool hardAvailable, string hardReason,
             bool[] shopAvailable, string[] shopReasons, int currentCurrency,
-            string notice, bool openShop, bool purchaseSucceeded, bool weaponTerminal, uint shopReply)
+            string notice, bool openShop, bool purchaseSucceeded, bool weaponTerminal, uint shopReply, int deliveryReply)
         {
             if (!IsOwner) return;
             if (sessionId <= m_closedDispatcherSession || (m_dispatcherMenu != null && m_dispatcherMenu.IsClosing)) return;
@@ -763,7 +763,12 @@ namespace CouchGuys.Player
             var shopTerminal = weaponTerminal ? WeaponShopTerminal.Resolve(dispatcherPosition) : null;
             var shopCategory = shopTerminal != null ? shopTerminal.Category : ShopItemCategory.Weapon;
             bool inlineFeedback = weaponTerminal && shopCategory is ShopItemCategory.Weapon or ShopItemCategory.Vehicle;
-            if (sessionId != m_dispatcherSession) m_pendingGear.Clear();
+            if (sessionId != m_dispatcherSession)
+            {
+                m_pendingGear.Clear();
+                m_pendingDeliveries.Clear();
+            }
+            if (deliveryReply >= 0) m_pendingDeliveries.Remove(deliveryReply);
             // Unsolicited currency updates have no reply ID and must not release a pending item.
             m_pendingGear.Remove(shopReply, out var completed);
             List<DialogueShopOption> deliveryOptions = new();
@@ -782,7 +787,11 @@ namespace CouchGuys.Player
                     config.Colour,
                     available[index],
                     reasons[index],
-                    () => RequestDeliveryPurchaseServerRpc(capturedTier)));
+                    () =>
+                    {
+                        if (m_pendingDeliveries.Add(capturedTier))
+                            RequestDeliveryPurchaseServerRpc(capturedTier, sessionId);
+                    }));
             }
 
             List<DialogueShopOption> shopOptions = new();
@@ -850,7 +859,8 @@ namespace CouchGuys.Player
                 }
             }
             m_dispatcherSession = sessionId;
-            if (m_dispatcherMenu == null || !m_dispatcherMenu.OpenLocal(this, categories, currentCurrency, inlineFeedback && shopReply != 0 ? string.Empty : notice, () =>
+            bool inlineResult = deliveryReply >= 0 || (inlineFeedback && shopReply != 0);
+            if (m_dispatcherMenu == null || !m_dispatcherMenu.OpenLocal(this, categories, currentCurrency, inlineResult ? string.Empty : notice, () =>
                 {
                     m_closedDispatcherSession = sessionId;
                     RequestCloseDialogueServerRpc(sessionId);
@@ -859,6 +869,8 @@ namespace CouchGuys.Player
                 m_closedDispatcherSession = sessionId;
                 RequestCloseDialogueServerRpc(sessionId);
             }
+            else if (deliveryReply >= 0)
+                m_dispatcherMenu.ShowDeliveryResult(deliveryReply, purchaseSucceeded, notice);
             else if (inlineFeedback && completed != null)
             {
                 m_dispatcherMenu.ShowGearResult(completed.DisplayName, completed.Category == ShopItemCategory.Weapon,

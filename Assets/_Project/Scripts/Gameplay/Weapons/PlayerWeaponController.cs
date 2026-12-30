@@ -363,13 +363,23 @@ namespace CouchGuys.Gameplay.Weapons
             if (type == PlayerWeaponType.Jetpack) return AcquireJetpackServer();
             int index = (int)type;
             if (!CanHandleWeaponServer || !ValidIndex(index)) return false;
+            if (index == GrillIndex)
+            {
+                for (int i = 0; i < m_inventory.Count; i++)
+                {
+                    if (m_inventory[i] != GrillIndex) continue;
+                    if (m_healingQuantities[i] >= HealingStackLimit) return false;
+                    m_healingQuantities[i]++;
+                    return true;
+                }
+            }
             int slot = FindPickupSlot();
             if (slot < 0) return false;
             bool equip = !HasEquippedWeapon || ValidIndex(GetInventoryWeaponIndex(slot));
             if (ValidIndex(GetInventoryWeaponIndex(slot)) && !DropOwnedWeaponServer()) return false;
             WeaponDefinition weapon = GetWeapon(index);
             m_inventory[slot] = index;
-            m_healingQuantities[slot] = 0;
+            m_healingQuantities[slot] = index == GrillIndex ? 1 : 0;
             m_railgunEnergyRemainder[slot] = 0f;
             m_storedRailgunHeat[slot] = type == PlayerWeaponType.GnomeRailgun ? Mathf.Clamp(railgunHeat, 0f, weapon.MaximumHeat) : 0f;
             m_storedRailgunOverheated[slot] = type == PlayerWeaponType.GnomeRailgun && railgunOverheated;
@@ -385,7 +395,8 @@ namespace CouchGuys.Gameplay.Weapons
         {
             for (int slot = 0; slot < m_inventory.Count; slot++)
                 if (m_inventory[slot] == -1) return slot;
-            return HasEquippedWeapon ? SelectedHotbarSlot : -1;
+            // Replacing a multi-item stack would discard the remaining items.
+            return HasEquippedWeapon && GetGrillnadeCount(SelectedHotbarSlot) <= 1 ? SelectedHotbarSlot : -1;
         }
 
         // Ammo arrays above are the active weapon's cache. Store it before changing
@@ -465,6 +476,17 @@ namespace CouchGuys.Gameplay.Weapons
             for (int slot = 0; slot < m_inventory.Count; slot++)
             {
                 int index = m_inventory[slot];
+                if (index == GrillIndex)
+                {
+                    while (GetGrillnadeCount(slot) > 0)
+                    {
+                        Vector3 spread = Quaternion.Euler(0, 60 * GetGrillnadeCount(slot), 0) * Vector3.forward;
+                        if (!WeaponPickup.SpawnServer(PlayerWeaponType.Grillnade, deathPosition + Vector3.up * .75f +
+                            spread * .32f, Quaternion.identity, spread, scene: gameObject.scene)) return false;
+                        RemoveGrillnade(slot);
+                    }
+                    continue;
+                }
                 if (HealingItemCatalogue.Load()?.Find(index) is HealingItemSettings healing)
                 {
                     while (GetInventoryHealingQuantity(slot) > 0)
@@ -549,8 +571,12 @@ namespace CouchGuys.Gameplay.Weapons
             if (thrown) RecyclingBin.FindThrowTarget(this, pickup.transform.position)?.GuideThrowServer(pickup);
             EndRifleBurstServer();
             m_reloadingIndex = -1;
-            m_inventory[SelectedHotbarSlot] = -1;
-            m_equippedIndex.Value = -1;
+            if (index == GrillIndex) RemoveGrillnade(SelectedHotbarSlot);
+            else
+            {
+                m_inventory[SelectedHotbarSlot] = -1;
+                m_equippedIndex.Value = -1;
+            }
             PlayReleaseAudioServer(thrown, sled != null);
             return true;
         }
@@ -669,7 +695,7 @@ namespace CouchGuys.Gameplay.Weapons
             EndRifleBurstServer();
             m_reloadingIndex = -1;
             m_inventory[0] = index;
-            m_healingQuantities[0] = 0;
+            m_healingQuantities[0] = index == GrillIndex ? 1 : 0;
             m_selectedHotbarSlot.Value = 0;
             m_equippedIndex.Value = index;
             m_switchCompleteAt = Time.time;
@@ -871,6 +897,11 @@ namespace CouchGuys.Gameplay.Weapons
                 // This is per-instance; normal players and existing teammates keep their existing rules.
                 if (m_wheelieSettings != null && nearest.collider.GetComponentInParent<ThiefHealth>() == null) continue;
                 float damage = weapon.DamageAtDistance(nearest.distance) * damageScale * (m_wheelieSettings != null ? m_wheelieSettings.DamageMultiplier : 1f);
+                if (nearest.collider.TryGetComponent(out YardBBQ bbq))
+                {
+                    bbq.Strike();
+                    continue;
+                }
                 var gnome = nearest.collider.GetComponentInParent<CouchGuys.Gameplay.Gnomes.GardenGnome>();
                 if (gnome != null)
                 {

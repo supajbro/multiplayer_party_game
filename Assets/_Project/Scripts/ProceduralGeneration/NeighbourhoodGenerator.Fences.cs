@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
+using CouchGuys.Gameplay.Weapons;
 
 namespace CouchGuys.ProceduralGeneration
 {
     public sealed partial class NeighbourhoodGenerator
     {
+        internal readonly List<YardBBQ> YardGrills = new();
         internal readonly List<PicketFencePanel> FencePanels = new();
 
         private readonly List<OrientedFootprint> m_mownYards = new();
@@ -17,6 +19,8 @@ namespace CouchGuys.ProceduralGeneration
             float width = Mathf.Max(1f, prefab.Width);
             var sync = GetComponent<NeighbourhoodSeedSynchroniser>();
             var reserved = new List<OrientedFootprint>();
+            var bbq = Resources.Load<YardBBQ>("Weapons/YardBBQ");
+            var random = new System.Random(CurrentSeed ^ 0x4BB012);
             for (int i = 0; i < m_generatedProperties.Count; i++)
             {
                 var house = m_generatedProperties[i];
@@ -51,10 +55,52 @@ namespace CouchGuys.ProceduralGeneration
                 if (end < path - gate) FrontRun(end, path - gate);
                 if (path + gate < left) FrontRun(path + gate, left);
                 FrontRun(Mathf.Max(end, path + gate), half);
+                int firstSide = reserved.Count;
                 Run(origin - right * half, -front, edge - back);
                 Run(origin + right * half, -front, edge - back);
                 Run(centre + front * back - right * half, right, half * 2f);
                 m_environmentFootprints.AddRange(reserved);
+                if (bbq && random.Next(100) < 40)
+                {
+                    // Only consider a real side or rear panel. A skipped run is not a fence.
+                    int count = reserved.Count - firstSide;
+                    int offset = random.Next(count);
+                    for (int j = 0; j < count; j++)
+                    {
+                        Vector2 panel = reserved[firstSide + (offset + j) % count].Centre;
+                        Vector3 delta = new Vector3(panel.x, 0, panel.y) - centre;
+                        float x = Vector3.Dot(delta, right);
+                        float z = Vector3.Dot(delta, front);
+                        bool rear = Mathf.Abs(z - back) < .02f;
+                        Vector3 inward = rear ? front : -Mathf.Sign(x) * right;
+                        Vector3 pos = centre + delta + inward * (m_selectedRegion.YardMargin * .5f);
+                        x = Vector3.Dot(pos - centre, right);
+                        z = Vector3.Dot(pos - centre, front);
+                        // Include the shelf, the fence thickness and both corners of the lot.
+                        if (Mathf.Abs(x) > half - .9f || z < back + .9f || z > edge - .9f ||
+                            (!rear && Mathf.Abs(z) > bounds.HalfSize.y - .6f) ||
+                            (rear && Mathf.Abs(x) > bounds.HalfSize.x - .6f)) continue;
+                        var area = new OrientedFootprint(new Vector2(pos.x, pos.z),
+                            new Vector2(right.x, right.z), new Vector2(front.x, front.z), Vector2.one * .65f);
+                        if (!CanPlaceEnvironmentFootprint(area) || OverlapsFountainBlock(area) ||
+                            OverlapsCatapultBlock(area)) continue;
+                        Vector3 across = Vector3.Cross(Vector3.up, inward);
+                        float leftY = SampleGeneratedTerrainHeight(pos - across * .4f);
+                        float rightY = SampleGeneratedTerrainHeight(pos + across * .4f);
+                        float nearY = SampleGeneratedTerrainHeight(pos + inward * .4f);
+                        float farY = SampleGeneratedTerrainHeight(pos - inward * .4f);
+                        Vector3 normal = (Vector3.up + across * ((leftY - rightY) / .8f) +
+                            inward * ((farY - nearY) / .8f)).normalized;
+                        pos.y = SampleGeneratedTerrainHeight(pos);
+                        if (normal.y < .985f || Mathf.Abs((leftY + rightY + nearY + farY) / 4 - pos.y) > .04f) continue;
+                        var rotation = Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.LookRotation(inward);
+                        var grill = Instantiate(bbq, pos, rotation, m_residentialDecorationsRoot);
+                        grill.Bind(sync, YardGrills.Count);
+                        YardGrills.Add(grill);
+                        m_environmentFootprints.Add(area);
+                        break;
+                    }
+                }
                 reserved.Clear();
 
                 void FrontRun(float start, float stop)
