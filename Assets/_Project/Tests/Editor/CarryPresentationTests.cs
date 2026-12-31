@@ -18,6 +18,42 @@ namespace CouchGuys.Tests.Editor
         static T Field<T>(object target, string name) => (T)target.GetType().GetField(name, Private).GetValue(target);
         static void Call(object target, string name, params object[] args) => target.GetType().GetMethod(name, Private).Invoke(target, args);
 
+        [Test]
+        public void CarryAuraTracksBothHandsAcrossPlayableModelChanges()
+        {
+            var player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Players/Player.prefab"));
+            var catalog = AssetDatabase.LoadAssetAtPath<PlayerCharacterCatalog>("Assets/_Project/Resources/PlayerCharacters.asset");
+            var aura = player.GetComponent<MagneticCarryAura>();
+            var effect = Object.Instantiate(Field<MagneticCarryEffect>(aura, "m_auraPrefab"));
+            try
+            {
+                SharedPlayerTestVisuals.Attach(player);
+                Call(aura, "Awake");
+                typeof(MagneticCarryAura).GetField("m_effect", Private).SetValue(aura, effect);
+                typeof(MagneticCarryEffect).GetField("m_target", Private).SetValue(effect, player.transform);
+                Assert.That(catalog.Count, Is.Positive);
+                for (int i = 0; i < catalog.Count; i++)
+                {
+                    var previous = player.GetComponentInChildren<PlayerCharacterVisual>();
+                    var visual = Object.Instantiate(catalog[i].VisualPrefab, player.transform.Find("Visual"), false);
+                    visual.Bind(player);
+                    Object.DestroyImmediate(previous.gameObject);
+                    var rig = visual.Animation;
+                    Assert.That(rig.m_handLeft && rig.m_handRight, Is.True, catalog[i].Id);
+                    Assert.That(Field<Transform>(effect, "m_left"), Is.SameAs(rig.m_handLeft));
+                    Assert.That(Field<Transform>(effect, "m_right"), Is.SameAs(rig.m_handRight));
+                    rig.m_handLeft.position += Vector3.up * .2f;
+                    Call(effect, "UpdateEndpoints");
+                    Assert.That(Field<Vector3>(effect, "m_start"), Is.EqualTo((rig.m_handLeft.position + rig.m_handRight.position) * .5f));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(effect.gameObject);
+                Object.DestroyImmediate(player);
+            }
+        }
+
         [TestCase("Thief")]
         [TestCase("Thief_Pistol")]
         [TestCase("Thief_AssaultRifle")]

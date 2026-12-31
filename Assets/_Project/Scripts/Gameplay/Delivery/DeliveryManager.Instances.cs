@@ -79,6 +79,9 @@ namespace CouchGuys.Gameplay.Delivery
             return result;
         }
 
+        internal int GetBaseReward(DeliveryTierConfig tier) =>
+            tier.RewardForRegion(m_generator != null ? m_generator.CurrentRegionId : null);
+
         private int BeginDeliveryServer(int tierIndex, int destinationIndex, DeliveryNPC npc)
         {
             var tier = GetTierConfig(tierIndex);
@@ -91,7 +94,7 @@ namespace CouchGuys.Gameplay.Delivery
             {
                 Id = id, TierIndex = tierIndex, DestinationIndex = destinationIndex, CouchObjectId = -1,
                 Duration = duration, DeadlineTick = TimeManager.Tick + Math.Max(1u, TimeManager.TimeToTicks(duration)),
-                Status = DeliveryState.Accepted, Reward = Mathf.RoundToInt(tier.Reward * destination.RewardModifier)
+                Status = DeliveryState.Accepted, Reward = Mathf.RoundToInt(GetBaseReward(tier) * destination.RewardModifier)
             };
             var runtime = new JobRuntime { GetawaySpawnTime = float.PositiveInfinity };
             m_jobs.Add(id, runtime);

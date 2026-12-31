@@ -877,7 +877,7 @@ namespace CouchGuys.Player
                     config.DisplayName,
                     config.Description,
                     config.PurchasePrice == 0 ? "FREE" : $"${config.PurchasePrice:N0}",
-                    $"${config.Reward:N0}",
+                    $"${manager.GetBaseReward(config):N0}",
                     config.Colour,
                     available[index],
                     reasons[index],

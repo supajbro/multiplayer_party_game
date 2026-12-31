@@ -96,13 +96,18 @@ namespace CouchGuys.Player
             m_burstRenderer = m_attachBurst.GetComponent<ParticleSystemRenderer>();
         }
 
-        public void Attach(Transform left, Transform right, Transform body, Transform target,
-            Transform playerRoot = null, Transform objectRoot = null, Bounds? objectFootprint = null,
-            bool turret = false)
+        internal void SetOrigins(Transform left, Transform right, Transform body)
         {
             m_left = left;
             m_right = right;
             m_body = body;
+        }
+
+        public void Attach(Transform left, Transform right, Transform body, Transform target,
+            Transform playerRoot = null, Transform objectRoot = null, Bounds? objectFootprint = null,
+            bool turret = false)
+        {
+            SetOrigins(left, right, body);
             m_target = target;
             m_playerRoot = playerRoot != null ? playerRoot : body != null ? body.root : null;
             m_objectRoot = objectRoot != null ? objectRoot : target;

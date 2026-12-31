@@ -20,6 +20,8 @@ namespace CouchGuys.Player
         public void Bind(GameObject player)
         {
             player.GetComponent<CouchGuys.Player.CouchGuyAnimationDriver>().ApplyCharacterVisual(Animation);
+            if (player.TryGetComponent(out MagneticCarryAura aura))
+                aura.ApplyCharacterVisual(Animation);
             player.GetComponent<CouchGuys.Player.RobotHoverVFX>().ApplyCharacterVisual(Hover);
             player.GetComponent<CouchGuys.Player.PlayerEmotePlayback>().ApplyCharacterVisual(Emotes);
             player.GetComponent<CouchGuys.Player.WheeliePlayerPresentation>().ApplyCharacterVisual(Wheelie);

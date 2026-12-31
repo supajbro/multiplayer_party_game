@@ -16,14 +16,14 @@ MonoBehaviour:
   PickupSound: {fileID: 8300000, guid: f0afc0bcd62d87e4d8ecd19043f8aec1, type: 3}
   PickupRadius: 2
   Lifetime: 30
-  JackpotPercent: 2
-  JackpotMultiplier: 5
-  Civilian: {Chance: 50, Minimum: 25, Maximum: 100}
-  Thief: {Chance: 80, Minimum: 75, Maximum: 200}
-  Armed: {Chance: 90, Minimum: 150, Maximum: 300}
-  Officer: {Chance: 75, Minimum: 100, Maximum: 250}
-  BaseballRobot: {Chance: 100, Minimum: 200, Maximum: 400}
-  Hoverboard: {Chance: 100, Minimum: 300, Maximum: 500}
-  Jetpack: {Chance: 100, Minimum: 400, Maximum: 750}
-  Boss: {Chance: 100, Minimum: 1000, Maximum: 2500}
+  JackpotPercent: 1
+  JackpotMultiplier: 2.5
+  Civilian: {Chance: 25, Minimum: 13, Maximum: 50}
+  Thief: {Chance: 40, Minimum: 38, Maximum: 100}
+  Armed: {Chance: 45, Minimum: 75, Maximum: 150}
+  Officer: {Chance: 37.5, Minimum: 50, Maximum: 125}
+  BaseballRobot: {Chance: 50, Minimum: 100, Maximum: 200}
+  Hoverboard: {Chance: 50, Minimum: 150, Maximum: 250}
+  Jetpack: {Chance: 50, Minimum: 200, Maximum: 375}
+  Boss: {Chance: 50, Minimum: 500, Maximum: 1250}
   Voice: {fileID: 8200000, guid: 8d6f218ffe3af513b0e594741f024229, type: 3}

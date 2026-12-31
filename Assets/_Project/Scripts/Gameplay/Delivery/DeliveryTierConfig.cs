@@ -46,6 +46,8 @@ namespace CouchGuys.Gameplay.Delivery
         [Header("Economy")]
         [SerializeField, Min(0)] private int m_purchasePrice;
         [SerializeField, Min(0)] private int m_reward = 100;
+        [Tooltip("Base payout in Suburbs. Leave at -1 to use the standard reward.")]
+        [SerializeField, Min(-1)] private int m_suburbsReward = -1;
 
         [Header("Timer")]
         [SerializeField, Min(0f)] private float m_baseDeliveryTime = 45f;
@@ -111,6 +113,8 @@ namespace CouchGuys.Gameplay.Delivery
         public Color Colour => m_colour;
         public int PurchasePrice => m_purchasePrice;
         public int Reward => m_reward;
+        public int RewardForRegion(string regionId) =>
+            regionId == "suburbs" && m_suburbsReward >= 0 ? m_suburbsReward : m_reward;
         public float BaseDeliveryTime => m_baseDeliveryTime;
         public float TimePerRouteMetre => m_timePerRouteMetre;
         public float MinimumDeliveryTime => m_minimumDeliveryTime;

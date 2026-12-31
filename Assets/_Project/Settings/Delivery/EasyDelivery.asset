@@ -30,6 +30,7 @@ MonoBehaviour:
   - {fileID: 8528170061306509084, guid: 78aa1140b8ffef348a7f1f56e719364b, type: 3}
   m_purchasePrice: 0
   m_reward: 1500
+  m_suburbsReward: 2000
   m_baseDeliveryTime: 120
   m_timePerRouteMetre: 0.55
   m_minimumDeliveryTime: 300

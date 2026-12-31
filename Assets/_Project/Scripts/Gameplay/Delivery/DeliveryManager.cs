@@ -233,7 +233,19 @@ namespace CouchGuys.Gameplay.Delivery
         [Server]
         public void AddCurrencyServer(int amount)
         {
-            if (amount > 0) m_currency.Value = (int)System.Math.Min(int.MaxValue, (long)m_currency.Value + amount);
+            int before = m_currency.Value;
+            if (amount <= 0 || before == int.MaxValue) return;
+            m_currency.Value = (int)System.Math.Min(int.MaxValue, (long)before + amount);
+            ShowCashGainObserversRpc(before, m_currency.Value - before);
+        }
+
+        // A balance sync alone can also be a late join or a delivery with its own reward stamp.
+        [ObserversRpc]
+        private void ShowCashGainObserversRpc(int before, int gain)
+        {
+            var player = CouchGuys.Networking.NetworkPlayerOwnership.LocalPlayer;
+            if (player != null)
+                player.GetComponent<CouchGuys.Gameplay.Weapons.PlayerWeaponHud>()?.View?.ShowCashGain(before, gain);
         }
 
         private void Update()

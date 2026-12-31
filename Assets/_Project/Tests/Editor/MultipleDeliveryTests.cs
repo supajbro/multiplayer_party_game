@@ -39,6 +39,19 @@ namespace CouchGuys.Tests.Editor
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(m_host);
 
+        [TestCase("Easy", 0, 2000, 1500)]
+        [TestCase("Medium", 500, 7500, 5500)]
+        [TestCase("Hard", 2000, 20000, 14000)]
+        public void SuburbsPayoutsPreserveOtherRegionsAndEntryCosts(string name, int cost, int suburbs, int standard)
+        {
+            var tier = AssetDatabase.LoadAssetAtPath<DeliveryTierConfig>(
+                $"Assets/_Project/Settings/Delivery/{name}Delivery.asset");
+            Assert.That(tier.PurchasePrice, Is.EqualTo(cost));
+            Assert.That(tier.RewardForRegion("suburbs"), Is.EqualTo(suburbs));
+            Assert.That(tier.RewardForRegion("countryside"), Is.EqualTo(standard));
+            Assert.That(tier.RewardForRegion(null), Is.EqualTo(standard));
+        }
+
         [Test]
         public void EveryHouseTierIsEligibleInEveryZoneRegardlessOfRouteLengthOrTerrain()
         {

@@ -9,7 +9,7 @@ namespace CouchGuys.Gameplay.Delivery
         [System.Serializable]
         public struct Reward
         {
-            [Range(0, 100)] public int Chance;
+            [Range(0, 100)] public float Chance;
             [Min(1)] public int Minimum, Maximum;
         }
 
@@ -18,8 +18,8 @@ namespace CouchGuys.Gameplay.Delivery
         public AudioClip PickupSound;
         [Min(.1f)] public float PickupRadius = 2f;
         [Min(1f)] public float Lifetime = 30f;
-        [Range(0, 100)] public int JackpotPercent = 2;
-        [Min(1)] public int JackpotMultiplier = 5;
+        [Range(0, 100)] public int JackpotPercent = 1;
+        [Min(1)] public float JackpotMultiplier = 2.5f;
         public Reward Civilian, Thief, Armed, Officer, BaseballRobot, Hoverboard, Jetpack, Boss;
 
         internal int Roll(CashTier tier, out bool jackpot)
@@ -37,11 +37,13 @@ namespace CouchGuys.Gameplay.Delivery
                 _ => default
             };
             jackpot = false;
-            if (Random.Range(0, 100) >= reward.Chance) return 0;
+            if (Random.Range(0, 10000) >= Mathf.RoundToInt(reward.Chance * 100f)) return 0;
             int min = Mathf.Clamp(reward.Minimum, 1, int.MaxValue - 1);
             int amount = Random.Range(min, Mathf.Clamp(reward.Maximum, min, int.MaxValue - 1) + 1);
             jackpot = Random.Range(0, 100) < JackpotPercent;
-            return jackpot ? (int)System.Math.Min(int.MaxValue, (long)amount * JackpotMultiplier) : amount;
+            if (!jackpot) return amount;
+            double payout = System.Math.Round((double)amount * JackpotMultiplier, System.MidpointRounding.AwayFromZero);
+            return (int)System.Math.Min(int.MaxValue, payout);
         }
     }
 }

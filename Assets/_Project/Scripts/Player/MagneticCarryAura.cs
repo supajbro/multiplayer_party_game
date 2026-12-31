@@ -32,19 +32,41 @@ namespace CouchGuys.Player
             m_truckInteractor = GetComponent<PlayerTruckInteractor>();
             m_hoverboardInteractor = GetComponent<PlayerHoverboardInteractor>();
             m_previousPosition = transform.position;
+            // PlayerCharacterAppearance can bind the saved visual before our Awake.
+            if (m_hands[0] != null && m_hands[1] != null) return;
             var animator = m_animation != null ? m_animation.Animator : GetComponentInChildren<Animator>(true);
             if (animator == null) return;
             Transform rig = Find(animator.transform, "CouchGuy_Rig") ?? animator.transform;
             m_torso = Find(rig, "Torso") ?? Find(rig, "mixamorig:Spine2") ?? Find(rig, "Chest");
+            BindThighs(rig);
             for (int i = 0; i < 2; i++)
             {
                 string side = i == 0 ? "L" : "R";
                 string mixamoSide = i == 0 ? "Left" : "Right";
-                m_thigh[i] = Find(rig, "UpperLeg_" + side) ?? Find(rig, "Thigh_" + side) ?? Find(rig, "mixamorig:" + mixamoSide + "UpLeg");
                 m_upper[i] = Find(rig, "UpperArm_" + side) ?? Find(rig, "mixamorig:" + mixamoSide + "Arm") ?? Find(rig, "UpperArm." + side);
                 m_lower[i] = Find(rig, "LowerArm_" + side) ?? Find(rig, "mixamorig:" + mixamoSide + "ForeArm") ?? Find(rig, "LowerArm." + side);
                 m_hands[i] = Find(rig, "Hand_" + side) ?? Find(rig, "mixamorig:" + mixamoSide + "Hand") ?? Find(rig, "Hand." + side);
             }
+        }
+
+        internal void ApplyCharacterVisual(CouchGuyAnimationDriver.VisualSettings rig)
+        {
+            m_torso = rig.m_torsoBone;
+            m_upper[0] = rig.m_upperArmLeft;
+            m_upper[1] = rig.m_upperArmRight;
+            m_lower[0] = rig.m_lowerArmLeft;
+            m_lower[1] = rig.m_lowerArmRight;
+            m_hands[0] = rig.m_handLeft;
+            m_hands[1] = rig.m_handRight;
+            BindThighs(rig.m_animator.transform);
+            // A model swap can leave the replicated carry target unchanged.
+            if (m_effect != null) m_effect.SetOrigins(m_hands[0], m_hands[1], m_torso);
+        }
+
+        private void BindThighs(Transform rig)
+        {
+            m_thigh[0] = Find(rig, "UpperLeg_L") ?? Find(rig, "Thigh_L") ?? Find(rig, "mixamorig:LeftUpLeg");
+            m_thigh[1] = Find(rig, "UpperLeg_R") ?? Find(rig, "Thigh_R") ?? Find(rig, "mixamorig:RightUpLeg");
         }
 
         private void LateUpdate()

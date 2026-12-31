@@ -184,6 +184,12 @@ namespace CouchGuys.Gameplay.Weapons
         }
 
         [Header("Currency feedback")]
+        [SerializeField] private CashGainGraphic m_cashGain;
+        public void ShowCashGain(int before, int gain)
+        {
+            if (m_cashGain != null && isActiveAndEnabled) m_cashGain.Collect(before, gain);
+        }
+
         [Tooltip("Seconds to count to a new balance. Zero applies it immediately.")]
         [SerializeField, Min(0f)] private float m_currencyAnimationDuration = 0.5f;
         [Tooltip("Peak text scale relative to its authored scale.")]
@@ -191,8 +197,7 @@ namespace CouchGuys.Gameplay.Weapons
         [SerializeField] private Color m_currencyIncreaseColour = new(0.2f, 1f, 0.3f, 1f);
         [SerializeField] private Color m_currencyDecreaseColour = new(1f, 0.25f, 0.2f, 1f);
         private bool m_currencyInitialized;
-        private int m_currencyTarget;
-        private double m_currencyFrom, m_currencyDisplay;
+        private double m_currencyFrom, m_currencyDisplay, m_currencyTarget;
         private float m_currencyElapsed;
         private Color m_currencyBaseColour;
         private Vector3 m_currencyBaseScale;
@@ -200,23 +205,32 @@ namespace CouchGuys.Gameplay.Weapons
         public void PresentCurrency(int amount, float deltaTime)
         {
             if (m_currencyText == null) return;
+            bool reduced = CouchGuys.UI.GameSettings.ReducedMotion;
+            double target = amount;
+            if (m_cashGain != null && m_cashGain.gameObject.activeSelf)
+            {
+                int held = m_cashGain.Advance(amount, deltaTime, m_currencyText.rectTransform, reduced);
+                // The balance can arrive before the pickup RPC. Hold the exact in-progress
+                // value instead of rewinding it. Only the real balance can pull it down.
+                target = System.Math.Min(amount, System.Math.Max(held, m_currencyDisplay));
+            }
             if (!m_currencyInitialized)
             {
                 // Show the initial balance without treating HUD creation as a gain.
                 m_currencyInitialized = true;
                 m_currencyBaseColour = m_currencyText.color;
                 m_currencyBaseScale = m_currencyText.rectTransform.localScale;
-                m_currencyFrom = m_currencyDisplay = m_currencyTarget = amount;
+                m_currencyFrom = m_currencyDisplay = m_currencyTarget = target;
                 m_currencyElapsed = m_currencyAnimationDuration;
-                m_currencyText.text = $"$ {amount:N0}";
+                m_currencyText.text = $"$ {target:N0}";
                 return;
             }
 
-            if (amount != m_currencyTarget)
+            if (target != m_currencyTarget)
             {
                 m_currencyFrom = m_currencyDisplay;
-                m_currencyTarget = amount;
-                m_currencyElapsed = 0f;
+                m_currencyTarget = target;
+                m_currencyElapsed = target == m_currencyFrom ? m_currencyAnimationDuration : 0f;
             }
             else if (m_currencyElapsed >= m_currencyAnimationDuration) return;
 
@@ -233,7 +247,7 @@ namespace CouchGuys.Gameplay.Weapons
             Color colour = m_currencyTarget > m_currencyFrom ? m_currencyIncreaseColour : m_currencyDecreaseColour;
             colour.a = m_currencyBaseColour.a;
             m_currencyText.color = changing ? colour : m_currencyBaseColour;
-            float pulse = changing ? Mathf.Sin(t * Mathf.PI) : 0f;
+            float pulse = changing && !reduced ? Mathf.Sin(t * Mathf.PI) : 0f;
             m_currencyText.rectTransform.localScale = m_currencyBaseScale *
                 Mathf.Lerp(1f, m_currencyPulseScale, pulse);
         }
