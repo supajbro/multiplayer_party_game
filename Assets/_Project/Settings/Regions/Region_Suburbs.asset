@@ -15,7 +15,7 @@ MonoBehaviour:
   m_regionId: suburbs
   m_courierCube: {fileID: 674077478599912704, guid: 5830865bf3a04674a9de79a43db8711a, type: 3}
   m_courierIntervalSeconds: 60
-  m_courierChance: 0.15
+  m_courierChance: 0
   m_displayName: Suburbs
   m_description: 
   m_unlockCost: 0
@@ -231,6 +231,8 @@ MonoBehaviour:
       PublicBin: {fileID: 0}
       Mailbox: {fileID: 0}
       FlowerCluster: {fileID: 1696377432342482301, guid: 9d961b3cde92a68468a4ae0ac1ce71d9, type: 3}
+      LawnChampion: {fileID: 8873572980411072779, guid: 9cf300313b8982d4784eedfeba152e84, type: 3}
+      LawnChallenger: {fileID: 8196464356120772706, guid: 3f3e7688f6bac1f459c43553e326e3e0, type: 3}
       Bush: {fileID: 7674781485554449515, guid: 5341c1bcd581e5f4a89f0bfa2d89dd3b, type: 3}
       Fountain: {fileID: 9189205258537389032, guid: 8b4e1efa02e35bb48b79145d218912df, type: 3}
       Statue: {fileID: 0}

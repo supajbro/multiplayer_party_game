@@ -133,8 +133,21 @@ namespace CouchGuys.Tests.Editor
             foreach (var device in InputSystem.devices.ToArray())
                 if (device is Keyboard && device.enabled) { Disabled.Add(device); InputSystem.DisableDevice(device); }
             s_keyboard = InputSystem.AddDevice<Keyboard>();
+            var catalogue = AssetDatabase.LoadAssetAtPath<CouchGuys.Gameplay.Shop.ShopCatalogue>(
+                "Assets/_Project/Resources/Shop/DeliveryManagerShop.asset");
+            var bin = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/Prefabs/Props/RecyclingBin.prefab"),
+                owner.transform.position + owner.transform.forward * 3f, Quaternion.identity);
+            Check(owner.GetItemReleasePrompt(out _, out _, catalogue) == null, "Empty hands showed a recycling hint.");
             Check(authoritative.AcquireWeaponServer(PlayerWeaponType.Pistol, 3, 9), "Could not acquire pistol.");
             yield return Time.time + .4f;
+
+            Check(owner.GetItemReleasePrompt(out float idle, out float hold, catalogue) == "Hold Q to throw" &&
+                idle == 0f && hold > 0f, "Missing idle recycling hint before pressing Q.");
+            bin.transform.position += owner.transform.forward * 6f;
+            yield return Time.time + .2f;
+            Check(owner.GetItemReleasePrompt(out _, out _, catalogue) == null, "Recycling hint persisted out of range.");
+            Object.Destroy(bin);
 
             KeyState(Key.Q); yield return Time.time + .12f;
             Check(authoritative.HasEquippedWeapon, "Press dropped before release.");

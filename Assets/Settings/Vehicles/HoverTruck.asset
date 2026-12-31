@@ -21,6 +21,11 @@ MonoBehaviour:
   GroundMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  LoadRange: 10
+  LoadHoldSeconds: 0.4
+  LoadArcHeight: 2
+  LoadPull: {fileID: 8300000, guid: 897c623e0bcea47b0635b0f16458a488, type: 3}
+  LoadLock: {fileID: 8300000, guid: 91a757c8d1effd283a422c0c0cd17338, type: 3}
   Banking: 5
   BobAmplitude: 0.035
   BobFrequency: 1.4

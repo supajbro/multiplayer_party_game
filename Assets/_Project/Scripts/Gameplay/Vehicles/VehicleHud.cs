@@ -40,7 +40,12 @@ namespace CouchGuys.Gameplay.Vehicles
             string world = m_interactor.WorldInteractionPrompt;
             if (!string.IsNullOrEmpty(world)) return world;
             string sled = m_carrier != null ? m_carrier.SledInteractionPrompt : null;
-            if (!string.IsNullOrEmpty(sled)) return sled;
+            if (!string.IsNullOrEmpty(sled))
+            {
+                progress = m_carrier.LoadProgress;
+                duration = m_carrier.LoadDuration;
+                return sled;
+            }
             truck = m_interactor.NearbyTruck;
             if (truck == null) return null;
             int seat = truck.FindEntrySeat(m_interactor.transform.position);

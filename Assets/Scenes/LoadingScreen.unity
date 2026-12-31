@@ -546,6 +546,9 @@ MonoBehaviour:
   m_menuFadeDuration: 0.45
   m_progressFadeDuration: 0.3
   m_completedHoldDuration: 0.35
+  m_blackout: {fileID: 104}
+  m_revealShader: {fileID: 4800000, guid: ac30e443274943e985ec358dfed926cf, type: 3}
+  m_revealDuration: 0.7
 --- !u!222 &5585285163264753114
 CanvasRenderer:
   m_ObjectHideFlags: 0

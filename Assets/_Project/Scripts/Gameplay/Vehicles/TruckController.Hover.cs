@@ -20,6 +20,22 @@ namespace CouchGuys.Gameplay.Vehicles
         [SerializeField] private Transform[] m_turretPitch = System.Array.Empty<Transform>();
         [SerializeField] private Transform[] m_turretMuzzles = System.Array.Empty<Transform>();
         [SerializeField] private Transform[] m_dockClamps = System.Array.Empty<Transform>();
+        [SerializeField] private Renderer[] m_dockLights = System.Array.Empty<Renderer>();
+        [SerializeField, ColorUsage(false, true)] private Color m_loadGlow = new Color(.2f, 4f, 6f);
+        private MaterialPropertyBlock m_dockGlow;
+        private Renderer m_litDock;
+
+        internal void HighlightDock(int slot)
+        {
+            Renderer next = slot >= 0 && slot < m_dockLights.Length ? m_dockLights[slot] : null;
+            if (m_litDock == next) return;
+            if (m_litDock != null) m_litDock.SetPropertyBlock(null);
+            m_litDock = next;
+            if (next == null) return;
+            m_dockGlow ??= new MaterialPropertyBlock();
+            m_dockGlow.SetColor("_EmissionColor", m_loadGlow);
+            next.SetPropertyBlock(m_dockGlow);
+        }
         [SerializeField] private Transform[] m_turretLeftGrips = System.Array.Empty<Transform>();
         [SerializeField] private Transform[] m_turretRightGrips = System.Array.Empty<Transform>();
         [SerializeField] private Transform[] m_turretAuraTargets = System.Array.Empty<Transform>();

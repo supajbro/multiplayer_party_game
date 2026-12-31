@@ -241,7 +241,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_source: {fileID: 8200000}
-  m_click: {fileID: 8300000, guid: 89adef8c77b31a64eba910cb93ac6842, type: 3}
+  m_click: {fileID: 8300000, guid: 9488e1f6eea3414e97cfc025b5b26591, type: 3}
   m_clickVolume: 1
   m_pitchVariation: 0.04
   m_deliverySource: {fileID: 8200001}

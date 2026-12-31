@@ -660,7 +660,7 @@ namespace CouchGuys.UI
                 CrewCount.text = $"{members.Count} / {capacity} crew members";
                 if (CrewView != null)
                 {
-                    CrewView.Visibility.text = m_lobby.LobbyVisibility + (CrewView.Title != null ? "  Ã‚Â·" : "");
+                    CrewView.Visibility.text = m_lobby.LobbyVisibility;
                     CrewView.Present(members, capacity, Characters, m_lobby.IsGameLoading);
                 }
                 if (CrewStage != null && m_page == LobbyPage) CrewStage.Present(members, capacity, Characters);

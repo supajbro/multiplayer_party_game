@@ -198,7 +198,12 @@ namespace CouchGuys.Gameplay.Enemies
             for (int i = 0; i < collision.contactCount; i++)
                 if (collision.GetContact(i).normal.y > .5f)
                 {
-                    if (State == FlightState.Falling) { m_state.Value = FlightState.Landed;m_landedAt = Time.time; }
+                    if (State == FlightState.Falling)
+                    {
+                        m_state.Value = FlightState.Landed;
+                        m_landedAt = Time.time;
+                        Delivery.DeliveryManager.DropCashServer(this, Delivery.CashTier.Jetpack);
+                    }
                     m_lastGroundContact = Time.time;break;
                 }
         }

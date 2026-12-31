@@ -65,6 +65,24 @@ namespace CouchGuys.Tests.Editor
         }
 
         [Test]
+        public void SidewalkContact_StopsFastApproachesAndAllowsSlidingAndRetreat()
+        {
+            var method = typeof(PedestrianController).GetMethod("SlidePast",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+            var slide = (System.Func<Vector3, float, Vector3, Vector3>)method.CreateDelegate(
+                typeof(System.Func<Vector3, float, Vector3, Vector3>));
+            const float radius = .88f;
+            Vector3 fast = slide(Vector3.forward * 1.9f, radius, new Vector3(0, -.03f, -5f));
+            Assert.That(fast.z, Is.EqualTo(-1.02f).Within(.0001f));
+            Assert.That(fast.y, Is.EqualTo(-.03f));
+            Vector3 contact = Vector3.forward * radius;
+            Assert.That(slide(contact, radius, Vector3.right + Vector3.back), Is.EqualTo(Vector3.right));
+            Assert.That(slide(contact * .9f, radius, Vector3.forward), Is.EqualTo(Vector3.forward));
+            Assert.That(slide(Vector3.right * 2f, radius, Vector3.back), Is.EqualTo(Vector3.back));
+        }
+
+        [Test]
         public void Characters_AreRegisteredWithServerTransformsAnimationAndRagdolls()
         {
             var settings = AssetDatabase.LoadAssetAtPath<PedestrianSettings>(
@@ -72,6 +90,9 @@ namespace CouchGuys.Tests.Editor
             var collection = AssetDatabase.LoadAssetAtPath<SinglePrefabObjects>(
                 "Assets/_Project/Settings/NetworkSpawnablePrefabs.asset");
             Assert.That(settings, Is.Not.Null);
+            Assert.That(settings.SpeechBubble, Is.Not.Null);
+            Assert.That(settings.Greetings.Length, Is.GreaterThan(1));
+            Assert.That(settings.BumpLines.Length, Is.GreaterThan(1));
             Assert.That(settings.Characters.Length, Is.EqualTo(10));
             foreach (var character in settings.Characters)
             {

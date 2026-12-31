@@ -106,6 +106,7 @@ namespace CouchGuys.Input
         public bool GiveUpHeld => isActiveAndEnabled && !MenuBlocked && !m_emoteWheelOpen &&
             Application.isFocused && Time.timeScale > 0f && (Keyboard.current?.spaceKey.isPressed ?? false);
         public bool SprintHeld => !GameplaySuppressed && (m_sprintAction?.IsPressed() ?? false);
+        internal bool CarryInteractHeld => VehicleInteractHeld || Gamepad.current?.buttonNorth.isPressed == true;
         public bool InteractPressedThisFrame => !GrabBusy && !GameplaySuppressed && GrabInteract;
         public bool ShootHeld => !GrabBusy && !GameplaySuppressed && (m_shootAction?.IsPressed() ?? false);
         public bool ShootPressedThisFrame => !GrabBusy && !GameplaySuppressed && (m_shootAction?.WasPressedThisFrame() ?? false);

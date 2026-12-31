@@ -178,6 +178,7 @@ namespace CouchGuys.Gameplay.Traffic
             {
                 m_cue?.CancelServer();
                 ReportDestroyed();
+                Delivery.DeliveryManager.DropCashServer(m_vehicle, Delivery.CashTier.Officer);
                 m_vehicle.ReplacePatrolServer(m_policy);
             }
             return true;

@@ -22,5 +22,15 @@ namespace CouchGuys.Gameplay.Pedestrians
         [Min(1f)] public float ActivationDistance = 130f;
         [Min(1f)] public float DespawnDistance = 180f;
         public NetworkObject[] Characters = System.Array.Empty<NetworkObject>();
+
+        [Header("Sidewalk encounters")]
+        public Delivery.DispatcherBubbleView SpeechBubble;
+        [Min(.5f)] public float StopDistance = 2.1f;
+        [Min(.5f)] public float SpeechSeconds = 3.6f;
+        [Min(0f)] public float GreetingCooldown = 10f;
+        public float BubbleHeight = 2.35f;
+        [Min(1f)] public float SpeechRange = 12f;
+        public string[] Greetings;
+        public string[] BumpLines;
     }
 }

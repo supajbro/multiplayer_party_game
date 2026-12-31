@@ -193,10 +193,12 @@ namespace CouchGuys.Player
         private void FindRearInteractionTruck()
         {
             m_rearInteractionTruck = null;
+            var couch = TryGetComponent(out PlayerCouchCarrier carrier) ? carrier.CarriedCouch : null;
             float closest = float.PositiveInfinity;
             foreach (TruckController truck in TruckController.ActiveTrucks)
             {
                 if (truck == null || truck.Settings == null || truck.IsDestroyed ||
+                    (truck.IsHoverTruck && couch != null && !couch.IsSled) ||
                     (truck.IsOccupied && !truck.IsHoverTruck) || !truck.IsPlayerNearRear(transform)) continue;
                 float distance = (truck.RearDoorInteractionPoint.position - transform.position).sqrMagnitude;
                 if (distance < closest) { closest = distance; m_rearInteractionTruck = truck; }
@@ -207,9 +209,7 @@ namespace CouchGuys.Player
         {
             if (truck.IsHoverTruck)
             {
-                var carried = GetComponent<PlayerCouchCarrier>();
-                return carried != null && carried.IsCarrying ? "Bring couch close to a free dock to load automatically" :
-                    truck.LoadedCouchCount > 0 ? UnloadPrompt(truck, "Nearest Couch") : "Magnetic Docks Empty";
+                return truck.LoadedCouchCount > 0 ? UnloadPrompt(truck, "Nearest Couch") : "Magnetic Docks Empty";
             }
             if (!truck.RearDoorsOpen) return "Press E to Open Doors";
             PlayerCouchCarrier carrier = GetComponent<PlayerCouchCarrier>();

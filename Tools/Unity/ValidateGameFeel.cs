@@ -124,19 +124,19 @@ public static class ValidateGameFeel
             Check(Get<GameFeelSettings>(reward, "m_settings") != null, "HUD reward widget retains serialized tuning and sound references");
             hud.PresentDeliverySuccess(7, 125); hud.PresentDeliverySuccess(8, 250); Call(reward, "Update");
             Check(reward.transform.localScale.sqrMagnitude > 0f, "HUD delivery stamp retains its authored visual scale");
-            Check(Get<Text>(reward, "m_stampTitle").text.Contains("#7"), "First delivery starts its own stamp");
-            Set(reward, "m_stampAge", settings.RewardCountDuration + .01f); Call(reward, "Update");
-            Check(Get<Text>(reward, "m_rewardText").text == "+$ 125" && Get<bool>(reward, "m_cashCompleted"),
+            Check(Get<Text>(reward, "m_stampTitle").text == "Delivery Completed!" && !Get<Text>(reward, "m_rewardText").enabled, "Unnumbered title appears before the payout");
+            Set(reward, "m_stampAge", Get<float>(reward, "m_titleDuration") + settings.RewardCountDuration + .01f); Call(reward, "Update");
+            Check(Get<Text>(reward, "m_rewardText").text == "+$125" && Get<bool>(reward, "m_cashCompleted"),
                 "Reward count reaches the exact award and finishes its cash cue once");
             Set(reward, "m_stampAge", settings.DeliveryStampDuration + .01f); Call(reward, "Update"); Call(reward, "Update");
-            Check(Get<Text>(reward, "m_stampTitle").text.Contains("#8"), "Simultaneous deliveries queue without losing the second award");
+            Check(Get<int>(reward, "m_reward") == 250 && !Get<Text>(reward, "m_rewardText").enabled, "Simultaneous deliveries queue without losing the second award");
             Check(!Get<CanvasGroup>(reward, "m_stamp").blocksRaycasts && reward.GetComponent<GraphicRaycaster>() == null,
                 "Celebrations leave movement, steering and UI input available");
             hud.gameObject.SetActive(false);
             Check(!reward.gameObject.activeInHierarchy && !Get<AudioSource>(reward, "m_cashAudio").isPlaying,
                 "Hiding the HUD also hides the delivery widget and stops its cash audio");
             hud.gameObject.SetActive(true);
-            Check(Get<Text>(reward, "m_stampTitle").text.Contains("#8"), "HUD hide/show preserves the queued celebration state");
+            Check(Get<int>(reward, "m_reward") == 250 && !Get<Text>(reward, "m_rewardText").enabled, "HUD hide/show preserves the queued celebration state");
         }
         finally { Object.DestroyImmediate(hud.gameObject); }
     }

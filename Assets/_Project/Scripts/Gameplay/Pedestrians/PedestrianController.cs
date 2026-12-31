@@ -12,7 +12,7 @@ using UnityEngine.AI;
 namespace CouchGuys.Gameplay.Pedestrians
 {
     [RequireComponent(typeof(NetworkObject), typeof(Rigidbody), typeof(CapsuleCollider))]
-    public sealed class PedestrianController : NetworkBehaviour
+    public sealed partial class PedestrianController : NetworkBehaviour
     {
         public enum MovementState : byte { Idle, Walking, Frightened, Returning, Dead }
         private readonly SyncVar<MovementState> m_state = new SyncVar<MovementState>();
@@ -250,6 +250,15 @@ namespace CouchGuys.Gameplay.Pedestrians
         private readonly SyncVar<byte> m_yardActivity = new();
         internal bool IsYardResident => m_yardActivity.Value != 0;
         private YardBreak.Resident m_yardPose;
+        private readonly SyncVar<int> m_yardPartner = new(-1);
+        private YardPresentation.Conversation m_conversation;
+        private YardPresentation m_yardSettings;
+
+        internal void PairWith(PedestrianController other)
+        {
+            m_yardPartner.Value = other.ObjectId;
+            other.m_yardPartner.Value = ObjectId;
+        }
 
         internal void InitialiseYardServer(PedestrianManager manager, SidewalkGraph graph,
             PedestrianSettings settings, int model, bool smoke)
@@ -265,12 +274,20 @@ namespace CouchGuys.Gameplay.Pedestrians
 
         private void StopYardPose()
         {
+            StopConversation();
             m_yardPose?.Remove();
             m_yardPose = null;
         }
 
+        private void StopConversation()
+        {
+            m_conversation?.Remove();
+            m_conversation = null;
+        }
+
         private void LateUpdate()
         {
+            UpdateStreetReaction();
             if (!IsYardResident || !IsClientInitialized || m_state.Value != MovementState.Idle ||
                 m_batAirborne.Value || !m_animator || !m_animator.enabled)
             {
@@ -281,11 +298,28 @@ namespace CouchGuys.Gameplay.Pedestrians
             {
                 int code = m_yardActivity.Value - 1;
                 bool smoke = (code & 1) != 0;
-                var kit = Resources.Load<GameObject>("YardBreak/Residents");
-                Transform item = Instantiate(kit.transform.Find(smoke ? "Cigarette" : "Lager"), transform, false);
-                m_yardPose = new YardBreak.Resident(transform, item, smoke, code / 2, (ObjectId % 37) * .21f);
+                m_yardSettings = Resources.Load<YardPresentation>("YardBreak/Presentation");
+                Transform item = Instantiate(smoke ? m_yardSettings.cigarette : m_yardSettings.lager, transform, false);
+                m_yardPose = new YardBreak.Resident(transform, item, smoke, code / 2, (ObjectId % 37) * .21f, m_yardSettings.puffSize);
             }
             m_yardPose.Pose((float)TimeManager.TicksToTime(TimeManager.Tick));
+
+            // The lower network ID drives both lines. Never borrow a nearby unrelated pedestrian.
+            Transform listener = null;
+            int partner = m_yardPartner.Value;
+            if (partner >= 0)
+            {
+                if (partner < ObjectId || !ClientManager.Objects.Spawned.TryGetValue(partner, out var obj) ||
+                    !obj.TryGetComponent(out PedestrianController other) || other.m_yardPartner.Value != ObjectId ||
+                    other.m_yardPose == null || !other.isActiveAndEnabled)
+                {
+                    StopConversation();
+                    return;
+                }
+                listener = other.m_yardPose.Head;
+            }
+            m_conversation ??= new YardPresentation.Conversation(m_yardSettings, ObjectId);
+            m_conversation.Tick(m_yardPose.Head, listener, Time.time);
         }
 
         private void Awake()
@@ -308,6 +342,7 @@ namespace CouchGuys.Gameplay.Pedestrians
         public override void OnStartClient()
         {
             base.OnStartClient();
+            s_localPedestrians.Add(this);
             if (!IsServerInitialized) m_collider.enabled = false;
             ApplyState();
             if (m_batAirborne.Value && m_ragdoll != null)
@@ -322,6 +357,13 @@ namespace CouchGuys.Gameplay.Pedestrians
             ApplyCelebration();
         }
 
+        public override void OnStopClient()
+        {
+            s_localPedestrians.Remove(this);
+            ClearStreetReaction();
+            base.OnStopClient();
+        }
+
         public override void OnStartServer()
         {
             base.OnStartServer();
@@ -332,6 +374,8 @@ namespace CouchGuys.Gameplay.Pedestrians
         {
             m_grappleHeld = false;
             m_initialised = false;
+            m_blocked = m_touching = false;
+            m_nextGreeting = m_nextBump = 0f;
             StopYardPose();
             base.OnStopNetwork();
         }
@@ -475,6 +519,7 @@ namespace CouchGuys.Gameplay.Pedestrians
         private void DieServer(Component offender)
         {
             m_state.Value = MovementState.Dead;
+            Delivery.DeliveryManager.DropCashServer(this, Delivery.CashTier.Civilian);
             Traffic.TrafficManager.ReportCasualty(offender, false, transform.position);
             PedestrianManager.ReportInjuryServer(transform.position, this);
             PlayDeathAudioObserversRpc(transform.position);
@@ -548,7 +593,10 @@ namespace CouchGuys.Gameplay.Pedestrians
             if (Time.time < m_punchResumeAt) return;
             if (m_state.Value == MovementState.Frightened && Time.time >= m_calmAt && Time.time >= m_nextThink)
                 BeginReturn();
-            if (m_state.Value == MovementState.Walking) Walk(Time.fixedDeltaTime);
+            if (m_state.Value == MovementState.Walking)
+            {
+                if (!YieldToPlayers()) Walk(Time.fixedDeltaTime);
+            }
             else if (m_state.Value == MovementState.Frightened)
             {
                 if (Time.time >= m_nextThink)
@@ -804,6 +852,7 @@ namespace CouchGuys.Gameplay.Pedestrians
 
         private void StateChanged(MovementState oldState, MovementState next, bool asServer)
         {
+            if (next != MovementState.Walking) m_blocked = m_touching = false;
             if (next != MovementState.Idle) StopYardPose();
             if (next == MovementState.Frightened) m_lastMotionTime = Time.time;
             ApplyState();

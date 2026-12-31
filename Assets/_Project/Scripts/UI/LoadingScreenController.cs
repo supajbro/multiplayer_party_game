@@ -62,7 +62,11 @@ namespace CouchGuys.UI
         [SerializeField, Min(0f)] private float m_menuFadeDuration = .45f;
         [SerializeField, Min(0f)] private float m_progressFadeDuration = .3f;
         [SerializeField, Min(0f)] private float m_completedHoldDuration = .35f;
+        [SerializeField] private Image m_blackout;
+        [SerializeField] private Shader m_revealShader;
+        [SerializeField, Min(0f)] private float m_revealDuration = .7f;
 
+        private Material m_revealMaterial;
         private Material m_fillMaterial;
         private float m_targetProgress;
         private float m_visualProgress;
@@ -104,6 +108,7 @@ namespace CouchGuys.UI
         {
             if (s_instance == this) s_instance = null;
             if (m_fillMaterial != null) Destroy(m_fillMaterial);
+            if (m_revealMaterial != null) Destroy(m_revealMaterial);
         }
 
         private IEnumerator Start()
@@ -211,10 +216,35 @@ namespace CouchGuys.UI
             m_targetProgress = 1f;
             while (m_visualProgress < 1f) yield return null;
             yield return new WaitForSecondsRealtime(m_completedHoldDuration);
-            yield return m_robot.Exit();
+            Coroutine exit = StartCoroutine(m_robot.Exit());
+            for (float elapsed = 0f; elapsed < m_progressFadeDuration; elapsed += Time.unscaledDeltaTime)
+            {
+                m_progressTrack.alpha = Mathf.SmoothStep(1f, 0f, elapsed / m_progressFadeDuration);
+                yield return null;
+            }
+            m_progressTrack.alpha = 0f;
+            yield return exit;
 
             MainMenuMusic.FadeOutForGameplay();
+            yield return RevealGameplay();
             SceneManager.UnloadSceneAsync(gameObject.scene);
+        }
+
+        private IEnumerator RevealGameplay()
+        {
+            // Let gameplay render behind the opaque overlay before opening it.
+            m_loadingCamera.enabled = false;
+            if (m_revealDuration <= 0f || !m_revealShader || !m_blackout) yield break;
+
+            m_revealMaterial = new Material(m_revealShader);
+            m_blackout.material = m_revealMaterial;
+            // A slow first gameplay frame shouldn't skip the reveal.
+            for (float elapsed = 0f; elapsed < m_revealDuration; elapsed += Mathf.Min(Time.unscaledDeltaTime, .05f))
+            {
+                m_revealMaterial.SetFloat(ProgressId, elapsed / m_revealDuration);
+                yield return null;
+            }
+            m_revealMaterial.SetFloat(ProgressId, 1f);
         }
 
         private static bool HasLocalPlayer()

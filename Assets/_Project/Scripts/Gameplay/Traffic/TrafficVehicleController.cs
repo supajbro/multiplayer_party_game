@@ -507,6 +507,7 @@ namespace CouchGuys.Gameplay.Traffic
             if (IsOrdinaryTraffic) TrafficManager.ReportCasualty(offender, true, transform.position);
             else if (m_patrol != null)
             {
+                if (m_patrol.OnDuty) Delivery.DeliveryManager.DropCashServer(this, Delivery.CashTier.Officer);
                 m_patrol.ReleaseDriver();
                 m_patrol.ReportDestroyed();
             }

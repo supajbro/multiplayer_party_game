@@ -1,5 +1,6 @@
 using CouchGuys.Input;
 using CouchGuys.Gameplay.Couch;
+using CouchGuys.Gameplay.Pedestrians;
 using CouchGuys.ProceduralGeneration;
 using UnityEngine;
 
@@ -676,6 +677,7 @@ namespace CouchGuys.Player
             m_groundNormal = Vector3.zero;
             m_attemptedVelocity = displacement / Mathf.Max(.0001f, Time.deltaTime);
             m_wallContact = false;
+            displacement = PedestrianController.ResolvePlayerMotion(m_characterController, displacement);
             m_characterController.Move(displacement);
             m_touchingWall = m_wallContact;
             if (!wasGrounded && IsGrounded) m_playerHealth?.SquashOnLanding(-m_verticalVelocity);

@@ -26,6 +26,13 @@ namespace CouchGuys.ProceduralGeneration
             public PedestrianController First, Second;
             public bool Started;
 
+            // A resident can flee the yard. Keep the pair together if either is still near a player.
+            public bool HasNearbyResident => Nearby(First) || Nearby(Second);
+
+            private static bool Nearby(PedestrianController resident) =>
+                resident && resident.IsSpawned && resident.IsAlive &&
+                PedestrianManager.DistanceToClosestPlayer(resident.transform.position) <= YardRange;
+
             public void Clear(PedestrianManager manager)
             {
                 // Let dead residents finish the normal corpse timer.
@@ -46,6 +53,7 @@ namespace CouchGuys.ProceduralGeneration
         private int seed;
         private double nextCheck;
         private const int Duration = 55;
+        private const float YardRange = 95f;
 
         internal void Setup(DeliveryManager manager, List<Site> available, int mapSeed)
         {
@@ -109,6 +117,8 @@ namespace CouchGuys.ProceduralGeneration
                 int key = unchecked(seed ^ (round * 73856093) ^ (i * 19349663));
                 if (round != slot.Round)
                 {
+                    // Leave Round unchanged so we can rotate as soon as everyone moves away.
+                    if (slot.Started && slot.HasNearbyResident && !Busy(slot.Place.House)) continue;
                     slot.Clear(pedestrians);
                     slot.Round = round;
                     int count = 1 + (sites.Count - 1 - i) / slots.Length;
@@ -117,7 +127,7 @@ namespace CouchGuys.ProceduralGeneration
                 }
                 if (slot.Cancelled || Busy(slot.Place.House)) { slot.Clear(pedestrians); continue; }
                 // Spawn once per event, even if both residents die or the players leave.
-                if (slot.Started || PedestrianManager.DistanceToClosestPlayer(slot.Place.Mid) > 95f) continue;
+                if (slot.Started || PedestrianManager.DistanceToClosestPlayer(slot.Place.Mid) > YardRange) continue;
                 slot.Started = true;
                 var roll = new System.Random(key ^ 0x71624);
                 var site = slot.Place;
@@ -127,6 +137,7 @@ namespace CouchGuys.ProceduralGeneration
                     Quaternion.AngleAxis(pair ? 59f : roll.Next(-28, 29), Vector3.up) * site.Front, roll);
                 if (pair) slot.Second = Make((first + roll.Next(1, 10)) % 10,
                     site.Right, Quaternion.AngleAxis(-59f, Vector3.up) * site.Front, roll);
+                if (slot.First && slot.Second) slot.First.PairWith(slot.Second);
             }
         }
 
@@ -139,6 +150,10 @@ namespace CouchGuys.ProceduralGeneration
         internal sealed class Resident
         {
             readonly Transform root, head, arm, elbow, hand, prop;
+            internal Transform Head => head;
+            readonly ParticleSystem trail;
+            readonly float puffSize;
+            float previousCycle = -1f;
             readonly bool smoke, thinHands;
             readonly float phase;
             readonly Transform[] fingers = new Transform[3];
@@ -150,10 +165,12 @@ namespace CouchGuys.ProceduralGeneration
                 new(-.025f,.21f), new(.004f,.176f), new(-.019f,.236f), new(.001f,.20f),
                 new(-.005f,.20f), new(.019f,.174f)
             };
-            public Resident(Transform body, Transform item, bool cigarette, int model, float offset)
+            public Resident(Transform body, Transform item, bool cigarette, int model, float offset, float puffSize)
             {
                 thinHands = model == 0 || model == 2 || model == 3 || model == 6 || model == 7 || model == 8 || model == 9;
                 root = body; prop = item; smoke = cigarette; phase = offset;
+                this.puffSize = puffSize;
+                if (smoke) trail = prop.GetComponentInChildren<ParticleSystem>();
                 var animator = root.GetComponentInChildren<Animator>();
                 animator.Rebind();
                 animator.Update(0);
@@ -212,6 +229,24 @@ namespace CouchGuys.ProceduralGeneration
                 for (int i = 0; i < fingers.Length; i++)
                     if (fingers[i]) fingers[i].localRotation = Quaternion.Euler(smoke ? 5f : (i == 0 ? 15f : 41f), 0, 0);
                 prop.SetPositionAndRotation(hand.position - offset, rotation);
+                // Exhale as the hand leaves the lips. The tip and puff share the same world-space smoke.
+                if (trail && previousCycle >= 0 && previousCycle < 2.45f && cycle >= 2.45f && cycle < 3.1f)
+                {
+                    const int puffCount = 9;
+                    for (int i = 0; i < puffCount; i++)
+                    {
+                        float spread = (float)i / (puffCount - 1);
+                        trail.Emit(new ParticleSystem.EmitParams
+                        {
+                            position = mouth + f * .045f,
+                            velocity = f * (.22f + .35f * spread) + r * (.08f * Mathf.Sin(i * 2f)),
+                            startSize = puffSize * (1.25f - .5f * spread),
+                            startLifetime = 1.5f - .45f * spread,
+                            startColor = new Color(1, 1, 1, .85f)
+                        }, 1);
+                    }
+                }
+                previousCycle = cycle;
             }
         }
     }

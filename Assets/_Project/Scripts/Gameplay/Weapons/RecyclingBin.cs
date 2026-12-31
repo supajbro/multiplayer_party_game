@@ -10,6 +10,7 @@ namespace CouchGuys.Gameplay.Weapons
     public sealed class RecyclingBin : MonoBehaviour
     {
         private static readonly HashSet<RecyclingBin> ActiveBins = new();
+        private readonly RaycastHit[] m_arcHits = new RaycastHit[16];
         [Header("Intake")]
         [SerializeField] private BoxCollider m_intake;
         [SerializeField] private Vector3 m_entryPoint = new(0f, 1f, 0f);
@@ -42,9 +43,19 @@ namespace CouchGuys.Gameplay.Weapons
 
         public bool CanAssist(PlayerWeaponController player, Vector3 releasePosition)
         {
-            if (!isActiveAndEnabled || m_intake == null || !m_intake.enabled || !m_intake.isTrigger ||
-                player == null || !player.CanHandleWeaponServer || !IsInRangeAndFacing(player.transform)) return false;
+            if (player == null || !player.CanHandleWeaponServer || !CanTarget(player.transform)) return false;
             return HasClearThrowPath(player.transform, releasePosition);
+        }
+
+        private bool CanTarget(Transform player) => isActiveAndEnabled && m_intake != null &&
+            m_intake.enabled && m_intake.isTrigger && IsInRangeAndFacing(player);
+
+        internal static bool HasThrowTarget(Transform player, Vector3 releasePosition)
+        {
+            foreach (var bin in ActiveBins)
+                if (bin != null && bin.CanTarget(player) && bin.HasClearThrowPath(player, releasePosition))
+                    return true;
+            return false;
         }
 
         private bool IsInRangeAndFacing(Transform player)
@@ -65,9 +76,19 @@ namespace CouchGuys.Gameplay.Weapons
             {
                 Vector3 next = GetFlightPosition(releasePosition, step / 16f);
                 Vector3 delta = next - previous;
-                foreach (var hit in Physics.SphereCastAll(previous, 0.1f, delta.normalized, delta.magnitude,
-                             m_obstructionMask, QueryTriggerInteraction.Ignore))
+                int count = Physics.SphereCastNonAlloc(previous, 0.1f, delta.normalized, m_arcHits,
+                    delta.magnitude, m_obstructionMask, QueryTriggerInteraction.Ignore);
+                // A full buffer could omit an obstruction behind ignored colliders.
+                var hits = m_arcHits;
+                if (count == hits.Length)
                 {
+                    hits = Physics.SphereCastAll(previous, 0.1f, delta.normalized, delta.magnitude,
+                        m_obstructionMask, QueryTriggerInteraction.Ignore);
+                    count = hits.Length;
+                }
+                for (int i = 0; i < count; i++)
+                {
+                    var hit = hits[i];
                     if (hit.transform.IsChildOf(transform) || hit.transform.IsChildOf(player) ||
                         hit.collider.GetComponentInParent<WeaponPickup>() != null) continue;
                     return false;

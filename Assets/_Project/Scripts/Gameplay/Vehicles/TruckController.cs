@@ -518,11 +518,7 @@ namespace CouchGuys.Gameplay.Vehicles
             if (IsHoverTruck)
             {
                 CouchCarryController carried = carrier != null ? carrier.GetCarriedCouchServer() : null;
-                if (carried != null)
-                {
-                    if (!TryLoadCouchServer(player, carried)) player.ShowVehicleFeedbackServer("No magnetic dock available in range");
-                }
-                else TryUnloadFirstCouchServer(player);
+                if (carried == null) TryUnloadFirstCouchServer(player);
                 return;
             }
             if (!m_rearDoorsOpen.Value)
@@ -559,23 +555,51 @@ namespace CouchGuys.Gameplay.Vehicles
             m_doorStateChangedServerTime = Time.time;
         }
 
+        // Occupied docks still count for range, even if the free slot is across the bed.
+        internal bool FindMagneticDock(Vector3 player, out float distanceSquared, out int slot)
+        {
+            distanceSquared = float.PositiveInfinity;
+            slot = -1;
+            if (!IsSpawned || !IsHoverTruck || IsDestroyed || m_settings == null) return false;
+            float nearestFree = float.PositiveInfinity;
+            for (int i = 0; i < m_loadedCouches.Count; i++)
+            {
+                Transform dock = GetCargoPoint(i);
+                if (dock == null) continue;
+                float distance = (dock.position - player).sqrMagnitude;
+                distanceSquared = Mathf.Min(distanceSquared, distance);
+                if (m_loadedCouches[i] != null || distance >= nearestFree) continue;
+                nearestFree = distance;
+                slot = i;
+            }
+            return distanceSquared <= m_hoverSettings.LoadRange * m_hoverSettings.LoadRange;
+        }
+
+        [Server]
+        internal bool TryMagneticLoadServer(PlayerCouchCarrier player, CouchCarryController couch)
+        {
+            if (!IsServerInitialized || player == null || couch == null || player.GetCarriedCouchServer() != couch ||
+                couch.IsSled || couch.IsCargoTransitioning || !FindMagneticDock(player.transform.position, out _, out int slot) ||
+                slot < 0 || !couch.LoadIntoTruckServer(this, slot, m_settings.CouchLoadingDuration)) return false;
+            m_loadedCouches[slot] = couch.NetworkObject;
+            RefreshCargoSelection();
+            return true;
+        }
+
         [Server]
         private bool TryLoadCouchServer(PlayerTruckInteractor player, CouchCarryController couch)
         {
             if (couch == null || couch.IsLoaded || !couch.IsPickupAvailable || LoadedCouchCount >= m_loadedCouches.Count) return false;
             float rangeSquared = m_settings.CouchLoadingRange * m_settings.CouchLoadingRange;
-            if ((!IsHoverTruck && (player.transform.position - CargoLoadingPoint.position).sqrMagnitude > rangeSquared) ||
+            if ((player.transform.position - CargoLoadingPoint.position).sqrMagnitude > rangeSquared ||
                 !IsCouchInLoadingRange(couch)) return false;
             int slot = -1;
-            float nearest = float.PositiveInfinity;
             for (int index = 0; index < m_loadedCouches.Count; index++)
             {
                 Transform point = GetCargoPoint(index);
                 if (m_loadedCouches[index] != null || point == null) continue;
-                float distance = IsHoverTruck ? (player.transform.position - point.position).sqrMagnitude : index;
-                if (distance >= nearest) continue;
-                nearest = distance;
                 slot = index;
+                break;
             }
             if (slot < 0 || GetCargoPoint(slot) == null ||
                 !couch.LoadIntoTruckServer(this, slot, m_settings.CouchLoadingDuration)) return false;
@@ -587,8 +611,8 @@ namespace CouchGuys.Gameplay.Vehicles
         internal bool TryAutoLoadCouchServer(CouchCarryController couch, bool mount)
         {
             if (!IsServerInitialized || !IsSpawned || IsGetawayTruck || IsDestroyed || m_settings == null ||
-                (!IsHoverTruck && (IsOccupied || !RearDoorsOpen ||
-                    Time.time < m_doorStateChangedServerTime + m_settings.DoorAnimationDuration * .8f)) ||
+                IsHoverTruck || IsOccupied || !RearDoorsOpen ||
+                Time.time < m_doorStateChangedServerTime + m_settings.DoorAnimationDuration * .8f ||
                 couch == null || couch.IsLoaded || !couch.IsPickupAvailable || couch.IsCargoTransitioning ||
                 !IsCouchInLoadingRange(couch)) return false;
             int slot = -1;
@@ -598,12 +622,6 @@ namespace CouchGuys.Gameplay.Vehicles
                 Transform point = GetCargoPoint(index);
                 if (m_loadedCouches[index] != null || point == null) continue;
                 float distance = (couch.transform.position - point.position).sqrMagnitude;
-                if (IsHoverTruck)
-                {
-                    Vector3 closest = couch.transform.TransformPoint(couch.CargoBounds.ClosestPoint(
-                        couch.transform.InverseTransformPoint(point.position)));
-                    if ((closest - point.position).sqrMagnitude > m_settings.CouchLoadingRange * m_settings.CouchLoadingRange) continue;
-                }
                 if (distance >= nearest) continue;
                 nearest = distance;
                 slot = index;
