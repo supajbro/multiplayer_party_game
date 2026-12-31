@@ -1,3 +1,4 @@
+using CouchGuys.Feedback;
 using CouchGuys.Gameplay.Traffic;
 using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.ProceduralGeneration;
@@ -82,6 +83,7 @@ namespace CouchGuys.Gameplay.Weapons
             if (!gameObject.activeSelf) return;
             gameObject.SetActive(false);
             if (!animate) return;
+            InteractionAudioVoice.Play(InteractionCue.GrillBreak, transform.position + Vector3.up * .8f);
             // Separate mesh pivots let the wheels, lid and food tumble independently.
             for (int i = m_parts.childCount - 1; i >= 0; i--)
             {
@@ -92,7 +94,8 @@ namespace CouchGuys.Gameplay.Weapons
                 float up = food ? Random.Range(7f, 10f) : part == m_lid ? 7f : Random.Range(2.3f, 4.6f);
                 part.SetParent(transform.parent, true);
                 part.gameObject.AddComponent<GrillnadeSausage>().Launch(
-                    outward.normalized * Random.Range(1.2f, 2.8f) + Vector3.up * up, food ? 3f : 2.4f);
+                    outward.normalized * Random.Range(1.2f, 2.8f) + Vector3.up * up, food ? 3f : 2.4f,
+                    isLid: part == m_lid);
             }
         }
     }

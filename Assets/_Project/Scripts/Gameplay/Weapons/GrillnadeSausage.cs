@@ -1,3 +1,4 @@
+using CouchGuys.Feedback;
 using UnityEngine;
 
 namespace CouchGuys.Gameplay.Weapons
@@ -7,8 +8,10 @@ namespace CouchGuys.Gameplay.Weapons
     {
         Vector3 velocity, spin, size;
         float remaining;
-        public void Launch(Vector3 speed, float lifetime)
+        int lidHitsLeft;
+        public void Launch(Vector3 speed, float lifetime, bool isLid = false)
         {
+            lidHitsLeft = isLid ? 2 : 0;
             size = transform.localScale;
             velocity = speed;
             spin = Random.onUnitSphere * Random.Range(360, 800);
@@ -26,6 +29,11 @@ namespace CouchGuys.Gameplay.Weapons
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 transform.position = hit.point + hit.normal * .04f;
+                if (lidHitsLeft > 0 && Vector3.Dot(velocity, hit.normal) < -1f)
+                {
+                    InteractionAudioVoice.Play(InteractionCue.GrillLidImpact, hit.point, lidHitsLeft * .5f);
+                    lidHitsLeft--;
+                }
                 velocity = Vector3.Reflect(velocity, hit.normal) * .46f;
                 spin *= .65f;
             }

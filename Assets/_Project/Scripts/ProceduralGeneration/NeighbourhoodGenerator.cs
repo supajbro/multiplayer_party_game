@@ -342,7 +342,6 @@ namespace CouchGuys.ProceduralGeneration
             var frameBudget = new Stopwatch();
             Clear();
             CurrentSeed = seed;
-            System.Random layoutRandom = new System.Random(seed);
             ReportGenerationProgress(0.03f, "Preparing the depot...");
             CreateGeneratedHierarchy();
             GeneratedStartingArea = CreateStartingArea();
@@ -357,14 +356,14 @@ namespace CouchGuys.ProceduralGeneration
             m_startDirection = ClosestDirection(GeneratedStartingArea.RoadConnection.forward);
             ReserveStartingArea(GeneratedStartingArea);
             m_minimumLocalX = -(m_gridWidth / 2) * (m_blockWidth + 1);
-            AssignBlockElevations(layoutRandom);
             yield return null;
 
             ReportGenerationProgress(0.14f, "Generating Roads...");
-            GenerateRoadLayout(new System.Random(DeriveSeed(seed, 0x1874A2B1)));
-            CreateTrafficBoundaryExtensions();
-            CalculateRoadConnections();
-            ResolveRoadElevations();
+            if (!TrySelectRoadLayout(ref seed, attemptIndex))
+            {
+                IsGenerating = false;
+                yield break;
+            }
             FinaliseTrafficBoundaryConnections();
             RefreshBlockElevationsFromRoads();
             frameBudget.Restart();
@@ -503,7 +502,6 @@ namespace CouchGuys.ProceduralGeneration
             Stopwatch stopwatch = Stopwatch.StartNew();
             Clear();
             CurrentSeed = seed;
-            System.Random layoutRandom = new System.Random(seed);
             CreateGeneratedHierarchy();
             GeneratedStartingArea = CreateStartingArea();
             if (GeneratedStartingArea == null || GeneratedStartingArea.RoadConnection == null)
@@ -517,11 +515,10 @@ namespace CouchGuys.ProceduralGeneration
             m_startDirection = ClosestDirection(GeneratedStartingArea.RoadConnection.forward);
             ReserveStartingArea(GeneratedStartingArea);
             m_minimumLocalX = -(m_gridWidth / 2) * (m_blockWidth + 1);
-            AssignBlockElevations(layoutRandom);
-            GenerateRoadLayout(new System.Random(DeriveSeed(seed, 0x1874A2B1)));
-            CreateTrafficBoundaryExtensions();
-            CalculateRoadConnections();
-            ResolveRoadElevations();
+            if (!TrySelectRoadLayout(ref seed, attemptIndex))
+            {
+                return;
+            }
             FinaliseTrafficBoundaryConnections();
             RefreshBlockElevationsFromRoads();
             // Visual selection has its own stream so adding art cannot perturb the
@@ -836,24 +833,16 @@ namespace CouchGuys.ProceduralGeneration
             YardGrills.Clear();
             m_generatedLots.Clear();
             m_deliveryDestinations.Clear();
-            m_roadCells.Clear();
+            ClearRoadLayout();
             m_propertyCells.Clear();
             m_startingAreaCells.Clear();
             m_spawnedUniqueLots.Clear();
-            m_roadOrder.Clear();
-            m_logicalRoads.Clear();
-            m_roadHeights.Clear();
-            m_roadZones.Clear();
-            m_roadSurfaceHeightCache.Clear();
-            m_primaryRoadCells.Clear();
-            m_uphillRoadCells.Clear();
             m_placedHouseFootprints.Clear();
             m_reservedDrivewayFootprints.Clear();
             m_propertySpatialIndex.Clear();
             m_propertyQueryScratch.Clear();
             m_propertySpatialCellSize = 0f;
             m_maximumPropertyInfluenceRadius = 0f;
-            ClearTrafficBoundaryData();
             m_environmentFootprints.Clear();
             m_fountainSites.Clear();
             m_hasCatapultBlock = false;
@@ -861,7 +850,6 @@ namespace CouchGuys.ProceduralGeneration
             m_fountainTargetCount = 0;
             m_generatedParks.Clear();
             m_parkBlocks.Clear();
-            m_blockElevations = null;
             GeneratedWorldBounds = new Bounds(transform.position, Vector3.zero);
             PlayableWorldBounds = new Bounds(transform.position, Vector3.zero);
             m_warnedAboutRoadPlaceholders = false;
@@ -1305,6 +1293,54 @@ namespace CouchGuys.ProceduralGeneration
 
             // The explicit connection is the one intentional entry into the exclusion zone.
             m_startingAreaCells.Remove(GridCoordinate.Zero);
+        }
+
+        private void ClearRoadLayout()
+        {
+            m_roadCells.Clear();
+            m_roadOrder.Clear();
+            m_logicalRoads.Clear();
+            m_roadHeights.Clear();
+            m_roadZones.Clear();
+            m_roadSurfaceHeightCache.Clear();
+            m_primaryRoadCells.Clear();
+            m_uphillRoadCells.Clear();
+            ClearTrafficBoundaryData();
+            m_blockElevations = null;
+        }
+
+        // Screen the resolved graph before creating visuals. Keep the depot and its
+        // exclusion cells, and use the accepted seed for every subsequent stage.
+        private bool TrySelectRoadLayout(ref int seed, int attemptIndex)
+        {
+            const int candidateCount = 8;
+            const int suburbsFallbackSeed = 12345;
+            for (int candidate = 0; candidate <= candidateCount; candidate++)
+            {
+                if (candidate > 0)
+                {
+                    ClearRoadLayout();
+                    seed = candidate == candidateCount
+                        ? suburbsFallbackSeed
+                        : DeriveSeed(seed, 0x51ED270B + attemptIndex + candidate - 1);
+                }
+
+                CurrentSeed = seed;
+                AssignBlockElevations(new System.Random(seed));
+                GenerateRoadLayout(new System.Random(DeriveSeed(seed, 0x1874A2B1)));
+                CreateTrafficBoundaryExtensions();
+                CalculateRoadConnections();
+                ResolveRoadElevations();
+                if (HasLateZoneDescent())
+                {
+                    return true;
+                }
+            }
+
+            // Custom region settings can make a descent impossible, even for the fallback.
+            Debug.LogError($"No suitable primary route for {CurrentRegionName}. Check the region's elevation and progression settings.", this);
+            Clear();
+            return false;
         }
 
         private void AssignBlockElevations(System.Random random)
@@ -5696,7 +5732,12 @@ namespace CouchGuys.ProceduralGeneration
                 return false;
             }
 
-            int descentCount = 0;
+            return HasLateZoneDescent();
+        }
+
+        private bool HasLateZoneDescent()
+        {
+            int maximumLocalY = m_gridHeight * (m_blockHeight + 1);
             float previousHeight = m_roadHeights[GridCoordinate.Zero];
             int descentStart = Mathf.RoundToInt(maximumLocalY * m_progression.MediumEndNormalized);
             for (int localY = 1; localY <= maximumLocalY; localY++)
@@ -5709,19 +5750,13 @@ namespace CouchGuys.ProceduralGeneration
 
                 if (localY >= descentStart && height < previousHeight - 0.05f)
                 {
-                    descentCount++;
+                    return true;
                 }
 
                 previousHeight = height;
             }
 
-            if (descentCount == 0)
-            {
-                Debug.LogError("Primary route contains no late-zone descent or valley.", this);
-                return false;
-            }
-
-            return true;
+            return false;
         }
 
         private static int DeriveSeed(int seed, int salt)
