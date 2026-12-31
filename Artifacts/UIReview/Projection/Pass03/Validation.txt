@@ -1,0 +1,280 @@
+PASS: Saved crew screen has no missing scripts.
+PASS: Four editable preview regions and state graphics resolve through prefab references.
+PASS: Saved vacancy components
+PASS: Shader support
+t=3.37  height=148.8335  beam=0.775205
+PASS: Frame0 Name clears the reserved character region.
+PASS: Frame0 Role clears the reserved character region.
+PASS: Frame0 Robot clears the reserved character region.
+PASS: Frame0 Status clears the reserved character region.
+BOUNDS Frame0 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Frame0 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame0 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Frame0 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame0 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Frame0 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame0 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Frame0 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Frame0 action message fits.
+PASS: Frame0 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=3.37  height=148.8336  beam=0.775205
+PASS: Frame1 Name clears the reserved character region.
+PASS: Frame1 Role clears the reserved character region.
+PASS: Frame1 Robot clears the reserved character region.
+PASS: Frame1 Status clears the reserved character region.
+BOUNDS Frame1 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Frame1 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame1 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Frame1 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame1 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Frame1 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame1 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Frame1 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Frame1 action message fits.
+PASS: Frame1 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=4.26  height=136.7894  beam=0.9709221
+PASS: Hover runs at timeScale zero
+PASS: Frame2 Name clears the reserved character region.
+PASS: Frame2 Role clears the reserved character region.
+PASS: Frame2 Robot clears the reserved character region.
+PASS: Frame2 Status clears the reserved character region.
+BOUNDS Frame2 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Frame2 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame2 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Frame2 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame2 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Frame2 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame2 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Frame2 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Frame2 action message fits.
+PASS: Frame2 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=4.62  height=135  beam=0.9999996
+PASS: Frame3 Name clears the reserved character region.
+PASS: Frame3 Role clears the reserved character region.
+PASS: Frame3 Robot clears the reserved character region.
+PASS: Frame3 Status clears the reserved character region.
+BOUNDS Frame3 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Frame3 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame3 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Frame3 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame3 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Frame3 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame3 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Frame3 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Frame3 action message fits.
+PASS: Frame3 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=4.97  height=136.7485  beam=0.9715876
+PASS: Frame4 Name clears the reserved character region.
+PASS: Frame4 Role clears the reserved character region.
+PASS: Frame4 Robot clears the reserved character region.
+PASS: Frame4 Status clears the reserved character region.
+BOUNDS Frame4 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Frame4 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame4 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Frame4 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame4 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Frame4 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame4 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Frame4 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Frame4 action message fits.
+PASS: Frame4 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=5.31  height=141.0549  beam=0.9016083
+PASS: Frame5 Name clears the reserved character region.
+PASS: Frame5 Role clears the reserved character region.
+PASS: Frame5 Robot clears the reserved character region.
+PASS: Frame5 Status clears the reserved character region.
+BOUNDS Frame5 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Frame5 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame5 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Frame5 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame5 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Frame5 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame5 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Frame5 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Frame5 action message fits.
+PASS: Frame5 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=5.67  height=146.3806  beam=0.8150645
+PASS: Frame6 Name clears the reserved character region.
+PASS: Frame6 Role clears the reserved character region.
+PASS: Frame6 Robot clears the reserved character region.
+PASS: Frame6 Status clears the reserved character region.
+BOUNDS Frame6 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Frame6 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame6 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Frame6 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame6 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Frame6 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame6 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Frame6 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Frame6 action message fits.
+PASS: Frame6 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=6.01  height=150.0915  beam=0.7547626
+PASS: Frame7 Name clears the reserved character region.
+PASS: Frame7 Role clears the reserved character region.
+PASS: Frame7 Robot clears the reserved character region.
+PASS: Frame7 Status clears the reserved character region.
+BOUNDS Frame7 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Frame7 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame7 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Frame7 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame7 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Frame7 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Frame7 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Frame7 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Frame7 action message fits.
+PASS: Frame7 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=6.37  height=143  beam=1
+PASS: Reduced motion restores rest pose and beam
+PASS: Still10 Name clears the reserved character region.
+PASS: Still10 Role clears the reserved character region.
+PASS: Still10 Robot clears the reserved character region.
+PASS: Still10 Status clears the reserved character region.
+BOUNDS Still10 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Still10 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Still10 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Still10 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Still10 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Still10 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Still10 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Still10 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Still10 action message fits.
+PASS: Still10 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=6.72  height=143  beam=1
+PASS: Reduced motion restores rest pose and beam
+PASS: Still11 Name clears the reserved character region.
+PASS: Still11 Role clears the reserved character region.
+PASS: Still11 Robot clears the reserved character region.
+PASS: Still11 Status clears the reserved character region.
+BOUNDS Still11 slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Still11 slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Still11 slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Still11 slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Still11 slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Still11 slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Still11 slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Still11 slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Still11 action message fits.
+PASS: Still11 robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=7.07  height=143.1324  beam=0.8678486
+PASS: Wide Name clears the reserved character region.
+PASS: Wide Role clears the reserved character region.
+PASS: Wide Robot clears the reserved character region.
+PASS: Wide Status clears the reserved character region.
+BOUNDS Wide slot0: visible (505.74, 587.80)..(776.86, 842.78), reserved (432.90, 549.00)..(837.10, 885.00)
+PASS: Wide slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Wide slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (862.90, 549.00)..(1267.10, 885.00)
+PASS: Wide slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Wide slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1292.90, 549.00)..(1697.10, 885.00)
+PASS: Wide slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Wide slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1722.90, 549.00)..(2127.10, 885.00)
+PASS: Wide slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Wide action message fits.
+PASS: Wide robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: Join stops projection and resets beam
+t=7.42  height=143  beam=1
+PASS: Joined Name clears the reserved character region.
+PASS: Joined Role clears the reserved character region.
+PASS: Joined Robot clears the reserved character region.
+PASS: Joined Status clears the reserved character region.
+BOUNDS Joined slot0: visible (137.82, 577.06)..(339.79, 770.72), reserved (84.67, 546.75)..(387.82, 798.75)
+PASS: Joined slot 0 entire rendered robot/ring stays inside reserved preview region.
+PASS: Joined Name clears the reserved character region.
+PASS: Joined Role clears the reserved character region.
+PASS: Joined Robot clears the reserved character region.
+PASS: Joined Status clears the reserved character region.
+BOUNDS Joined slot1: visible (504.62, 573.70)..(631.21, 772.50), reserved (407.17, 546.75)..(710.33, 798.75)
+PASS: Joined slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Joined slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (729.68, 546.75)..(1032.83, 798.75)
+PASS: Joined slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Joined slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1052.18, 546.75)..(1355.33, 798.75)
+PASS: Joined slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Joined action message fits.
+PASS: Joined robot/status/role labels fit.
+PASS: Joined robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+t=7.78  height=135.2305  beam=0.9962549
+PASS: Reopened Name clears the reserved character region.
+PASS: Reopened Role clears the reserved character region.
+PASS: Reopened Robot clears the reserved character region.
+PASS: Reopened Status clears the reserved character region.
+BOUNDS Reopened slot0: visible (302.44, 406.37)..(475.65, 576.04), reserved (148.53, 380.67)..(624.80, 604.67)
+PASS: Reopened slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Reopened slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (655.20, 380.67)..(1131.47, 604.67)
+PASS: Reopened slot 1 entire rendered robot/ring stays inside reserved preview region.
+PASS: Reopened action message fits.
+PASS: Reopened robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+NOTE: Offline roster presentation fixtures. Live two-account Steam invitations, ready synchronization and launch require a separate smoke test.

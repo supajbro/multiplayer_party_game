@@ -16,6 +16,8 @@ namespace CouchGuys.Player
         {
             public AnimationClip Source;
             public AnimationClip Replacement;
+            [Tooltip("Extra vertical displacement in metres over the clip, in seconds.")]
+            public AnimationCurve ExtraLift;
         }
         [SerializeField] private ClipOverride[] m_clipOverrides;
         private Vector3[] m_positions;
@@ -72,9 +74,15 @@ namespace CouchGuys.Player
             m_visualPosition = m_visualRoot.localPosition;
             m_visualRotation = m_visualRoot.localRotation;
             AnimationClip clip = emote.Clip;
+            Vector3 offset = emote.Position(t);
             if (m_clipOverrides != null)
                 foreach (var entry in m_clipOverrides)
-                    if (entry.Source == clip && entry.Replacement != null) { clip = entry.Replacement; break; }
+                    if (entry.Source == clip && entry.Replacement != null)
+                    {
+                        clip = entry.Replacement;
+                        if (entry.ExtraLift != null) offset.y += entry.ExtraLift.Evaluate(t);
+                        break;
+                    }
             clip.SampleAnimation(m_animator.gameObject, t);
             for (int i = 0; i < m_bones.Length; i++)
             {
@@ -84,7 +92,7 @@ namespace CouchGuys.Player
             }
             Quaternion rotation = Quaternion.Slerp(Quaternion.identity, emote.Rotation(t), weight);
             m_visualRoot.localRotation = m_visualRotation * rotation;
-            m_visualRoot.localPosition = m_visualPosition + emote.Position(t) * weight +
+            m_visualRoot.localPosition = m_visualPosition + offset * weight +
                 m_visualRotation * (m_visualCentre - rotation * m_visualCentre);
             m_applied = true;
         }

@@ -1,0 +1,202 @@
+PASS: Saved crew screen has no missing scripts.
+PASS: Four editable preview regions and state graphics resolve through prefab references.
+PASS: Idle Name clears the reserved character region.
+PASS: Idle Role clears the reserved character region.
+PASS: Idle Robot clears the reserved character region.
+PASS: Idle Status clears the reserved character region.
+BOUNDS Idle slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Idle slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Idle slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Idle slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Idle slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Idle slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Idle slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Idle slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Idle action message fits.
+PASS: Idle robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: Plus hit at bay 1 got Vacancy hologram (UnityEngine.GameObject)
+PASS: Plus hit at bay 2 got Vacancy hologram (UnityEngine.GameObject)
+PASS: Plus hit at bay 3 got Vacancy hologram (UnityEngine.GameObject)
+PASS: Plus hit at bay 2 got Vacancy hologram (UnityEngine.GameObject)
+PASS: Hover highlights invite
+PASS: Hover Name clears the reserved character region.
+PASS: Hover Role clears the reserved character region.
+PASS: Hover Robot clears the reserved character region.
+PASS: Hover Status clears the reserved character region.
+BOUNDS Hover slot0: visible (185.74, 587.80)..(456.86, 842.78), reserved (112.90, 549.00)..(517.10, 885.00)
+PASS: Hover slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Hover slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (542.90, 549.00)..(947.10, 885.00)
+PASS: Hover slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Hover slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (972.90, 549.00)..(1377.10, 885.00)
+PASS: Hover slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Hover slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1402.90, 549.00)..(1807.10, 885.00)
+PASS: Hover slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Hover action message fits.
+PASS: Hover robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: Pressed Name clears the reserved character region.
+PASS: Pressed Role clears the reserved character region.
+PASS: Pressed Robot clears the reserved character region.
+PASS: Pressed Status clears the reserved character region.
+BOUNDS Pressed slot0: visible (123.83, 391.87)..(304.58, 561.86), reserved (75.27, 366.00)..(344.73, 590.00)
+PASS: Pressed slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Pressed slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (361.93, 366.00)..(631.40, 590.00)
+PASS: Pressed slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Pressed slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (648.60, 366.00)..(918.07, 590.00)
+PASS: Pressed slot 2 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Pressed slot3: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (935.27, 366.00)..(1204.73, 590.00)
+PASS: Pressed slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Pressed action message fits.
+PASS: Pressed robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: Click fires correct invite once
+PASS: No right click
+PASS: Loading blocks invite
+PASS: Occupied slot hides target
+PASS: Full Name clears the reserved character region.
+PASS: Full Role clears the reserved character region.
+PASS: Full Robot clears the reserved character region.
+PASS: Full Status clears the reserved character region.
+BOUNDS Full slot0: visible (137.82, 577.06)..(339.79, 770.72), reserved (84.67, 546.75)..(387.82, 798.75)
+PASS: Full slot 0 entire rendered robot/ring stays inside reserved preview region.
+PASS: Full Name clears the reserved character region.
+PASS: Full Role clears the reserved character region.
+PASS: Full Robot clears the reserved character region.
+PASS: Full Status clears the reserved character region.
+BOUNDS Full slot1: visible (496.30, 573.68)..(624.45, 770.99), reserved (407.17, 546.75)..(710.33, 798.75)
+PASS: Full slot 1 entire rendered robot/ring stays inside reserved preview region.
+PASS: Full Name clears the reserved character region.
+PASS: Full Role clears the reserved character region.
+PASS: Full Robot clears the reserved character region.
+PASS: Full Status clears the reserved character region.
+BOUNDS Full slot2: visible (792.61, 573.85)..(966.86, 770.93), reserved (729.68, 546.75)..(1032.83, 798.75)
+PASS: Full slot 2 entire rendered robot/ring stays inside reserved preview region.
+PASS: Full Name clears the reserved character region.
+PASS: Full Role clears the reserved character region.
+PASS: Full Robot clears the reserved character region.
+PASS: Full Status clears the reserved character region.
+BOUNDS Full slot3: visible (1089.94, 577.06)..(1322.28, 770.72), reserved (1052.18, 546.75)..(1355.33, 798.75)
+PASS: Full slot 3 entire rendered robot/ring stays inside reserved preview region.
+PASS: Full action message fits.
+PASS: Full robot/status/role labels fit.
+PASS: Full robot/status/role labels fit.
+PASS: Full robot/status/role labels fit.
+PASS: Full robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: Focus Name clears the reserved character region.
+PASS: Focus Role clears the reserved character region.
+PASS: Focus Robot clears the reserved character region.
+PASS: Focus Status clears the reserved character region.
+BOUNDS Focus slot0: visible (773.66, 609.56)..(1033.48, 864.06), reserved (542.80, 571.00)..(1257.20, 907.00)
+PASS: Focus slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Focus slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (1302.80, 571.00)..(2017.20, 907.00)
+PASS: Focus slot 1 entire rendered robot/ring stays inside reserved preview region.
+PASS: Focus action message fits.
+PASS: Focus robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: Plus hit at bay 1 got Vacancy hologram (UnityEngine.GameObject)
+PASS: Three Name clears the reserved character region.
+PASS: Three Role clears the reserved character region.
+PASS: Three Robot clears the reserved character region.
+PASS: Three Status clears the reserved character region.
+BOUNDS Three slot0: visible (203.63, 580.03)..(403.43, 773.64), reserved (104.80, 549.75)..(498.20, 801.75)
+PASS: Three slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Three slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (523.30, 549.75)..(916.70, 801.75)
+PASS: Three slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Three slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (941.81, 549.75)..(1335.20, 801.75)
+PASS: Three slot 2 entire rendered robot/ring stays inside reserved preview region.
+PASS: Three action message fits.
+PASS: Three robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: Unused bay cannot intercept pointer
+PASS: Plus hit at bay 2 got Vacancy hologram (UnityEngine.GameObject)
+PASS: Cancelled press does not invoke
+PASS: Exit clears hover
+PASS: Exit Name clears the reserved character region.
+PASS: Exit Role clears the reserved character region.
+PASS: Exit Robot clears the reserved character region.
+PASS: Exit Status clears the reserved character region.
+BOUNDS Exit slot0: visible (203.63, 580.03)..(403.43, 773.64), reserved (104.80, 549.75)..(498.20, 801.75)
+PASS: Exit slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Exit slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (523.30, 549.75)..(916.70, 801.75)
+PASS: Exit slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS Exit slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (941.81, 549.75)..(1335.20, 801.75)
+PASS: Exit slot 2 entire rendered robot/ring stays inside reserved preview region.
+PASS: Exit action message fits.
+PASS: Exit robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: Plus hit at bay 2 got Vacancy hologram (UnityEngine.GameObject)
+PASS: ReducedHover Name clears the reserved character region.
+PASS: ReducedHover Role clears the reserved character region.
+PASS: ReducedHover Robot clears the reserved character region.
+PASS: ReducedHover Status clears the reserved character region.
+BOUNDS ReducedHover slot0: visible (203.63, 580.03)..(403.43, 773.64), reserved (104.80, 549.75)..(498.20, 801.75)
+PASS: ReducedHover slot 0 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS ReducedHover slot1: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (523.30, 549.75)..(916.70, 801.75)
+PASS: ReducedHover slot 1 entire rendered robot/ring stays inside reserved preview region.
+BOUNDS ReducedHover slot2: visible (340282300000000000000000000000000000000.00, 340282300000000000000000000000000000000.00)..(-340282300000000000000000000000000000000.00, -340282300000000000000000000000000000000.00), reserved (941.81, 549.75)..(1335.20, 801.75)
+PASS: ReducedHover slot 2 entire rendered robot/ring stays inside reserved preview region.
+PASS: ReducedHover action message fits.
+PASS: ReducedHover robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+PASS: All active controls reachable from Invite empty slot
+PASS: All active controls reachable from Invite empty slot
+PASS: Reduced motion allows one invite
+PASS: Joining while hovered clears the hit area
+PASS: Joined Name clears the reserved character region.
+PASS: Joined Role clears the reserved character region.
+PASS: Joined Robot clears the reserved character region.
+PASS: Joined Status clears the reserved character region.
+BOUNDS Joined slot0: visible (203.63, 580.03)..(403.43, 773.64), reserved (104.80, 549.75)..(498.20, 801.75)
+PASS: Joined slot 0 entire rendered robot/ring stays inside reserved preview region.
+PASS: Joined Name clears the reserved character region.
+PASS: Joined Role clears the reserved character region.
+PASS: Joined Robot clears the reserved character region.
+PASS: Joined Status clears the reserved character region.
+BOUNDS Joined slot1: visible (670.87, 576.60)..(790.31, 775.70), reserved (523.30, 549.75)..(916.70, 801.75)
+PASS: Joined slot 1 entire rendered robot/ring stays inside reserved preview region.
+PASS: Joined Name clears the reserved character region.
+PASS: Joined Role clears the reserved character region.
+PASS: Joined Robot clears the reserved character region.
+PASS: Joined Status clears the reserved character region.
+BOUNDS Joined slot2: visible (1042.29, 576.84)..(1231.34, 773.91), reserved (941.81, 549.75)..(1335.20, 801.75)
+PASS: Joined slot 2 entire rendered robot/ring stays inside reserved preview region.
+PASS: Joined action message fits.
+PASS: Joined robot/status/role labels fit.
+PASS: Joined robot/status/role labels fit.
+PASS: Joined robot/status/role labels fit.
+PASS: All active controls reachable from Start Game
+PASS: All active controls reachable from Leave Lobby
+PASS: All active controls reachable from Party Change Robot
+NOTE: Offline roster presentation fixtures. Live two-account Steam invitations, ready synchronization and launch require a separate smoke test.

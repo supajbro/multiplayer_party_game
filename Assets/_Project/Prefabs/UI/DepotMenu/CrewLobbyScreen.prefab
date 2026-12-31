@@ -5030,6 +5030,7 @@ GameObject:
   - component: {fileID: 3385551971155584108}
   - component: {fileID: 2276690678103816251}
   - component: {fileID: 789455466031581670}
+  - component: {fileID: 8903128003121333203}
   m_Layer: 0
   m_Name: Vacancy hologram
   m_TagString: Untagged
@@ -5076,9 +5077,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: e36df8475c2ffcdcc53a35f84891d7f4, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 0.84}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -5091,6 +5092,24 @@ MonoBehaviour:
     y: 0
     width: 0.18645833
     height: 0.4859585
+--- !u!114 &8903128003121333203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6371138582512643000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 404e5bef9d1f31e843a21c104da9716d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.UI.VacancyProjection
+  m_invite: {fileID: 7553231206021917556}
+  m_beam: {fileID: 9086165449614491916}
+  m_bay: 3
+  m_lift: 8
+  m_period: 3.4
+  m_pulse: 0.26
 --- !u!1 &6396186197459548201
 GameObject:
   m_ObjectHideFlags: 0
@@ -5366,6 +5385,7 @@ GameObject:
   - component: {fileID: 8440281669203942093}
   - component: {fileID: 8122172001702765980}
   - component: {fileID: 8970519984774348565}
+  - component: {fileID: 8903128003121333202}
   m_Layer: 0
   m_Name: Vacancy hologram
   m_TagString: Untagged
@@ -5412,9 +5432,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: e36df8475c2ffcdcc53a35f84891d7f4, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 0.84}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -5427,6 +5447,24 @@ MonoBehaviour:
     y: 0
     width: 0.18645833
     height: 0.4859585
+--- !u!114 &8903128003121333202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6746565188723681050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 404e5bef9d1f31e843a21c104da9716d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.UI.VacancyProjection
+  m_invite: {fileID: 8898531363518146835}
+  m_beam: {fileID: 1367131411501837434}
+  m_bay: 2
+  m_lift: 8
+  m_period: 3.4
+  m_pulse: 0.26
 --- !u!1 &6812100093749582885
 GameObject:
   m_ObjectHideFlags: 0
@@ -6028,6 +6066,7 @@ GameObject:
   - component: {fileID: 859640164185104597}
   - component: {fileID: 2767773365986006847}
   - component: {fileID: 3568802751802428956}
+  - component: {fileID: 8903128003121333201}
   m_Layer: 0
   m_Name: Vacancy hologram
   m_TagString: Untagged
@@ -6074,9 +6113,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: e36df8475c2ffcdcc53a35f84891d7f4, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 0.84}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -6089,6 +6128,24 @@ MonoBehaviour:
     y: 0
     width: 0.18645833
     height: 0.4859585
+--- !u!114 &8903128003121333201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8011541482871596859}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 404e5bef9d1f31e843a21c104da9716d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.UI.VacancyProjection
+  m_invite: {fileID: 8112437351871490482}
+  m_beam: {fileID: 1593247672454146344}
+  m_bay: 1
+  m_lift: 8
+  m_period: 3.4
+  m_pulse: 0.26
 --- !u!1 &8014415498423559034
 GameObject:
   m_ObjectHideFlags: 0
@@ -6838,6 +6895,7 @@ GameObject:
   - component: {fileID: 4066297866688350357}
   - component: {fileID: 2010556708646366853}
   - component: {fileID: 6386944437352243265}
+  - component: {fileID: 8903128003121333200}
   m_Layer: 0
   m_Name: Vacancy hologram
   m_TagString: Untagged
@@ -6884,9 +6942,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: e36df8475c2ffcdcc53a35f84891d7f4, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 0.84}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -6899,6 +6957,24 @@ MonoBehaviour:
     y: 0
     width: 0.18645833
     height: 0.4859585
+--- !u!114 &8903128003121333200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8804243537752875101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 404e5bef9d1f31e843a21c104da9716d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CouchGuys.UI.VacancyProjection
+  m_invite: {fileID: 1724267072389996605}
+  m_beam: {fileID: 8559168587900181939}
+  m_bay: 0
+  m_lift: 8
+  m_period: 3.4
+  m_pulse: 0.26
 --- !u!1 &8940425027954088517
 GameObject:
   m_ObjectHideFlags: 0

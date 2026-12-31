@@ -150,8 +150,9 @@ namespace CouchGuys.Player
             else CloseWheel();
             // Face LateUpdate runs before our pose pass, so publish expression during Update.
             EmoteDefinition faceDefinition = IsClientInitialized && IsEmoting && Compatible ? FindDefinition(m_observed.Id) : null;
-            bool showFace = faceDefinition != null && (faceDefinition.Loop || Age(m_observed) < faceDefinition.Duration);
-            m_face?.SetEmoteExpression(showFace ? faceDefinition.Expression : (RobotFaceExpression?)null);
+            float faceAge = faceDefinition != null ? Age(m_observed) : 0f;
+            bool showFace = faceDefinition != null && (faceDefinition.Loop || faceAge < faceDefinition.Duration);
+            m_face?.SetEmoteExpression(showFace ? faceDefinition.ExpressionAt(faceAge) : (RobotFaceExpression?)null);
             m_previousPosition = transform.position;
         }
 

@@ -34,6 +34,15 @@ namespace CouchGuys.UI
         [Tooltip("Left anchors for checked and unchecked status text on the dock display.")]
         public Vector2 StatusInsets = new Vector2(.619f, .57f);
         private int m_memberCount;
+        private static readonly int ProjectionClock = Shader.PropertyToID("_CrewProjectionClock");
+
+        private void Update()
+        {
+            // The lobby can run while gameplay time is paused.
+            Shader.SetGlobalVector(ProjectionClock, new Vector4(Time.unscaledTime, GameSettings.ReducedMotion ? 0 : 1, 0, 0));
+        }
+
+        private void OnDisable() => Shader.SetGlobalVector(ProjectionClock, Vector4.zero);
 
         public Button ChangeRobot;
         public TMP_Text Visibility;

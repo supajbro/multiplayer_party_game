@@ -21,7 +21,7 @@ namespace CouchGuys.Tests.Editor
     [InitializeOnLoad]
     public sealed class PlayerEmoteTests
     {
-        private const string PlayerPath = "Assets/_Project/Prefabs/Player.prefab";
+        private const string PlayerPath = "Assets/_Project/Prefabs/Players/Player.prefab";
         private const string Report = "Temp/PlayerEmoteValidation.txt";
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private static IEnumerator s_probe;
@@ -62,11 +62,20 @@ namespace CouchGuys.Tests.Editor
             var definitions = (EmoteDefinition[])Get(emotes, "m_definitions");
             Assert.That(definitions.Length, Is.EqualTo(6));
             Assert.That(definitions.Select(d => d.Id).Distinct().Count(), Is.EqualTo(6));
-            var animator = player.GetComponent<CouchGuyAnimationDriver>().Animator;
+            var animator = player.GetComponent<PlayerCharacterAppearance>().Catalog.Resolve("couch-guy").VisualPrefab.Emotes.m_animator;
             foreach (var definition in definitions)
             {
                 Assert.That(definition.Duration, Is.GreaterThan(1));
                 Assert.That(definition.Clip.isLooping, Is.EqualTo(definition.Loop));
+                Assert.That(definition.FaceCues, Is.Not.Empty);
+                foreach (var cue in definition.FaceCues)
+                {
+                    Assert.That(cue.Seconds, Is.LessThan(definition.Duration));
+                    float sample = cue.Seconds + .001f;
+                    Assert.That(definition.ExpressionAt(sample), Is.EqualTo(cue.Expression));
+                    if (definition.Loop)
+                        Assert.That(definition.ExpressionAt(sample + definition.Duration), Is.EqualTo(cue.Expression));
+                }
                 foreach (var binding in AnimationUtility.GetCurveBindings(definition.Clip))
                 {
                     Assert.That(binding.path, Does.StartWith("CouchGuy_Rig"));
@@ -144,16 +153,35 @@ namespace CouchGuys.Tests.Editor
         [Test]
         public void AllSixClips_RestorePoseAndNeverMoveGameplayRoot()
         {
+            var catalog = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath).GetComponent<PlayerCharacterAppearance>().Catalog;
+            Assert.That(catalog.Count, Is.GreaterThanOrEqualTo(3));
+            for (int i = 0; i < catalog.Count; i++) CheckVisual(catalog[i]);
+        }
+
+        private static void CheckVisual(PlayerCharacterCatalog.Character character)
+        {
             var player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath));
             try
             {
-                var playback = player.GetComponent<PlayerEmotePlayback>(); Call(playback, "Awake");
+                var playback = player.GetComponent<PlayerEmotePlayback>();
+                var visual = Object.Instantiate(character.VisualPrefab, (Transform)Get(playback, "m_visualRoot"));
+                playback.ApplyCharacterVisual(visual.Emotes);
+                Call(playback, "Awake");
                 var bones = (Transform[])Get(playback, "m_bones");
                 var positions = bones.Select(b => b.localPosition).ToArray();
                 var rotations = bones.Select(b => b.localRotation).ToArray();
                 Vector3 root = player.transform.position;
                 foreach (var definition in (EmoteDefinition[])Get(player.GetComponent<PlayerEmoteController>(), "m_definitions"))
                 {
+                    var clip = definition.Clip;
+                    if (character.Id != "couch-guy")
+                        clip = visual.Emotes.m_clipOverrides.Single(o => o.Source == clip).Replacement;
+                    Assert.That(clip, Is.Not.Null, character.Id);
+                    Assert.That(clip.length, Is.EqualTo(definition.Duration).Within(.001f));
+                    Assert.That(clip.isLooping, Is.EqualTo(definition.Loop));
+                    var animator = visual.Emotes.m_animator;
+                    foreach (var path in AnimationUtility.GetCurveBindings(clip).Select(b => b.path).Distinct())
+                        Assert.That(bones, Does.Contain(animator.transform.Find(path)), path);
                     for (int frame = 0; frame <= 60; frame++)
                     {
                         playback.Sample(definition, definition.Duration * frame / 60f);
@@ -168,9 +196,9 @@ namespace CouchGuys.Tests.Editor
                     }
                     if (definition.Loop)
                     {
-                        definition.Clip.SampleAnimation(player.GetComponent<CouchGuyAnimationDriver>().Animator.gameObject, 0);
+                        clip.SampleAnimation(animator.gameObject, 0);
                         var first = bones.Select(b => b.localRotation).ToArray();
-                        definition.Clip.SampleAnimation(player.GetComponent<CouchGuyAnimationDriver>().Animator.gameObject, definition.Duration);
+                        clip.SampleAnimation(animator.gameObject, definition.Duration);
                         for (int b = 0; b < bones.Length; b++) Assert.That(Quaternion.Angle(first[b], bones[b].localRotation), Is.LessThan(.1f));
                         for (int b = 0; b < bones.Length; b++) bones[b].SetLocalPositionAndRotation(positions[b], rotations[b]);
                     }
@@ -289,7 +317,10 @@ namespace CouchGuys.Tests.Editor
                     ((PlayerEmoteController.EmoteState)Get(authoritative, "m_observed")).Id + " compatible=" +
                     typeof(PlayerEmoteController).GetProperty("Compatible", Private).GetValue(authoritative));
                 Check(((PlayerEmoteController.EmoteState)Get(owner, "m_observed")).Id == id, "Wrong emote ID.");
-                Check(owner.GetComponent<RobotFaceExpressionController>().CurrentExpression == owner.FindDefinition(id).Expression,
+                var age = (float)Call(owner, "Age", Get(owner, "m_observed"));
+                var face = owner.GetComponent<RobotFaceExpressionController>().CurrentExpression;
+                var definition = owner.FindDefinition(id);
+                Check(face == definition.ExpressionAt(age) || face == definition.ExpressionAt(age - Time.deltaTime),
                     "Existing face controller did not display emote expression: " + id);
                 if (!owner.FindDefinition(id).Loop)
                 {
