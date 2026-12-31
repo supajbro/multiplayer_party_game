@@ -1,4 +1,5 @@
 using CouchGuys.Gameplay.Couch;
+using CouchGuys.Gameplay.Delivery;
 using FishNet.Component.Transforming;
 using FishNet.Object;
 using UnityEditor;
@@ -21,18 +22,17 @@ namespace CouchGuys.Editor
             "Assets/_Project/Models/Couch/couch_03.fbx"
         };
 
-        [InitializeOnLoadMethod]
-        private static void BuildMissingPrefabAfterImport()
-        {
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null)
-            {
-                EditorApplication.delayCall += BuildCouchPrototype;
-            }
-        }
-
         [MenuItem("Couch Guys/Build Couch Prototype")]
         public static void BuildCouchPrototype()
         {
+            // A fresh prototype would discard the authored delivery pools and Inspector settings.
+            if (System.IO.File.Exists(PrefabPath))
+            {
+                VerifyPrefab();
+                Debug.Log($"Kept existing couch prefab at {PrefabPath}.");
+                return;
+            }
+
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             BuildPrefab();
             SteamMultiplayerPrefabBuilder.BuildSteamMultiplayerAssets();
@@ -95,6 +95,9 @@ namespace CouchGuys.Editor
                 SetObjectArray(carryController, "m_carryPoints", points);
                 SetObjectReference(carryController, "m_modelRoot", visual);
                 SetObjectArray(carryController, "m_modelPrefabs", modelPrefabs);
+                SetDeliveryVisuals(carryController, "m_easyDeliveryVisuals", DeliveryTier.Easy);
+                SetDeliveryVisuals(carryController, "m_mediumDeliveryVisuals", DeliveryTier.Medium);
+                SetDeliveryVisuals(carryController, "m_hardDeliveryVisuals", DeliveryTier.Hard);
                 SetObjectReference(carryController, "m_settings", carrySettings);
                 ConfigureNetworkComponents(networkObject, networkTransform, carryController);
 
@@ -108,6 +111,15 @@ namespace CouchGuys.Editor
             {
                 Object.DestroyImmediate(couch);
             }
+        }
+
+        private static void SetDeliveryVisuals(CouchCarryController controller, string field, DeliveryTier tier)
+        {
+            string path = $"Assets/_Project/Settings/Delivery/{tier}Delivery.asset";
+            var config = AssetDatabase.LoadAssetAtPath<DeliveryTierConfig>(path);
+            if (config == null || config.Tier != tier || config.CouchVisualCount == 0)
+                throw new UnityException($"Missing or invalid {tier} couch visuals at {path}.");
+            SetObjectReference(controller, field, config);
         }
 
         private static void ConfigureNetworkComponents(
