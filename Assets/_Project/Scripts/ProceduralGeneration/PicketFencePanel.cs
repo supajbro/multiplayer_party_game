@@ -12,6 +12,7 @@ namespace CouchGuys.ProceduralGeneration
         [SerializeField] private Transform m_fragments;
         [SerializeField, Min(0.1f)] private float m_playerBreakSpeed = 6.2f;
         [SerializeField, Min(0.1f)] private float m_couchBreakSpeed = 4f;
+        [SerializeField, Min(0.1f)] private float m_sledBreakSpeed = .1f;
         [SerializeField, Min(0.1f)] private float m_truckBreakSpeed = 2.5f;
         [SerializeField, Range(0, 1)] private float m_truckSpeedRetention = .8f;
         [SerializeField, Min(0)] private float m_rebound = 3f;
@@ -56,12 +57,18 @@ namespace CouchGuys.ProceduralGeneration
                 collision.rigidbody.TryGetComponent<MagneticHoverboardController>(out _) ||
                 collision.rigidbody.TryGetComponent<Gameplay.Traffic.PoliceCar>(out var patrol) &&
                 patrol.Vehicle.IsServerInitialized;
-            if (!vehicle && !collision.rigidbody.TryGetComponent<CouchCarryController>(out _)) return;
+            float threshold = m_truckBreakSpeed;
+            if (!vehicle)
+            {
+                if (!collision.rigidbody.TryGetComponent<CouchCarryController>(out var carry)) return;
+                vehicle = carry.IsSled;
+                threshold = carry.IsSled ? m_sledBreakSpeed : m_couchBreakSpeed;
+            }
             Vector3 direction = Vector3.ProjectOnPlane(collision.GetContact(0).normal, Vector3.up);
             if (direction.sqrMagnitude < .25f) return;
             direction.Normalize();
             float speed = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, direction));
-            if (!TryBreakOnImpact(speed, direction, vehicle ? m_truckBreakSpeed : m_couchBreakSpeed)) return;
+            if (!TryBreakOnImpact(speed, direction, threshold)) return;
             // The solver treats the intact section as a wall. Restore only the lost
             // normal speed, even when a wide bumper hits two sections in one step.
             if (vehicle && !collision.rigidbody.isKinematic)

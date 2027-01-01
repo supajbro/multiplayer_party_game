@@ -46,14 +46,14 @@ namespace CouchGuys.Tests.Editor
                 Physics.SyncTransforms();
                 for (int i = 0; i < 90; i++) scene.GetPhysicsScene().Simulate(.02f);
                 Assert.That(body.position.y, Is.GreaterThan(1.6f), "The fixture reproduces a sled resting on a character's head.");
-                Call(carry, "IgnoreSledCharacterCollider", capsule);
+                Call(carry, "IgnoreCharacterCollider", capsule);
                 for (int i = 0; i < 90; i++) scene.GetPhysicsScene().Simulate(.02f);
                 Assert.That(body.position.y, Is.LessThan(.1f), "The sled must land on the floor instead of remaining on the character.");
                 var collider = sled.GetComponentInChildren<BoxCollider>();
                 Assert.That(Physics.GetIgnoreCollision(collider, capsule), Is.True);
                 character.transform.position = Vector3.right * 20f;
                 Physics.SyncTransforms();
-                Call(carry, "RestoreSledCharacterContacts");
+                Call(carry, "RestoreCharacterContacts");
                 Assert.That(Physics.GetIgnoreCollision(collider, capsule), Is.False);
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }

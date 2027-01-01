@@ -148,7 +148,7 @@ namespace CouchGuys.Gameplay.Couch
         private readonly RaycastHit[] m_sledRecoveryHits = new RaycastHit[32];
         private readonly Collider[] m_sledRecoveryOverlaps = new Collider[32];
         private float m_nextSledGroundRecovery;
-        private readonly List<Collider> m_sledCharacterSupports = new();
+        private readonly List<Collider> m_ignoredCharacterContacts = new();
         private Coroutine m_cargoTransition;
         private Bounds m_cargoBounds;
         private readonly System.Collections.Generic.List<Collider> m_cargoIgnoredColliders = new();
@@ -335,7 +335,7 @@ namespace CouchGuys.Gameplay.Couch
                 board.ForgetCouchServer(this);
             UnmountFromSledServer();
             ReleaseAllOccupantsServer();
-            ClearSledCharacterContacts();
+            ClearCharacterContacts();
             base.OnStopServer();
         }
 
@@ -366,7 +366,7 @@ namespace CouchGuys.Gameplay.Couch
         private void OnDestroy()
         {
             m_impactShape.Stop();
-            ClearSledCharacterContacts();
+            ClearCharacterContacts();
             m_modelVariantIndex.OnChange -= OnModelVariantChanged;
             m_loadedTruck.OnChange -= OnLoadedTruckChanged;
             m_mountedHoverboard.OnChange -= OnHoverboardChanged;
@@ -516,7 +516,7 @@ namespace CouchGuys.Gameplay.Couch
                 return;
             }
             if (IsServerInitialized) UpdateCargoCollisionRecovery();
-            if (IsServerInitialized && IsSled) RestoreSledCharacterContacts();
+            if (IsServerInitialized) RestoreCharacterContacts();
             if (IsServerInitialized) UpdateAutomaticLoadingServer();
             if (!IsServerInitialized || IsLoaded || m_cargoTransition != null || m_rigidbody == null || m_rigidbody.isKinematic)
             {
@@ -1949,9 +1949,20 @@ namespace CouchGuys.Gameplay.Couch
                 verticalVelocity * LiftDamping, 0f, MaximumLiftForce);
         }
 
-        private void IgnoreSledCharacterSupport(Collision collision)
+        private void IgnoreBlockingCharacter(Collision collision)
         {
-            if (!IsServerInitialized || !IsSled || collision.collider == null ||
+            if (!IsServerInitialized || collision.collider == null) return;
+
+            // The getaway route passes through thieves. A stationary escort can pin
+            // the load against its capsule even when both carriers steer forward.
+            if (collision.collider.TryGetComponent<CouchGuys.Gameplay.Enemies.ThiefNavigator>(out _) &&
+                ThiefCarrierCountServer() > 0)
+            {
+                IgnoreCharacterCollider(collision.collider);
+                return;
+            }
+
+            if (!IsSled ||
                 (collision.collider.GetComponentInParent<CouchGuys.Gameplay.Enemies.ThiefHealth>() == null &&
                  collision.collider.GetComponentInParent<PlayerHealth>() == null)) return;
             for (int i = 0; i < collision.contactCount; i++)
@@ -1959,43 +1970,43 @@ namespace CouchGuys.Gameplay.Couch
                 // Normal points upward on the sled when a character is underneath.
                 // Side impacts and characters standing on top retain normal physics.
                 if (collision.GetContact(i).normal.y <= .35f) continue;
-                IgnoreSledCharacterCollider(collision.collider);
+                IgnoreCharacterCollider(collision.collider);
                 return;
             }
         }
 
-        private void IgnoreSledCharacterCollider(Collider other)
+        private void IgnoreCharacterCollider(Collider other)
         {
             if (other == null) return;
-            if (!m_sledCharacterSupports.Contains(other)) m_sledCharacterSupports.Add(other);
+            if (!m_ignoredCharacterContacts.Contains(other)) m_ignoredCharacterContacts.Add(other);
             SetCarrierCollisionIgnored(other, true);
         }
 
-        private void ClearSledCharacterContacts()
+        private void ClearCharacterContacts()
         {
-            foreach (var other in m_sledCharacterSupports)
+            foreach (var other in m_ignoredCharacterContacts)
                 if (other != null) SetCarrierCollisionIgnored(other, false);
-            m_sledCharacterSupports.Clear();
+            m_ignoredCharacterContacts.Clear();
         }
 
-        private void RestoreSledCharacterContacts()
+        private void RestoreCharacterContacts()
         {
-            if (m_sledCharacterSupports.Count == 0 || !TryGetColliderBounds(out Bounds hull)) return;
+            if (m_ignoredCharacterContacts.Count == 0 || !TryGetColliderBounds(out Bounds hull)) return;
             if (TryGetComponent(out SledController sled)) sled.EncapsulateCargoBounds(ref hull);
             hull.Expand(.1f);
-            for (int i = m_sledCharacterSupports.Count - 1; i >= 0; i--)
+            for (int i = m_ignoredCharacterContacts.Count - 1; i >= 0; i--)
             {
-                var other = m_sledCharacterSupports[i];
+                var other = m_ignoredCharacterContacts[i];
                 if (other != null && other.enabled && hull.Intersects(other.bounds)) continue;
                 // A real handle occupant still needs its usual collision exclusion.
                 if (other != null && !IsCarrierColliderServer(other)) SetCarrierCollisionIgnored(other, false);
-                m_sledCharacterSupports.RemoveAt(i);
+                m_ignoredCharacterContacts.RemoveAt(i);
             }
         }
 
         private void OnCollisionStay(Collision collision)
         {
-            IgnoreSledCharacterSupport(collision);
+            IgnoreBlockingCharacter(collision);
             if (MountedSled != null) MountedSled.TryMountCollisionServer(collision);
             Vector3 bestGroundNormal = m_groundNormal;
             bool foundGround = false;
@@ -2018,7 +2029,7 @@ namespace CouchGuys.Gameplay.Couch
 
         private void OnCollisionEnter(Collision collision)
         {
-            IgnoreSledCharacterSupport(collision);
+            IgnoreBlockingCharacter(collision);
             if (!IsServerInitialized || m_rigidbody == null || m_rigidbody.isKinematic ||
                 collision.contactCount == 0)
             {

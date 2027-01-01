@@ -71,6 +71,7 @@ MonoBehaviour:
   m_fragments: {fileID: 5475248721877093420, guid: ef1a27161697beb4aae178650c928183, type: 3}
   m_playerBreakSpeed: 6.2
   m_couchBreakSpeed: 4
+  m_sledBreakSpeed: 0.1
   m_truckBreakSpeed: 2.5
   m_truckSpeedRetention: 0.8
   m_rebound: 3
