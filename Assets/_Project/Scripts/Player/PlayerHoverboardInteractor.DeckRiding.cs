@@ -26,6 +26,11 @@ namespace CouchGuys.Player
         private NetworkObject m_predictedDeck;
         private float m_deckPredictionUntil;
         public MagneticHoverboardController RidingBoard => !m_deckExitPending ? ResolveDeck(m_deckPose.Value.Board != null ? m_deckPose.Value.Board : m_predictedDeck) : null;
+        // Remote transforms follow the board in LateUpdate. During Update the
+        // replicated local pose is already current, even if the board has moved.
+        internal Vector3 DeckPosition => IsOwner
+            ? RidingBoard.transform.InverseTransformPoint(transform.position)
+            : m_deckPose.Value.Position;
         public Vector3 DeckFeet => transform.TransformPoint(m_capsule.center) - transform.up * (m_capsule.height * .5f);
         private static MagneticHoverboardController ResolveDeck(NetworkObject obj) =>
             obj != null && obj.IsSpawned && obj.gameObject.activeInHierarchy &&
@@ -62,7 +67,11 @@ namespace CouchGuys.Player
                 if (m_input.JumpPressedThisFrame || !board.ContainsDeckFeet(predictedFeet)) LeaveDeck(true);
                 return;
             }
-            if (m_deckExitPending || Time.unscaledTime < m_nextDeckAttach || !m_capsule.isGrounded) return;
+            // A rejected prediction leaves the server pose empty, so FishNet sends
+            // no change callback. Retry after cooldown once there is no confirmed ride.
+            if (Time.unscaledTime < m_nextDeckAttach || m_deckPose.Value.Board != null) return;
+            m_deckExitPending = false;
+            if (!m_capsule.isGrounded) return;
             foreach (var candidate in MagneticHoverboardController.ActiveBoards)
             {
                 if (candidate == null || !candidate.IsSpawned || !candidate.ContainsDeckFeet(DeckFeet)) continue;

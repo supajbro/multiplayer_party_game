@@ -871,7 +871,8 @@ MonoBehaviour:
   - {fileID: 950021}
   m_loadingHalfExtents: {x: 2.5, y: 1.7}
   m_loadingHeightTolerance: 0.55
-  m_loadingInteractionDistance: 2.3
+  m_loadingInteractionDistance: 3
+  m_placementMargin: 0.45
 --- !u!114 &930000
 MonoBehaviour:
   m_ObjectHideFlags: 0

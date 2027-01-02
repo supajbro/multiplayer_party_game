@@ -29,7 +29,9 @@ namespace CouchGuys.Gameplay.Sled
         [SerializeField, Tooltip("Half-width/depth of the couch loading area around the couch anchor.")]
         private Vector2 m_loadingHalfExtents = new(1.3f, .9f);
         [SerializeField, Min(.05f)] private float m_loadingHeightTolerance = .55f;
-        [SerializeField, Min(.1f)] private float m_loadingInteractionDistance = 2.3f;
+        [SerializeField, Min(.1f)] private float m_loadingInteractionDistance = 3f;
+        [SerializeField, Min(0f), Tooltip("Extra horizontal snap tolerance for placed couches. Does not enlarge the cargo slots.")]
+        private float m_placementMargin = .45f;
         private readonly Collider[] m_loadingHits = new Collider[64];
         private readonly List<WeaponPickup> m_weapons = new();
         private float m_nextLoadingScan;
@@ -91,8 +93,8 @@ namespace CouchGuys.Gameplay.Sled
             {
                 if (IsCouchDockOccupied(i)) continue;
                 Vector3 delta = centre - DockPosition(i);
-                if (requireOnSurface && (Mathf.Abs(delta.x) > m_dockHalfExtents.x ||
-                    Mathf.Abs(delta.z) > m_dockHalfExtents.y || Mathf.Abs(delta.y - halfHeight) > m_loadingHeightTolerance)) continue;
+                if (requireOnSurface && (Mathf.Abs(delta.x) > m_dockHalfExtents.x + m_placementMargin ||
+                    Mathf.Abs(delta.z) > m_dockHalfExtents.y + m_placementMargin || Mathf.Abs(delta.y - halfHeight) > m_loadingHeightTolerance)) continue;
                 float candidate = delta.sqrMagnitude;
                 if (candidate >= distance) continue;
                 distance = candidate;

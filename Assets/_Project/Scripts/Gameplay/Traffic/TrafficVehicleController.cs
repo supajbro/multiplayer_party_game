@@ -546,16 +546,20 @@ namespace CouchGuys.Gameplay.Traffic
                 if (player != null && m_explosionVictims.Add(player.GetInstanceID()))
                 {
                     Vector3 direction = player.transform.position - transform.position;
-                    player.ApplyExplosionDamageServer(m_settings.ExplosionDamage, direction,
-                        m_settings.ExplosionKnockback, m_settings.ExplosionLift);
+                    float strength = m_settings.ExplosionStrength(direction.magnitude);
+                    if (strength <= 0f) continue;
+                    player.ApplyExplosionDamageServer(m_settings.ExplosionDamage * strength, direction,
+                        m_settings.ExplosionKnockback * strength, m_settings.ExplosionLift * strength);
                     continue;
                 }
                 ThiefHealth thief = hit.GetComponentInParent<ThiefHealth>();
                 if (thief != null && m_explosionVictims.Add(thief.GetInstanceID()))
                 {
                     Vector3 direction = thief.transform.position - transform.position;
-                    thief.ApplyDamageServer(m_settings.ExplosionDamage, direction,
-                        m_settings.ExplosionKnockback);
+                    float strength = m_settings.ExplosionStrength(direction.magnitude);
+                    if (strength <= 0f) continue;
+                    thief.ApplyDamageServer(m_settings.ExplosionDamage * strength, direction,
+                        m_settings.ExplosionKnockback * strength);
                 }
             }
         }

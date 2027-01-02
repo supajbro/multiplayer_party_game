@@ -8,6 +8,7 @@ namespace CouchGuys.Gameplay.Enemies
         [Min(1f)] public float GrappleRange = 14f;
         [Min(1f)] public float PreferredDistance = 9f;
         [Min(0.1f)] public float AttackCooldown = 8f;
+        [Range(0f, 100f)] public float MissChance = 40f;
         [Tooltip("Delay before a ready shot. Zero fires immediately.")]
         [Min(0f)] public float AimWindup = 0f;
         [Tooltip("Final part of the wind-up during which the shot no longer follows its target.")]

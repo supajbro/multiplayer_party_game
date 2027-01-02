@@ -8,6 +8,7 @@ using CouchGuys.Gameplay.Vehicles;
 using CouchGuys.Gameplay.Pedestrians;
 using CouchGuys.Player;
 using CouchGuys.ProceduralGeneration;
+using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -64,7 +65,10 @@ namespace CouchGuys.Gameplay.Delivery
         private readonly SyncVar<int> m_activeTierIndex = new(-1);
         private readonly SyncVar<bool> m_exitDoorOpen = new();
         private readonly SyncVar<bool> m_vehicleGarageDoorOpen = new();
-        private readonly SyncVar<bool> m_flameCouchDisplayed = new();
+        // A raw ID survives a missing or late client spawn, unlike a NetworkObject reference.
+        private readonly SyncVar<int> m_showcaseId = new(-1);
+        private float m_nextShowcaseCheck;
+        private readonly Dictionary<NetworkConnection, (float nextAllowed, bool pending)> m_showcaseRequests = new();
         private readonly SyncVar<bool> m_flameCouchPurchased = new();
         private readonly SyncVar<float> m_flameCouchGlassProgress = new();
         private FlameCouchController m_showcaseCouch;
@@ -208,7 +212,8 @@ namespace CouchGuys.Gameplay.Delivery
             m_usedDestinationIndices.Clear();
             m_exitDoorOpen.Value = false;
             m_vehicleGarageDoorOpen.Value = false;
-            m_flameCouchDisplayed.Value = false;
+            m_showcaseId.Value = -1;
+            m_showcaseRequests.Clear();
             m_flameCouchPurchased.Value = false;
             m_flameCouchGlassProgress.Value = 0f;
             m_state.Value = DeliveryState.Available;
@@ -521,18 +526,76 @@ namespace CouchGuys.Gameplay.Delivery
 
         private void UpdateFlameCouchShowcase()
         {
-            if (m_depot == null || !m_depot.HasFlameCouchShowcase) return;
-            if (IsServerInitialized && !m_flameCouchDisplayed.Value)
+            bool hasDepot = m_depot != null && m_depot.HasFlameCouchShowcase;
+            if (IsServerInitialized && hasDepot && m_showcaseId.Value < 0)
             {
                 var display = m_depot.FlameCouchDisplay;
                 m_showcaseCouch = Instantiate(m_depot.FlameCouchPrefab, display.position, display.rotation);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(m_showcaseCouch.gameObject, gameObject.scene);
                 m_showcaseCouch.PrepareShowcase(m_generator, m_depot);
                 Spawn(m_showcaseCouch.NetworkObject);
-                m_flameCouchDisplayed.Value = true;
+                if (!m_showcaseCouch.IsSpawned)
+                {
+                    Destroy(m_showcaseCouch.gameObject);
+                    return;
+                }
+                m_showcaseId.Value = m_showcaseCouch.ObjectId;
             }
-            m_depot.UpdateFlameCouchShowcase(m_flameCouchDisplayed.Value,
+
+            int id = m_showcaseId.Value;
+            bool present = IsServerInitialized ? m_showcaseCouch != null && m_showcaseCouch.IsSpawned :
+                IsClientInitialized && HasLocalShowcase(id);
+            if (!IsServerInitialized && IsClientInitialized && id >= 0)
+            {
+                if (present) m_nextShowcaseCheck = Time.unscaledTime + 1f;
+                else if (Time.unscaledTime >= m_nextShowcaseCheck)
+                {
+                    m_nextShowcaseCheck = Time.unscaledTime + 3f;
+                    RequestShowcaseServerRpc(id);
+                }
+            }
+            if (!hasDepot) return;
+            m_depot.UpdateFlameCouchShowcase(present || m_flameCouchPurchased.Value,
                 m_flameCouchPurchased.Value, Time.deltaTime, m_flameCouchGlassProgress.Value);
             if (IsServerInitialized) m_flameCouchGlassProgress.Value = m_depot.FlameCouchGlassProgress;
+        }
+
+        private bool HasLocalShowcase(int id) => id >= 0 &&
+            ClientManager.Objects.Spawned.TryGetValue(id, out var copy) && copy != null &&
+            copy.IsClientInitialized && copy.TryGetComponent<FlameCouchController>(out _);
+
+        private bool CanRecoverShowcase(int id, NetworkConnection sender) =>
+            sender != null && sender.IsActive && !sender.IsLocalClient && NetworkObject.Observers.Contains(sender) &&
+            id == m_showcaseId.Value && m_showcaseCouch != null && m_showcaseCouch.IsSpawned &&
+            m_showcaseCouch.ObjectId == id && !m_showcaseCouch.IsTransferring;
+
+        [ServerRpc(RequireOwnership = false)]
+        private void RequestShowcaseServerRpc(int id, NetworkConnection sender = null)
+        {
+            if (!CanRecoverShowcase(id, sender)) return;
+            if (m_showcaseRequests.TryGetValue(sender, out var request) && Time.unscaledTime < request.nextAllowed) return;
+            m_showcaseRequests[sender] = (Time.unscaledTime + 2f, true);
+            // This reliable RPC follows any in-flight spawn. Confirm absence before resending.
+            CheckShowcaseTargetRpc(sender, id);
+        }
+
+        [TargetRpc]
+        private void CheckShowcaseTargetRpc(NetworkConnection target, int id)
+        {
+            if (id == m_showcaseId.Value && !HasLocalShowcase(id)) RecoverShowcaseServerRpc(id);
+        }
+
+        [ServerRpc(RequireOwnership = false)]
+        private void RecoverShowcaseServerRpc(int id, NetworkConnection sender = null)
+        {
+            if (!CanRecoverShowcase(id, sender) || !m_showcaseRequests.TryGetValue(sender, out var request) ||
+                !request.pending) return;
+            m_showcaseRequests[sender] = (request.nextAllowed, false);
+            // FishNet only sends spawn state to newly added observers. Rebuild just this
+            // missing replica, preserving the authoritative ride and everyone else's seats.
+            var couch = m_showcaseCouch.NetworkObject;
+            couch.Observers.Remove(sender);
+            ServerManager.Objects.RebuildObservers(couch, sender);
         }
 
         private void ClearFlameCouchShowcaseServer()
@@ -541,7 +604,8 @@ namespace CouchGuys.Gameplay.Delivery
             if (m_showcaseCouch != null && m_showcaseCouch.IsSpawned && !m_showcaseCouch.IsTransferring)
                 Despawn(m_showcaseCouch.NetworkObject);
             m_showcaseCouch = null;
-            m_flameCouchDisplayed.Value = false;
+            m_showcaseId.Value = -1;
+            m_showcaseRequests.Clear();
             m_flameCouchPurchased.Value = false;
             m_flameCouchGlassProgress.Value = 0f;
         }

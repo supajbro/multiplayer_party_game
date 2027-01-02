@@ -32,9 +32,11 @@ namespace CouchGuys.Editor
 
         private static readonly InitialVehicle[] InitialVehicles =
         {
-            new("truck", "Truck", "Nimble starter truck with room for one couch.", 250,
+            new("truck", "Hover Truck", "Four-seat hover truck with three passenger turrets and four magnetic couch docks.", 40000,
                 "Assets/_Project/Prefabs/Vehicles/Truck.prefab"),
-            new("armed_hoverboard", "Magnetic Hoverboard", "Hovering transport with space for a driver and standing passengers.", 8000,
+            new("magnetic_hoverboard", "Magnetic Hoverboard", "Fast hovering transport with a magnetic platform for one couch.", 10000,
+                "Assets/_Project/Prefabs/Vehicles/MagneticHoverboard.prefab"),
+            new("armed_hoverboard", "Armed Hoverboard", "Cover your crew with a mounted minigun. No couch dock.", 12500,
                 "Assets/_Project/Prefabs/Vehicles/ArmedMagneticHoverboard.prefab")
         };
 

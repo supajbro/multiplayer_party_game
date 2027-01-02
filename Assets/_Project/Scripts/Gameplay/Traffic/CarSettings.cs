@@ -30,7 +30,8 @@ namespace CouchGuys.Gameplay.Traffic
         [SerializeField, Min(0f)] private float m_explosionDamage = 38f;
         [SerializeField, Min(0f)] private float m_explosionKnockback = 18f;
         [SerializeField, Min(0f)] private float m_explosionLift = 10f;
-        [SerializeField, Min(0f)] private float m_explosionRadius = 6f;
+        [SerializeField, Min(0f)] private float m_explosionRadius = 5f;
+        [SerializeField, Min(0f)] private float m_fullDamageRadius = 2f;
 
         public float MaximumHealth => m_maximumHealth;
         public float MaximumDrivingSpeed => m_maximumDrivingSpeed;
@@ -48,6 +49,12 @@ namespace CouchGuys.Gameplay.Traffic
         public float ExplosionKnockback => m_explosionKnockback;
         public float ExplosionLift => m_explosionLift;
         public float ExplosionRadius => m_explosionRadius;
+
+        public float ExplosionStrength(float distance)
+        {
+            if (distance >= m_explosionRadius) return 0f;
+            return 1f - Mathf.InverseLerp(m_fullDamageRadius, m_explosionRadius, distance);
+        }
 
 #if UNITY_EDITOR
         private void OnValidate()

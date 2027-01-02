@@ -64,6 +64,16 @@ public static class RepairGrapplerGrip
                 var gun = Find(root, "Weapon_GrappleGun");
                 Require(muzzle == gun.Find("Muzzle") && muzzle.IsChildOf(pivot), "Shot origin must be the actual saved gun muzzle.");
                 var animator = root.GetComponentInChildren<Animator>();
+                var glove = Find(root, "Hand_R_LOD0").GetComponent<SkinnedMeshRenderer>();
+                var mesh = new Mesh();
+                try
+                {
+                    glove.BakeMesh(mesh);
+                    // BakeMesh already includes the model scale.
+                    Vector3 center = glove.transform.position + glove.transform.rotation * mesh.bounds.center;
+                    Require(Vector3.Distance(center, pivot.position) < .04f, "Handle misses the skinned glove.");
+                }
+                finally { Object.DestroyImmediate(mesh); }
                 var localPalm = pivot.localPosition;
                 foreach (var clip in animator.runtimeAnimatorController.animationClips.Distinct())
                     foreach (float fraction in new[] { 0f, .125f, .25f, .5f, .75f, .99f })

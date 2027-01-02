@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: armed_hoverboard
   m_EditorClassIdentifier: 
   m_itemId: armed_hoverboard
-  m_displayName: Magnetic Hoverboard
-  m_description: Hovering transport with space for a driver and standing passengers.
-  m_price: 8000
+  m_displayName: Armed Hoverboard
+  m_description: Cover your crew with a mounted minigun. No couch dock.
+  m_price: 12500
   m_category: 0
   m_icon: {fileID: 0}
   m_slotIcon: {fileID: 0}

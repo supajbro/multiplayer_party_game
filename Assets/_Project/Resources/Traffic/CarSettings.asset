@@ -32,4 +32,5 @@ MonoBehaviour:
   m_explosionDamage: 60
   m_explosionKnockback: 25
   m_explosionLift: 10
-  m_explosionRadius: 12
+  m_explosionRadius: 5
+  m_fullDamageRadius: 2

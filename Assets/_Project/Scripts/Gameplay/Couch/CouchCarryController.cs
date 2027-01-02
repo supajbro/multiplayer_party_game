@@ -1919,9 +1919,12 @@ namespace CouchGuys.Gameplay.Couch
                 return;
             }
 
-            // Unity's normal gravity already supplies one downhill component. This
-            // The additional component preserves real sliding while making
-            // the couch's weight meaningful against the carrying force.
+            // Release the handles to coast. Riders and mounted cargo follow the same body.
+            if (IsSled && !m_wasCarried)
+                m_rigidbody.AddForce(m_sledSettings.DownhillAssist(slopeAngle, gravityAlongSlope,
+                    m_rigidbody.linearVelocity), ForceMode.Acceleration);
+
+            // Add the normal couch weight contribution on top of Unity gravity.
             m_rigidbody.AddForce(
                 gravityAlongSlope * (m_rigidbody.mass * SlopeGravityInfluence * slopeProgress),
                 ForceMode.Force);

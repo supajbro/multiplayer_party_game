@@ -148,7 +148,9 @@ namespace CouchGuys.Tests.Editor
             var fixture=FlameCouchRoadFixture.Create(CardinalDirection.North,new Vector3(3000,0,3000));s_fixture=fixture;fixture.Generator.enabled=false;
             // Match production ownership: generated collision lives beneath the
             // delivery/world NetworkObject, rather than an unnetworked scene root.
-            fixture.Root.AddComponent<NetworkObject>();
+            // Keep the local fixture active when FishNet deactivates unspawned objects.
+            // Its NetworkObject is only needed for static world collision classification.
+            fixture.Root.AddComponent<NetworkObject>().SetIsNetworked(false);
             var routeSettings = AssetDatabase.LoadAssetAtPath<FlameCouchSettings>(FlameCouchRideTests.SettingsPath);
             Check(FlameCouchRoute.TryBuild(fixture.Generator, fixture.Depot, fixture.Depot.VehicleArrival.position, routeSettings, out var fixtureRoute), "Missing ambush road fixture");
             fixtureRoute.Sample(fixtureRoute.JoinDistance, out var merge, out _);
@@ -177,7 +179,41 @@ namespace CouchGuys.Tests.Editor
             var managerObject=Object.Instantiate(AssetDatabase.LoadAssetAtPath<NetworkObject>(ManagerPath));
             Set(managerObject.GetComponent<DeliveryManager>(),"m_generator",fixture.Generator);Set(managerObject.GetComponent<DeliveryManager>(),"m_depot",fixture.Depot);
             s_server.ServerManager.Spawn(managerObject);
-            var couchObject=SpawnCouch(fixture.Depot.VehicleArrival.position,fixture.Depot.VehicleArrival.rotation);var ride=couchObject.GetComponent<FlameCouchController>();
+            var delivery = managerObject.GetComponent<DeliveryManager>();
+            var showcase = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/Prefabs/World/depot_03.prefab"), Vector3.left * 2000f, Quaternion.identity);
+            Set(delivery, "m_depot", showcase.GetComponent<CouchGuys.Gameplay.Depot.DepotController>());
+            yield return Time.realtimeSinceStartup + 1f;
+            var original = (FlameCouchController)typeof(DeliveryManager).GetField("m_showcaseCouch", Hidden).GetValue(delivery);
+            Check(original != null && original.IsSpawned, "Showcase did not spawn");
+            int id = original.ObjectId;
+            Check(original.Phase == FlameCouchRidePhase.Display, "Expected an unpurchased display");
+            // Simulate completed delivery on the road fixture. Keep the network ID so the
+            // missing client has to recover this exact ride in order to board and depart.
+            Set(delivery, "m_depot", fixture.Depot);
+            Call(original, "SetDepartureWorld", fixture.Generator, fixture.Depot);
+            original.transform.localScale = AssetDatabase.LoadAssetAtPath<GameObject>(FlameCouchRideTests.PrefabPath).transform.localScale;
+            var body = original.GetComponent<Rigidbody>();
+            body.position = fixture.Depot.VehicleArrival.position;
+            body.rotation = fixture.Depot.VehicleArrival.rotation;
+            var phaseSync = typeof(FlameCouchController).GetField("m_phase", Hidden).GetValue(original);
+            phaseSync.GetType().GetProperty("Value").SetValue(phaseSync, FlameCouchRidePhase.Boarding);
+            Object.Destroy(showcase);
+            yield return Time.realtimeSinceStartup + .5f;
+            var unaffected = clients[1].ClientManager.Objects.Spawned[id];
+            var lost = clients[2].ClientManager.Objects.Spawned[id];
+            Object.Destroy(lost.gameObject);
+            yield return Time.realtimeSinceStartup + .3f;
+            Check(lost == null, "Replica was not destroyed");
+            yield return Time.realtimeSinceStartup + 4f;
+            Check(clients[2].ClientManager.Objects.Spawned.TryGetValue(id, out var restored) && restored != null &&
+                restored.GetComponent<FlameCouchController>().CanBoard, "Missing client did not recover");
+            Check(original.IsSpawned && clients[1].ClientManager.Objects.Spawned[id] == unaffected &&
+                clients.All(c => c.ClientManager.Objects.Spawned.Values.Count(o => o != null && o.GetComponent<FlameCouchController>() != null) == 1),
+                "Recovery replaced another player's couch or duplicated it");
+            Log("PASS lost showcase recovered on one remote only.");
+            var couchObject = original.NetworkObject;
+            var ride = original;
             // This shared-scene test exercises voluntary exits and reboarding at the summit.
             Set(ride, "m_travelToWater", false);
             var players=new NetworkObject[4];var owners=new PlayerTruckInteractor[4];
@@ -272,12 +308,19 @@ namespace CouchGuys.Tests.Editor
             Check(Mathf.Abs(owners[1].transform.position.y-owners[1].CurrentFlameCouch.GetSeat(1).position.y)<.06f,"Hop did not return to the same seat");
             Check(emote.IsEmoting&&players[1].GetComponent<PlayerEmoteController>().IsEmoting,"Hop or vehicle motion interrupted emote");
             Log("PASS protected riders, passenger camera, networked seat hop and simultaneous looping emote.");
+            float engineDeadline = Time.realtimeSinceStartup + 8f;
+            while (ride.Phase == FlameCouchRidePhase.OpeningGarage && Time.realtimeSinceStartup < engineDeadline)
+                yield return null;
+            yield return Time.realtimeSinceStartup + .3f;
+            Check(ride.Phase == FlameCouchRidePhase.LeavingDepot, "Recovered ride failed to leave: " + ride.Phase +
+                ", depot active=" + fixture.Depot.isActiveAndEnabled + ", garage open=" + fixture.Depot.IsVehicleGarageFullyOpen);
+            Log("PASS all four players boarded the recovered ride and left the garage.");
             var slowAudioPitch = new float[clients.Length, 2];
             var slowAudioVolume = new float[clients.Length, 2];
             for (int i = 0; i < clients.Length; i++)
             {
                 var voices = clients[i].ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>();
-                Check(voices.Length == 2 && voices.All(a => a.isPlaying), "Moving couch did not start both engine loops");
+                Check(voices.Length == 2 && voices.All(a => a.isPlaying), "Moving couch did not start both engine loops for client " + i + ", phase=" + ride.Phase + ", voices=" + voices.Length);
                 for (int j = 0; j < 2; j++) { slowAudioPitch[i,j] = voices[j].pitch; slowAudioVolume[i,j] = voices[j].volume; }
             }
             Call(owners[0],"RequestFlameExitServerRpc");yield return Time.realtimeSinceStartup+.3f;
@@ -380,10 +423,15 @@ namespace CouchGuys.Tests.Editor
             Check(Vector3.Distance(ride.transform.position,summit)<.04f&&ride.Speed==0,"Did not stop exactly at summit");
             yield return Time.realtimeSinceStartup+1;
             Check(clients.All(c => c.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponentsInChildren<AudioSource>().All(a => !a.isPlaying && a.volume <= .001f)), "Engine loops kept playing at the summit");
+            float settleDeadline = Time.realtimeSinceStartup + 4f;
             foreach(var client in clients)
             {
                 var copy=client.ClientManager.Objects.Spawned[couchObject.ObjectId].GetComponent<FlameCouchController>();
-                Check(copy.Phase==FlameCouchRidePhase.Arrived&&Vector3.Distance(copy.transform.position,summit)<.15f,"Remote couch did not synchronize its final stop");
+                while ((copy.Phase != FlameCouchRidePhase.Arrived || Vector3.Distance(copy.transform.position,summit) >= .15f)
+                    && Time.realtimeSinceStartup < settleDeadline) yield return null;
+                float error = Vector3.Distance(copy.transform.position,summit);
+                Log($"Client {client.ClientManager.Connection.ClientId} stop: {copy.Phase}, distance {error:F3} m");
+                Check(copy.Phase==FlameCouchRidePhase.Arrived&&error<.15f,"Remote couch did not synchronize its final stop");
                 Check(Vector3.Distance(copy.transform.localScale,Vector3.one*.94f)<.001f,"Remote couch lost saved garage-fitting scale");
             }
             Check(emote.IsEmoting,"Scripted travel cancelled the rider's emote");

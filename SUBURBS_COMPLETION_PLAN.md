@@ -5,6 +5,20 @@
 **Milestone:** A polished, funny, replayable 20–30 minute Suburbs run for one human with AI teammates or up to four human players  
 **Status:** Day 2 implementation in progress; SUB-01 and SUB-04 code/assets implemented, manual physics/multiplayer validation pending
 
+## Current Suburbs balance (2027-01-02)
+
+The exit is the $100,000 Flame Couch ride. The seven-stage counter is separate from the purchase check. Treat the original schedule and seven-job pacing below as historical targets. Suburbs pays $5,000 / $12,500 / $25,000 before $0 / $500 / $2,000 entry fees. Two easy, four medium and two hard jobs net $104,000 before shopping, failures and cash drops.
+
+Standard thieves (including grapplers and speakers) have 28 HP, rocket thieves 45 and raiders 35. Deliberate miss rates are 92% pistol, 97% rifle, 85% shotgun, 75% rocket, 40% grapple and 85% / 90% for raider pistols / rifles. Occupied hover trucks and player boards use the higher of 75% and weapon miss chance. Traffic, police and rogue car blasts have full strength through 2 m and fade linearly to zero at 5 m. These combat settings are shared wherever those assets are used. Spawn rates and counts are unchanged.
+
+Vehicle prices are $2,500 for the sled, $10,000 for the one-couch Magnetic Hoverboard, $12,500 for the Armed Hoverboard and $40,000 for the Hover Truck. Include purchases when timing runs. A sled leaves $101,500 from the example above, while a truck leaves $64,000.
+
+The sled uses standard couch carry speed and 5% stamina drain. Load compatible couches within 3 m of a dock or place them with 45 cm extra horizontal tolerance. Release the handles and stand on the sled or its cargo for downhill travel. Extra acceleration ramps from 3° to 10° up to 6 m/s² and fades from 12 to 16 m/s. It does not apply while carrying, ascending, airborne or on slopes over 45°.
+
+Isolated headless checks verified the five prices, board prefab links, carry speeds, stamina, assist curve and cargo placement. All 12 rider tests passed, including a scripted 10-degree descent at 12 m/s and standing on a child cargo surface. Live networked hill runs and shop presentation remain unverified.
+
+Time from first control to the hilltop, including shopping, retries and returns. Target 20 minutes experienced and 30–35 minutes for struggling players. Human pacing is unverified.
+
 ## Instructions for Future Codex Sessions
 
 1. Read this roadmap, then read **Current Development Handoff**.

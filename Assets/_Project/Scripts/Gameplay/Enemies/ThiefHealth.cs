@@ -461,11 +461,8 @@ namespace CouchGuys.Gameplay.Enemies
                         scene: gameObject.scene, enemyDrop: true);
                     robot.PlayDeathServer(deathPosition);
                 }
-                else if (TryGetComponent(out GrapplerThief _))
-                    CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
-                        CouchGuys.Gameplay.Weapons.PlayerWeaponType.GrappleGun,
-                        transform.position + Vector3.up, transform.rotation, Vector3.up * 1.5f,
-                        scene: gameObject.scene, enemyDrop: true);
+                else if (TryGetComponent(out GrapplerThief grappler))
+                    grappler.DropGunServer();
                 else if (TryGetComponent(out EnemyWeapon weapon) && UnityEngine.Random.value * 100f < chance)
                     CouchGuys.Gameplay.Weapons.WeaponPickup.SpawnServer(
                         (CouchGuys.Gameplay.Weapons.PlayerWeaponType)weapon.WeaponType,

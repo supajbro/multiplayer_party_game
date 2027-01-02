@@ -37,7 +37,7 @@ MonoBehaviour:
     AlertPauseDuration: 1.2
     AlertCooldown: 10
   Health:
-    MaxHealth: 60
+    MaxHealth: 35
     KnockbackDuration: 0.22
     KnockbackDamping: 14
     DeathDespawnDelay: 2.5
@@ -60,7 +60,7 @@ MonoBehaviour:
     HitMask:
       serializedVersion: 2
       m_Bits: 4294967295
-    MissChance: 75
+    MissChance: 90
     BaseAccuracy: 0.3
     MovingAccuracyPenalty: 0.2
     DistanceAccuracyPenalty: 0.35

@@ -15,6 +15,7 @@ MonoBehaviour:
   GrappleRange: 20
   PreferredDistance: 12
   AttackCooldown: 5
+  MissChance: 40
   AimWindup: 0
   AimCommitLead: 0.35
   RewindDuration: 1.2

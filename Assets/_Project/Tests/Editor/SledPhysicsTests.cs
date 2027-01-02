@@ -174,7 +174,7 @@ namespace CouchGuys.Tests.Editor
         }
 
         [Test]
-        public void SledUsesFourPointsWithSlowerSpeedAndMinimalStaminaDrain()
+        public void SledUsesFourPointsWithNormalSpeedAndMinimalStaminaDrain()
         {
             var sledPrefab = Prefab("Vehicles/Sled");
             var sled = sledPrefab.GetComponent<CouchCarryController>();
@@ -192,9 +192,22 @@ namespace CouchGuys.Tests.Editor
             Assert.That(registered, Is.True);
             for (int count = 1; count <= 4; count++)
             {
-                Assert.That((float)Call(sled, "GetConfiguredMoveSpeed", count), Is.EqualTo(.85f * (float)Call(couch, "GetConfiguredMoveSpeed", count)));
+                Assert.That((float)Call(sled, "GetConfiguredMoveSpeed", count), Is.EqualTo((float)Call(couch, "GetConfiguredMoveSpeed", count)));
                 Assert.That(sled.GetPoint(count - 1).transform, Is.SameAs(sledPrefab.GetComponent<SledController>().GetPoint(count - 1).transform));
             }
+        }
+
+        [Test]
+        public void SledAssistOnlyAcceleratesDownhillBelowItsCutoff()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<SledSettings>("Assets/_Project/Settings/Gameplay/SledCarrySettings.asset");
+            Vector3 downhill = new Vector3(0, -.176327f, 1).normalized;
+            Assert.That(settings.DownhillAssist(10f, downhill, Vector3.zero).magnitude, Is.EqualTo(6f).Within(.001f));
+            Assert.That(settings.DownhillAssist(2f, downhill, Vector3.zero), Is.EqualTo(Vector3.zero));
+            Assert.That(settings.DownhillAssist(60f, downhill, Vector3.zero), Is.EqualTo(Vector3.zero));
+            Assert.That(settings.DownhillAssist(10f, downhill, -downhill), Is.EqualTo(Vector3.zero));
+            Assert.That(settings.DownhillAssist(10f, downhill, downhill * 17f), Is.EqualTo(Vector3.zero));
+            Assert.That(Vector3.Dot(settings.DownhillAssist(10f, downhill, downhill * 14f), downhill), Is.EqualTo(3f).Within(.001f));
         }
 
         [Test]
@@ -203,7 +216,8 @@ namespace CouchGuys.Tests.Editor
             var settings = ScriptableObject.CreateInstance<SledSettings>();
             try
             {
-                Assert.That(settings.MovementSpeedMultiplier, Is.EqualTo(2f));
+                Assert.That(settings.MovementSpeedMultiplier, Is.EqualTo(1f));
+                typeof(SledSettings).GetField("m_movementSpeedMultiplier", Private).SetValue(settings, 2f);
                 typeof(SledSettings).GetField("m_staminaDrainMultiplier", Private).SetValue(settings, .12f);
                 Assert.That(settings.StaminaDrainMultiplier, Is.EqualTo(.12f));
                 Assert.That(settings.MovementSpeedMultiplier, Is.EqualTo(2f));
@@ -371,10 +385,10 @@ namespace CouchGuys.Tests.Editor
                 var couch = couchObject.GetComponent<CouchCarryController>();
                 Call(couch, "Awake");
                 Vector3 pose = (Vector3)Call(sled, "GetMountPosition", couch);
-                couch.transform.position = sled.CouchAnchor.TransformPoint(pose + new Vector3(.8f, .15f, .5f));
+                couch.transform.position = sled.CouchAnchor.TransformPoint(pose + new Vector3(0, .15f, Mathf.Sign(pose.z) * .9f));
                 Assert.That((bool)Call(sled, "IsWithinLoadingSurface", couch), Is.True,
-                    "Ordinary placement should not require the previous 45cm/35cm alignment.");
-                couch.transform.position += Vector3.right * 4;
+                    "A 90 cm offset from the dock centre should still snap into place.");
+                couch.transform.position += sled.CouchAnchor.right * (Mathf.Sign(pose.x) * 4f);
                 Assert.That((bool)Call(sled, "IsWithinLoadingSurface", couch), Is.False);
                 couch.transform.position = sled.CouchAnchor.TransformPoint(pose + Vector3.down);
                 Assert.That((bool)Call(sled, "IsWithinLoadingSurface", couch), Is.False);
@@ -427,7 +441,7 @@ namespace CouchGuys.Tests.Editor
         public static void RunCargoValidation()
         {
             var tests = new SledPhysicsTests();
-            tests.SledUsesFourPointsWithSlowerSpeedAndMinimalStaminaDrain();
+            tests.SledUsesFourPointsWithNormalSpeedAndMinimalStaminaDrain();
             tests.SledMultipliersAreIndependentAndRegularCouchesKeepDefaults();
             tests.RaisedSledHandlesAreReachableWithOffsetPlayerCapsule();
             tests.ReplicatedDockPosesPreserveIdentityAndCanBeRemovedIndependently();

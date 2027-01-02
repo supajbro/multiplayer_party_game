@@ -97,6 +97,8 @@ namespace CouchGuys.Gameplay.Enemies
             }
         }
 
+        private float EffectiveMissChance => Mathf.Max(m_missChance, VehicleMissChance ?? 0f);
+
         private float? VehicleMissChance
         {
             get
@@ -303,7 +305,7 @@ namespace CouchGuys.Gameplay.Enemies
         private Vector3 GetRocketCommitPoint()
         {
             Vector3 point = TargetAimPoint;
-            if (!(VehicleMissChance is float missChance) || !RollMiss(missChance)) return point;
+            if (!RollMiss(EffectiveMissChance)) return point;
             Vector3 origin = GetMuzzlePosition();
             Vector3 direction = GetMissDirection(origin, 0f, point, m_rocketWeapon?.ExplosionRadius ?? 0f);
             return origin + direction * Vector3.Distance(origin, point);
@@ -314,7 +316,7 @@ namespace CouchGuys.Gameplay.Enemies
             if (m_rocketWeapon?.BulletPrefab == null || m_rocketWeapon.BulletPrefab.GetComponent<RocketProjectile>() == null) return;
             Vector3 origin = GetMuzzlePosition();
             Vector3 direction = m_aimDirection;
-            if (m_telegraph == null && VehicleMissChance is float missChance && RollMiss(missChance))
+            if (m_telegraph == null && RollMiss(EffectiveMissChance))
                 direction = GetMissDirection(origin, 0f, TargetAimPoint, m_rocketWeapon.ExplosionRadius);
             RocketProjectile rocket = Instantiate(m_rocketWeapon.BulletPrefab, origin,
                 Quaternion.LookRotation(direction)).GetComponent<RocketProjectile>();
@@ -364,7 +366,7 @@ namespace CouchGuys.Gameplay.Enemies
             float accuracy = Mathf.Clamp01(m_baseAccuracy - distance01 * m_distanceAccuracyPenalty -
                 (moving ? m_movingAccuracyPenalty : 0f));
             float spread = m_spreadAngle * Mathf.Lerp(1.8f, 0.25f, accuracy);
-            bool miss = RollMiss(VehicleMissChance ?? m_missChance);
+            bool miss = RollMiss(EffectiveMissChance);
             Vector3 shotDirection = miss ? GetMissDirection(origin, spread) : m_aimDirection;
 
             m_damageByPlayer.Clear();

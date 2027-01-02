@@ -39,9 +39,9 @@ namespace CouchGuys.Player
         private CursorLockMode m_previousLock;
         private bool m_previousCursorVisible;
         private bool m_stopRequested;
-        private Vector3 m_serverOrigin;
-        private Vector3 m_previousPosition;
-        private Vector3 m_localOrigin;
+        private MovementSample m_serverOrigin;
+        private MovementSample m_previousPosition;
+        private MovementSample m_localOrigin;
         private EmoteState m_observed;
         private float m_nextStartAt;
 
@@ -66,7 +66,7 @@ namespace CouchGuys.Player
             m_weapons = GetComponent<PlayerWeaponController>();
             m_face = GetComponent<RobotFaceExpressionController>();
             m_healing = GetComponent<CouchGuys.Gameplay.Healing.HealingItem>();
-            m_previousPosition = transform.position;
+            m_previousPosition = SampleMovement();
             m_state.OnChange += StateChanged;
             if (m_health != null) m_health.DamageReceivedServer += InterruptServer;
         }
@@ -93,6 +93,28 @@ namespace CouchGuys.Player
         }
         private void OnDisable() { CloseWheel(); StopPresentation(); }
 
+        private readonly struct MovementSample
+        {
+            public readonly Gameplay.Vehicles.MagneticHoverboardController Board;
+            public readonly Vector3 Position;
+
+            public MovementSample(PlayerHoverboardInteractor rider, Vector3 worldPosition)
+            {
+                Board = rider != null ? rider.RidingBoard : null;
+                Position = Board != null ? rider.DeckPosition : worldPosition;
+            }
+        }
+
+        private MovementSample SampleMovement() => new(m_board, transform.position);
+
+        private bool HasMoved(MovementSample origin)
+        {
+            if (RidingFlameCouch) return false;
+            var current = SampleMovement();
+            return !ReferenceEquals(current.Board, origin.Board) ||
+                Vector3.Distance(current.Position, origin.Position) > m_movementTolerance;
+        }
+
         private bool RidingFlameCouch => m_truck != null && m_truck.CurrentFlameCouch != null;
         private bool Compatible => m_health != null && m_health.IsAlive && !m_health.IsKnockedDown &&
             !m_health.IsReturningToRing && !m_health.IsAiTeammate &&
@@ -107,7 +129,7 @@ namespace CouchGuys.Player
             if (IsServerInitialized && m_state.Value.Id != 0)
             {
                 EmoteDefinition definition = FindDefinition(m_state.Value.Id);
-                if (!Compatible || !RidingFlameCouch && Vector3.Distance(transform.position, m_serverOrigin) > m_movementTolerance ||
+                if (!Compatible || HasMoved(m_serverOrigin) ||
                     definition == null || !definition.Loop && Age(m_state.Value) >= definition.Duration)
                     InterruptServer();
             }
@@ -116,7 +138,7 @@ namespace CouchGuys.Player
             {
                 bool interrupt = !Compatible || m_input.EmoteInterruptedByInput ||
                     !m_input.CanContinueEmoteWheel || !Application.isFocused ||
-                    IsEmoting && !RidingFlameCouch && Vector3.Distance(transform.position, m_localOrigin) > m_movementTolerance;
+                    IsEmoting && HasMoved(m_localOrigin);
                 if (interrupt)
                 {
                     CloseWheel();
@@ -153,7 +175,7 @@ namespace CouchGuys.Player
             float faceAge = faceDefinition != null ? Age(m_observed) : 0f;
             bool showFace = faceDefinition != null && (faceDefinition.Loop || faceAge < faceDefinition.Duration);
             m_face?.SetEmoteExpression(showFace ? faceDefinition.ExpressionAt(faceAge) : (RobotFaceExpression?)null);
-            m_previousPosition = transform.position;
+            m_previousPosition = SampleMovement();
         }
 
         private void LateUpdate()
@@ -171,9 +193,9 @@ namespace CouchGuys.Player
         private void RequestEmoteServerRpc(byte id)
         {
             if (!Compatible || FindDefinition(id) == null || Time.unscaledTime < m_nextStartAt ||
-                !RidingFlameCouch && Vector3.Distance(transform.position, m_previousPosition) > m_movementTolerance) return;
+                HasMoved(m_previousPosition)) return;
             m_nextStartAt = Time.unscaledTime + .25f;
-            m_serverOrigin = transform.position;
+            m_serverOrigin = SampleMovement();
             m_state.Value = new EmoteState { Id = id, Sequence = m_state.Value.Sequence + 1, StartTick = TimeManager.Tick };
         }
 
@@ -208,7 +230,7 @@ namespace CouchGuys.Player
             StopPresentation();
             m_observed = state;
             m_stopRequested = false;
-            m_localOrigin = transform.position;
+            m_localOrigin = SampleMovement();
         }
 
         private void StopPresentation()

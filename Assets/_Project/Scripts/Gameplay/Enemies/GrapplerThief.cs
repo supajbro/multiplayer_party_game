@@ -1,5 +1,6 @@
 using CouchGuys.Gameplay.Depot;
 using CouchGuys.Gameplay.Delivery;
+using CouchGuys.Gameplay.Pedestrians;
 using CouchGuys.Gameplay.Weapons;
 using CouchGuys.Player;
 using FishNet.Object;
@@ -14,9 +15,13 @@ namespace CouchGuys.Gameplay.Enemies
     {
         [SerializeField] private GrapplerThiefSettings m_settings;
         [SerializeField] private Transform m_gun;
+        [SerializeField] private Transform m_hoverUnit;
+        [SerializeField] private PedestrianRagdoll m_ragdoll;
         [SerializeField] private Transform m_muzzle;
         [SerializeField] private LineRenderer m_rope;
         [SerializeField] private ThreatTelegraph m_telegraph;
+        private Quaternion m_carryRotation, m_hoverRotation;
+        private Vector3 m_hoverOffset;
         private readonly SyncVar<NetworkObject> m_aimTarget = new();
         private readonly SyncVar<NetworkObject> m_heldTarget = new();
         private readonly RaycastHit[] m_hits = new RaycastHit[32];
@@ -43,6 +48,18 @@ namespace CouchGuys.Gameplay.Enemies
             m_navigator = GetComponent<ThiefNavigator>();
             m_animation = GetComponent<ThiefAnimationDriver>();
             m_telegraph ??= GetComponent<ThreatTelegraph>();
+            if (m_gun != null) m_carryRotation = m_gun.localRotation;
+            if (m_hoverUnit != null && m_ragdoll != null)
+            {
+                Transform torso = m_ragdoll.Body.transform;
+                m_hoverOffset = torso.InverseTransformPoint(m_hoverUnit.position);
+                m_hoverRotation = Quaternion.Inverse(torso.rotation) * m_hoverUnit.rotation;
+            }
+        }
+
+        public override void OnStartNetwork()
+        {
+            if (m_gun != null) m_gun.gameObject.SetActive(true);
         }
 
         public override void OnStartServer()
@@ -139,7 +156,7 @@ namespace CouchGuys.Gameplay.Enemies
                     { CancelAttack(); return; }
                     if (m_telegraph.Phase == ThreatAttackPhase.Preparing &&
                         m_telegraph.Remaining <= Mathf.Min(m_settings.AimCommitLead, m_settings.AimWindup))
-                        m_telegraph.LockServer(m_target.AimPoint);
+                        m_telegraph.LockServer(GetGrappleCommitPoint());
                     if (m_telegraph.Remaining > 0f) return;
                     FireGrappleServer();
                     return;
@@ -171,12 +188,21 @@ namespace CouchGuys.Gameplay.Enemies
             FireGrappleServer();
         }
 
+        // Roll once when aim locks, or at launch for attacks without a wind-up.
+        private Vector3 GetGrappleCommitPoint()
+        {
+            Vector3 point = m_target.AimPoint;
+            if (Random.value * 100f >= m_settings.MissChance && m_settings.MissChance < 100f) return point;
+            Vector3 side = Vector3.Cross(Vector3.up, point - m_muzzle.position).normalized;
+            return point + side * (Random.value < .5f ? -1.5f : 1.5f);
+        }
+
         private void FireGrappleServer()
         {
             // The same instant-hit ray used by the player grapple. Only the first non-self
             // collider can attach; cover, couches, vehicles and other enemies cause a miss.
             Vector3 point = m_telegraph != null && m_telegraph.IsPreparing
-                ? m_telegraph.AimPoint : m_target.AimPoint;
+                ? m_telegraph.AimPoint : GetGrappleCommitPoint();
             if (DepotSafeZone.Intersects(m_muzzle.position, point)) { CancelAttack(); return; }
             Vector3 direction = (point - m_muzzle.position).normalized;
             bool hit = Trace(m_muzzle.position, direction, m_settings.GrappleRange, out RaycastHit contact);
@@ -266,8 +292,42 @@ namespace CouchGuys.Gameplay.Enemies
             m_missUntil = attached ? 0f : Time.time + 0.18f;
         }
 
+        [Server]
+        internal void DropGunServer()
+        {
+            CancelAttack();
+            m_aimTarget.Value = null;
+            // The saved muzzle is a direct child of the weapon model, offset from the grip.
+            Transform model = m_muzzle.parent;
+            Vector3 position = model.position;
+            position.y = Mathf.Max(position.y, transform.position.y + .35f);
+            WeaponPickup pickup = WeaponPickup.SpawnServer(PlayerWeaponType.GrappleGun,
+                position, model.rotation, Vector3.up * 1.5f + transform.forward,
+                scene: gameObject.scene, enemyDrop: true);
+            if (pickup != null && pickup.IsSpawned) ReleaseGunObserversRpc(pickup.NetworkObject);
+        }
+
+        [ObserversRpc(RunLocally = true, BufferLast = true)]
+        private void ReleaseGunObserversRpc(NetworkObject pickup) => ReleaseGun(pickup);
+
+        private void ReleaseGun(NetworkObject pickup)
+        {
+            m_gun.gameObject.SetActive(false);
+            m_rope.enabled = false;
+            // A loose gun overlaps the glove at release. Keep it from kicking the local ragdoll.
+            if (pickup == null || m_ragdoll == null || !pickup.TryGetComponent(out Collider shape)) return;
+            foreach (Collider part in m_ragdoll.GetComponentsInChildren<Collider>(true))
+                Physics.IgnoreCollision(shape, part);
+        }
+
         private void LateUpdate()
         {
+            // Hover is animated under Root, a sibling of the simulated torso.
+            if (m_hoverUnit != null && m_ragdoll != null && m_ragdoll.IsFallen)
+            {
+                Transform torso = m_ragdoll.Body.transform;
+                m_hoverUnit.SetPositionAndRotation(torso.TransformPoint(m_hoverOffset), torso.rotation * m_hoverRotation);
+            }
             if (m_settings == null || m_gun == null || m_rope == null) return;
             bool alive = m_health.IsAlive && !m_health.IsBeingKnockedBack;
             NetworkObject target = m_heldTarget.Value != null ? m_heldTarget.Value : m_aimTarget.Value;
@@ -282,6 +342,7 @@ namespace CouchGuys.Gameplay.Enemies
                     ? m_telegraph.AimPoint : player.AimPoint) - m_gun.position;
                 if (aim.sqrMagnitude > 0.001f) m_gun.rotation = Quaternion.LookRotation(aim);
             }
+            else if (alive) m_gun.localRotation = m_carryRotation;
             NetworkObject held = m_heldTarget.Value;
             m_rope.enabled = alive && (IsGroundApproaching || (held != null && held.IsSpawned) || Time.time < m_missUntil);
             if (!m_rope.enabled) return;

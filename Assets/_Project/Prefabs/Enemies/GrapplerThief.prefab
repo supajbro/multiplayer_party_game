@@ -1611,6 +1611,8 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 3333041713970159889}
   m_settings: {fileID: 11400000, guid: e9e8c1b9ea26ccb45a3e14b5f0f164f4, type: 2}
   m_gun: {fileID: 5311601948896358613}
+  m_hoverUnit: {fileID: 5311601948896358614}
+  m_ragdoll: {fileID: 7568104680326480043}
   m_muzzle: {fileID: 5311601948896358612}
   m_rope: {fileID: 5887484625080125227}
   m_telegraph: {fileID: 710000000000000001}
@@ -1656,7 +1658,7 @@ MonoBehaviour:
   m_preparationSignal: {fileID: 710000000000000009}
   m_directionMarker: {fileID: 710000000000000013}
   m_recoverySignal: {fileID: 710000000000000011}
-  m_identificationVisual: {fileID: 298789952861660342}
+  m_identificationVisual: {fileID: 0}
   m_pulseFrequency: 4
   m_pulseScale: 0.18
   m_directionLength: 2
@@ -1718,9 +1720,9 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0ebcf848d2c524847af4583de904d6a4, type: 3}
---- !u!4 &298789952861660342 stripped
+--- !u!4 &5311601948896358614 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 4597443921291472901, guid: 0ebcf848d2c524847af4583de904d6a4, type: 3}
+  m_CorrespondingSourceObject: {fileID: 5079627942554820731, guid: 0ebcf848d2c524847af4583de904d6a4, type: 3}
   m_PrefabInstance: {fileID: 4316952040956564659}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &5311601948896358612 stripped

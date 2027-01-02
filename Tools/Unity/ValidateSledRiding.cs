@@ -69,6 +69,16 @@ public static class ValidateSledRiding
                 Step(Vector3.right * .4f + Vector3.down * .05f);
                 Near(s_character.transform.position - Origin, new Vector3(.4f, 0, .5f), .06f);
             });
+            RunCase("Standing rider follows a 10 degree descent at 12 m/s", () =>
+            {
+                Vector3 step = Quaternion.Euler(10f, 0, 0) * Vector3.forward * .2f;
+                for (int i = 0; i < 60; i++)
+                {
+                    s_sled.transform.position += step;
+                    Step(Vector3.down * .05f);
+                }
+                Near(s_character.transform.position - Origin, step * 60f, .08f);
+            });
             RunCase("Vertical platform movement carries the rider", () =>
             {
                 for (int i = 0; i < 10; i++)
@@ -85,12 +95,12 @@ public static class ValidateSledRiding
                 Set("m_verticalVelocity", 4f);
                 Step(Vector3.up * .2f, false);
                 Check(Mathf.Abs(s_character.transform.position.z - Origin.z) < .02f, "Jumping rider was carried");
-                Check(Get("m_sledPlatform") == null, "Jump retained platform contact");
+                Check(Get("m_platform") == null, "Jump retained platform contact");
             });
             RunCase("Walking off releases the sled", () =>
             {
                 Step(Vector3.right * 6f + Vector3.down * .05f);
-                Check(Get("m_sledPlatform") == null, "Walk-off retained platform contact");
+                Check(Get("m_platform") == null, "Walk-off retained platform contact");
                 float z = s_character.transform.position.z;
                 s_sled.transform.position += Vector3.forward;
                 Step(Vector3.down * .05f);
@@ -106,7 +116,7 @@ public static class ValidateSledRiding
             RunCase("External vehicle control clears the platform", () =>
             {
                 s_player.SetExternalControlPaused(true);
-                Check(Get("m_sledPlatform") == null, "External control retained platform");
+                Check(Get("m_platform") == null, "External control retained platform");
             });
             RunCase("Disabled or despawned sled releases the rider", () =>
             {
@@ -119,7 +129,7 @@ public static class ValidateSledRiding
             {
                 s_player.Teleport(Origin + new Vector3(-4.4f, -.8f, 0), Quaternion.identity);
                 Step(Vector3.right * .3f);
-                Check(Get("m_sledPlatform") == null, "Side collision became platform contact");
+                Check(Get("m_platform") == null, "Side collision became platform contact");
             });
             RunCase("A child cargo surface carries the rider with the sled", () =>
             {
@@ -164,7 +174,7 @@ public static class ValidateSledRiding
             capsule.skinWidth = .01f; capsule.minMoveDistance = 0f;
             Call("Awake");
             Step(Vector3.down * .05f);
-            Check(Get("m_sledPlatform") != null, "Fixture did not acquire sled contact");
+            Check(Get("m_platform") != null, "Fixture did not acquire sled contact");
             test();
             File.AppendAllText(Report, "PASS: " + name + "\n");
             s_passed++;
